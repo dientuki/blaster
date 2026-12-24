@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +64,7 @@ import kotlinx.coroutines.withContext
 fun FoldersScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val saved by app.libraryFolders.folders.collectAsStateWithLifecycle(initialValue = null)
+    val counts = songCounts(app)
 
     val scope = rememberCoroutineScope()
     val notices = remember { SnackbarHostState() }
@@ -84,6 +86,7 @@ fun FoldersScreen(onBack: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         FolderList(
             saved = saved,
+            counts = counts,
             onBack = onBack,
             onAdd = { picker.launch(null) },
             onRestore = { picker.launch(documentOf(it.uri)) },
@@ -101,6 +104,14 @@ fun FoldersScreen(onBack: () -> Unit) {
             onCancel = { removing = null },
         )
     }
+}
+
+// Spec 006, REQ-12
+@Composable
+private fun songCounts(app: BlasterApplication): Map<String, Int> {
+    val saved by remember { app.libraryDao.songCounts() }.collectAsStateWithLifecycle(emptyList())
+    val scanned by app.scanner.scanned.collectAsStateWithLifecycle()
+    return scanned.associateWith { 0 } + saved.associate { it.folder to it.files }
 }
 
 @Composable
@@ -121,6 +132,7 @@ private fun RemoveDialog(folder: Folder, onConfirm: () -> Unit, onCancel: () -> 
 @Composable
 private fun FolderList(
     saved: List<Folder>?,
+    counts: Map<String, Int>,
     onBack: () -> Unit,
     onAdd: () -> Unit,
     onRestore: (Folder) -> Unit,
@@ -144,7 +156,7 @@ private fun FolderList(
                 }
             }
             items(folders, key = { it.uri.toString() }) { folder ->
-                FolderCard(folder, onRestore = { onRestore(folder) }, onRemove = { onRemove(folder) })
+                FolderCard(folder, counts[folder.uri.toString()], onRestore = { onRestore(folder) }, onRemove = { onRemove(folder) })
             }
             item {
                 Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().height(48.dp)) {
@@ -168,7 +180,7 @@ private fun documentOf(tree: Uri): Uri =
 private fun nameOf(path: FolderPath): String = path.path.ifEmpty { locationOf(path) }
 
 @Composable
-private fun FolderCard(folder: Folder, onRestore: () -> Unit, onRemove: () -> Unit) {
+private fun FolderCard(folder: Folder, songs: Int?, onRestore: () -> Unit, onRemove: () -> Unit) {
     val location = locationOf(folder.path)
     val name = nameOf(folder.path)
     val connected = folder.state == FolderState.Connected
@@ -189,11 +201,23 @@ private fun FolderCard(folder: Folder, onRestore: () -> Unit, onRemove: () -> Un
             Text(name, style = MaterialTheme.typography.bodyLarge)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = if (connected) location + stringResource(R.string.detail_separator) else location,
+                    text = if (connected || songs != null) {
+                        location + stringResource(R.string.detail_separator)
+                    } else {
+                        location
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = secondary,
                 )
-                if (connected) CountPlaceholder()
+                if (songs != null) {
+                    Text(
+                        text = pluralStringResource(R.plurals.song_count, songs, songs),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = secondary,
+                    )
+                } else if (connected) {
+                    CountPlaceholder()
+                }
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),

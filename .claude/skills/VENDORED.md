@@ -38,6 +38,7 @@ One row per piece of the stack. A piece added later gets its row in the change t
 | Kotlin, coroutines | github.com/Kotlin/kotlin-agent-skills | Left out: every skill migrates an existing project (Java to Kotlin, AGP 9, KMP, Swift export, backend JPA) |
 | Gradle | None published | Gradle's Develocity MCP server is commercial and reads build data; not a skill |
 | JDK 17 | None published | — |
+| KSP (`com.google.devtools.ksp`) | None published. `google/ksp` has an `AGENTS.md`, for those who develop KSP itself | — |
 | Coil | None published | — |
 | Docker (build image) | github.com/docker/skills | Vendored above. Left out: Docker Agent and Sandboxes skills, `docker-docs` (its MCP server is remote) |
 | `androidx.activity` | github.com/android/skills | None of its own; covered by the vendored `edge-to-edge` |

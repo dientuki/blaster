@@ -87,7 +87,6 @@ None (REQ-7). A song that cannot be measured is not an error the user has to act
 
 | Entity | Change | Nullable / default | Survives an upgrade? |
 | :-- | :-- | :-- | :-- |
-| `track` (created by 006) | Gains read from the file, track and album | Nullable | Wiped (Article VIII on hold) |
 | `track` | Measured result, with what the album gain needs | Nullable | Wiped (Article VIII on hold) |
 | `track` | Measuring state: pending, measured, not measurable | Pending | Wiped (Article VIII on hold) |
 

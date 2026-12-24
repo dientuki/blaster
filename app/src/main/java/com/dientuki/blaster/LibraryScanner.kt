@@ -1,0 +1,212 @@
+package com.dientuki.blaster
+
+import android.content.Context
+import android.os.SystemClock
+import android.util.Log
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import com.dientuki.blaster.tags.readOpusDurationMs
+import com.dientuki.blaster.tags.readOpusTags
+import java.io.FileInputStream
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+sealed interface ScanStatus {
+    data object Idle : ScanStatus
+    data object Searching : ScanStatus
+    data class Reading(val done: Int, val total: Int) : ScanStatus
+    data object Failed : ScanStatus
+}
+
+private const val TAG = "BlasterScan"
+private const val SQL_VARIABLES = 900
+private val lastScanKey = longPreferencesKey("last_scan")
+
+private sealed interface Outcome {
+    class Song(val row: SongRow) : Outcome
+    data object Unreadable : Outcome
+    data object Failed : Outcome
+}
+
+// Spec 006, REQ-1 REQ-2 REQ-3 NFR-3 NFR-4 NFR-8
+class LibraryScanner(
+    private val context: Context,
+    scope: CoroutineScope,
+    private val folders: LibraryFolders,
+    private val dao: LibraryDao,
+) {
+    private val files = FolderFiles(context)
+    private val requests = Channel<Set<String>>(Channel.CONFLATED)
+    private val current = MutableStateFlow<ScanStatus>(ScanStatus.Idle)
+    private val finished = MutableStateFlow(emptySet<String>())
+    private var running = false
+    private var covered = emptySet<String>()
+
+    val status: StateFlow<ScanStatus> = current.asStateFlow()
+    val scanned: StateFlow<Set<String>> = finished.asStateFlow()
+    val lastScan: Flow<Long?> = context.settings.data.map { it[lastScanKey] }.distinctUntilChanged()
+
+    init {
+        scope.launch {
+            for (request in requests) {
+                running = true
+                try {
+                    scan()
+                    current.value = ScanStatus.Idle
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Log.e(TAG, "Scan failed", error)
+                    current.value = ScanStatus.Failed
+                } finally {
+                    dropCovered()
+                    running = false
+                    covered = emptySet()
+                }
+            }
+        }
+    }
+
+    // Spec 006, REQ-2
+    fun request(connected: Set<String> = emptySet()) {
+        if (running && covered.containsAll(connected)) return
+        requests.trySend(connected)
+    }
+
+    private fun dropCovered() {
+        val waiting = requests.tryReceive().getOrNull() ?: return
+        if (!covered.containsAll(waiting)) requests.trySend(waiting)
+    }
+
+    private suspend fun scan() {
+        val started = SystemClock.elapsedRealtime()
+        current.value = ScanStatus.Searching
+        val connected = folders.connected()
+        if (connected.isEmpty()) {
+            Log.i(TAG, "Nothing to scan: no connected folder")
+            return
+        }
+        covered = connected.map { it.uri.toString() }.toSet()
+        Log.i(TAG, "Scan started: ${connected.size} folder(s)")
+
+        val listings = withContext(Dispatchers.IO) { connected.map { it to files.list(it.uri) } }
+        // Spec 006, NFR-5
+        val answered = listings.filter { (folder, _) -> folders.isConnected(folder.uri) }
+        val listed = answered.flatMap { (_, listing) -> listing.files }
+        val failed = answered.flatMap { (_, listing) -> listing.failed }
+        failed.forEach { Log.w(TAG, "Could not list ${it.path}") }
+
+        val judged = answered.map { (folder, _) -> folder.uri.toString() }.toSet()
+        val tracks = dao.tracks()
+        val unreadable = dao.unreadable()
+        val plan = withContext(Dispatchers.Default) { planScan(listed, tracks, unreadable, judged, failed) }
+        // Spec 006, REQ-10
+        plan.restore.chunked(SQL_VARIABLES).forEach { dao.setFound(it, true) }
+        plan.gone.chunked(SQL_VARIABLES).forEach { dao.setFound(it, false) }
+        plan.forget.forEach { dao.forgetUnreadable(it.folder, it.path) }
+
+        val read = read(plan.read)
+        finished.update { it + covered.intersect(judged) }
+        context.settings.edit { it[lastScanKey] = System.currentTimeMillis() }
+        report(listed.size, read, plan, SystemClock.elapsedRealtime() - started)
+    }
+
+    private suspend fun read(pending: List<ScanFile>): Int {
+        if (pending.isEmpty()) return 0
+        val names = names()
+        val stopped = mutableSetOf<String>()
+        var read = 0
+        current.value = ScanStatus.Reading(0, pending.size)
+        pending.forEachIndexed { index, file ->
+            // Spec 006, REQ-11
+            if (file.folder !in stopped && file.folder !in folders.saved()) stop(file.folder, stopped)
+            if (file.folder !in stopped) {
+                when (val outcome = open(file)) {
+                    is Outcome.Song -> {
+                        dao.save(file, outcome.row, names)
+                        read++
+                    }
+                    Outcome.Unreadable -> {
+                        dao.saveUnreadable(file)
+                        read++
+                    }
+                    Outcome.Failed -> if (!folders.isConnected(file.folder)) stop(file.folder, stopped)
+                }
+            }
+            current.value = ScanStatus.Reading(index + 1, pending.size)
+        }
+        return read
+    }
+
+    private fun stop(folder: String, stopped: MutableSet<String>) {
+        Log.w(TAG, "Folder removed or gone, its scan stops: $folder")
+        stopped += folder
+        covered = covered - folder
+    }
+
+    private suspend fun open(file: ScanFile): Outcome = withContext(Dispatchers.IO) {
+        try {
+            files.open(file)?.use { descriptor ->
+                FileInputStream(descriptor.fileDescriptor).use { stream ->
+                    val tags = readOpusTags(stream.buffered())
+                    if (tags == null) {
+                        Outcome.Unreadable
+                    } else {
+                        Outcome.Song(songRow(tags, readOpusDurationMs(stream.channel)))
+                    }
+                }
+            } ?: Outcome.Failed
+        } catch (error: IOException) {
+            Log.w(TAG, "Could not read ${file.path}", error)
+            Outcome.Failed
+        } catch (error: SecurityException) {
+            Log.w(TAG, "Could not read ${file.path}", error)
+            Outcome.Failed
+        } catch (error: IllegalArgumentException) {
+            Log.w(TAG, "Could not read ${file.path}", error)
+            Outcome.Failed
+        }
+    }
+
+    // Spec 006, REQ-7
+    private suspend fun names(): KnownNames {
+        val albums = dao.albumArtistNames()
+            .groupBy { it.albumId }
+            .entries
+            .associate { (id, rows) -> AlbumKey(rows.first().title, rows.mapNotNull { it.artist }) to id }
+        return KnownNames(
+            artists = dao.artists().associate { it.name to it.id }.toMutableMap(),
+            genres = dao.genres().associate { it.name to it.id }.toMutableMap(),
+            albums = albums.toMutableMap(),
+        )
+    }
+
+    private suspend fun report(found: Int, read: Int, plan: ScanPlan, millis: Long) {
+        val listed = folders.connected().map { it.uri.toString() }
+        val unreadable = dao.unreadable().filter { it.folder in listed }
+        unreadable.forEach { Log.w(TAG, "Unreadable: ${it.path}") }
+        val totals = dao.totals(listed)
+        Log.i(
+            TAG,
+            "Scan ended in ${millis / 1000.0} s: $found found, $read read, ${found - plan.read.size} unchanged, " +
+                "${plan.restore.size} restored, ${plan.gone.size} gone, ${unreadable.size} unreadable",
+        )
+        Log.i(
+            TAG,
+            "Library: ${totals.songs} songs, ${totals.albums} albums, ${totals.artists} artists, " +
+                "${totals.genres} genres",
+        )
+    }
+}

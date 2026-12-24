@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,8 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 // Spec 002, REQ-20
 @Composable
@@ -44,13 +47,48 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
                 navigate(Route.Folders, "")
             }
             LockStyleRow()
-            SettingsRow(
-                R.drawable.ic_rescan,
-                stringResource(R.string.settings_rescan),
-                stringResource(R.string.mock_last_scan),
-            )
+            RescanRow()
         }
     }
+}
+
+// Spec 006, REQ-1 REQ-9
+@Composable
+private fun RescanRow() {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val status by app.scanner.status.collectAsStateWithLifecycle()
+
+    SettingsRow(R.drawable.ic_rescan, stringResource(R.string.settings_rescan), scanText(app, status)) {
+        app.scanner.request()
+    }
+}
+
+// Spec 002, REQ-20
+@Composable
+private fun scanText(app: BlasterApplication, status: ScanStatus): String = when (status) {
+    ScanStatus.Searching -> stringResource(R.string.scan_searching)
+    is ScanStatus.Reading -> stringResource(R.string.scan_progress, status.done, status.total)
+    ScanStatus.Failed -> withUnreadable(app, stringResource(R.string.scan_failed))
+    ScanStatus.Idle -> withUnreadable(app, lastScanText(app))
+}
+
+@Composable
+private fun lastScanText(app: BlasterApplication): String {
+    val last by app.scanner.lastScan.collectAsStateWithLifecycle(initialValue = null)
+    val millis = last ?: return stringResource(R.string.scan_never)
+    val format = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_ALL
+    return stringResource(R.string.scan_last, DateUtils.formatDateTime(LocalContext.current, millis, format))
+}
+
+@Composable
+private fun withUnreadable(app: BlasterApplication, text: String): String {
+    val counts = remember { app.libraryDao.unreadableCounts() }.collectAsStateWithLifecycle(emptyList()).value
+    val folders = app.libraryFolders.folders.collectAsStateWithLifecycle(emptyList()).value
+    val connected = folders.filter { it.state == FolderState.Connected }.map { it.uri.toString() }
+    val files = counts.filter { it.folder in connected }.sumOf { it.files }
+    if (files == 0) return text
+    return text + stringResource(R.string.detail_separator) +
+        pluralStringResource(R.plurals.scan_unreadable, files, files)
 }
 
 // Spec 002, REQ-33
@@ -88,7 +126,7 @@ private fun SettingsRow(
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
-    ListRow(title, subtitle, onClick = onClick) {
+    ListRow(title, subtitle, subtitleLines = 2, onClick = onClick) {
         Box(
             modifier = Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
             contentAlignment = Alignment.Center,

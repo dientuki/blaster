@@ -41,7 +41,15 @@
     <string name="lock_style_system">System</string>
     <string name="settings_history">History</string>
     <string name="settings_rescan">Rescan library</string>
-    <string name="mock_last_scan" translatable="false">Last scan: today, 09:14</string>
+    <string name="scan_searching">Looking for songs…</string>
+    <string name="scan_progress">Reading %1$,d of %2$,d songs</string>
+    <string name="scan_last">Last scan: %s</string>
+    <string name="scan_never">Not scanned yet</string>
+    <string name="scan_failed">The scan could not finish. Tap to try again.</string>
+    <plurals name="scan_unreadable">
+        <item quantity="one">%,d file could not be read</item>
+        <item quantity="other">%,d files could not be read</item>
+    </plurals>
     <string name="after_stop">Stop</string>
     <string name="after_album">Continue with the album</string>
     <string name="after_similar">Similar songs</string>

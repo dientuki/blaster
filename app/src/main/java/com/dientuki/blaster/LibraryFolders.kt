@@ -10,14 +10,19 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import java.text.Collator
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.withContext
 
 enum class FolderState { Connected, Unavailable, AccessLost }
 
@@ -29,7 +34,7 @@ private val foldersKey = stringSetPreferencesKey("folders")
 private const val LOCAL_STORAGE = "com.android.externalstorage.documents"
 
 // Spec 005, REQ-5 REQ-6 REQ-7 NFR-2 NFR-3 NFR-4
-class LibraryFolders(private val context: Context) {
+class LibraryFolders(private val context: Context, scope: CoroutineScope) {
     private val resolver = context.contentResolver
     private val collator = Collator.getInstance(Locale.ROOT)
 
@@ -43,7 +48,22 @@ class LibraryFolders(private val context: Context) {
                     delay(2000)
                 }
             }
-    }.distinctUntilChanged().flowOn(Dispatchers.IO)
+    }.distinctUntilChanged()
+        .flowOn(Dispatchers.IO)
+        .shareIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), replay = 1)
+
+    // Spec 006, REQ-11
+    suspend fun saved(): Set<String> = context.settings.data.first()[foldersKey].orEmpty()
+
+    suspend fun connected(): List<Folder> {
+        val saved = saved()
+        return withContext(Dispatchers.IO) { read(saved).filter { it.state == FolderState.Connected } }
+    }
+
+    suspend fun isConnected(uri: Uri): Boolean =
+        withContext(Dispatchers.IO) { stateOf(uri) == FolderState.Connected }
+
+    suspend fun isConnected(address: String): Boolean = isConnected(address.toUri())
 
     // Spec 005, REQ-1 REQ-2 REQ-3 REQ-4 NFR-1
     suspend fun add(uri: Uri): Refusal? {

@@ -110,7 +110,13 @@ fun TitleBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable R
 }
 
 @Composable
-fun TwoLines(title: String, subtitle: String?, modifier: Modifier = Modifier, highlighted: Boolean = false) {
+fun TwoLines(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
+    subtitleLines: Int = 1,
+) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = title,
@@ -124,7 +130,7 @@ fun TwoLines(title: String, subtitle: String?, modifier: Modifier = Modifier, hi
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = subtitleLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -137,6 +143,7 @@ fun ListRow(
     subtitle: String?,
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
+    subtitleLines: Int = 1,
     onClick: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable () -> Unit,
@@ -154,7 +161,7 @@ fun ListRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading()
-            TwoLines(title, subtitle, Modifier.weight(1f), highlighted)
+            TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines)
         }
         trailing()
     }

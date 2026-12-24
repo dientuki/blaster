@@ -11,8 +11,9 @@ there is out until a spec adds it.
 ## Stack
 
 Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
-and `Flow` for async, Coil for covers, DataStore for preferences; Room and Coil are not in the
-build yet. No dependency injection
+and `Flow` for async, Coil for covers, DataStore for preferences; Coil is not in the build yet.
+Room 2 (not 3: WorkManager, under Glance, already brings it) generates its code through KSP. No
+dependency injection
 framework: dependencies are built by hand in one application-level container (Article X).
 
 `minSdk = 30`. The phone of record runs Android 11; every feature works there (Article IV). The
@@ -33,14 +34,18 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
 five seconds of two songs as Perceptor filed them, and a copy of one with R128 gains. `app/schemas/`
-(exported Room schemas, Article VIII) does not exist yet.
+holds the exported Room schemas (Article VIII). Any change to the database tables raises its version,
+even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
 
-The sources are in `com.dientuki.blaster`; only the tag reader has a package of its own, `tags`,
-which imports nothing from Android (Article V):
+The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
+`tags`, which imports nothing from Android (Article V):
 
 | Files | Hold |
 | :-- | :-- |
-| `tags/` | The Opus tag reader: `readOpusTags(InputStream)` returns `SongTags`, or `null` for an unreadable file |
+| `tags/` | The Opus readers: `readOpusTags(InputStream)` returns `SongTags`, or `null` for an unreadable file, and `readOpusDurationMs(FileChannel)` the length |
+| `ScanPlan.kt`, `SongRows.kt` | The scan's rules, pure Kotlin: what to read, restore or mark as gone, and how tags become rows and albums |
+| `LibraryDatabase.kt` | The Room database: songs, albums, artists, genres, their links and the unreadable files |
+| `FolderFiles.kt`, `LibraryScanner.kt` | Lists the folders through `DocumentsContract`, and the scan that fills the database |
 | `Library.kt`, `MockMusic.kt` | The music model, pure Kotlin, and the made-up music that fills it |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
@@ -122,9 +127,14 @@ each one comes where it does.
 - Spec `002` is built and not yet checked on the phone: every screen of the mockup, the lock screen
   and the widget, over made-up music; whatever song is chosen, the bundled clip sounds. The
   `mock_` strings and `MockMusic.kt` are temporary, to be deleted by the specs that bring real data.
-- Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back. The
-  folders are real; nothing looks inside them yet.
-- Spec `003` is built. Nothing in the app calls the tag reader yet. The phone applies the Opus header
+- Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back.
+- Spec `006` is built and checked on the phone except AC-6, the SD card ejected during a scan. The folders are scanned into
+  the database, but Library still shows the made-up music and the bundled clip still sounds. A song is
+  available when its row is `found` and its folder is connected. A first scan of the user's 5,941
+  songs takes about 6 minutes, and Android may end it if the app is left; the next opening carries on.
+- Spec `011` (draft) holds the widget: it showed "Problem loading widget" on 2026-12-24.
+- MP3 and FLAC are to be added by a spec of their own; only Opus is read today.
+- Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - **Article VIII is on hold**: the database may be wiped on any upgrade while the app is in
   development. The user will say when development is over; lifting the hold is an amendment.

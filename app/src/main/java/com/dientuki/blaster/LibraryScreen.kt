@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -35,6 +36,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,15 +45,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 private enum class Tab(val title: Int) {
     Artists(R.string.tab_artists),
@@ -100,6 +107,7 @@ private fun Browser(
     onBack: (() -> Unit)? = null,
 ) {
     val library = LocalLibrary.current
+    val app = LocalContext.current.applicationContext as BlasterApplication
     var tab by rememberSaveable { mutableStateOf(tabs.first()) }
     var asGrid by rememberSaveable { mutableStateOf(true) }
     var refreshing by remember { mutableStateOf(false) }
@@ -127,10 +135,14 @@ private fun Browser(
             }
             Tabs(tabs, tab) { tab = it }
         }
+        if (onBack == null) ScanBar(app.scanner)
         // Spec 002, REQ-31
         PullToRefreshBox(
             isRefreshing = refreshing,
-            onRefresh = { refreshing = true },
+            onRefresh = {
+                refreshing = true
+                app.scanner.request()
+            },
             state = refresh,
             indicator = {
                 PullToRefreshDefaults.Indicator(
@@ -174,6 +186,27 @@ private fun Browser(
             }
         }
     }
+}
+
+// Spec 002, REQ-38
+@Composable
+private fun ScanBar(scanner: LibraryScanner) {
+    val status = scanner.status.collectAsStateWithLifecycle()
+    val reading by remember { derivedStateOf { status.value is ScanStatus.Reading } }
+    if (!reading) return
+    val current = status.value as? ScanStatus.Reading ?: return
+    val spoken = stringResource(R.string.scan_progress, current.done, current.total)
+    LinearProgressIndicator(
+        progress = {
+            (status.value as? ScanStatus.Reading)?.let { it.done.toFloat() / it.total } ?: 0f
+        },
+        modifier = Modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = spoken },
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.outlineVariant,
+        strokeCap = StrokeCap.Butt,
+        gapSize = 0.dp,
+        drawStopIndicator = {},
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

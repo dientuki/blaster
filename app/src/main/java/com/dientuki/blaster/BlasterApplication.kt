@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class BlasterApplication : Application() {
     val scope = MainScope()
     val lockStyle by lazy { LockStyleSetting(this, scope) }
-    val libraryFolders by lazy { LibraryFolders(this) }
+    val libraryFolders by lazy { LibraryFolders(this, scope) }
+    val libraryDao by lazy { openLibraryDatabase(this).dao() }
+    val scanner by lazy { LibraryScanner(this, scope, libraryFolders, libraryDao) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
     val library: Library by lazy { mockLibrary(resources) }
 

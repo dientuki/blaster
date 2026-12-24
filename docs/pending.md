@@ -14,6 +14,13 @@ it is closed there.
 - [ ] Clean up: remove the empty test folder from Blaster and delete `Music/BlasterTest` from the
       phone's internal storage.
 
+### 006 Library scan
+
+- [ ] AC-6 (T014): the SD card ejected during a scan, with the same ejection as 005. Then tick it and
+      T014, set `spec.md` and `plan.md` to `Implemented` and `tasks.md` to `Done`.
+- [ ] Clean up: remove the `blaster-test` folder from Blaster and delete it, now empty, from the SD
+      card.
+
 ### 001 Skeleton and playback
 
 - [ ] AC-2 (T009): `bin/build` with the computer offline exits 0.
@@ -30,5 +37,4 @@ it is closed there.
 
 ## Features not built
 
-- [ ] 006 Library scan: spec and plan approved; next is `/tasks 006`.
 - [ ] 004 Loudness measurement: spec in draft. It comes after 010 (`docs/spec/roadmap.md`).

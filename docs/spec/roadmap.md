@@ -23,6 +23,7 @@ either order, 008 and 009.
 | 008 | Playlists | 007 |
 | 009 | Playlist from a song | 007, 008 |
 | 010 | Play the library | 001, 003, 006 |
+| 011 | Widget fix and customization | 002 |
 
 ## 001 — Skeleton and playback
 
@@ -97,6 +98,11 @@ Continues 001, whose service only plays the bundled clip: each song plays its ow
 library folders. It defines what happens when a file is missing or damaged, or its SD card is out.
 It also levels the volume with the R128 gains, those in the files and those 004 measures; a song
 with no gain plays at its own level, so levelling is heard as 004 measures songs.
+
+## 011 — Widget fix and customization
+
+Added on 2026-12-24, when the widget showed "Problem loading widget" while 006 was being checked. It
+fixes that and changes how the widget looks: text, more shapes and another background.
 
 ## Later
 
