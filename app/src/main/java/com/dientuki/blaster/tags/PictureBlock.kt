@@ -1,0 +1,35 @@
+package com.dientuki.blaster.tags
+
+import java.nio.ByteBuffer
+import java.util.Base64
+
+private const val FRONT_COVER = 3
+private const val LINK_MIME_TYPE = "-->"
+private const val DIMENSION_FIELDS = 4
+
+// Spec 003, REQ-8 NFR-4
+internal fun coverOf(blocks: List<String>): Cover? {
+    val pictures = blocks.mapNotNull(::readPicture)
+    return (pictures.firstOrNull { it.type == FRONT_COVER } ?: pictures.firstOrNull())?.cover
+}
+
+private class Picture(val type: Int, val cover: Cover)
+
+// https://www.rfc-editor.org/rfc/rfc9639#section-8.8
+private fun readPicture(block: String): Picture? {
+    val bytes = try {
+        Base64.getDecoder().decode(block)
+    } catch (_: IllegalArgumentException) {
+        return null
+    }
+    val buffer = ByteBuffer.wrap(bytes)
+    if (buffer.remaining() < Int.SIZE_BYTES) return null
+    val type = buffer.int
+    val mimeType = buffer.field()?.toString(Charsets.US_ASCII) ?: return null
+    if (mimeType == LINK_MIME_TYPE) return null
+    buffer.field() ?: return null
+    if (buffer.remaining() < DIMENSION_FIELDS * Int.SIZE_BYTES) return null
+    buffer.position(buffer.position() + DIMENSION_FIELDS * Int.SIZE_BYTES)
+    val image = buffer.field()?.takeIf { it.isNotEmpty() } ?: return null
+    return Picture(type, Cover(mimeType, image))
+}

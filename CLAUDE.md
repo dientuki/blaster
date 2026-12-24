@@ -31,13 +31,16 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `Dockerfile`, `compose.yaml` | The image with JDK 17, the Android SDK and Gradle, and its `build` and `adb` services |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
-JVM tests are in `app/src/test/`; the real `.opus` fixtures in its `resources/` (Article IX) and
-`app/schemas/` (exported Room schemas, Article VIII) do not exist yet.
+JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
+five seconds of two songs as Perceptor filed them, and a copy of one with R128 gains. `app/schemas/`
+(exported Room schemas, Article VIII) does not exist yet.
 
-The sources are one package, `com.dientuki.blaster`:
+The sources are in `com.dientuki.blaster`; only the tag reader has a package of its own, `tags`,
+which imports nothing from Android (Article V):
 
 | Files | Hold |
 | :-- | :-- |
+| `tags/` | The Opus tag reader: `readOpusTags(InputStream)` returns `SongTags`, or `null` for an unreadable file |
 | `Library.kt`, `MockMusic.kt` | The music model, pure Kotlin, and the made-up music that fills it |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
@@ -118,5 +121,7 @@ each one comes where it does.
 - Spec `002` is built and not yet checked on the phone: every screen of the mockup, the lock screen
   and the widget, over made-up music; whatever song is chosen, the bundled clip sounds. The
   `mock_` strings and `MockMusic.kt` are temporary, to be deleted by the specs that bring real data.
+- Spec `003` is built. Nothing in the app calls the tag reader yet. The phone applies the Opus header
+  output gain by itself (checked 2026-12-24), so no code does it.
 - **Article VIII is on hold**: the database may be wiped on any upgrade while the app is in
   development. The user will say when development is over; lifting the hold is an amendment.
