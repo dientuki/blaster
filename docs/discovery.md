@@ -23,6 +23,8 @@ In:
 - Playlists.
 - Shuffle, a history of what was heard and a choice of what happens when the queue ends (added on
   2026-12-24 during spec `002`).
+- Measuring the loudness of the songs that carry no R128 gain, in the background, with the phone
+  locked and charging (added on 2026-12-24 by spec `004`).
 - A home-screen widget, minimum 2x2: cover, previous, play/stop, next.
 - On the lock screen: the cover centered, with the controls.
 - Library folders chosen by the user, on internal storage or an SD card.
