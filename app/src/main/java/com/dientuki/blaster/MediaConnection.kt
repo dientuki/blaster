@@ -62,13 +62,15 @@ fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false) {
     play()
 }
 
-// Spec 002, REQ-51
-fun Player.playNext(song: Song) {
-    if (mediaItemCount == 0) playQueue(listOf(song), song) else addMediaItem(currentMediaItemIndex + 1, itemOf(song))
-}
+// Spec 002, REQ-51 REQ-53
+fun Player.playNext(songs: List<Song>) = enqueue(songs) { addMediaItems(currentMediaItemIndex + 1, it) }
 
-fun Player.addToQueue(song: Song) {
-    if (mediaItemCount == 0) playQueue(listOf(song), song) else addMediaItem(itemOf(song))
+fun Player.addToQueue(songs: List<Song>) = enqueue(songs) { addMediaItems(it) }
+
+private fun Player.enqueue(songs: List<Song>, add: Player.(List<MediaItem>) -> Unit) {
+    val playable = songs.filter { it.available }
+    if (playable.isEmpty()) return
+    if (mediaItemCount == 0) playQueue(playable, playable.first()) else add(playable.map(::itemOf))
 }
 
 private fun itemOf(song: Song): MediaItem = MediaItem.Builder().setMediaId(song.id).build()

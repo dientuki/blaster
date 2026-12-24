@@ -107,4 +107,11 @@
     <string name="info_bitrate">BITRATE</string>
     <string name="info_kbps">%1$d kbps</string>
     <string name="info_more">Info for geeks</string>
+    <string name="action_collection_options">Options for %s</string>
+    <string name="option_play_album_radio">Play album radio</string>
+    <string name="info_songs">SONGS</string>
+    <string name="info_discs">DISCS</string>
+    <string name="info_duration">DURATION</string>
+    <string name="info_size">SIZE</string>
+    <string name="option_play_artist_radio">Play artist radio</string>
 </resources>

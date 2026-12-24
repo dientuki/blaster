@@ -30,6 +30,11 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - A song's options button opens a bottom sheet, with favorite and information as icons beside the
   song: Play, Play song radio, Play next, Add to queue, Add to playlist, Go to artist, Go to album (not from that
   album). Radio, favorite and playlist do nothing yet.
+- Albums and artists have an options button in their grid or list, and open the same sheet when
+  held. An artist's has Play, Shuffle, Play artist radio, Play next, Add to queue and Add to
+  playlist, with no favorite or information.
+- An album's sheet: Play (not from its detail), Play album radio, Play next, Add to queue, Add to playlist. Its Information sums up
+  songs, discs, duration, format, bitrate and size.
 - Information is headed like an album, with no Play or shuffle, and keeps that header in place, shows
   the format, bitrate, and track and disc numbers; the other tags, none repeating the header's, are folded under Info for geeks.
 - A song's title takes up to two lines in every list of songs; the mini player and the titles of albums,

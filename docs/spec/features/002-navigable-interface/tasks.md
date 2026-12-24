@@ -165,7 +165,14 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
       Info for geeks (REQ-52). → T028
       Done when `bin/test` passes `InfoRowsTest` with `compilation.opus`.
 
-- [ ] **T030** `[phone]` Install and check all of it. → T028, T029, T031
+- [x] **T032** `[app]` The album's bottom sheet and Information (REQ-53, REQ-54). → T029, T031
+      Done when `bin/test` and `bin/lint` pass.
+
+- [x] **T033** `[app]` Options buttons on albums and artists, the artist's sheet (REQ-55), and no
+      Play in the sheet of an album's detail. → T032
+      Done when `bin/test` and `bin/lint` pass.
+
+- [ ] **T030** `[phone]` Install and check all of it. → T028, T029, T031, T032, T033
       *Done when:* the user confirms AC-28, AC-29 and AC-30.
 
 ## Blocked

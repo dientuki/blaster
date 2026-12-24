@@ -42,6 +42,13 @@ data class Group(
 ) {
     val available: Boolean = songs.any { it.available }
     val songCount: Int get() = songs.size
+
+    // Spec 002, REQ-55
+    val inAlbumOrder: List<Song>
+        get() {
+            val own = songs.mapTo(HashSet()) { it.id }
+            return albums.flatMap { it.songs }.filter { it.id in own }
+        }
 }
 
 data class Playlist(val name: String, val songCount: Int, val madeHere: Boolean = false)

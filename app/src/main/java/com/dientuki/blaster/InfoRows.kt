@@ -15,6 +15,18 @@ data class InfoRows(
     val folded: List<List<TagField?>> = emptyList(),
 )
 
+data class SongFile(val bytes: Long, val headerBytes: Long)
+
+data class AlbumFiles(val bytes: Long, val kbps: Int?)
+
+// Spec 002, REQ-54
+fun albumFiles(files: List<SongFile?>, seconds: List<Int?>): AlbumFiles? {
+    val read = files.filterNotNull()
+    if (read.isEmpty() || read.size < files.size) return null
+    val length = if (seconds.all { it != null }) seconds.filterNotNull().sum() else null
+    return AlbumFiles(read.sumOf { it.bytes }, averageKbps(read.sumOf { it.bytes - it.headerBytes }, length))
+}
+
 // Spec 002, REQ-52
 fun averageKbps(audioBytes: Long, seconds: Int?): Int? {
     if (seconds == null || seconds <= 0 || audioBytes <= 0) return null

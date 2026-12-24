@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.17.0
+spec_version: 0.19.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -165,6 +165,27 @@ which controls appear. Where it and this spec differ, the spec wins.
       away when tapped. It scrolls, and belongs to
       Library. Added by
       the user on 2026-12-24.
+
+- [ ] **REQ-53 (Album options)**: A bottom sheet like that of REQ-51 must open for an album, from an
+      options button beside Play and shuffle in its detail and, in any grid or list of albums, from an
+      options button on each album or by holding it. Its header has the cover, title, album artist and the same two icons; under it: Play (not
+      in the detail, which has its own button), Play album radio, Play next, Add to queue and Add to playlist. It has no Go to artist. Play next
+      and Add to queue take all the album's available songs in order, after the current song or last.
+      Play album radio, favorite and Add to playlist do nothing until their specs; an album with no
+      available song opens no sheet. Added by the user on 2026-12-24.
+
+- [ ] **REQ-54 (Album information)**: Its information button must open a screen headed by the album's
+      cover, title, album artist, year and genres, fixed as in REQ-52, over two columns: format and
+      average bitrate of the audio, number of songs and of discs, total duration and size of the
+      files. A figure that cannot be worked out for every song is left empty. Added by the user on
+      2026-12-24.
+
+- [ ] **REQ-55 (Artist options)**: In the grid or list of artists, each artist must have the same
+      options button, and holding it opens the same sheet, with no favorite and no information: Play,
+      Shuffle, Play artist radio, Play next, Add to queue and Add to playlist. They take the artist's
+      available songs, album by album in the order of the artist's screen. Play artist radio and Add to
+      playlist do nothing until their specs; an artist with no available song opens no sheet. Added
+      by the user on 2026-12-24.
 
 **Playback**
 
@@ -413,6 +434,13 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `info_bitrate` | `BITRATE` | Information, first row |
 | `info_kbps` | `%1$d kbps` | Information, first row |
 | `info_more` | `Info for geeks` | Information, unfolds the other tags |
+| `action_collection_options` | `Options for %s` | Spoken: an album's or artist's options button |
+| `option_play_album_radio` | `Play album radio` | Sheet of REQ-53 |
+| `option_play_artist_radio` | `Play artist radio` | Sheet of REQ-55 |
+| `info_songs` | `SONGS` | Album information |
+| `info_discs` | `DISCS` | Album information |
+| `info_duration` | `DURATION` | Album information |
+| `info_size` | `SIZE` | Album information |
 | `action_remove_folder` | `Remove %s` | Spoken: remove folder button |
 | `playback_position` | `%1$s of %2$s` | Spoken: position bar |
 
@@ -504,6 +532,13 @@ None.
 - [ ] **AC-30**: Given a song of an album playing, shuffled or not, when the user chooses Play next on
       another song, then the queue lists it first under "Up next"; Add to queue lists it last. The
       same song added twice is listed twice.
+
+- [ ] **AC-31**: Given an album, when the user holds it in Albums or taps the options button of its
+      detail, then the sheet of REQ-53 rises with no Go to artist, and with no Play in the detail; Add to queue lists its songs last,
+      in order, and information shows its songs, discs, duration, format, bitrate and size.
+
+- [ ] **AC-32**: Given an artist, when the user taps the options button on it, then the sheet of
+      REQ-55 rises with no favorite or information, and Play plays their songs album by album.
 
 REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
 REQ-48 is checked on the phone with a song whose title is longer than its row.

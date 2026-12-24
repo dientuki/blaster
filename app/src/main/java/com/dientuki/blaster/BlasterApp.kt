@@ -102,18 +102,21 @@ fun BlasterApp() {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
-                        Route.Library -> LibraryScreen(navigate, play)
+                        Route.Library -> LibraryScreen(navigate, play, shuffle)
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
-                            ArtistAlbumsScreen(artist, back, navigate)
+                            ArtistAlbumsScreen(artist, back, navigate, play)
                         }
                         Route.GenreAlbums -> Found(library, { it.genre(screen.argument) }, back) { genre ->
-                            GenreScreen(genre, back, navigate, play)
+                            GenreScreen(genre, back, navigate, play, shuffle)
                         }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
                             AlbumScreen(album, nowPlaying?.song, back, navigate, play, shuffle)
                         }
                         Route.SongInfo -> Found(library, { it.song(screen.argument) }, back) { song ->
                             SongInfoScreen(song, back)
+                        }
+                        Route.AlbumInfo -> Found(library, { it.album(screen.argument) }, back) { album ->
+                            AlbumInfoScreen(album, back)
                         }
                         Route.Folders -> FoldersScreen(back)
                         Route.NowPlaying -> NowPlayingScreen(nowPlaying, player) { backStack.push(Route.Queue) }

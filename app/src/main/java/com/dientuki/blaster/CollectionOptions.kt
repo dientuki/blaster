@@ -1,0 +1,79 @@
+package com.dientuki.blaster
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+
+// Spec 002, REQ-53
+@Composable
+fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, Song) -> Unit)? = null): (Album) -> Unit {
+    var chosen by remember { mutableStateOf<Album?>(null) }
+    val close = { chosen = null }
+    chosen?.let { album ->
+        OptionsSheet(
+            cover = album.cover,
+            title = album.title,
+            subtitle = album.artists.joinToString(stringResource(R.string.detail_separator)),
+            onInfo = {
+                close()
+                navigate(Route.AlbumInfo, album.id)
+            },
+            onDismiss = close,
+        ) {
+            if (play != null) PlayOption(album.songs, play, close)
+            Option(R.drawable.ic_radio, stringResource(R.string.option_play_album_radio))
+            QueueOptions(album.songs, close)
+        }
+    }
+    return { album -> if (album.available) chosen = album }
+}
+
+// Spec 002, REQ-55
+@Composable
+fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>) -> Unit): (Group) -> Unit {
+    var chosen by remember { mutableStateOf<Group?>(null) }
+    val close = { chosen = null }
+    chosen?.let { artist ->
+        val songs = artist.inAlbumOrder
+        OptionsSheet(
+            cover = artist.cover,
+            title = artist.name,
+            subtitle = albumAndSongCounts(artist),
+            onDismiss = close,
+        ) {
+            PlayOption(songs, play, close)
+            Option(R.drawable.ic_shuffle, stringResource(R.string.action_shuffle)) {
+                close()
+                shuffle(songs)
+            }
+            Option(R.drawable.ic_radio, stringResource(R.string.option_play_artist_radio))
+            QueueOptions(songs, close)
+        }
+    }
+    return { artist -> if (artist.available) chosen = artist }
+}
+
+@Composable
+private fun PlayOption(songs: List<Song>, play: (List<Song>, Song) -> Unit, close: () -> Unit) {
+    Option(R.drawable.ic_play, stringResource(R.string.option_play)) {
+        close()
+        songs.firstOrNull { it.available }?.let { play(songs, it) }
+    }
+}
+
+@Composable
+private fun QueueOptions(songs: List<Song>, close: () -> Unit) {
+    val player = LocalPlayer.current
+    Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next)) {
+        close()
+        player?.playNext(songs)
+    }
+    Option(R.drawable.ic_add_to_queue, stringResource(R.string.option_add_to_queue)) {
+        close()
+        player?.addToQueue(songs)
+    }
+    Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist))
+}

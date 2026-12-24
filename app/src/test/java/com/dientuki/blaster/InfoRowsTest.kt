@@ -64,4 +64,15 @@ class InfoRowsTest {
         assertTrue("$audio of $whole", audio in 60..200 && audio < whole)
         assertNull(averageKbps(size, null))
     }
+
+    // Spec 002, REQ-54
+    @Test
+    fun anAlbumAddsItsFilesAndSaysNothingWhenOneCannotBeRead() {
+        val size = javaClass.getResource("/compilation.opus")!!.openConnection().contentLengthLong
+        val file = SongFile(size, comments.headerBytes)
+        val album = albumFiles(listOf(file, file), listOf(5, 5))!!
+        assertEquals(size * 2, album.bytes)
+        assertEquals(averageKbps(size - comments.headerBytes, 5), album.kbps)
+        assertNull(albumFiles(listOf(file, null), listOf(5, 5)))
+    }
 }

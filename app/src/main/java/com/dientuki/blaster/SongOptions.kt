@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import java.io.File
 
 // Spec 002, REQ-51
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,35 +56,13 @@ fun SongOptions(song: Song, onPlay: () -> Unit, navigate: (Route, String) -> Uni
         navigate(route, argument)
     }
 
-    ModalBottomSheet(
-        onDismissRequest = close,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    OptionsSheet(
+        cover = song.cover,
+        title = song.title,
+        subtitle = joinedArtists(song),
+        onInfo = { go(Route.SongInfo, song.id) },
+        onDismiss = close,
     ) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-            Row(
-                modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Cover(song.cover, Modifier.size(48.dp))
-                TwoLines(song.title, joinedArtists(song), Modifier.weight(1f), titleLines = SONG_TITLE_LINES)
-                Row {
-                    IconAction(
-                        icon = R.drawable.ic_favorite,
-                        description = stringResource(R.string.option_add_to_favorites),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    IconAction(
-                        icon = R.drawable.ic_info,
-                        description = stringResource(R.string.option_information),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ) {
-                        go(Route.SongInfo, song.id)
-                    }
-                }
-            }
-            HorizontalDivider(Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
             if (choosingArtist) {
                 Text(
                     text = stringResource(R.string.option_go_to_artist),
@@ -101,11 +81,11 @@ fun SongOptions(song: Song, onPlay: () -> Unit, navigate: (Route, String) -> Uni
                 Option(R.drawable.ic_radio, stringResource(R.string.option_play_radio))
                 Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next)) {
                     close()
-                    player?.playNext(song)
+                    player?.playNext(listOf(song))
                 }
                 Option(R.drawable.ic_add_to_queue, stringResource(R.string.option_add_to_queue)) {
                     close()
-                    player?.addToQueue(song)
+                    player?.addToQueue(listOf(song))
                 }
                 Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist))
                 if (artists.isNotEmpty()) {
@@ -119,12 +99,57 @@ fun SongOptions(song: Song, onPlay: () -> Unit, navigate: (Route, String) -> Uni
                     }
                 }
             }
+    }
+}
+
+// Spec 002, REQ-51 REQ-53
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OptionsSheet(
+    cover: File?,
+    title: String,
+    subtitle: String,
+    onDismiss: () -> Unit,
+    onInfo: (() -> Unit)? = null,
+    options: @Composable ColumnScope.() -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+            Row(
+                modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Cover(cover, Modifier.size(48.dp))
+                TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES)
+                if (onInfo != null) {
+                    Row {
+                        IconAction(
+                            icon = R.drawable.ic_favorite,
+                            description = stringResource(R.string.option_add_to_favorites),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        IconAction(
+                            icon = R.drawable.ic_info,
+                            description = stringResource(R.string.option_information),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            onClick = onInfo,
+                        )
+                    }
+                }
+            }
+            HorizontalDivider(Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            options()
         }
     }
 }
 
 @Composable
-private fun Option(@DrawableRes icon: Int, label: String, onClick: () -> Unit = {}) {
+fun Option(@DrawableRes icon: Int, label: String, onClick: () -> Unit = {}) {
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).height(56.dp).padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),

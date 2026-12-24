@@ -43,6 +43,12 @@ class LibraryTest {
         assertEquals(listOf(compilation, ownAlbum), artist("Marea").albums)
     }
 
+    // Spec 002, REQ-55
+    @Test
+    fun anArtistPlaysTheirOwnSongsAlbumByAlbum() {
+        assertEquals(listOf("3", "1", "2"), artist("Marea").inAlbumOrder.map { it.id })
+    }
+
     @Test
     fun albumAndSongCountsCoverEveryCredit() {
         assertEquals(2, artist("Marea").albums.size)

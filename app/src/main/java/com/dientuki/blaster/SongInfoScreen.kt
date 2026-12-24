@@ -71,7 +71,7 @@ private fun AudioRow(audio: Audio) {
 }
 
 @Composable
-private fun TagRow(row: List<TagField?>) {
+fun TagRow(row: List<TagField?>) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -142,7 +142,7 @@ private fun SongHeader(song: Song) {
 }
 
 @Composable
-private fun Detail(text: String) {
+fun Detail(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 

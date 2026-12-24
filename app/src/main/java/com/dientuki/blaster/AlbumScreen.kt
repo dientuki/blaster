@@ -38,12 +38,14 @@ fun AlbumScreen(
     shuffle: (List<Song>) -> Unit,
 ) {
     val discs = album.songs.groupBy { it.disc }
+    val showOptions = rememberAlbumOptions(navigate)
     Column(Modifier.fillMaxSize()) {
         TitleBar("", onBack)
         AlbumHeader(
             album = album,
             onPlay = { album.songs.firstOrNull { it.available }?.let { play(album.songs, it) } },
             onShuffle = { shuffle(album.songs) },
+            onOptions = { showOptions(album) },
         )
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -93,7 +95,7 @@ private fun DiscHeading(disc: Int) {
 }
 
 @Composable
-private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit) {
+private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit, onOptions: () -> Unit) {
     Row(
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -132,6 +134,13 @@ private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit)
                     iconSize = 20.dp,
                     enabled = album.available,
                     onClick = onShuffle,
+                )
+                IconAction(
+                    icon = R.drawable.ic_options,
+                    description = stringResource(R.string.action_collection_options, album.title),
+                    size = 40.dp,
+                    enabled = album.available,
+                    onClick = onOptions,
                 )
             }
         }
