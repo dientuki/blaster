@@ -22,16 +22,16 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 
 ## Layout
 
-Planned, not created yet:
-
 | Path | Holds |
 | :-- | :-- |
 | `app/` | The single Gradle module |
-| `app/src/test/` | JVM tests; `resources/` holds the real `.opus` fixtures (Article IX) |
-| `app/schemas/` | Exported Room schemas (Article VIII) |
 | `gradle/libs.versions.toml` | Every dependency and version |
-| `bin/` | The only way to run anything (Article I) |
+| `bin/` | The only way to run anything (Article I); `lib.sh` is shared by the wrappers |
+| `Dockerfile`, `compose.yaml` | The image with JDK 17, the Android SDK and Gradle, and its `build` and `adb` services |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
+
+`app/src/test/` (JVM tests, with the real `.opus` fixtures in `resources/`, Article IX) and
+`app/schemas/` (exported Room schemas, Article VIII) do not exist yet.
 
 ## Docker-first workflow
 
@@ -45,9 +45,15 @@ Planned, not created yet:
 | `bin/lint` | Runs Android lint |
 | `bin/install` | Installs the APK on the phone through `adb` in the container |
 | `bin/logcat` | Streams the app's log from the phone |
+| `bin/adb` | Passes its arguments to the container's `adb`: pairing and connecting over Wi-Fi |
 
-None of them exists yet; spec `001` creates them. Testing happens on the real phone, over USB or
-wireless ADB. There is no emulator. Android Studio may be used as an editor (Compose previews,
+There is no `gradlew`: Gradle is installed in the image, which the wrappers rebuild only when the
+`Dockerfile` changes. The Gradle cache, the debug keystore and the ADB key live in
+`~/.local/share/blaster`; losing it forces an uninstall of the app. The `adb` server stays up
+between commands; `docker compose down` stops it.
+
+Testing happens on the real phone, over USB or wireless ADB (`bin/adb pair`, then, if it does not
+connect by itself, `bin/adb connect` with the other port). There is no emulator. Android Studio may be used as an editor (Compose previews,
 debugger), never as the build of record.
 
 ## Conventions
@@ -96,6 +102,8 @@ each one comes where it does.
 
 ## Current state
 
-- Constitution 1.1.0 (ratified 2026-12-12; Article XIII added the same day). No code, no `bin/`, no git repository yet.
+- Constitution 1.1.1 (ratified 2026-12-12; last amended 2026-12-24).
+- Spec `001` is built: one screen that plays a bundled clip through `PlaybackService`. Its
+  `tasks.md` lists the checks still pending.
 - **Article VIII is on hold**: the database may be wiped on any upgrade while the app is in
   development. The user will say when development is over; lifting the hold is an amendment.

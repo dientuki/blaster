@@ -40,3 +40,6 @@ One row per piece of the stack. A piece added later gets its row in the change t
 | JDK 17 | None published | — |
 | Coil | None published | — |
 | Docker (build image) | github.com/docker/skills | Vendored above. Left out: Docker Agent and Sandboxes skills, `docker-docs` (its MCP server is remote) |
+| `androidx.activity` | github.com/android/skills | None of its own; covered by the vendored `edge-to-edge` |
+| JUnit | None published (`junit-team`) | — |
+| Eclipse Temurin (base image) | None published (`adoptium`) | — |

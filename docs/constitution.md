@@ -1,8 +1,8 @@
 ---
 title: Blaster Constitution
-version: 1.1.0
+version: 1.1.1
 ratified_at: 2026-12-12
-last_amended: 2026-12-12
+last_amended: 2026-12-24
 ---
 
 # Blaster Constitution
@@ -55,7 +55,7 @@ the manifest merger is removed in `AndroidManifest.xml` with `tools:node="remove
 Covers come from the files themselves, never from an online lookup.
 
 **Check** — the merged manifest of the release build
-(`app/build/intermediates/merged_manifest/release/AndroidManifest.xml`) contains no
+(`app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`) contains no
 `android.permission.INTERNET` and no `ACCESS_NETWORK_STATE`.
 
 ## Article IV — Android 11 is the floor
@@ -234,3 +234,4 @@ and commit.
 | :-- | :-- | :-- |
 | 1.0.0 | 2026-12-12 | Ratified before the first line of code, from the decisions in `docs/discovery.md`. Articles I, VI, VII, IX, X and XI adapt Perceptor's; II–V, VIII and XII are Blaster's own. Article VIII is ratified on hold: the database may be wiped during development. |
 | 1.1.0 | 2026-12-12 | Article XIII added: an official vendor skill is looked up for every framework, library or tool that enters the build, and vendored when it applies. |
+| 1.1.1 | 2026-12-24 | Article III's Check: the merged manifest path gains the `processReleaseMainManifest/` folder the Android Gradle Plugin writes. The rule is unchanged. |

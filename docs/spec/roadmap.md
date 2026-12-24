@@ -19,15 +19,16 @@ The numbers are planned, not reserved: a spec takes the next free number when it
 ## 001 — Skeleton and playback
 
 The Gradle project, the Docker build and the `bin/` wrappers, and a `MediaSessionService` that
-plays one fixed `.opus` file with its media notification. It proves the toolchain end to end
-(build in the container, install on the phone) and that Android 11 plays Opus, including the
-header output gain.
+plays one short `.opus` clip shipped in the APK, with its media notification. It proves the
+toolchain end to end (build in the container, install on the phone) and lays down the playback
+service that 007 and 008 build on.
 
 ## 002 — Opus tag reader
 
 A pure Kotlin parser for `OpusTags`: multi-valued Vorbis comments, the embedded cover
 (`METADATA_BLOCK_PICTURE`) and the R128 gains. It needs no Android, so it is tested on the JVM
-against real files filed by Perceptor. It is the reason the app exists: `MediaStore` flattens
+against real files filed by Perceptor. It also checks that playback applies the header output gain,
+moved here from 001 on 2026-12-24. It is the reason the app exists: `MediaStore` flattens
 these tags.
 
 ## 003 — Library folders

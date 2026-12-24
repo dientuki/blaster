@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/lib.sh"
+
+APK=app/build/outputs/apk/debug/app-debug.apk
+
+require_phone
+[ -f "$APK" ] || die "There is no APK to install. Run bin/build first."
+run_adb install -r "/workspace/$APK"

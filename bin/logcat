@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/lib.sh"
+
+require_phone
+uid="$(run_adb shell pm list packages -U "$PACKAGE" | tr -d '\r' | sed -n "s/^package:$PACKAGE uid://p")"
+[ -n "$uid" ] || die "Blaster is not installed on the phone. Run bin/install first."
+docker compose run --rm -T adb adb logcat -v threadtime,uid | awk -v uid="$uid" '$3 == uid { print; fflush() }'

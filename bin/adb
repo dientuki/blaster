@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/lib.sh"
+
+start_adb
+if [ -t 0 ] && [ -t 1 ]; then
+    exec docker compose exec adb adb "$@"
+fi
+run_adb "$@"

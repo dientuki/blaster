@@ -1,0 +1,29 @@
+name: blaster
+
+x-common: &common
+  image: blaster-build:${BLASTER_IMAGE_TAG:-unknown}
+  user: "${BLASTER_UID:-1000}:${BLASTER_GID:-1000}"
+
+services:
+  build:
+    <<: *common
+    build: .
+    volumes:
+      - .:/workspace
+      - ${BLASTER_DATA:-${HOME}/.local/share/blaster}:/home/blaster
+
+  adb:
+    <<: *common
+    command: ["adb", "nodaemon", "server"]
+    init: true
+    network_mode: host
+    volumes:
+      - .:/workspace:ro
+      - ${BLASTER_DATA:-${HOME}/.local/share/blaster}:/home/blaster
+      - /dev/bus/usb:/dev/bus/usb
+    device_cgroup_rules:
+      - "c 189:* rmw"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5037"]
+      interval: 1s
+      retries: 10

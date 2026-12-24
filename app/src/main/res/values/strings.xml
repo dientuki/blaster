@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Blaster</string>
+    <string name="clip_title">Test clip</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="playback_channel_name">Playback</string>
+</resources>
