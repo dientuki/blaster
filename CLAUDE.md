@@ -11,7 +11,8 @@ there is out until a spec adds it.
 ## Stack
 
 Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
-and `Flow` for async, Coil for covers, DataStore for preferences. No dependency injection
+and `Flow` for async, Coil for covers, DataStore for preferences; Room, Coil and DataStore are not
+in the build yet. No dependency injection
 framework: dependencies are built by hand in one application-level container (Article X).
 
 `minSdk = 30`. The phone of record runs Android 11; every feature works there (Article IV). The
@@ -30,8 +31,18 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `Dockerfile`, `compose.yaml` | The image with JDK 17, the Android SDK and Gradle, and its `build` and `adb` services |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
-`app/src/test/` (JVM tests, with the real `.opus` fixtures in `resources/`, Article IX) and
+JVM tests are in `app/src/test/`; the real `.opus` fixtures in its `resources/` (Article IX) and
 `app/schemas/` (exported Room schemas, Article VIII) do not exist yet.
+
+The sources are one package, `com.dientuki.blaster`:
+
+| Files | Hold |
+| :-- | :-- |
+| `Library.kt`, `MockMusic.kt` | The music model, pure Kotlin, and the made-up music that fills it |
+| `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
+| `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
+| `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
+| `LockScreen*.kt`, `PlayerWidget.kt` | The lock screen and the home widget |
 
 ## Docker-first workflow
 
@@ -103,7 +114,9 @@ each one comes where it does.
 ## Current state
 
 - Constitution 1.1.1 (ratified 2026-12-12; last amended 2026-12-24).
-- Spec `001` is built: one screen that plays a bundled clip through `PlaybackService`. Its
-  `tasks.md` lists the checks still pending.
+- Spec `001` is built. Its `tasks.md` lists the checks still pending.
+- Spec `002` is built and not yet checked on the phone: every screen of the mockup, the lock screen
+  and the widget, over made-up music; whatever song is chosen, the bundled clip sounds. The
+  `mock_` strings and `MockMusic.kt` are temporary, to be deleted by the specs that bring real data.
 - **Article VIII is on hold**: the database may be wiped on any upgrade while the app is in
   development. The user will say when development is over; lifting the hold is an amendment.

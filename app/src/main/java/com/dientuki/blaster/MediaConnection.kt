@@ -1,0 +1,59 @@
+package com.dientuki.blaster
+
+import android.content.ComponentName
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.suspendCancellableCoroutine
+
+fun buildController(context: Context): ListenableFuture<MediaController> {
+    val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+    return MediaController.Builder(context, token).buildAsync()
+}
+
+suspend fun connectController(context: Context): MediaController =
+    suspendCancellableCoroutine { continuation ->
+        val future = buildController(context)
+        continuation.invokeOnCancellation { MediaController.releaseFuture(future) }
+        future.addListener(
+            { if (!future.isCancelled) continuation.resumeWith(runCatching { future.get() }) },
+            context.mainExecutor,
+        )
+    }
+
+@Composable
+fun rememberController(): Player? {
+    val context = LocalContext.current
+    var controller by remember { mutableStateOf<Player?>(null) }
+    LifecycleStartEffect(context) {
+        val future = buildController(context)
+        future.addListener(
+            { if (!future.isCancelled) controller = future.get() },
+            context.mainExecutor,
+        )
+        onStopOrDispose {
+            controller = null
+            MediaController.releaseFuture(future)
+        }
+    }
+    return controller
+}
+
+// Spec 002, REQ-12
+fun Player.playQueue(songs: List<Song>, start: Int, shuffled: Boolean = false) {
+    shuffleModeEnabled = false
+    setMediaItems(songs.map { MediaItem.Builder().setMediaId(it.id).build() }, start, 0)
+    shuffleModeEnabled = shuffled
+    prepare()
+    play()
+}

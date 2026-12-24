@@ -21,6 +21,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 
 ## Open
 
-- Not in the scope of `docs/discovery.md` yet: the Tracks view, sorting and the Settings screen.
 - What the sort button offers.
-- Artists and Genres in list are not drawn.
+
+Settled by spec `002`: Tracks, sorting and Settings are in the scope of `docs/discovery.md`, and
+Artists and Genres in list are rows with the same cover and text as in grid.

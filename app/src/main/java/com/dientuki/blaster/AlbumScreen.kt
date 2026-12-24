@@ -1,0 +1,125 @@
+package com.dientuki.blaster
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+
+// Spec 002, REQ-11 REQ-12 REQ-28
+@Composable
+fun AlbumScreen(
+    album: Album,
+    currentSong: Song,
+    onBack: () -> Unit,
+    play: (List<Song>, Int) -> Unit,
+    shuffle: (List<Song>) -> Unit,
+) {
+    val discs = album.songs.groupBy { it.disc }
+    Column(Modifier.fillMaxSize()) {
+        TitleBar("", onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            item { AlbumHeader(album, { play(album.songs, 0) }, { shuffle(album.songs) }) }
+            discs.forEach { (disc, songs) ->
+                if (discs.size > 1) {
+                    stickyHeader { DiscHeading(disc) }
+                }
+                items(songs.size) { index ->
+                    val song = songs[index]
+                    ListRow(
+                        title = song.title,
+                        subtitle = joinedArtists(song),
+                        highlighted = song.id == currentSong.id,
+                        onClick = { play(album.songs, album.songs.indexOf(song)) },
+                        trailing = {
+                            Duration(song.seconds)
+                            SongOptions(song)
+                        },
+                    ) {
+                        Text(
+                            text = (index + 1).toString(),
+                            modifier = Modifier.width(22.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiscHeading(disc: Int) {
+    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(top = 6.dp)) {
+        Text(
+            text = stringResource(R.string.disc_number, disc),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+@Composable
+private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit) {
+    Row(
+        modifier = Modifier.padding(bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        Cover(album.cover, Modifier.size(132.dp), radius = 10.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(album.title, style = MaterialTheme.typography.headlineSmall)
+            Text(album.artist, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = album.year.toString() + stringResource(R.string.detail_separator) +
+                    album.genres.joinToString(stringResource(R.string.genre_separator)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(onClick = onPlay) {
+                    Icon(painterResource(R.drawable.ic_play), contentDescription = null, Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.action_play))
+                }
+                IconAction(
+                    icon = R.drawable.ic_shuffle,
+                    description = stringResource(R.string.action_shuffle),
+                    modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                    onClick = onShuffle,
+                )
+            }
+        }
+    }
+}

@@ -1,29 +1,37 @@
 # Roadmap
 
 The order in which features are specified and built. It comes from `docs/discovery.md`
-§ "Proposed spec order", except 009, which was added on 2026-12-23; each entry becomes a `features/NNN-slug/` directory through `/specify`.
-The numbers are planned, not reserved: a spec takes the next free number when it is created.
+§ "Proposed spec order", with two additions: the playlist from a song (2026-12-23) and the navigable
+interface (2026-12-24), which was built before the tag reader and renumbered what follows. Specs
+written before that date use the old numbers. Each entry becomes a `features/NNN-slug/` directory
+through `/specify`. The numbers are planned, not reserved: a spec takes the next free number when it
+is created.
 
 | # | Feature | Depends on |
 | :-- | :-- | :-- |
 | 001 | Skeleton and playback | — |
-| 002 | Opus tag reader | — |
-| 003 | Library folders | 001 |
-| 004 | Library scan | 002, 003 |
-| 005 | Library views | 004 |
-| 006 | Playlists | 005 |
-| 007 | Home widget 2x2 | 001 |
-| 008 | Lock screen | 001 |
-| 009 | Playlist from a song | 005, 006 |
+| 002 | Navigable interface | 001 |
+| 003 | Opus tag reader | — |
+| 004 | Library folders | 002 |
+| 005 | Library scan | 003, 004 |
+| 006 | Library views | 005 |
+| 007 | Playlists | 006 |
+| 008 | Playlist from a song | 006, 007 |
 
 ## 001 — Skeleton and playback
 
 The Gradle project, the Docker build and the `bin/` wrappers, and a `MediaSessionService` that
 plays one short `.opus` clip shipped in the APK, with its media notification. It proves the
 toolchain end to end (build in the container, install on the phone) and lays down the playback
-service that 007 and 008 build on.
+service that 002 builds on.
 
-## 002 — Opus tag reader
+## 002 — Navigable interface
+
+Every screen of `docs/mockup/index.html` on the phone, filled with made-up music; whatever song is
+chosen, the bundled clip sounds. It also builds the home widget and the lock screen activity, which
+had their own entries: nothing of them is left to build beyond real covers (006).
+
+## 003 — Opus tag reader
 
 A pure Kotlin parser for `OpusTags`: multi-valued Vorbis comments, the embedded cover
 (`METADATA_BLOCK_PICTURE`) and the R128 gains. It needs no Android, so it is tested on the JVM
@@ -31,39 +39,33 @@ against real files filed by Perceptor. It also checks that playback applies the 
 moved here from 001 on 2026-12-24. It is the reason the app exists: `MediaStore` flattens
 these tags.
 
-## 003 — Library folders
+## 004 — Library folders
 
 Add, list and remove library folders through the SAF picker, with persistable read-only
 permissions, on internal storage or the SD card. Each folder shows whether it is connected.
 
-## 004 — Library scan
+## 005 — Library scan
 
-Walks the folders with `DocumentsContract`, parses each file with the 002 reader and fills Room
+Walks the folders with `DocumentsContract`, parses each file with the 003 reader and fills Room
 (tracks, albums, artists, genres and their link tables). The first scan shows progress; later
 scans re-parse only new or changed files. Tracks on a removed SD card become unavailable, never
 deleted.
 
-## 005 — Library views
+## 006 — Library views
 
 Artist, album and genre views, each in grid or list and always listing albums; album detail and
-the play queue. This is the first version usable as a daily player.
+the play queue. This is the first version usable as a daily player. The screens already exist from
+002: this replaces their made-up music with the library, and brings real covers to the lock screen
+and the widget.
 
-## 006 — Playlists
+## 007 — Playlists
 
 Reads the `.m3u8` playlists Perceptor already puts in the device folder. Creating playlists in
-the app is optional and may be left out.
+the app is optional and may be left out. Shuffle and the "Random album" choice of 002 are enabled
+for albums and playlists only; 002 tells an album queue by all its songs sharing one album, so this
+spec has to tell a playlist queue apart and enable both for it.
 
-## 007 — Home widget 2x2
-
-A Glance widget with the cover, previous, play/stop and next, updated by the playback service.
-
-## 008 — Lock screen
-
-A custom activity shown over the lock screen with the cover centered and the controls, launched
-through a full-screen intent notification while music plays. Android 11 dropped the full-screen
-album art, so the stock media card is not enough.
-
-## 009 — Playlist from a song
+## 008 — Playlist from a song
 
 Builds a playlist of similar tracks from one chosen song, using only the library on the device and
 the tags already in Room; no network. Similarity comes from shared genres, weighted by their

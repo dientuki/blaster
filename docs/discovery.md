@@ -17,8 +17,12 @@ In:
   `ALBUMARTIST`, several `GENRE`…), embedded cover (`METADATA_BLOCK_PICTURE`), the header output
   gain and `R128_TRACK_GAIN` / `R128_ALBUM_GAIN`.
 - Views by artist, album and genre, each in grid or list. A category view always lists **albums**
-  of that category, never loose tracks.
+  of that category, never loose tracks, except a genre, which also has a Tracks tab (2026-12-24).
+- A Tracks view listing every song, sorting of the views, and a Settings screen (added on
+  2026-12-24 by spec `002`, which delivers only their place in the interface).
 - Playlists.
+- Shuffle, a history of what was heard and a choice of what happens when the queue ends (added on
+  2026-12-24 during spec `002`).
 - A home-screen widget, minimum 2x2: cover, previous, play/stop, next.
 - On the lock screen: the cover centered, with the controls.
 - Library folders chosen by the user, on internal storage or an SD card.
@@ -105,7 +109,9 @@ those comes first and an editor is optional.
 - Glance (Compose for widgets). On Android 11 `targetCellWidth`/`targetCellHeight` do not exist
   (Android 12+): use `minWidth="110dp"` / `minHeight="110dp"`. Rounded corners are not automatic
   on 11; draw them in the layout.
-- Buttons are `PendingIntent`s to the playback service (Media3 media button intents).
+- Buttons run a Glance `ActionCallback` that connects a `MediaController` and holds it for three
+  seconds. Media button intents to the service, the first idea, only work for play when the service
+  is not running: Media3 drops previous and next.
 - The service pushes updates on track/state change.
 - The cover crosses IPC with a memory cap: scale it down (~300 px) or it fails silently on some
   phones.
@@ -134,6 +140,8 @@ those comes first and an editor is optional.
   debugging).
 
 ## Proposed spec order
+
+The order in force is `docs/spec/roadmap.md`; this is the first proposal.
 
 1. Skeleton + playback: Gradle project, `MediaSessionService` playing a fixed `.opus`,
    notification.

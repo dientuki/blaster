@@ -1,0 +1,331 @@
+---
+title: Navigable Interface
+spec_version: 0.2.0
+created_at: 2026-12-24
+last_updated: 2026-12-24
+status: Approved
+---
+
+# SPEC: Navigable Interface (`spec.md`)
+
+## Context & Goal
+
+Blaster has one screen with a title and a button. The agreed direction for the interface exists
+only as a browser sketch, `docs/mockup/index.html`, which cannot show how the app feels in the
+hand: reach, scrolling, the back gesture, the lock screen. Finding that out after the library,
+the scan and the views are built would be expensive.
+
+This spec puts the whole mockup on the phone, filled with made-up music. The user can move through
+every screen, and playback stays real in one respect: whatever song is chosen, the clip bundled by
+001 is what sounds. The home widget and the lock screen are included, by the user's decision on
+2026-12-24. Controls whose feature does not exist yet are drawn and do nothing. Later specs replace
+the made-up music with the real library, screen by screen.
+
+It brings forward the interface of items 3 to 7 of the "Proposed spec order" in
+`docs/discovery.md`, without their data. It also **widens the scope** of that document, on purpose
+and by the user's decision on 2026-12-24, with three things it does not list: the Tracks view,
+sorting, and the Settings screen. Only their place in the interface is delivered here.
+
+## Requirements
+
+`docs/mockup/index.html` is the visual reference for every screen: layout, colours, icons and
+which controls appear. Where it and this spec differ, the spec wins.
+
+### Functional Requirements
+
+**Navigation**
+
+- [ ] **REQ-1 (Bottom bar)**: Every screen inside the app must show the bottom bar with Player,
+      Library, Playlists and Settings, with the current section highlighted. Folders and the album
+      screens belong to Library; the queue belongs to Player.
+- [ ] **REQ-2 (Start)**: The app must open on Library, on the Artists tab.
+- [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
+      the screen the user came from, with its tab and scroll position kept.
+- [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
+      bottom bar, the current song's cover, title and artists, with previous, play/pause and next.
+      Tapping it outside the buttons must open Now playing.
+
+**Library**
+
+- [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks.
+- [ ] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
+      cover from one of its songs and its album and song counts. Tapping an artist must open their
+      albums, never loose tracks; tapping a genre, the screen of REQ-27.
+- [ ] **REQ-7 (Albums)**: Albums must show cover, title and album artist. Tapping one must open
+      its detail.
+- [ ] **REQ-8 (Tracks)**: Tracks must always be a list, with cover, title, artists and duration.
+- [ ] **REQ-9 (Grid or list)**: The toggle must switch Artists, Albums, Genres and the albums of an
+      artist or genre between grid and list. In list, each entry is a row with the same cover and
+      text as in grid. Tracks must not show the toggle.
+- [ ] **REQ-10 (Albums of an artist or genre)**: This screen must be headed by the artist's or
+      genre's name and show each album with its album artist and year. An artist's albums include
+      any album with a song of theirs, compilations too.
+- [ ] **REQ-11 (Album detail)**: It must show cover, title, album artist, year, genres, a Play
+      button and the numbered songs with artists and duration, the current song highlighted.
+
+- [ ] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
+      must be drawn by the same component, with the same margins and spacing; the only difference
+      is that Artists, Albums and Genres have letter headings (Albums by title). A letter heading must stay at the top while
+      its entries scroll under it. Added by the user on 2026-12-24.
+- [ ] **REQ-26 (Collapsing header)**: In Library, the title bar and the tabs must slide away little
+      by little as the list scrolls down, and come back as soon as it scrolls up. Added by the user
+      on 2026-12-24.
+
+- [ ] **REQ-27 (A genre)**: The screen of a genre must be Library headed by the genre's name, with
+      a back arrow and two tabs, Albums and Tracks, that behave as Library's do and hold only that
+      genre's albums and songs. Added by the user on 2026-12-24; it replaces the list of albums of
+      REQ-10 for genres.
+
+- [ ] **REQ-28 (Several discs)**: In an album with more than one disc, the detail must head each
+      disc's songs, numbered from 1, with a heading that stays at the top while they scroll under
+      it. An album with one disc has no heading. Added by the user on 2026-12-24.
+
+- [ ] **REQ-31 (Pull to refresh)**: Pulling down at the top of a Library or genre list must show the
+      refresh animation. It refreshes nothing yet. Added by the user on 2026-12-24.
+- [ ] **REQ-32 (History)**: History must show the last songs heard, newest first, in list or grid,
+      starting from made-up ones; tapping one plays it. It is forgotten when the app's process ends.
+      Added by the user on 2026-12-24.
+
+**Playback**
+
+- [ ] **REQ-29 (Shuffle)**: The album detail must offer a shuffle button next to Play, and Now
+      playing one left of previous. Shuffle plays the queue in a random order that starts at the
+      current song, and the queue shows that order. In Now playing it is enabled only when the queue
+      is an album or a playlist, not for a queue from Tracks or History. Added by the user on
+      2026-12-24.
+- [ ] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
+      Continue with the album, Similar songs, Random album and Repeat the queue. The button shows
+      the chosen one, Stop at first. Random album is enabled only when shuffle is. Choosing changes
+      nothing in playback yet. Added by the user on 2026-12-24.
+- [ ] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
+      must make it the current song, start the bundled clip from the beginning and open Now
+      playing. The list it was chosen from becomes the queue; Play starts at the first song.
+- [ ] **REQ-13 (Now playing)**: It must show the current song's cover, title, every artist and
+      every genre, the clip's real position and length, previous, play/pause, next, and access to
+      the queue.
+- [ ] **REQ-14 (Previous and next)**: They must move through the queue and start the clip from the
+      beginning. Previous on the first song restarts it; next on the last song does nothing. When
+      the clip ends, the next song starts; after the last one, playback stops.
+- [ ] **REQ-15 (Queue)**: It must show the current song and the ones that follow it.
+- [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
+      lock screen and the widget must always show the same current song and the same play/pause
+      state, whichever of them changed it.
+- [ ] **REQ-17 (Initial state)**: Before anything has been played, the current song must be "Dark
+      Lighthouse", paused, with its album as the queue. The same holds after the playback service
+      has stopped.
+
+**Other sections**
+
+- [ ] **REQ-18 (Playlists)**: Playlists must list the made-up playlists with their song counts.
+- [ ] **REQ-19 (Folders)**: The folders button in Library must open the made-up folders, each with
+      its location, song count and state, one of them unavailable.
+- [ ] **REQ-20 (Settings)**: Settings must offer History, Folders (the screen of REQ-19) and
+      "Rescan library" with a made-up last scan time, as in the mockup.
+- [ ] **REQ-21 (Inert controls)**: Sort, a song's options button, add folder, remove folder, rescan,
+      playlist rows and queue rows must be drawn as in the mockup and do nothing when tapped.
+
+**Outside the app**
+
+- [ ] **REQ-22 (Lock screen)**: While the clip plays and the phone is locked, turning the screen on
+      must show Blaster's screen over the lock screen: centered cover, title, artists, position,
+      previous, play/pause and next, all working.
+- [ ] **REQ-23 (Unlock)**: Swiping on that screen must lead to the phone's own unlock, and unlocking
+      by swipe or fingerprint must leave the user where the phone normally would, not on
+      Blaster's lock screen.
+- [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget, 2x2 at minimum, with
+      the current song's cover, previous, play/pause and next, all working even when the app is
+      closed. Tapping the cover must open the app.
+
+### Non-Functional & Operational Requirements
+
+- [ ] **NFR-1 (Nothing real is touched)**: The app must not read, list or ask for any folder or
+      file on the phone. All music shown is the made-up music below, with drawn covers shipped in
+      the APK.
+- [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.
+- [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), under the
+      system's memory cap for widgets.
+- [ ] **NFR-4 (Android 11 widget)**: The widget must declare its minimum size as 110dp by 110dp and
+      draw its own rounded corners, since Android 11 offers neither target cells nor automatic
+      corners.
+- [ ] **NFR-5 (Dark only)**: The app must always use the mockup's dark colours, whatever the
+      system theme.
+- [ ] **NFR-6 (System bars)**: No control or text may be hidden behind the status bar or the
+      navigation bar.
+- [ ] **NFR-7 (Accessibility)**: Every button with only an icon must have a spoken description.
+- [ ] **NFR-8 (001 still holds)**: Background playback, interruptions, the idle service and the
+      absence of network from 001 must keep holding. This spec replaces only its single screen
+      (REQ-7), the fixed title and stopping at the clip's end (REQ-8, REQ-10).
+
+## Made-up Music
+
+| Album | Album artist | Year | Genres | Songs |
+| :-- | :-- | :-- | :-- | :-- |
+| Dark Lighthouse | Marea Baja | 2019 | Indie, Dream pop | Dark Lighthouse (Marea Baja, Lu Ferreyra) 4:12; Pier 3 3:38; Southeaster 5:01; Letters to the Port (Marea Baja, Tomás Ibarra) 3:54; Fog 2:47; Last Ferry 6:20 |
+| Sea Salt | Marea Baja | 2016 | Indie | Sea Salt 3:33 |
+| Low Tide | Marea Baja | 2013 | Emo | Low Tide 4:05 |
+| Summer of 98 | Various artists | 2021 | Funk, Folk | Long Weekend (Marea Baja) 3:12; Blue Bicycle (Monte Claro) 2:51; Last Bus (Lu Ferreyra) 3:26 |
+| Night Shift | Los Cuarzos | 2018 | Electronic | Night Shift 4:40 |
+| Orbits | Nina Saldívar | 2020 | Electronic | Disc 1: Orbits 2:58; Apogee 3:44; Perigee 4:02; Slow Spin 5:16; Night Side 3:09; Free Fall 2:37; Tidal Lock 4:51. Disc 2: Second Orbit 3:23; Static 2:44; Solar Wind 4:18; Drift 6:03; Eclipse 3:57; Re-entry 4:29; Splashdown 5:08 |
+| Fourteen Floors | Polo Norte Club | 2017 | Funk | Fourteen Floors 3:21 |
+| Into the Hills | Río Quieto | 2015 | Folk | Into the Hills 3:47 |
+
+Songs with no artist in the table are by the album artist, and every song has its album's genres.
+Artists are everyone credited on a song, so "Various artists" is not one. The artist and genre
+counts come from this table, not from the mockup. Every list is alphabetical, except an album's
+songs, the queue, and the playlists and folders below. Durations in lists are made up; only Now
+playing and the lock screen show the clip's real length.
+
+- **Playlists**: Recently added, 40; Rock in Spanish, 126; Road trip, 58; Chill, 33; Similar to
+  “Dark Lighthouse”, 22, made in Blaster.
+- **Folders**: Music/Perceptor, SD card, 3,105, connected; Music/Downloads, internal storage, 84,
+  connected; Old music, another SD card, 512, unavailable.
+
+## Android Surface Delta
+
+| Kind | Change | Article |
+| :-- | :-- | :-- |
+| Permission | `android.permission.USE_FULL_SCREEN_INTENT` added: the only way to show the lock screen activity from the background. A normal permission on Android 11 | III, IV |
+| Permission | `android.permission.POST_NOTIFICATIONS` added, declared and never requested on screen: Android 13+ needs it before the user can allow the lock screen notification. Android 11 ignores it | III, IV |
+| Permission | `android.permission.RECEIVE_BOOT_COMPLETED` accepted: Glance's WorkManager dependency merges it in. Its `ACCESS_NETWORK_STATE` stays removed | III |
+| Component | Lock screen activity added, not exported | VII |
+| Component | Widget receiver added | VII |
+| Component | Components merged in by Glance and WorkManager accepted, as long as they need no other permission | VII |
+| Component | Launcher activity and playback service changed: the full interface, a queue, and widget and lock screen updates | VII |
+| Dependency | `androidx.glance:glance-appwidget` added: the stack's choice for the widget | IV, X, XIII |
+| Minimum API | None above 30. On Android 14+ the user may have to allow full-screen notifications in settings, and from Android 13 notifications must be allowed; otherwise the system's media card is shown | IV |
+
+No other dependency is added: no navigation, icon or image-loading library.
+
+## User-Facing Text
+
+The names and titles under "Made-up Music" are also resources in `strings.xml`, prefixed `mock_`
+and marked as not translatable, so the specs that bring real data can delete them together.
+`clip_title` from 001 is removed; the other strings of 001 stay.
+
+| Resource name | Text | Shown when |
+| :-- | :-- | :-- |
+| `nav_player` | `Player` | Bottom bar |
+| `nav_library` | `Library` | Bottom bar |
+| `nav_playlists` | `Playlists` | Bottom bar and screen title |
+| `nav_settings` | `Settings` | Bottom bar and screen title |
+| `tab_artists` | `Artists` | Library tab |
+| `tab_albums` | `Albums` | Library tab |
+| `tab_genres` | `Genres` | Library tab |
+| `tab_tracks` | `Tracks` | Library tab |
+| `album_count` | `%d album` / `%d albums` | Artist entry (plural) |
+| `song_count` | `%d song` / `%d songs` | Artist, genre, playlist and folder entries (plural) |
+| `artist_counts` | `%1$s / %2$s` | Artist and genre entries: albums, then songs |
+| `detail_separator` | ` · ` | Between artists, or details on one line |
+| `genre_separator` | `, ` | Between genres in the album detail |
+| `disc_number` | `Disc %d` | Disc heading in the album detail |
+| `queue_title` | `Queue` | Queue title |
+| `queue_now_playing` | `Now playing` | Queue heading |
+| `queue_up_next` | `Up next` | Queue heading |
+| `playlist_made_here` | `made in Blaster` | Playlist made by the app |
+| `folders_title` | `Folders` | Folders title and button description |
+| `folder_connected` | `Connected` | Folder that can be read |
+| `folder_unavailable` | `Unavailable` | Folder whose card is out |
+| `folder_add` | `Add folder` | Folders button |
+| `settings_history` | `History` | Settings row and screen title |
+| `settings_rescan` | `Rescan library` | Settings row |
+| `mock_last_scan` | `Last scan: today, 09:14` | Under the rescan row |
+| `after_stop` | `Stop` | Menu of REQ-30 |
+| `after_album` | `Continue with the album` | Menu of REQ-30 |
+| `after_similar` | `Similar songs` | Menu of REQ-30 |
+| `after_random_album` | `Random album` | Menu of REQ-30 |
+| `after_repeat` | `Repeat the queue` | Menu of REQ-30 |
+| `action_shuffle` | `Shuffle` | Spoken: shuffle button |
+| `action_after_queue` | `When the queue ends` | Spoken: the button of REQ-30 |
+| `lock_swipe` | `Swipe to unlock` | Lock screen |
+| `lock_channel_name` | `Lock screen` | Notification channel in system settings |
+| `widget_description` | `Cover and playback controls` | Widget picker |
+| `action_previous` | `Previous` | Spoken: previous button |
+| `action_next` | `Next` | Spoken: next button |
+| `action_back` | `Back` | Spoken: back arrow |
+| `action_sort` | `Sort` | Spoken: sort button |
+| `action_show_grid` | `Show as grid` | Spoken: toggle while in list |
+| `action_show_list` | `Show as list` | Spoken: toggle while in grid |
+| `action_show_queue` | `Show queue` | Spoken: queue button |
+| `action_song_options` | `Options for %s` | Spoken: a song's options button |
+| `action_remove_folder` | `Remove %s` | Spoken: remove folder button |
+| `playback_position` | `%1$s of %2$s` | Spoken: position bar |
+
+There is no error text: nothing is read from the phone, so no failure reaches the user. The
+unavailable folder is made up, and shows how that state will look.
+
+## Data Model Changes
+
+None.
+
+## Acceptance Criteria
+
+- [x] **AC-1**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest holds
+      no permission beyond those of 001 and the three in the Android Surface Delta, apart from any
+      app-private one the libraries declare for themselves.
+- [ ] **AC-2**: Given the app just installed, when it opens, then it shows Library on Artists, and
+      the mini player shows "Dark Lighthouse" paused.
+- [ ] **AC-3**: Given the app open, when the user visits each section, each tab, an artist, a
+      genre, an album, the queue and Folders, then each matches the mockup's layout and colours,
+      and no control sits behind the system bars.
+- [ ] **AC-4**: Given Artists scrolled down, when the user opens an artist, then an album, and goes
+      back twice, then Artists appears at the same scroll position.
+- [ ] **AC-5**: When the user opens Marea Baja, then four albums appear, including "Summer of 98" by
+      "Various artists", and the Artists entry says "4 albums / 9 songs".
+- [ ] **AC-6**: When the user taps the toggle on Artists, Albums, Genres and an artist's albums,
+      then each switches between grid and list; Tracks shows no toggle.
+- [ ] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then the clip sounds, Now
+      playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
+- [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
+      app, the notification and the widget, and the clip starts again.
+- [ ] **AC-9**: When the user taps sort, a song's options, add folder, remove folder, rescan, a
+      playlist and a queue row, then nothing changes and the app does not close.
+- [ ] **AC-10**: Given the clip playing and the phone locked, when the screen is turned on, then the
+      cover is centered over the lock screen, and pause, play, previous and next work.
+- [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,
+      then the phone unlocks normally and Blaster's lock screen is gone.
+- [ ] **AC-12 (failure)**: Given the clip playing and the phone locked, when a call comes in, then
+      the clip pauses and the call screen is visible and can be answered.
+- [ ] **AC-13**: Given the widget at 2x2, when the clip is paused from the app, then the widget
+      shows play; when play is tapped on the widget, then the clip sounds and the app shows pause.
+- [ ] **AC-14 (failure)**: Given the clip paused and the app swiped away from recents, when the user
+      looks at the widget, then it shows "Dark Lighthouse"'s cover, paused; when play is tapped,
+      then the clip sounds.
+- [ ] **AC-15**: Given the system in light theme, when the app opens, then it keeps the dark
+      colours.
+
+- [ ] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
+      cover size and letter headings; when either is scrolled, then the current letter stays at the
+      top.
+- [ ] **AC-17**: Given a Library list longer than the screen, when the user scrolls down, then the
+      title bar and tabs slide away with the finger; when scrolling up, then they come back.
+
+- [ ] **AC-18**: Given Genres, then each entry says its albums and songs; when Funk is opened, then
+      it is headed "Funk" with the tabs Albums and Tracks, which list only Funk.
+
+- [ ] **AC-19**: Given "Orbits" open, when the list is scrolled, then "Disc 1" stays at the top until
+      "Disc 2" takes its place, and each disc is numbered from 1.
+
+- [ ] **AC-20**: When the user taps shuffle on an album, then the clip sounds, the shuffle button of
+      Now playing is lit and the queue lists the other songs in a random order.
+- [ ] **AC-21**: When the user pulls down at the top of Library, then the refresh animation shows and
+      goes away.
+- [ ] **AC-22**: Given Settings, then History, Folders and Rescan library are offered; History lists the
+      song just played first, and switches between list and grid.
+
+- [ ] **AC-23**: Given a queue started from Tracks, then shuffle and Random album are disabled; given
+      an album, then both are enabled, and the chosen menu option shows on the button.
+
+## Out of Scope
+
+- **Real music.** Tags, folders, scanning and playlists keep their own entries in the roadmap, and
+  each replaces its share of the made-up music.
+- **What the inert controls will do.** What sort offers, what a song's options hold and how folders
+  are added belong to the specs that make them work.
+- **Playlist contents.** The mockup draws no playlist detail; the playlists spec decides it.
+- **Seeking.** The position bar shows progress and cannot be dragged.
+- **Remembering anything between runs.** Grid or list, the current song and the queue return to
+  their initial state once the app and its service stop. DataStore enters with the first spec that
+  needs it.
+- **A light theme.** The mockup is dark only.
+- **The UI language.** Still not decided; the text is English, as in the mockup.
+- **Search and repeat.** Neither the mockup nor the discovery notes have them.

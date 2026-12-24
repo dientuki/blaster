@@ -3,18 +3,54 @@ package com.dientuki.blaster
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.annotation.OptIn
+import androidx.glance.appwidget.updateAll
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import kotlinx.coroutines.launch
 
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var lockScreen: LockScreenNotifier? = null
+    private val app get() = application as BlasterApplication
+
+    // Spec 002, REQ-16
+    private val publisher = object : Player.Listener {
+        @OptIn(UnstableApi::class)
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (player.mediaItemCount == 0) return
+            val order = playOrder(player)
+            val nowPlaying = NowPlaying(
+                queue = order.map { app.library.song(player.getMediaItemAt(it).mediaId) },
+                index = order.indexOf(player.currentMediaItemIndex),
+                playing = !Util.shouldShowPlayButton(player),
+                shuffled = player.shuffleModeEnabled,
+            )
+            if (nowPlaying.playing) remember(nowPlaying.song)
+            publish(nowPlaying)
+            lockScreen?.update(nowPlaying)
+        }
+    }
+
+    private val resolver = object : MediaSession.Callback {
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: List<MediaItem>,
+        ): ListenableFuture<List<MediaItem>> =
+            Futures.immediateFuture(mediaItems.map { clipItem(app.library.song(it.mediaId)) })
+    }
 
     @OptIn(UnstableApi::class)
     override fun onCreate() {
@@ -28,12 +64,12 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-        val clip = MediaItem.Builder()
-            .setUri("android.resource://$packageName/${R.raw.test_clip}")
-            .setMediaMetadata(MediaMetadata.Builder().setTitle(getString(R.string.clip_title)).build())
-            .build()
-        player.setMediaItem(clip)
+        player.setMediaItems(app.initialNowPlaying.queue.map(::clipItem))
         player.prepare()
+        lockScreen = LockScreenNotifier(this)
+        player.addListener(shuffleFromCurrent(player))
+        player.addListener(publisher)
+        refreshWidget()
 
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this)
             .setChannelName(R.string.playback_channel_name)
@@ -47,10 +83,62 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        session = MediaSession.Builder(this, player)
+        session = MediaSession.Builder(this, QueuePlayer(player))
+            .setCallback(resolver)
             .setSessionActivity(openApp)
             .build()
     }
+
+    // Spec 002, REQ-29
+    @OptIn(UnstableApi::class)
+    private fun shuffleFromCurrent(player: ExoPlayer) = object : Player.Listener {
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+            if (!shuffleModeEnabled) return
+            val current = player.currentMediaItemIndex
+            val others = (0 until player.mediaItemCount).filter { it != current }.shuffled()
+            val order = (listOf(current) + others).toIntArray()
+            player.setShuffleOrder(DefaultShuffleOrder(order, System.nanoTime()))
+        }
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun playOrder(player: Player): List<Int> {
+        val timeline = player.currentTimeline
+        val shuffled = player.shuffleModeEnabled
+        return generateSequence(timeline.getFirstWindowIndex(shuffled)) { index ->
+            timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, shuffled).takeIf { it != C.INDEX_UNSET }
+        }.toList()
+    }
+
+    private fun remember(song: Song) {
+        val history = app.history.value
+        if (history.firstOrNull() == song) return
+        app.history.value = listOf(song) + (history - song)
+    }
+
+    // Spec 002, REQ-16
+    private fun publish(nowPlaying: NowPlaying) {
+        if (app.nowPlaying.value == nowPlaying) return
+        app.nowPlaying.value = nowPlaying
+        refreshWidget()
+    }
+
+    private fun refreshWidget() {
+        val context = app
+        context.scope.launch { PlayerWidget().updateAll(context) }
+    }
+
+    private fun clipItem(song: Song): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(song.id)
+            .setUri("android.resource://$packageName/${R.raw.test_clip}")
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(song.title)
+                    .setArtist(song.artists.joinToString(getString(R.string.detail_separator)))
+                    .build(),
+            )
+            .build()
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
@@ -60,6 +148,9 @@ class PlaybackService : MediaSessionService() {
             release()
         }
         session = null
+        lockScreen?.release()
+        lockScreen = null
+        publish(app.initialNowPlaying)
         super.onDestroy()
     }
 }
