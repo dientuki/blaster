@@ -1,6 +1,6 @@
 ---
 title: Blaster Constitution
-version: 1.2.0
+version: 1.3.0
 ratified_at: 2026-12-12
 last_amended: 2026-12-24
 ---
@@ -43,7 +43,12 @@ lives in its own database and its own private storage.
 A playlist the user creates lives in the database. Perceptor's `.m3u8` files are read, never
 rewritten.
 
-**Check** — `grep -rnE "FLAG_GRANT_WRITE_URI_PERMISSION|openOutputStream|deleteDocument|renameDocument|moveDocument|createDocument" app/src/main`
+A folder the user added (say `Music` on the SD card) is never deleted, and neither is anything in
+it. This binds the app and also whoever works on it: no script, `adb` command or agent deletes it.
+A test may remove only the files it put there itself.
+
+**Check** — no command in a spec, plan, task or agent report deletes, through `bin/adb`, a library
+folder or a file the same task did not put there; `grep -rnE "FLAG_GRANT_WRITE_URI_PERMISSION|openOutputStream|deleteDocument|renameDocument|moveDocument|createDocument" app/src/main`
 returns nothing, and the manifest declares no storage permission (`READ_EXTERNAL_STORAGE`,
 `WRITE_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_AUDIO`).
 
@@ -250,3 +255,4 @@ of its own.
 | 1.1.0 | 2026-12-12 | Article XIII added: an official vendor skill is looked up for every framework, library or tool that enters the build, and vendored when it applies. |
 | 1.1.1 | 2026-12-24 | Article III's Check: the merged manifest path gains the `processReleaseMainManifest/` folder the Android Gradle Plugin writes. The rule is unchanged. |
 | 1.2.0 | 2026-12-24 | Article XIV added, by the user's decision: spec `002` is the only source of truth for the interface, and the mockup is always kept up to date with it. |
+| 1.3.0 | 2026-12-24 | Article II extended, by the user's decision: a folder the user added and everything in it are never deleted, by the app or by anyone working on it. |

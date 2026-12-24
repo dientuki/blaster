@@ -79,7 +79,7 @@ debugger), never as the build of record.
 - **Commits**: `[scope] lowercase message`, scope `[app]`, `[build]` or `[docs]`.
 - **Comments**: none, except an external URL, an Article IX test header, or a
   `// Spec NNN, <ref>[ <ref>…]` locator (Article XI).
-- **Music files are read-only** (Article II), **there is no network** (Article III), and **tags are
+- **Music files are read-only, and a folder the user added is never deleted** (Article II), **there is no network** (Article III), and **tags are
   read by our own parser, never `MediaStore`** (Article V). These three are the ones a helpful
   shortcut is most likely to break.
 
@@ -117,7 +117,7 @@ each one comes where it does.
 
 ## Current state
 
-- Constitution 1.2.0 (ratified 2026-12-12; last amended 2026-12-24).
+- Constitution 1.3.0 (ratified 2026-12-12; last amended 2026-12-24).
 - Spec `001` is built. Its `tasks.md` lists the checks still pending.
 - Spec `002` is built and not yet checked on the phone: every screen of the mockup, the lock screen
   and the widget, over made-up music; whatever song is chosen, the bundled clip sounds. The
