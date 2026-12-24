@@ -16,4 +16,8 @@ data class SongTags(
     val cover: Cover?,
 )
 
+data class OpusComments(val fields: List<TagField>, val headerBytes: Long)
+
+data class TagField(val name: String, val values: List<String>)
+
 class Cover(val mimeType: String, val bytes: ByteArray)

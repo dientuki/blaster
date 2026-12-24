@@ -27,12 +27,18 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   to missing data are not drawn.
 - Long Library lists have a fast-scroll handle at the right, shown while scrolling; dragging it
   shows a bubble with the letter, or with the year or month in an order by date.
+- A song's options button opens a bottom sheet, with favorite and information as icons beside the
+  song: Play, Play song radio, Play next, Add to queue, Add to playlist, Go to artist, Go to album (not from that
+  album). Radio, favorite and playlist do nothing yet.
+- Information is headed like an album, with no Play or shuffle, and keeps that header in place, shows
+  the format, bitrate, and track and disc numbers; the other tags, none repeating the header's, are folded under Info for geeks.
 - A song's title takes up to two lines in every list of songs; the mini player and the titles of albums,
   artists and genres keep to one.
 - Grid or list is remembered for Library, a genre, an artist's albums and History, each on its own. All
   but History start as a grid.
 - A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
-- Album detail: Play and shuffle, and a heading per disc when there are several.
+- Album detail: Play and shuffle in a header that stays in place, and a heading per disc when there
+  are several, which stays below it.
 - Now playing: a position bar that can be tapped or dragged, shuffle and the choice of what happens when the queue ends, both limited for queues
   that are not an album or a playlist.
 - Folders: connected, unavailable or access lost (tapping it opens

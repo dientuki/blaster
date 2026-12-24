@@ -69,6 +69,8 @@ const val SONG_TITLE_LINES = 2
 
 val LocalLibrary = compositionLocalOf<Library> { error("No library provided") }
 
+val LocalPlayer = compositionLocalOf<Player?> { null }
+
 fun formatTime(seconds: Long): String =
     String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60)
 
@@ -252,16 +254,6 @@ fun Duration(seconds: Int?) {
         text = formatTime(seconds.toLong()),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-fun SongOptions(song: Song) {
-    IconAction(
-        icon = R.drawable.ic_options,
-        description = stringResource(R.string.action_song_options, song.title),
-        size = 44.dp,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 

@@ -56,8 +56,19 @@ fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false) {
     val start = playable.indexOfFirst { it.id == from.id }
     if (start < 0) return
     shuffleModeEnabled = false
-    setMediaItems(playable.map { MediaItem.Builder().setMediaId(it.id).build() }, start, 0)
+    setMediaItems(playable.map(::itemOf), start, 0)
     shuffleModeEnabled = shuffled
     prepare()
     play()
 }
+
+// Spec 002, REQ-51
+fun Player.playNext(song: Song) {
+    if (mediaItemCount == 0) playQueue(listOf(song), song) else addMediaItem(currentMediaItemIndex + 1, itemOf(song))
+}
+
+fun Player.addToQueue(song: Song) {
+    if (mediaItemCount == 0) playQueue(listOf(song), song) else addMediaItem(itemOf(song))
+}
+
+private fun itemOf(song: Song): MediaItem = MediaItem.Builder().setMediaId(song.id).build()

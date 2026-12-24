@@ -152,6 +152,22 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
 - [x] **T026** `[phone]` Install and check the handle. → T025
       *Done when:* the user confirms AC-27 on Tracks, and that the handle works on Artists and Albums.
 
+### Group 8 — song options
+
+- [x] **T027** `[app]` The bottom sheet of REQ-51.
+      *Done when:* `bin/lint` and `bin/build` exit 0.
+- [x] **T028** `[app]` The Information screen of REQ-52, with the tag reader giving every tag.
+      *Done when:* `bin/test` (`InfoRowsTest`, on `compilation.opus`), `bin/lint` and `bin/build` exit 0.
+- [x] **T029** `[app]` Play next and Add to queue, shuffled or not, and the two icons of the sheet's
+      header. → T027
+      *Done when:* `bin/test` (`QueueOrderTest`), `bin/lint` and `bin/build` exit 0.
+- [x] **T031** `[app]` Format and bitrate in the header of Information, and the other tags folded under
+      Info for geeks (REQ-52). → T028
+      Done when `bin/test` passes `InfoRowsTest` with `compilation.opus`.
+
+- [ ] **T030** `[phone]` Install and check all of it. → T028, T029, T031
+      *Done when:* the user confirms AC-28, AC-29 and AC-30.
+
 ## Blocked
 
 Anything stopped on rather than worked around. Empty is the normal state; a non-empty entry is a

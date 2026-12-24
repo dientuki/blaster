@@ -12,23 +12,31 @@ private const val GAIN_STEPS_PER_DB = 256.0
 
 // https://www.rfc-editor.org/rfc/rfc7845
 // Spec 003, REQ-1 NFR-3
-fun readOpusTags(input: InputStream): SongTags? {
+fun readOpusTags(input: InputStream): SongTags? =
+    readComments(input)?.fields?.associate { it.name.uppercase(Locale.ROOT) to it.values }?.toSongTags()
+
+// Spec 002, REQ-52
+fun readOpusComments(input: InputStream): OpusComments? = readComments(input)
+
+private fun readComments(input: InputStream): OpusComments? {
     val packets = OggPackets(input)
     val idHeader = packets.next() ?: return null
     if (idHeader.size < ID_HEADER_SIZE || !idHeader.startsWith("OpusHead")) return null
     val commentHeader = packets.next() ?: return null
     if (!commentHeader.startsWith(COMMENTS_MAGIC)) return null
-    return readComments(commentHeader)?.toSongTags()
+    val fields = parseComments(commentHeader) ?: return null
+    return OpusComments(fields, idHeader.size.toLong() + commentHeader.size)
 }
 
 // https://www.xiph.org/vorbis/doc/v-comment.html
 // Spec 003, REQ-2 REQ-4 REQ-7 NFR-4
-private fun readComments(packet: ByteArray): Map<String, List<String>>? {
+private fun parseComments(packet: ByteArray): List<TagField>? {
     val buffer = ByteBuffer.wrap(packet).order(ByteOrder.LITTLE_ENDIAN)
     buffer.position(COMMENTS_MAGIC.length)
     buffer.field() ?: return null
     if (buffer.remaining() < Int.SIZE_BYTES) return null
     val count = buffer.int.toUInt().toLong()
+    val names = mutableMapOf<String, String>()
     val comments = mutableMapOf<String, MutableList<String>>()
     var index = 0L
     while (index < count) {
@@ -36,11 +44,14 @@ private fun readComments(packet: ByteArray): Map<String, List<String>>? {
         index++
         val separator = field.indexOf('='.code.toByte())
         if (separator < 0) continue
-        val name = String(field, 0, separator, Charsets.US_ASCII).uppercase(Locale.ROOT)
+        val written = String(field, 0, separator, Charsets.US_ASCII)
+        val name = written.uppercase(Locale.ROOT)
         val value = field.utf8From(separator + 1)
-        if (!value.isNullOrEmpty()) comments.getOrPut(name) { mutableListOf() }.add(value)
+        if (value.isNullOrEmpty()) continue
+        names.getOrPut(name) { written }
+        comments.getOrPut(name) { mutableListOf() }.add(value)
     }
-    return comments
+    return comments.map { (name, values) -> TagField(names.getValue(name), values) }
 }
 
 internal fun ByteBuffer.field(): ByteArray? {

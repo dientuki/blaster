@@ -204,7 +204,7 @@ private fun Browser(
                         titleLines = SONG_TITLE_LINES,
                             trailing = {
                                 Duration(song.seconds)
-                                SongOptions(song)
+                                SongOptions(song, onPlay = { play(tracks, song) }, navigate = navigate)
                             },
                         ) {
                             Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)

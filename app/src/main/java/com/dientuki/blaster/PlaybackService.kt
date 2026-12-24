@@ -53,7 +53,7 @@ class PlaybackService : MediaSessionService() {
             // Spec 007, NFR-3
             val reordered = events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)
             if (reordered || queue.size != player.mediaItemCount) {
-                order = playOrder(player)
+                order = player.playOrder()
                 queue = order.map { songOf(player.getMediaItemAt(it)) }
             }
             val nowPlaying = NowPlaying(
@@ -195,15 +195,6 @@ class PlaybackService : MediaSessionService() {
             val order = (listOf(current) + others).toIntArray()
             player.setShuffleOrder(DefaultShuffleOrder(order, System.nanoTime()))
         }
-    }
-
-    @OptIn(UnstableApi::class)
-    private fun playOrder(player: Player): List<Int> {
-        val timeline = player.currentTimeline
-        val shuffled = player.shuffleModeEnabled
-        return generateSequence(timeline.getFirstWindowIndex(shuffled)) { index ->
-            timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, shuffled).takeIf { it != C.INDEX_UNSET }
-        }.toList()
     }
 
     private fun remember(song: Song) {

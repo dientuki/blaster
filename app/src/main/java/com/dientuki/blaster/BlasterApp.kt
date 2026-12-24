@@ -79,7 +79,7 @@ fun BlasterApp() {
     val notices = remember { SnackbarHostState() }
     PlaybackNotices(app, notices)
 
-    CompositionLocalProvider(LocalLibrary provides (library ?: noLibrary)) {
+    CompositionLocalProvider(LocalLibrary provides (library ?: noLibrary), LocalPlayer provides player) {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(notices) },
@@ -110,7 +110,10 @@ fun BlasterApp() {
                             GenreScreen(genre, back, navigate, play)
                         }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
-                            AlbumScreen(album, nowPlaying?.song, back, play, shuffle)
+                            AlbumScreen(album, nowPlaying?.song, back, navigate, play, shuffle)
+                        }
+                        Route.SongInfo -> Found(library, { it.song(screen.argument) }, back) { song ->
+                            SongInfoScreen(song, back)
                         }
                         Route.Folders -> FoldersScreen(back)
                         Route.NowPlaying -> NowPlayingScreen(nowPlaying, player) { backStack.push(Route.Queue) }

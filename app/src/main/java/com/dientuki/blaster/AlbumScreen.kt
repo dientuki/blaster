@@ -33,24 +33,23 @@ fun AlbumScreen(
     album: Album,
     currentSong: Song?,
     onBack: () -> Unit,
+    navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
 ) {
     val discs = album.songs.groupBy { it.disc }
     Column(Modifier.fillMaxSize()) {
         TitleBar("", onBack)
+        AlbumHeader(
+            album = album,
+            onPlay = { album.songs.firstOrNull { it.available }?.let { play(album.songs, it) } },
+            onShuffle = { shuffle(album.songs) },
+        )
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            item(key = "header", contentType = "header") {
-                AlbumHeader(
-                    album = album,
-                    onPlay = { album.songs.firstOrNull { it.available }?.let { play(album.songs, it) } },
-                    onShuffle = { shuffle(album.songs) },
-                )
-            }
             discs.forEach { (disc, songs) ->
                 if (discs.size > 1) {
                     stickyHeader(key = "disc:$disc", contentType = "disc") { DiscHeading(disc) }
@@ -65,7 +64,7 @@ fun AlbumScreen(
                         titleLines = SONG_TITLE_LINES,
                         trailing = {
                             Duration(song.seconds)
-                            SongOptions(song)
+                            SongOptions(song, onPlay = { play(album.songs, song) }, navigate = navigate, fromAlbum = true)
                         },
                     ) {
                         Text(
@@ -96,7 +95,7 @@ private fun DiscHeading(disc: Int) {
 @Composable
 private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit) {
     Row(
-        modifier = Modifier.padding(bottom = 12.dp),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.Bottom,
     ) {

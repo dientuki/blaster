@@ -1,0 +1,141 @@
+package com.dientuki.blaster
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+
+// Spec 002, REQ-51
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SongOptions(song: Song, onPlay: () -> Unit, navigate: (Route, String) -> Unit, fromAlbum: Boolean = false) {
+    var open by remember { mutableStateOf(false) }
+    val player = LocalPlayer.current
+    IconAction(
+        icon = R.drawable.ic_options,
+        description = stringResource(R.string.action_song_options, song.title),
+        size = 44.dp,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    ) {
+        if (song.available) open = true
+    }
+    if (!open) return
+
+    var choosingArtist by remember { mutableStateOf(false) }
+    val artists = song.artists - stringResource(R.string.unknown_artist)
+    val hasAlbum = !song.albumId.startsWith(NO_ALBUM_PREFIX)
+    val close = { open = false }
+    val go = { route: Route, argument: String ->
+        close()
+        navigate(route, argument)
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = close,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+            Row(
+                modifier = Modifier.padding(start = 24.dp, end = 12.dp, bottom = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Cover(song.cover, Modifier.size(48.dp))
+                TwoLines(song.title, joinedArtists(song), Modifier.weight(1f), titleLines = SONG_TITLE_LINES)
+                Row {
+                    IconAction(
+                        icon = R.drawable.ic_favorite,
+                        description = stringResource(R.string.option_add_to_favorites),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    IconAction(
+                        icon = R.drawable.ic_info,
+                        description = stringResource(R.string.option_information),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ) {
+                        go(Route.SongInfo, song.id)
+                    }
+                }
+            }
+            HorizontalDivider(Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            if (choosingArtist) {
+                Text(
+                    text = stringResource(R.string.option_go_to_artist),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                artists.forEach { artist ->
+                    Option(R.drawable.ic_artist, artist) { go(Route.ArtistAlbums, artist) }
+                }
+            } else {
+                Option(R.drawable.ic_play, stringResource(R.string.option_play)) {
+                    close()
+                    onPlay()
+                }
+                Option(R.drawable.ic_radio, stringResource(R.string.option_play_radio))
+                Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next)) {
+                    close()
+                    player?.playNext(song)
+                }
+                Option(R.drawable.ic_add_to_queue, stringResource(R.string.option_add_to_queue)) {
+                    close()
+                    player?.addToQueue(song)
+                }
+                Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist))
+                if (artists.isNotEmpty()) {
+                    Option(R.drawable.ic_artist, stringResource(R.string.option_go_to_artist)) {
+                        if (artists.size == 1) go(Route.ArtistAlbums, artists.first()) else choosingArtist = true
+                    }
+                }
+                if (hasAlbum && !fromAlbum) {
+                    Option(R.drawable.ic_album, stringResource(R.string.option_go_to_album)) {
+                        go(Route.AlbumDetail, song.albumId)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Option(@DrawableRes icon: Int, label: String, onClick: () -> Unit = {}) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).height(56.dp).padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            Modifier.size(24.dp),
+            MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}

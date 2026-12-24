@@ -1,0 +1,67 @@
+package com.dientuki.blaster
+
+import com.dientuki.blaster.tags.TagField
+import com.dientuki.blaster.tags.readOpusComments
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// Fixture: compilation.opus, five seconds of a song as Perceptor filed it (Article IX).
+class InfoRowsTest {
+    private val comments = javaClass.getResourceAsStream("/compilation.opus")!!.use { readOpusComments(it) }!!
+    private val fields = comments.fields
+    private val rows = infoRows(fields, listOf("Hagi", "Furukawa Nobuo"))
+    private val all = rows.shown + rows.folded
+    private val names = all.map { row -> row.map { it?.name } }
+
+    // Spec 002, REQ-52
+    @Test
+    fun theHeaderTagsAreNotListedAndTheNumbersShareARow() {
+        assertEquals(listOf("TRACKNUMBER", "TRACKTOTAL"), names[0])
+        assertEquals(listOf("DISCNUMBER", "DISCTOTAL"), names[1])
+        assertEquals(listOf("ALBUMARTIST"), names[2])
+        val listed = names.flatten()
+        listOf("TITLE", "ARTIST", "ARTISTS", "ALBUM", "DATE", "GENRE", "METADATA_BLOCK_PICTURE").forEach {
+            assertFalse(it, it in listed)
+        }
+    }
+
+    @Test
+    fun aRepeatedTagKeepsEveryValue() {
+        val artistIds = all.flatten().first { it?.name == "MUSICBRAINZ_ARTISTID" }!!
+        assertEquals(2, artistIds.values.size)
+    }
+
+    @Test
+    fun anAlbumArtistShownInTheHeaderIsNotListed() {
+        val listed = infoRows(fields, listOf("Various Artists")).let { it.shown + it.folded }.flatten()
+        assertFalse(listed.any { it?.name == "ALBUMARTIST" })
+    }
+
+    @Test
+    fun aNumberWithoutItsTotalKeepsItsColumn() {
+        val row = infoRows(listOf(TagField("tracktotal", listOf("7"))), emptyList()).shown.single()
+        assertNull(row[0])
+        assertEquals("tracktotal", row[1]!!.name)
+    }
+
+    @Test
+    fun onlyTheNumbersAreShownUnfolded() {
+        assertEquals(
+            listOf(listOf("TRACKNUMBER", "TRACKTOTAL"), listOf("DISCNUMBER", "DISCTOTAL")),
+            rows.shown.map { row -> row.map { it?.name } },
+        )
+        assertFalse(rows.folded.isEmpty())
+    }
+
+    @Test
+    fun theBitrateLeavesTheCoverAndTheTagsOut() {
+        val size = javaClass.getResource("/compilation.opus")!!.openConnection().contentLengthLong
+        val whole = averageKbps(size, 5)!!
+        val audio = averageKbps(size - comments.headerBytes, 5)!!
+        assertTrue("$audio of $whole", audio in 60..200 && audio < whole)
+        assertNull(averageKbps(size, null))
+    }
+}

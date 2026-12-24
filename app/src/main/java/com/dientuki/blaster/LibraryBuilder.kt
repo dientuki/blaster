@@ -7,6 +7,8 @@ class ScannedSong(val id: Long, val row: SongRow, val file: ScanFile, val albumI
 
 class UnknownNames(val artist: String, val album: String, val variousArtists: String)
 
+const val NO_ALBUM_PREFIX = "none:"
+
 private class Entry(val song: Song, val source: ScannedSong)
 
 private val albumOrder = compareBy<Entry>({ it.song.disc }, { it.song.track ?: Int.MAX_VALUE }, { it.song.title })
@@ -33,7 +35,7 @@ private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames
         title = row.title ?: fileName(scanned.file.path),
         artists = artists,
         seconds = row.durationMs?.let { (it / 1000).toInt() },
-        albumId = scanned.albumId?.toString() ?: "none:${artists.first()}",
+        albumId = scanned.albumId?.toString() ?: "$NO_ALBUM_PREFIX${artists.first()}",
         genres = row.genres,
         folder = scanned.file.folder,
         path = scanned.file.path,

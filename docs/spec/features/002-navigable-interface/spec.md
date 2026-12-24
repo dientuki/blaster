@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.10.0
+spec_version: 0.17.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -72,7 +72,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       genre's name and show each album with its album artist and year. An artist's albums include
       any album with a song of theirs, compilations too.
 - [ ] **REQ-11 (Album detail)**: It must show cover, title, album artist, year, genres, a Play
-      button and the numbered songs with artists and duration, the current song highlighted.
+      button and the numbered songs with artists and duration, the current song highlighted. The header, with its buttons, stays in place
+      while the songs scroll under it, and with several discs each disc heading stays right below it.
 
 - [ ] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
       must be drawn by the same component, with the same margins and spacing; the only difference
@@ -137,6 +138,34 @@ which controls appear. Where it and this spec differ, the spec wins.
       date, the bubble must say the year of release, or the month and year a song was added, whichever
       that order is. Added by the user on 2026-12-24.
 
+- [ ] **REQ-51 (Song options)**: A song's options button, in Tracks, a genre's tracks and an album, must
+      open the system's bottom sheet, headed by the song's cover, title and artists and, at their
+      right, two icon-only buttons: favorite and information. Under it: Play, Play song radio, Play next, Add to queue,
+      Add to playlist, Go to artist and Go to album, in that order. Play does what tapping the song
+      does (REQ-12). Play next puts the song right after the current one in the queue, and Add to
+      queue after the last one, also when shuffle is on; neither stops what sounds nor leaves the
+      screen. With no current song, both play the song. Go to artist is there only when the song has
+      an artist; Go to album only when it has an album and the sheet was not opened from that album's
+      screen. For a song by several artists, Go to artist must first list them in the sheet to choose
+      one. Play song radio, Add to playlist and favorite do nothing until their
+      specs; information opens the screen of
+      REQ-52. Swiping the sheet down, tapping outside it or going back closes it. A song that cannot
+      be played (REQ-43) opens no sheet. Added by the user on 2026-12-24.
+
+- [ ] **REQ-52 (Song information)**: Information must open a screen like the album detail, with a back
+      arrow and, as its header, the song's cover, title, artists, album, year and genres, with no Play
+      and no shuffle. The header stays in place while the rest scrolls. The first row below it must give
+      the file's format and average bitrate in two columns (the audio only, without the tags and the
+      picture; no bitrate when the length is unknown). In place of the songs it must list the file's other tags, each under its name as
+      written in the file, a repeated tag showing all its values. What the header already shows is not
+      listed again: the picture, the title, the artists, the album, the year and the genres, nor the
+      album artist when it is one of the artists shown. `TRACKNUMBER` and `TRACKTOTAL` share a row in two columns, and so do
+      `DISCNUMBER` and `DISCTOTAL`; one without the other keeps its column. Only the format, the bitrate and those
+      numbers are in sight: every other tag, the album artist included, stays folded under Info for geeks, which shows them and goes
+      away when tapped. It scrolls, and belongs to
+      Library. Added by
+      the user on 2026-12-24.
+
 **Playback**
 
 - [ ] **REQ-29 (Shuffle)**: The album detail must offer a shuffle button next to Play, and Now
@@ -193,7 +222,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       "Rescan library", which starts a scan. Under it must be the progress of the scan while one
       runs, and otherwise the time of the last one, that none has finished, or that it failed. When
       some files could not be read, their number must follow. Changed on 2026-12-24 for spec `006`.
-- [ ] **REQ-21 (Inert controls)**: Sort, a song's options button, playlist rows and queue rows
+- [ ] **REQ-21 (Inert controls)**: Sort, playlist rows and queue rows
       must be drawn as in the mockup and do nothing when tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
       moving placeholder must take its place. A folder that is not connected shows its last known
@@ -370,6 +399,20 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `action_show_list` | `Show as list` | Spoken: toggle while in grid |
 | `action_show_queue` | `Show queue` | Spoken: queue button |
 | `action_song_options` | `Options for %s` | Spoken: a song's options button |
+| `option_play` | `Play` | Sheet of REQ-51 |
+| `option_add_to_playlist` | `Add to playlist` | Sheet of REQ-51 |
+| `option_play_radio` | `Play song radio` | Sheet of REQ-51 |
+| `option_play_next` | `Play next` | Sheet of REQ-51 |
+| `option_add_to_queue` | `Add to queue` | Sheet of REQ-51 |
+| `option_go_to_artist` | `Go to artist` | Sheet of REQ-51, and heading of its list of artists |
+| `option_go_to_album` | `Go to album` | Sheet of REQ-51 |
+| `option_add_to_favorites` | `Add to favorites` | Spoken: the favorite button of REQ-51 |
+| `option_information` | `Information` | Spoken: the information button of REQ-51 |
+| `info_format` | `FORMAT` | Information, first row |
+| `info_format_opus` | `Opus` | Information, first row |
+| `info_bitrate` | `BITRATE` | Information, first row |
+| `info_kbps` | `%1$d kbps` | Information, first row |
+| `info_more` | `Info for geeks` | Information, unfolds the other tags |
 | `action_remove_folder` | `Remove %s` | Spoken: remove folder button |
 | `playback_position` | `%1$s of %2$s` | Spoken: position bar |
 
@@ -400,7 +443,7 @@ None.
       playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app and the notification, the widget shows its cover, and another song starts.
-- [ ] **AC-9**: When the user taps sort, a song's options, a playlist and a queue row, then
+- [ ] **AC-9**: When the user taps sort, a playlist and a queue row, then
       nothing changes and the app does not close.
 - [ ] **AC-10**: Given music playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
@@ -450,6 +493,18 @@ None.
       when it is dragged to the bottom, then the bubble goes through the letters and the list ends at
       its last song; when left alone, then the handle goes away.
 
+- [ ] **AC-28**: Given Tracks, when the user taps the options of a song with two artists, then a sheet
+      rises with favorite and information in its header and the seven entries; Go to artist lists both, and choosing one shows their albums. From
+      an album's screen the sheet has no Go to album. Back closes the sheet and leaves the screen.
+
+- [ ] **AC-29**: Given the options of a song, when the user taps information, then its screen shows the
+      header with no Play or shuffle, the format and bitrate first, the numbers, and Info for geeks; tapping it takes its place with the file's other tags, none of them repeating the header, with every value of a repeated one (the
+      `MUSICBRAINZ_ARTISTID` of `compilation.opus`); back returns to the list.
+
+- [ ] **AC-30**: Given a song of an album playing, shuffled or not, when the user chooses Play next on
+      another song, then the queue lists it first under "Up next"; Add to queue lists it last. The
+      same song added twice is listed twice.
+
 REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
 REQ-48 is checked on the phone with a song whose title is longer than its row.
 
@@ -457,8 +512,8 @@ REQ-48 is checked on the phone with a song whose title is longer than its row.
 
 - **Real music.** Tags, folders, scanning and playlists keep their own entries in the roadmap, and
   each replaces its share of the made-up music.
-- **What the inert controls will do.** What sort offers and what a song's options hold belong to the
-  specs that make them work.
+- **What the inert controls will do.** What sort offers, and what Add to playlist and Add to favorites do,
+  belong to the specs that make them work.
 - **Playlist contents.** The mockup draws no playlist detail; the playlists spec decides it.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders and the
   choice of grid or list (REQ-49) are kept. The current song and the queue are forgotten once the

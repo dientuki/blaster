@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,7 +41,7 @@ fun QueueScreen(nowPlaying: NowPlaying?, onBack: () -> Unit) {
             if (upNext.isNotEmpty()) {
                 item(key = "next-heading", contentType = "heading") { QueueHeading(R.string.queue_up_next) }
             }
-            items(upNext, key = { "next:${it.id}" }, contentType = { "song" }) { song ->
+            itemsIndexed(upNext, key = { index, song -> "next:$index:${song.id}" }, contentType = { _, _ -> "song" }) { _, song ->
                 ListRow(
                     title = song.title,
                     subtitle = joinedArtists(song),

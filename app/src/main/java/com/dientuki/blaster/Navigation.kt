@@ -13,6 +13,7 @@ enum class Route(val section: Section) {
     ArtistAlbums(Section.Library),
     GenreAlbums(Section.Library),
     AlbumDetail(Section.Library),
+    SongInfo(Section.Library),
     Folders(Section.Library),
     NowPlaying(Section.Player),
     Queue(Section.Player),
