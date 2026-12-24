@@ -17,7 +17,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Library tabs: Artists, Albums, Genres, Tracks. All are drawn by one grid or list with the same
   margins; Artists, Albums and Genres are headed by initial letter, and the letter stays at the top.
 - The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling
-  down at the top shows the refresh animation.
+  down at the top shows the refresh animation and starts a scan; a thin bar under the tabs shows its
+  progress.
 - A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
 - Album detail: Play and shuffle, and a heading per disc when there are several.
 - Now playing: shuffle and the choice of what happens when the queue ends, both limited for queues
@@ -26,7 +27,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   the system's picker at that folder); an animation takes the place of a song count not
   known yet. The empty list, the notices and the dialog that confirms removing are not drawn.
 - Settings: History, Folders, Lock screen (Blaster's or the system's card, which is not drawn) and
-  Rescan library.
+  Rescan library, with the scan's progress or the time of the last one, and the files that could not
+  be read. That none has finished, or that it failed, is not drawn.
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
   drawing made for the mockup, to show the effect with a picture.
 

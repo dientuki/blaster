@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.4.0
+spec_version: 0.5.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -81,7 +81,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       it. An album with one disc has no heading. Added by the user on 2026-12-24.
 
 - [ ] **REQ-31 (Pull to refresh)**: Pulling down at the top of a Library or genre list must show the
-      refresh animation. It refreshes nothing yet. Added by the user on 2026-12-24.
+      refresh animation and start a scan, as "Rescan library" does. The animation goes away by
+      itself and REQ-38 shows the progress. Added by the user on 2026-12-24; the scan, for spec
+      `006`.
 - [ ] **REQ-32 (History)**: History must show the last songs heard, newest first, in list or grid,
       starting from made-up ones; tapping one plays it. It is forgotten when the app's process ends.
       Added by the user on 2026-12-24.
@@ -129,12 +131,15 @@ which controls appear. Where it and this spec differ, the spec wins.
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
       add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
 - [ ] **REQ-20 (Settings)**: Settings must offer History, Folders (the screen of REQ-19) and
-      "Rescan library" with a made-up last scan time, as in the mockup.
-- [ ] **REQ-21 (Inert controls)**: Sort, a song's options button, rescan, playlist rows and queue rows
+      "Rescan library", which starts a scan. Under it must be the progress of the scan while one
+      runs, and otherwise the time of the last one, that none has finished, or that it failed. When
+      some files could not be read, their number must follow. Changed on 2026-12-24 for spec `006`.
+- [ ] **REQ-21 (Inert controls)**: Sort, a song's options button, playlist rows and queue rows
       must be drawn as in the mockup and do nothing when tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
       moving placeholder must take its place. A folder that is not connected shows its last known
       count, or none, and never the animation. Added by the user on 2026-12-24, for spec `005`.
+      During a scan the count rises as songs are read (spec `006`).
 - [ ] **REQ-36 (Adding a folder)**: Add folder must open the system's folder picker. A folder that
       cannot be added must be explained in a notice that goes away by itself. What is accepted is
       in spec `005`. Added on 2026-12-24.
@@ -143,6 +148,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       `005`.
 - [ ] **REQ-39 (Restoring access)**: Tapping a folder whose access was lost must open the system's
       folder picker at that folder. Added by the user on 2026-12-24, for spec `005`.
+- [ ] **REQ-38 (Scan progress in Library)**: While a scan reads files, Library must show a thin
+      progress bar under its tabs. It must not show while the scan only looks for changes. Added by
+      the user on 2026-12-24, for spec `006`.
 
 **Outside the app**
 
@@ -158,9 +166,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Nothing real is touched)**: Apart from the folders of spec `005`, the app must not
-      read, list or ask for any folder or file on the phone. All music shown is the
-      made-up music below, with drawn covers shipped in the APK.
+- [ ] **NFR-1 (Nothing real is touched)**: Apart from the folders of spec `005` and their
+      scan (spec `006`), the app must not read, list or ask for any folder or file on the phone.
+      All music shown is the made-up music below, with drawn covers shipped in the APK.
 - [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.
 - [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), under the
       system's memory cap for widgets.
@@ -265,7 +273,12 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `lock_style_system` | `System` | Choice of REQ-33 |
 | `settings_history` | `History` | Settings row and screen title |
 | `settings_rescan` | `Rescan library` | Settings row |
-| `mock_last_scan` | `Last scan: today, 09:14` | Under the rescan row |
+| `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet |
+| `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |
+| `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
+| `scan_never` | `Not scanned yet` | Under the rescan row: no scan has finished |
+| `scan_unreadable` | `%d file could not be read` / `%d files could not be read` | Under the rescan row (plural) |
+| `scan_failed` | `The scan could not finish. Tap to try again.` | Under the rescan row: the last scan failed |
 | `after_stop` | `Stop` | Menu of REQ-30 |
 | `after_album` | `Continue with the album` | Menu of REQ-30 |
 | `after_similar` | `Similar songs` | Menu of REQ-30 |
@@ -287,8 +300,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `action_remove_folder` | `Remove %s` | Spoken: remove folder button |
 | `playback_position` | `%1$s of %2$s` | Spoken: position bar |
 
-The only failures that reach the user are those of the folders (spec `005`): nothing else is read
-from the phone.
+The only failures that reach the user are those of the folders (spec `005`) and their scan (spec
+`006`): nothing else is read from the phone.
 
 ## Data Model Changes
 
@@ -314,7 +327,7 @@ None.
       playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app, the notification and the widget, and the clip starts again.
-- [ ] **AC-9**: When the user taps sort, a song's options, rescan, a playlist and a queue row, then
+- [ ] **AC-9**: When the user taps sort, a song's options, a playlist and a queue row, then
       nothing changes and the app does not close.
 - [ ] **AC-10**: Given the clip playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
@@ -357,6 +370,8 @@ None.
       after the app is closed and opened again.
 - [ ] **AC-25**: Given Blaster's lock screen, then its background takes the colours of the current
       cover, and they change with the song.
+- [ ] **AC-26**: Given a scan reading files, then Library shows the bar under its tabs and Settings the
+      number of songs read; when it ends, then the bar is gone and Settings shows the time.
 
 ## Out of Scope
 
