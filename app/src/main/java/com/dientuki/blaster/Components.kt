@@ -1,5 +1,8 @@
 package com.dientuki.blaster
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
 import androidx.compose.foundation.Image
@@ -41,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -251,4 +255,14 @@ fun PositionBar(player: Player?) {
             }
         }
     }
+}
+
+// Spec 002, NFR-3
+fun coverBitmap(context: Context, @DrawableRes cover: Int, pixels: Int): Bitmap {
+    val bitmap = createBitmap(pixels, pixels)
+    context.getDrawable(cover)?.run {
+        setBounds(0, 0, pixels, pixels)
+        draw(Canvas(bitmap))
+    }
+    return bitmap
 }

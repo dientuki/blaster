@@ -22,7 +22,10 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Album detail: Play and shuffle, and a heading per disc when there are several.
 - Now playing: shuffle and the choice of what happens when the queue ends, both limited for queues
   that are not an album or a playlist.
-- Settings: History, Folders and Rescan library.
+- Settings: History, Folders, Lock screen (Blaster's or the system's card, which is not drawn) and
+  Rescan library.
+- Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
+  drawing made for the mockup, to show the effect with a picture.
 
 ## Open
 

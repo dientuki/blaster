@@ -11,8 +11,8 @@ there is out until a spec adds it.
 ## Stack
 
 Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
-and `Flow` for async, Coil for covers, DataStore for preferences; Room, Coil and DataStore are not
-in the build yet. No dependency injection
+and `Flow` for async, Coil for covers, DataStore for preferences; Room and Coil are not in the
+build yet. No dependency injection
 framework: dependencies are built by hand in one application-level container (Article X).
 
 `minSdk = 30`. The phone of record runs Android 11; every feature works there (Article IV). The
@@ -42,7 +42,7 @@ The sources are one package, `com.dientuki.blaster`:
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
-| `LockScreen*.kt`, `PlayerWidget.kt` | The lock screen and the home widget |
+| `LockScreen*.kt`, `LockStyle.kt`, `PlayerWidget.kt` | The lock screen, the choice of it, and the home widget |
 
 ## Docker-first workflow
 

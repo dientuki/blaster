@@ -23,6 +23,9 @@
     <string name="folder_connected">Connected</string>
     <string name="folder_unavailable">Unavailable</string>
     <string name="folder_add">Add folder</string>
+    <string name="settings_lock_screen">Lock screen</string>
+    <string name="lock_style_blaster">Blaster</string>
+    <string name="lock_style_system">System</string>
     <string name="settings_history">History</string>
     <string name="settings_rescan">Rescan library</string>
     <string name="mock_last_scan" translatable="false">Last scan: today, 09:14</string>

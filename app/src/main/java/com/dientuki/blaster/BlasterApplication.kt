@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 class BlasterApplication : Application() {
     val scope = MainScope()
+    val lockStyle by lazy { LockStyleSetting(this, scope) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
     val library: Library by lazy { mockLibrary(resources) }
 

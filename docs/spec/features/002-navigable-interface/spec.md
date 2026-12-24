@@ -86,6 +86,13 @@ which controls appear. Where it and this spec differ, the spec wins.
       starting from made-up ones; tapping one plays it. It is forgotten when the app's process ends.
       Added by the user on 2026-12-24.
 
+- [ ] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
+      screen, the one at first, and the system's media card, which then shows the cover. The choice
+      is kept between runs. REQ-22 and REQ-23 apply to Blaster's. Added by the user on 2026-12-24.
+- [ ] **REQ-34 (Ambilight)**: Blaster's lock screen must have, instead of a plain dark background,
+      the colours of the current cover spread over the whole screen, dimmed so the text stays
+      readable. Added by the user on 2026-12-24.
+
 **Playback**
 
 - [ ] **REQ-29 (Shuffle)**: The album detail must offer a shuffle button next to Play, and Now
@@ -194,6 +201,9 @@ playing and the lock screen show the clip's real length.
 | Dependency | `androidx.glance:glance-appwidget` added: the stack's choice for the widget | IV, X, XIII |
 | Minimum API | None above 30. On Android 14+ the user may have to allow full-screen notifications in settings, and from Android 13 notifications must be allowed; otherwise the system's media card is shown | IV |
 
+`androidx.datastore:datastore-preferences`, already brought in by Glance, is declared to keep the
+choice of REQ-33.
+
 No other dependency is added: no navigation, icon or image-loading library.
 
 ## User-Facing Text
@@ -226,6 +236,9 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `folder_connected` | `Connected` | Folder that can be read |
 | `folder_unavailable` | `Unavailable` | Folder whose card is out |
 | `folder_add` | `Add folder` | Folders button |
+| `settings_lock_screen` | `Lock screen` | Settings row |
+| `lock_style_blaster` | `Blaster` | Choice of REQ-33 |
+| `lock_style_system` | `System` | Choice of REQ-33 |
 | `settings_history` | `History` | Settings row and screen title |
 | `settings_rescan` | `Rescan library` | Settings row |
 | `mock_last_scan` | `Last scan: today, 09:14` | Under the rescan row |
@@ -315,6 +328,12 @@ None.
 - [ ] **AC-23**: Given a queue started from Tracks, then shuffle and Random album are disabled; given
       an album, then both are enabled, and the chosen menu option shows on the button.
 
+- [ ] **AC-24**: When the user chooses System in Settings, locks the phone while the clip plays and
+      turns the screen on, then only the system's media card shows, with the cover; the choice holds
+      after the app is closed and opened again.
+- [ ] **AC-25**: Given Blaster's lock screen, then its background takes the colours of the current
+      cover, and they change with the song.
+
 ## Out of Scope
 
 - **Real music.** Tags, folders, scanning and playlists keep their own entries in the roadmap, and
@@ -323,9 +342,8 @@ None.
   are added belong to the specs that make them work.
 - **Playlist contents.** The mockup draws no playlist detail; the playlists spec decides it.
 - **Seeking.** The position bar shows progress and cannot be dragged.
-- **Remembering anything between runs.** Grid or list, the current song and the queue return to
-  their initial state once the app and its service stop. DataStore enters with the first spec that
-  needs it.
+- **Remembering anything else between runs.** Only the lock screen choice is kept. Grid or list, the
+  current song and the queue return to their initial state once the app and its service stop.
 - **A light theme.** The mockup is dark only.
 - **The UI language.** Still not decided; the text is English, as in the mockup.
 - **Search and repeat.** Neither the mockup nor the discovery notes have them.

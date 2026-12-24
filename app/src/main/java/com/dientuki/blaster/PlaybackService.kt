@@ -2,6 +2,7 @@ package com.dientuki.blaster
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.graphics.Bitmap
 import androidx.annotation.OptIn
 import androidx.glance.appwidget.updateAll
 import androidx.media3.common.AudioAttributes
@@ -18,11 +19,15 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.launch
+
+private const val ARTWORK_PIXELS = 256
 
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var lockScreen: LockScreenNotifier? = null
+    private val artworks = mutableMapOf<Int, ByteArray>()
     private val app get() = application as BlasterApplication
 
     // Spec 002, REQ-16
@@ -66,6 +71,7 @@ class PlaybackService : MediaSessionService() {
             .build()
         player.setMediaItems(app.initialNowPlaying.queue.map(::clipItem))
         player.prepare()
+        app.lockStyle
         lockScreen = LockScreenNotifier(this)
         player.addListener(shuffleFromCurrent(player))
         player.addListener(publisher)
@@ -128,6 +134,14 @@ class PlaybackService : MediaSessionService() {
         context.scope.launch { PlayerWidget().updateAll(context) }
     }
 
+    // Spec 002, REQ-33
+    private fun artwork(cover: Int): ByteArray = artworks.getOrPut(cover) {
+        ByteArrayOutputStream().use { bytes ->
+            coverBitmap(this, cover, ARTWORK_PIXELS).compress(Bitmap.CompressFormat.PNG, 100, bytes)
+            bytes.toByteArray()
+        }
+    }
+
     private fun clipItem(song: Song): MediaItem =
         MediaItem.Builder()
             .setMediaId(song.id)
@@ -136,6 +150,7 @@ class PlaybackService : MediaSessionService() {
                 MediaMetadata.Builder()
                     .setTitle(song.title)
                     .setArtist(song.artists.joinToString(getString(R.string.detail_separator)))
+                    .setArtworkData(artwork(app.library.albumOf(song).cover), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
                     .build(),
             )
             .build()

@@ -52,6 +52,7 @@ class LockScreenNotifier(private val context: Context) {
     }
 
     private fun show(song: Song) {
+        if ((context.applicationContext as BlasterApplication).lockStyle.current.value != LockStyle.Blaster) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {

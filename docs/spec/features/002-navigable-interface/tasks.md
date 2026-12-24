@@ -109,6 +109,11 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
       unlock by swipe and by fingerprint (AC-11); a call that pauses the clip and can be answered
       (AC-12).
 
+- [x] **T024** `[app]` Add the lock screen choice to Settings, send the cover to the system's card
+      and spread the cover's colours behind Blaster's lock screen (REQ-33, REQ-34). Added on
+      2026-12-24. → T023
+      *Done when:* the three checks pass. T013 also covers AC-24 and AC-25.
+
 ### Group 5 — the widget
 
 - [x] **T014** `[build]` Add `glance-appwidget` 1.2.0 to `gradle/libs.versions.toml` and

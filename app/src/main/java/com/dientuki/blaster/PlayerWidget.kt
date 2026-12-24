@@ -132,11 +132,7 @@ private fun WidgetButton(command: Command, icon: Int, description: Int, side: Dp
 
 // Spec 002, NFR-3 NFR-4
 private fun roundedCover(context: Context, @DrawableRes cover: Int): Bitmap {
-    val square = createBitmap(COVER_PIXELS, COVER_PIXELS)
-    context.getDrawable(cover)?.run {
-        setBounds(0, 0, COVER_PIXELS, COVER_PIXELS)
-        draw(Canvas(square))
-    }
+    val square = coverBitmap(context, cover, COVER_PIXELS)
     val rounded = createBitmap(COVER_PIXELS, COVER_PIXELS)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = BitmapShader(square, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
