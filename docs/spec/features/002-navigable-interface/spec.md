@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.2.0
+spec_version: 0.3.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -124,12 +124,23 @@ which controls appear. Where it and this spec differ, the spec wins.
 **Other sections**
 
 - [ ] **REQ-18 (Playlists)**: Playlists must list the made-up playlists with their song counts.
-- [ ] **REQ-19 (Folders)**: The folders button in Library must open the made-up folders, each with
-      its location, song count and state, one of them unavailable.
+- [ ] **REQ-19 (Folders)**: The folders button in Library must open the folders the user added, each
+      with its path, where it is (internal storage or SD card), its song count and its state:
+      connected, unavailable or access lost. With none, the screen must say so and invite the user to
+      add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
 - [ ] **REQ-20 (Settings)**: Settings must offer History, Folders (the screen of REQ-19) and
       "Rescan library" with a made-up last scan time, as in the mockup.
-- [ ] **REQ-21 (Inert controls)**: Sort, a song's options button, add folder, remove folder, rescan,
-      playlist rows and queue rows must be drawn as in the mockup and do nothing when tapped.
+- [ ] **REQ-21 (Inert controls)**: Sort, a song's options button, rescan, playlist rows and queue rows
+      must be drawn as in the mockup and do nothing when tapped.
+- [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
+      moving placeholder must take its place. A folder that is not connected shows its last known
+      count, or none, and never the animation. Added by the user on 2026-12-24, for spec `005`.
+- [ ] **REQ-36 (Adding a folder)**: Add folder must open the system's folder picker. A folder that
+      cannot be added must be explained in a notice that goes away by itself. What is accepted is
+      in spec `005`. Added on 2026-12-24.
+- [ ] **REQ-37 (Removing a folder)**: Remove must ask for confirmation in a dialog that names the
+      folder and says that its files are not touched. Added by the user on 2026-12-24, for spec
+      `005`.
 
 **Outside the app**
 
@@ -145,9 +156,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Nothing real is touched)**: The app must not read, list or ask for any folder or
-      file on the phone. All music shown is the made-up music below, with drawn covers shipped in
-      the APK.
+- [ ] **NFR-1 (Nothing real is touched)**: Apart from the folders of spec `005`, the app must not
+      read, list or ask for any folder or file on the phone. All music shown is the
+      made-up music below, with drawn covers shipped in the APK.
 - [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.
 - [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), under the
       system's memory cap for widgets.
@@ -179,13 +190,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 Songs with no artist in the table are by the album artist, and every song has its album's genres.
 Artists are everyone credited on a song, so "Various artists" is not one. The artist and genre
 counts come from this table, not from the mockup. Every list is alphabetical, except an album's
-songs, the queue, and the playlists and folders below. Durations in lists are made up; only Now
+songs, the queue, and the playlists below. Durations in lists are made up; only Now
 playing and the lock screen show the clip's real length.
 
 - **Playlists**: Recently added, 40; Rock in Spanish, 126; Road trip, 58; Chill, 33; Similar to
   “Dark Lighthouse”, 22, made in Blaster.
-- **Folders**: Music/Perceptor, SD card, 3,105, connected; Music/Downloads, internal storage, 84,
-  connected; Old music, another SD card, 512, unavailable.
 
 ## Android Surface Delta
 
@@ -234,8 +243,21 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `playlist_made_here` | `made in Blaster` | Playlist made by the app |
 | `folders_title` | `Folders` | Folders title and button description |
 | `folder_connected` | `Connected` | Folder that can be read |
-| `folder_unavailable` | `Unavailable` | Folder whose card is out |
+| `folder_unavailable` | `Unavailable` | Folder whose card is out, or that no longer exists |
+| `folder_access_lost` | `Access lost. Add it again` | Folder Android no longer lets Blaster read |
 | `folder_add` | `Add folder` | Folders button |
+| `folders_empty` | `No folders yet. Add the one that holds your music.` | Folders with an empty list |
+| `location_internal` | `Internal storage` | Where a folder is |
+| `location_sd_card` | `SD card` | Where a folder is: any removable storage |
+| `song_count_unknown` | `Song count not known yet` | Spoken: the animation of REQ-35 |
+| `folder_remove_title` | `Remove %s?` | Dialog of REQ-37 |
+| `folder_remove_text` | `Blaster will stop using this folder. Your music files are not touched.` | Dialog of REQ-37 |
+| `folder_remove_confirm` | `Remove` | Dialog of REQ-37 |
+| `folder_remove_cancel` | `Cancel` | Dialog of REQ-37 |
+| `folder_overlaps` | `Not added: it overlaps with %s, already in the list.` | Notice: one folder contains the other |
+| `folder_already_added` | `%s is already in the list.` | Notice: the same folder chosen again |
+| `folder_not_local` | `Not added: only folders on the phone or an SD card can be used.` | Notice: folder offered by another app |
+| `folder_add_failed` | `This folder could not be added.` | Notice: Android did not grant lasting access |
 | `settings_lock_screen` | `Lock screen` | Settings row |
 | `lock_style_blaster` | `Blaster` | Choice of REQ-33 |
 | `lock_style_system` | `System` | Choice of REQ-33 |
@@ -263,8 +285,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `action_remove_folder` | `Remove %s` | Spoken: remove folder button |
 | `playback_position` | `%1$s of %2$s` | Spoken: position bar |
 
-There is no error text: nothing is read from the phone, so no failure reaches the user. The
-unavailable folder is made up, and shows how that state will look.
+The only failures that reach the user are those of the folders (spec `005`): nothing else is read
+from the phone.
 
 ## Data Model Changes
 
@@ -290,8 +312,8 @@ None.
       playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app, the notification and the widget, and the clip starts again.
-- [ ] **AC-9**: When the user taps sort, a song's options, add folder, remove folder, rescan, a
-      playlist and a queue row, then nothing changes and the app does not close.
+- [ ] **AC-9**: When the user taps sort, a song's options, rescan, a playlist and a queue row, then
+      nothing changes and the app does not close.
 - [ ] **AC-10**: Given the clip playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
 - [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,
@@ -338,12 +360,13 @@ None.
 
 - **Real music.** Tags, folders, scanning and playlists keep their own entries in the roadmap, and
   each replaces its share of the made-up music.
-- **What the inert controls will do.** What sort offers, what a song's options hold and how folders
-  are added belong to the specs that make them work.
+- **What the inert controls will do.** What sort offers and what a song's options hold belong to the
+  specs that make them work.
 - **Playlist contents.** The mockup draws no playlist detail; the playlists spec decides it.
 - **Seeking.** The position bar shows progress and cannot be dragged.
-- **Remembering anything else between runs.** Only the lock screen choice is kept. Grid or list, the
-  current song and the queue return to their initial state once the app and its service stop.
+- **Remembering anything else between runs.** Only the lock screen choice and the folders are
+  kept. Grid or list, the current song and the queue return to their initial state once the app and
+  its service stop.
 - **A light theme.** The mockup is dark only.
 - **The UI language.** Still not decided; the text is English, as in the mockup.
 - **Search and repeat.** Neither the mockup nor the discovery notes have them.
