@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.5.0
+spec_version: 0.6.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -17,9 +17,10 @@ the scan and the views are built would be expensive.
 
 This spec puts the whole mockup on the phone, filled with made-up music. The user can move through
 every screen, and playback stays real in one respect: whatever song is chosen, the clip bundled by
-001 is what sounds. The home widget and the lock screen are included, by the user's decision on
-2026-12-24. Controls whose feature does not exist yet are drawn and do nothing. Later specs replace
-the made-up music with the real library, screen by screen.
+001 is what sounds, until 007 plays the user's own files instead. The home widget and the
+lock screen are included, by the user's decision on 2026-12-24. Controls whose feature does not
+exist yet are drawn and do nothing. Later specs replace the made-up music with the real library,
+screen by screen.
 
 It brings forward the interface of items 3 to 7 of the "Proposed spec order" in
 `docs/discovery.md`, without their data. It also **widens the scope** of that document, on purpose
@@ -43,7 +44,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       the screen the user came from, with its tab and scroll position kept.
 - [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
       bottom bar, the current song's cover, title and artists, with previous, play/pause and next.
-      Tapping it outside the buttons must open Now playing.
+      Tapping it outside the buttons must open Now playing. With no current song it is
+      drawn as REQ-40 says.
 
 **Library**
 
@@ -107,21 +109,32 @@ which controls appear. Where it and this spec differ, the spec wins.
       the chosen one, Stop at first. Random album is enabled only when shuffle is. Choosing changes
       nothing in playback yet. Added by the user on 2026-12-24.
 - [ ] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
-      must make it the current song, start the bundled clip from the beginning and open Now
-      playing. The list it was chosen from becomes the queue; Play starts at the first song.
+      must make it the current song, start it from the beginning and open Now playing. The list
+      it was chosen from becomes the queue; Play starts at the first song.
 - [ ] **REQ-13 (Now playing)**: It must show the current song's cover, title, every artist and
-      every genre, the clip's real position and length, previous, play/pause, next, and access to
-      the queue.
-- [ ] **REQ-14 (Previous and next)**: They must move through the queue and start the clip from the
+      every genre, the real position and length of what sounds, previous, play/pause, next,
+      and access to the queue.
+- [ ] **REQ-14 (Previous and next)**: They must move through the queue and start the song from the
       beginning. Previous on the first song restarts it; next on the last song does nothing. When
-      the clip ends, the next song starts; after the last one, playback stops.
+      a song ends, the next one starts; after the last one, playback stops.
 - [ ] **REQ-15 (Queue)**: It must show the current song and the ones that follow it.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause
       state, whichever of them changed it.
-- [ ] **REQ-17 (Initial state)**: Before anything has been played, the current song must be "Dark
-      Lighthouse", paused, with its album as the queue. The same holds after the playback service
-      has stopped.
+- [ ] **REQ-17 (Initial state)**: Before anything has been played, and again after the playback service
+      has stopped, there must be no current song and no queue. Changed by the user on 2026-12-24, for
+      spec `010`; it was "Dark Lighthouse", paused.
+- [ ] **REQ-40 (Nothing playing)**: With no current song, Player and the mini player must be a skeleton
+      of themselves: the same layout, with still, plain shapes of the same size and place where the
+      cover, title, artists, genres, times and position go, and every button in its place, dimmed and
+      doing nothing. When a song is chosen, its data must fill those shapes without anything else
+      moving. The mini player still opens Player. No song is highlighted in any list, and no media
+      notification or lock screen of Blaster's is shown. Added by the user on 2026-12-24, for spec
+      `010`.
+- [ ] **REQ-41 (Playback notices)**: While the app is on screen, a song that cannot be played must be
+      explained in a notice, over any screen, that goes away by itself. Songs that fail one after
+      another share one notice. A failure with the app off screen shows none. Added on 2026-12-24,
+      for spec `010`.
 
 **Other sections**
 
@@ -154,7 +167,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Outside the app**
 
-- [ ] **REQ-22 (Lock screen)**: While the clip plays and the phone is locked, turning the screen on
+- [ ] **REQ-22 (Lock screen)**: While music plays and the phone is locked, turning the screen on
       must show Blaster's screen over the lock screen: centered cover, title, artists, position,
       previous, play/pause and next, all working.
 - [ ] **REQ-23 (Unlock)**: Swiping on that screen must lead to the phone's own unlock, and unlocking
@@ -162,7 +175,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       Blaster's lock screen.
 - [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget, 2x2 at minimum, with
       the current song's cover, previous, play/pause and next, all working even when the app is
-      closed. Tapping the cover must open the app.
+      closed. Tapping the cover must open the app. With no current song, the app's icon must take the
+      cover's place and the three buttons be dimmed and do nothing. Changed on 2026-12-24, for spec
+      `010`.
 
 ### Non-Functional & Operational Requirements
 
@@ -201,7 +216,7 @@ Songs with no artist in the table are by the album artist, and every song has it
 Artists are everyone credited on a song, so "Various artists" is not one. The artist and genre
 counts come from this table, not from the mockup. Every list is alphabetical, except an album's
 songs, the queue, and the playlists below. Durations in lists are made up; only Now
-playing and the lock screen show the clip's real length.
+playing and the lock screen show the real length of what sounds.
 
 - **Playlists**: Recently added, 40; Rock in Spanish, 126; Road trip, 58; Chill, 33; Similar to
   “Dark Lighthouse”, 22, made in Blaster.
@@ -278,6 +293,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
 | `scan_never` | `Not scanned yet` | Under the rescan row: no scan has finished |
 | `scan_unreadable` | `%d file could not be read` / `%d files could not be read` | Under the rescan row (plural) |
+| `player_empty` | `Nothing playing` | Spoken: the skeleton of REQ-40 |
+| `play_song_failed` | `A song could not be played.` | Notice of REQ-41: its file is missing or damaged |
 | `scan_failed` | `The scan could not finish. Tap to try again.` | Under the rescan row: the last scan failed |
 | `after_stop` | `Stop` | Menu of REQ-30 |
 | `after_album` | `Continue with the album` | Menu of REQ-30 |
@@ -300,8 +317,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `action_remove_folder` | `Remove %s` | Spoken: remove folder button |
 | `playback_position` | `%1$s of %2$s` | Spoken: position bar |
 
-The only failures that reach the user are those of the folders (spec `005`) and their scan (spec
-`006`): nothing else is read from the phone.
+The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`)
+and a song that cannot be played (spec `010`).
 
 ## Data Model Changes
 
@@ -312,8 +329,8 @@ None.
 - [x] **AC-1**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest holds
       no permission beyond those of 001 and the three in the Android Surface Delta, apart from any
       app-private one the libraries declare for themselves.
-- [ ] **AC-2**: Given the app just installed, when it opens, then it shows Library on Artists, and
-      the mini player shows "Dark Lighthouse" paused.
+- [ ] **AC-2**: Given the app just installed, when it opens, then it shows Library on Artists,
+      with the skeleton of the mini player.
 - [ ] **AC-3**: Given the app open, when the user visits each section, each tab, an artist, a
       genre, an album, the queue and Folders, then each matches the mockup's layout and colours,
       and no control sits behind the system bars.
@@ -323,23 +340,23 @@ None.
       "Various artists", and the Artists entry says "4 albums / 9 songs".
 - [ ] **AC-6**: When the user taps the toggle on Artists, Albums, Genres and an artist's albums,
       then each switches between grid and list; Tracks shows no toggle.
-- [ ] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then the clip sounds, Now
+- [ ] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds, Now
       playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
-      app, the notification and the widget, and the clip starts again.
+      app and the notification, the widget shows its cover, and another song starts.
 - [ ] **AC-9**: When the user taps sort, a song's options, a playlist and a queue row, then
       nothing changes and the app does not close.
-- [ ] **AC-10**: Given the clip playing and the phone locked, when the screen is turned on, then the
+- [ ] **AC-10**: Given music playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
 - [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,
       then the phone unlocks normally and Blaster's lock screen is gone.
-- [ ] **AC-12 (failure)**: Given the clip playing and the phone locked, when a call comes in, then
-      the clip pauses and the call screen is visible and can be answered.
-- [ ] **AC-13**: Given the widget at 2x2, when the clip is paused from the app, then the widget
-      shows play; when play is tapped on the widget, then the clip sounds and the app shows pause.
-- [ ] **AC-14 (failure)**: Given the clip paused and the app swiped away from recents, when the user
-      looks at the widget, then it shows "Dark Lighthouse"'s cover, paused; when play is tapped,
-      then the clip sounds.
+- [ ] **AC-12 (failure)**: Given music playing and the phone locked, when a call comes in, then
+      it pauses and the call screen is visible and can be answered.
+- [ ] **AC-13**: Given the widget at 2x2, when the music is paused from the app, then the widget
+      shows play; when play is tapped on the widget, then it sounds and the app shows pause.
+- [ ] **AC-14 (failure)**: Given a song paused and the app swiped away from recents, when the user
+      looks at the widget, then it shows the app's icon and its buttons dimmed; tapping them does
+      nothing, and tapping the icon opens the app.
 - [ ] **AC-15**: Given the system in light theme, when the app opens, then it keeps the dark
       colours.
 
@@ -355,7 +372,7 @@ None.
 - [ ] **AC-19**: Given "Orbits" open, when the list is scrolled, then "Disc 1" stays at the top until
       "Disc 2" takes its place, and each disc is numbered from 1.
 
-- [ ] **AC-20**: When the user taps shuffle on an album, then the clip sounds, the shuffle button of
+- [ ] **AC-20**: When the user taps shuffle on an album, then music sounds, the shuffle button of
       Now playing is lit and the queue lists the other songs in a random order.
 - [ ] **AC-21**: When the user pulls down at the top of Library, then the refresh animation shows and
       goes away.
@@ -365,7 +382,7 @@ None.
 - [ ] **AC-23**: Given a queue started from Tracks, then shuffle and Random album are disabled; given
       an album, then both are enabled, and the chosen menu option shows on the button.
 
-- [ ] **AC-24**: When the user chooses System in Settings, locks the phone while the clip plays and
+- [ ] **AC-24**: When the user chooses System in Settings, locks the phone while music plays and
       turns the screen on, then only the system's media card shows, with the cover; the choice holds
       after the app is closed and opened again.
 - [ ] **AC-25**: Given Blaster's lock screen, then its background takes the colours of the current
@@ -382,8 +399,8 @@ None.
 - **Playlist contents.** The mockup draws no playlist detail; the playlists spec decides it.
 - **Seeking.** The position bar shows progress and cannot be dragged.
 - **Remembering anything else between runs.** Only the lock screen choice and the folders are
-  kept. Grid or list, the current song and the queue return to their initial state once the app and
-  its service stop.
+  kept. Grid or list returns to its initial state, and the current song and the queue are
+  forgotten, once the app and its service stop.
 - **A light theme.** The mockup is dark only.
 - **The UI language.** Still not decided; the text is English, as in the mockup.
 - **Search and repeat.** Neither the mockup nor the discovery notes have them.

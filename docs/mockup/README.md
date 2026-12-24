@@ -14,6 +14,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Bottom bar: Player, Library, Playlists, Settings, each drawn as a button.
 - Mini player (previous, play or pause, next) above the bottom bar, on every screen except Now
   playing.
+- With nothing playing, Player and the mini player are a still skeleton of themselves with their
+  buttons dimmed, and the widget shows the app's icon (a stand-in here) with its buttons dimmed. The
+  playback notices are not drawn.
 - Library tabs: Artists, Albums, Genres, Tracks. All are drawn by one grid or list with the same
   margins; Artists, Albums and Genres are headed by initial letter, and the letter stays at the top.
 - The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling
