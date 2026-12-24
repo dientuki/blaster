@@ -446,7 +446,7 @@ None.
 - [ ] **AC-26**: Given a scan reading files, then Library shows the bar under its tabs and Settings the
       number of songs read; when it ends, then the bar is gone and Settings shows the time.
 
-- [ ] **AC-27**: Given Tracks longer than the screen, when the user scrolls, then the handle shows;
+- [x] **AC-27**: Given Tracks longer than the screen, when the user scrolls, then the handle shows;
       when it is dragged to the bottom, then the bubble goes through the letters and the list ends at
       its last song; when left alone, then the handle goes away.
 

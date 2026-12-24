@@ -144,6 +144,14 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
       `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T017, T018
       *Done when:* every criterion seen holding is ticked, and any other says what it waits on.
 
+### Group 7 — fast scroll
+
+- [x] **T025** `[app]` The fast-scroll handle of REQ-50 on the Library grid, with the letter; orders by
+      date wait for the sort options.
+      *Done when:* `bin/test` (`initialAtFollowsHeadingsAndEntries`), `bin/lint` and `bin/build` exit 0.
+- [x] **T026** `[phone]` Install and check the handle. → T025
+      *Done when:* the user confirms AC-27 on Tracks, and that the handle works on Artists and Albums.
+
 ## Blocked
 
 Anything stopped on rather than worked around. Empty is the normal state; a non-empty entry is a

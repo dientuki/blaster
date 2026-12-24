@@ -174,12 +174,12 @@ private fun Browser(
                 if (empty) {
                     EmptyLibrary(app, onAdd = { pickFolder(null) })
                 } else when (tab) {
-                    Tab.Artists -> Catalog(artistSections, asGrid, state, key = { it.name }) { group ->
+                    Tab.Artists -> Catalog(artistSections, asGrid, state, key = { it.name }, name = { it.name }) { group ->
                         CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid, greyed = !group.available) {
                             navigate(Route.ArtistAlbums, group.name)
                         }
                     }
-                    Tab.Albums -> Catalog(albumSections, asGrid, state, key = { it.id }) { album ->
+                    Tab.Albums -> Catalog(albumSections, asGrid, state, key = { it.id }, name = { it.title }) { album ->
                         CoverEntry(
                         cover = album.cover,
                         title = album.title,
@@ -190,12 +190,12 @@ private fun Browser(
                             navigate(Route.AlbumDetail, album.id)
                         }
                     }
-                    Tab.Genres -> Catalog(genreSections, asGrid, state, key = { it.name }) { group ->
+                    Tab.Genres -> Catalog(genreSections, asGrid, state, key = { it.name }, name = { it.name }) { group ->
                         CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid, greyed = !group.available) {
                             navigate(Route.GenreAlbums, group.name)
                         }
                     }
-                    Tab.Tracks -> Catalog(mapOf(null to tracks), false, state, key = { it.id }) { song ->
+                    Tab.Tracks -> Catalog(mapOf(null to tracks), false, state, key = { it.id }, name = { it.title }) { song ->
                         ListRow(
                             title = song.title,
                             subtitle = joinedArtists(song),
@@ -299,7 +299,7 @@ fun ArtistAlbumsScreen(artist: Group, onBack: () -> Unit, navigate: (Route, Stri
         TitleBar(artist.name, onBack) {
             ViewToggle(asGrid, toggleGrid)
         }
-        Catalog(mapOf(null to artist.albums), asGrid, rememberLazyGridState(), key = { it.id }) { album ->
+        Catalog(mapOf(null to artist.albums), asGrid, rememberLazyGridState(), key = { it.id }, name = { it.title }) { album ->
             val subtitle = listOfNotNull(album.artists.joinToString(separator), album.year?.toString()).joinToString(separator)
             CoverEntry(album.cover, album.title, subtitle, asGrid, greyed = !album.available) {
                 navigate(Route.AlbumDetail, album.id)
@@ -358,24 +358,29 @@ fun <T> Catalog(
     asGrid: Boolean,
     state: LazyGridState,
     key: (T) -> String,
+    name: ((T) -> String)? = null,
     entry: @Composable (T) -> Unit,
 ) {
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(if (asGrid) 2 else 1),
-        modifier = Modifier.fillMaxSize(),
-        state = state,
-        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalArrangement = Arrangement.spacedBy(if (asGrid) 14.dp else 4.dp),
-    ) {
-        sections.forEach { (heading, entries) ->
-            if (heading == null) {
-                item(key = "top", span = { GridItemSpan(maxLineSpan) }, contentType = "top") { Spacer(Modifier) }
-            } else {
-                stickyHeader(key = "heading:$heading", contentType = "heading") { LetterHeading(heading) }
+    Box(Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(if (asGrid) 2 else 1),
+            modifier = Modifier.fillMaxSize(),
+            state = state,
+            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(if (asGrid) 14.dp else 4.dp),
+        ) {
+            sections.forEach { (heading, entries) ->
+                if (heading == null) {
+                    item(key = "top", span = { GridItemSpan(maxLineSpan) }, contentType = "top") { Spacer(Modifier) }
+                } else {
+                    stickyHeader(key = "heading:$heading", contentType = "heading") { LetterHeading(heading) }
+                }
+                items(entries, key = { "entry:${key(it)}" }, contentType = { "entry" }) { entry(it) }
             }
-            items(entries, key = { "entry:${key(it)}" }, contentType = { "entry" }) { entry(it) }
         }
+        // Spec 002, REQ-50
+        if (name != null) FastScroll(state) { sections.initialAt(it, name) }
     }
 }
 

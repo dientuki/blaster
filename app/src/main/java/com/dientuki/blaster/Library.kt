@@ -106,6 +106,18 @@ fun <T> List<T>.byInitial(name: (T) -> String): Map<String, List<T>> {
     return sections.filterKeys { it == NOT_A_LETTER } + sections.filterKeys { it != NOT_A_LETTER }
 }
 
+// Spec 002, REQ-50
+fun <T> Map<out String?, List<T>>.initialAt(item: Int, name: (T) -> String): String {
+    var left = item
+    for ((heading, entries) in this) {
+        if (left <= entries.size) {
+            return heading ?: entries.getOrNull((left - 1).coerceAtLeast(0))?.let { initialOf(name(it)) }.orEmpty()
+        }
+        left -= entries.size + 1
+    }
+    return ""
+}
+
 private fun initialOf(name: String): String {
     val first = Normalizer.normalize(name, Normalizer.Form.NFD).firstOrNull()
     return if (first?.isLetter() == true) first.toString().uppercase(Locale.ROOT) else NOT_A_LETTER

@@ -120,4 +120,14 @@ class LibraryTest {
         assertEquals(File("c-new.jpg"), library.artist("Ana")!!.cover)
         assertEquals(File("a-compilation.jpg"), library.artist("Bea")!!.cover)
     }
+
+    // Spec 002, REQ-50
+    @Test
+    fun initialAtFollowsHeadingsAndEntries() {
+        val headed = listOf("2 Times", "Abba", "Beck").byInitial { it }
+        assertEquals(listOf("#", "#", "A", "A", "B", "B"), (0..5).map { item -> headed.initialAt(item) { it } })
+
+        val flat = mapOf(null to listOf("Abba", "Beck"))
+        assertEquals(listOf("A", "A", "B"), (0..2).map { item -> flat.initialAt(item) { it } })
+    }
 }
