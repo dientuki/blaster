@@ -1,0 +1,70 @@
+package com.dientuki.blaster
+
+import java.io.File
+
+// Spec 007, REQ-1
+class ScannedSong(val id: Long, val row: SongRow, val file: ScanFile, val albumId: Long?, val found: Boolean)
+
+class UnknownNames(val artist: String, val album: String, val variousArtists: String)
+
+private class Entry(val song: Song, val source: ScannedSong)
+
+private val albumOrder = compareBy<Entry>({ it.song.disc }, { it.song.track ?: Int.MAX_VALUE }, { it.song.title })
+
+// Spec 007, REQ-2 REQ-3 REQ-4 REQ-5 REQ-7 REQ-8 REQ-13
+fun buildLibrary(
+    songs: List<ScannedSong>,
+    folders: Map<String, Boolean>,
+    names: UnknownNames,
+    coverFile: (String) -> File,
+): Library {
+    val entries = songs.mapNotNull { scanned ->
+        val connected = folders[scanned.file.folder] ?: return@mapNotNull null
+        Entry(songOf(scanned, scanned.found && connected, names, coverFile), scanned)
+    }
+    return Library(entries.groupBy { it.song.albumId }.map { (id, members) -> albumOf(id, members.sortedWith(albumOrder), names) })
+}
+
+private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames, coverFile: (String) -> File): Song {
+    val row = scanned.row
+    val artists = row.artists.ifEmpty { listOf(names.artist) }
+    return Song(
+        id = scanned.id.toString(),
+        title = row.title ?: fileName(scanned.file.path),
+        artists = artists,
+        seconds = row.durationMs?.let { (it / 1000).toInt() },
+        albumId = scanned.albumId?.toString() ?: "none:${artists.first()}",
+        genres = row.genres,
+        folder = scanned.file.folder,
+        path = scanned.file.path,
+        disc = row.disc ?: 1,
+        track = row.track,
+        trackGainDb = row.trackGainDb,
+        cover = row.coverHash?.let(coverFile),
+        available = available,
+    )
+}
+
+private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Album {
+    val key = members.first().source.row.album
+    val cover = members.firstNotNullOfOrNull { it.song.cover }
+    val songs = members.map { it.song.copy(cover = it.song.cover ?: cover) }
+    val artists = when {
+        key == null -> listOf(songs.first().artists.first())
+        key.artists.isNotEmpty() -> key.artists
+        members.any { it.source.row.compilation } -> listOf(names.variousArtists)
+        else -> listOf(names.artist)
+    }
+    return Album(
+        id = id,
+        title = key?.title ?: names.album,
+        artists = artists,
+        year = members.firstNotNullOfOrNull { it.source.row.year },
+        genres = songs.flatMap { it.genres }.distinct(),
+        cover = cover,
+        songs = songs,
+    )
+}
+
+private fun fileName(path: String): String =
+    path.substringAfterLast('/').substringAfterLast(':').substringBeforeLast('.')

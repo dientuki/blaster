@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 
@@ -59,20 +61,25 @@ fun BlasterApp() {
 
     val back: () -> Unit = { screenStates.removeState(backStack.pop().id) }
     val navigate: (Route, String) -> Unit = backStack::push
-    val play: (List<Song>, Int) -> Unit = { songs, start ->
-        player?.playQueue(songs, start)
-        backStack.push(Route.NowPlaying)
+    val play: (List<Song>, Song) -> Unit = { songs, from ->
+        if (from.available) {
+            player?.playQueue(songs, from)
+            backStack.push(Route.NowPlaying)
+        }
     }
     val shuffle: (List<Song>) -> Unit = { songs ->
-        player?.playQueue(songs, songs.indices.random(), shuffled = true)
-        backStack.push(Route.NowPlaying)
+        songs.filter { it.available }.randomOrNull()?.let { from ->
+            player?.playQueue(songs, from, shuffled = true)
+            backStack.push(Route.NowPlaying)
+        }
     }
+    val library by app.library.collectAsStateWithLifecycle()
     BackHandler(enabled = backStack.canGoBack, onBack = back)
     ScanTrigger(app)
     val notices = remember { SnackbarHostState() }
     PlaybackNotices(app, notices)
 
-    CompositionLocalProvider(LocalLibrary provides app.library) {
+    CompositionLocalProvider(LocalLibrary provides (library ?: noLibrary)) {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(notices) },
@@ -96,11 +103,15 @@ fun BlasterApp() {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
                         Route.Library -> LibraryScreen(navigate, play)
-                        Route.ArtistAlbums -> ArtistAlbumsScreen(app.library.artist(screen.argument), back, navigate)
-                        Route.GenreAlbums ->
-                            GenreScreen(app.library.genre(screen.argument), back, navigate, play)
-                        Route.AlbumDetail ->
-                            AlbumScreen(app.library.album(screen.argument), nowPlaying?.song, back, play, shuffle)
+                        Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
+                            ArtistAlbumsScreen(artist, back, navigate)
+                        }
+                        Route.GenreAlbums -> Found(library, { it.genre(screen.argument) }, back) { genre ->
+                            GenreScreen(genre, back, navigate, play)
+                        }
+                        Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
+                            AlbumScreen(album, nowPlaying?.song, back, play, shuffle)
+                        }
                         Route.Folders -> FoldersScreen(back)
                         Route.NowPlaying -> NowPlayingScreen(nowPlaying, player) { backStack.push(Route.Queue) }
                         Route.Queue -> QueueScreen(nowPlaying, back)
@@ -112,6 +123,16 @@ fun BlasterApp() {
             }
         }
     }
+}
+
+private val noLibrary = Library(emptyList())
+
+// Spec 007, REQ-8
+@Composable
+private fun <T : Any> Found(library: Library?, find: (Library) -> T?, onMissing: () -> Unit, content: @Composable (T) -> Unit) {
+    if (library == null) return
+    val entry = find(library)
+    if (entry == null) LaunchedEffect(Unit) { onMissing() } else content(entry)
 }
 
 // Spec 006, REQ-1
@@ -134,19 +155,26 @@ private fun ScanTrigger(app: BlasterApplication) {
 @Composable
 private fun PlaybackNotices(app: BlasterApplication, notices: SnackbarHostState) {
     val owner = LocalLifecycleOwner.current
-    val text = stringResource(R.string.play_song_failed)
-    LaunchedEffect(owner, text) {
+    val context = LocalContext.current
+    LaunchedEffect(owner, context) {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            for (failure in app.songFailures) notices.showSnackbar(text)
+            for (notice in app.notices) notices.showSnackbar(textOf(context, notice))
         }
     }
+}
+
+private fun textOf(context: Context, notice: PlaybackNotice): String = when (notice) {
+    PlaybackNotice.SongFailed -> context.getString(R.string.play_song_failed)
+    is PlaybackNotice.FolderUnavailable -> context.getString(
+        R.string.play_folder_unavailable,
+        notice.folder.path.ifEmpty { context.getString(locationName(notice.folder)) },
+    )
 }
 
 // Spec 002, REQ-4
 @Composable
 private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> Unit) {
     val song = nowPlaying?.song
-    val library = LocalLibrary.current
     Column {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(
@@ -159,7 +187,7 @@ private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> U
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Cover(song?.let { library.albumOf(it).cover }, Modifier.size(48.dp))
+                Cover(song?.cover, Modifier.size(48.dp), empty = song == null)
                 TwoLines(song?.title, song?.let { joinedArtists(it) }, Modifier.weight(1f))
             }
             TransportButtons(player, nowPlaying, large = false)

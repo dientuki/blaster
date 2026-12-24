@@ -2,6 +2,7 @@ package com.dientuki.blaster
 
 import android.net.Uri
 import android.provider.DocumentsContract
+import androidx.annotation.StringRes
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.RepeatMode
@@ -68,28 +69,16 @@ fun FoldersScreen(onBack: () -> Unit) {
 
     val scope = rememberCoroutineScope()
     val notices = remember { SnackbarHostState() }
-    var refusal by remember { mutableStateOf<Refusal?>(null) }
     var removing by remember { mutableStateOf<Folder?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) scope.launch { refusal = withContext(NonCancellable) { app.libraryFolders.add(uri) } }
-    }
-    val notice = refusal?.let { refused ->
-        stringResource(refused.message, refused.folder?.let { nameOf(it) }.orEmpty())
-    }
-    LaunchedEffect(notice) {
-        if (notice != null) {
-            notices.showSnackbar(notice)
-            refusal = null
-        }
-    }
+    val pickFolder = rememberFolderPicker(app, notices)
 
     Box(Modifier.fillMaxSize()) {
         FolderList(
             saved = saved,
             counts = counts,
             onBack = onBack,
-            onAdd = { picker.launch(null) },
-            onRestore = { picker.launch(documentOf(it.uri)) },
+            onAdd = { pickFolder(null) },
+            onRestore = { pickFolder(documentOf(it.uri)) },
             onRemove = { removing = it },
         )
         SnackbarHost(notices, Modifier.align(Alignment.BottomCenter))
@@ -104,6 +93,26 @@ fun FoldersScreen(onBack: () -> Unit) {
             onCancel = { removing = null },
         )
     }
+}
+
+// Spec 002, REQ-36 REQ-39
+@Composable
+fun rememberFolderPicker(app: BlasterApplication, notices: SnackbarHostState): (Uri?) -> Unit {
+    val scope = rememberCoroutineScope()
+    var refusal by remember { mutableStateOf<Refusal?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) scope.launch { refusal = withContext(NonCancellable) { app.libraryFolders.add(uri) } }
+    }
+    val notice = refusal?.let { refused ->
+        stringResource(refused.message, refused.folder?.let { nameOf(it) }.orEmpty())
+    }
+    LaunchedEffect(notice) {
+        if (notice != null) {
+            notices.showSnackbar(notice)
+            refusal = null
+        }
+    }
+    return { picker.launch(it) }
 }
 
 // Spec 006, REQ-12
@@ -170,8 +179,11 @@ private fun FolderList(
 }
 
 @Composable
-private fun locationOf(path: FolderPath): String =
-    stringResource(if (path.volume == "primary") R.string.location_internal else R.string.location_sd_card)
+private fun locationOf(path: FolderPath): String = stringResource(locationName(path))
+
+@StringRes
+fun locationName(path: FolderPath): Int =
+    if (path.volume == "primary") R.string.location_internal else R.string.location_sd_card
 
 private fun documentOf(tree: Uri): Uri =
     DocumentsContract.buildDocumentUri(tree.authority, DocumentsContract.getTreeDocumentId(tree))

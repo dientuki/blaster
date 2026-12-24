@@ -1,0 +1,200 @@
+// Defends against music missing, repeated, out of order or in the wrong album, and against a song
+// greyed or hidden when it should not be.
+package com.dientuki.blaster
+
+import com.dientuki.blaster.tags.readOpusDurationMs
+import com.dientuki.blaster.tags.readOpusTags
+import java.io.File
+import java.io.RandomAccessFile
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+private const val INTERNAL = "internal"
+private const val CARD = "card"
+
+class LibraryBuilderTest {
+    private val names = UnknownNames("Unknown artist", "Unknown album", "Various artists")
+    private var nextId = 0L
+
+    // Spec 007, AC-2
+    @Test
+    fun `lists a compilation once under each of its artists`() {
+        val library = build(listOf(fixture("compilation.opus", albumId = 1), fixture("second_disc.opus", albumId = 2)))
+
+        listOf("Hagi", "Furukawa Nobuo").forEach { artist ->
+            val albums = library.artist(artist)!!.albums.filter { it.title == "Hagi plays J.S.Bach" }
+            assertEquals(listOf(listOf("Various Artists")), albums.map { it.artists })
+        }
+    }
+
+    // Spec 007, AC-2
+    @Test
+    fun `lists an album under every genre of its songs`() {
+        val library = build(listOf(fixture("compilation.opus", albumId = 1), fixture("second_disc.opus", albumId = 2)))
+
+        listOf("Progressive metal", "Progressive rock", "Rock", "Rock opera").forEach { genre ->
+            assertEquals(listOf("2"), library.genre(genre)!!.albums.map { it.id })
+        }
+    }
+
+    @Test
+    fun `keeps equal titles by different artists apart`() {
+        val library = build(
+            listOf(
+                song(albumId = 1, album = AlbumKey("Greatest Hits", listOf("Queen"))),
+                song(albumId = 2, album = AlbumKey("Greatest Hits", listOf("ABBA"))),
+            ),
+        )
+
+        assertEquals(listOf("Greatest Hits", "Greatest Hits"), library.albums.map { it.title })
+        assertEquals(listOf(1, 1), library.albums.map { it.songs.size })
+    }
+
+    @Test
+    fun `orders an album by disc and track, songs with no number last`() {
+        val album = AlbumKey("Orbits", listOf("Nina"))
+        val library = build(
+            listOf(
+                song("Second disc", albumId = 1, album = album, disc = 2, track = 1),
+                song("Zed, no number", albumId = 1, album = album),
+                song("Two", albumId = 1, album = album, disc = 1, track = 2),
+                song("Ant, no number", albumId = 1, album = album),
+                song("One", albumId = 1, album = album, track = 1),
+            ),
+        )
+
+        assertEquals(
+            listOf("One", "Two", "Ant, no number", "Zed, no number", "Second disc"),
+            library.albums.single().songs.map { it.title },
+        )
+    }
+
+    @Test
+    fun `takes the year of the first song that has one and the genres of all`() {
+        val album = AlbumKey("Orbits", listOf("Nina"))
+        val library = build(
+            listOf(
+                song(albumId = 1, album = album, track = 2, year = 2020, genres = listOf("Pop", "Rock")),
+                song(albumId = 1, album = album, track = 1, genres = listOf("Rock")),
+                song(albumId = 1, album = album, track = 3, year = 1999, genres = listOf("Folk")),
+            ),
+        )
+
+        assertEquals(2020, library.albums.single().year)
+        assertEquals(listOf("Rock", "Pop", "Folk"), library.albums.single().genres)
+    }
+
+    @Test
+    fun `gathers the songs with no album by their first artist`() {
+        val library = build(
+            listOf(
+                song(artists = listOf("Queen", "Bowie")),
+                song(artists = listOf("Queen")),
+                song(artists = listOf("ABBA")),
+                song(artists = emptyList()),
+            ),
+        )
+
+        assertEquals(
+            listOf("ABBA" to 1, "Queen" to 2, "Unknown artist" to 1),
+            library.albums.map { it.artists.single() to it.songs.size }.sortedBy { it.first },
+        )
+        assertEquals(setOf("Unknown album"), library.albums.map { it.title }.toSet())
+    }
+
+    @Test
+    fun `names what is missing`() {
+        val library = build(listOf(song(title = null, artists = emptyList(), path = "primary:Music/Lost.track.opus")))
+        val song = library.tracks.single()
+
+        assertEquals("Lost.track", song.title)
+        assertEquals(listOf("Unknown artist"), song.artists)
+        assertEquals("Unknown artist", library.artists.single().name)
+        assertNull(library.albums.single().year)
+        assertNull(song.cover)
+    }
+
+    @Test
+    fun `calls a compilation with no album artist various artists`() {
+        val library = build(listOf(song(albumId = 1, album = AlbumKey("Mix", emptyList()), compilation = true)))
+
+        assertEquals(listOf("Various artists"), library.albums.single().artists)
+    }
+
+    @Test
+    fun `gives a song with no cover that of its album`() {
+        val album = AlbumKey("Orbits", listOf("Nina"))
+        val library = build(
+            listOf(
+                song("Bare", albumId = 1, album = album, track = 1),
+                song("Covered", albumId = 1, album = album, track = 2, coverHash = "abc"),
+            ),
+        )
+
+        assertEquals(File("abc"), library.albums.single().cover)
+        assertEquals(listOf(File("abc"), File("abc")), library.albums.single().songs.map { it.cover })
+    }
+
+    @Test
+    fun `marks a missing file and a disconnected folder as unavailable`() {
+        val library = build(
+            listOf(
+                song("Here"),
+                song("Gone", found = false),
+                song("Away", folder = CARD),
+            ),
+            mapOf(INTERNAL to true, CARD to false),
+        )
+
+        assertEquals(
+            listOf("Away" to false, "Gone" to false, "Here" to true),
+            library.tracks.map { it.title to it.available },
+        )
+    }
+
+    @Test
+    fun `leaves nothing of a removed folder`() {
+        val library = build(
+            listOf(
+                song("Kept"),
+                song("Removed", folder = CARD, artists = listOf("Gone"), genres = listOf("Lost")),
+            ),
+            mapOf(INTERNAL to true),
+        )
+
+        assertEquals(listOf("Kept"), library.tracks.map { it.title })
+        assertNull(library.artist("Gone"))
+        assertNull(library.genre("Lost"))
+        assertEquals(1, library.albums.size)
+    }
+
+    private fun build(songs: List<ScannedSong>, folders: Map<String, Boolean> = mapOf(INTERNAL to true)) =
+        buildLibrary(songs, folders, names, ::File)
+
+    private fun fixture(name: String, albumId: Long): ScannedSong {
+        val file = File(javaClass.getResource("/$name")!!.toURI())
+        val tags = file.inputStream().use { readOpusTags(it)!! }
+        val row = songRow(tags, RandomAccessFile(file, "r").use { readOpusDurationMs(it.channel) })
+        return ScannedSong(++nextId, row, ScanFile(INTERNAL, "primary:Music/$name", 0, 0), albumId, true)
+    }
+
+    private fun song(
+        title: String? = "Song",
+        artists: List<String> = listOf("Nina"),
+        genres: List<String> = emptyList(),
+        albumId: Long? = null,
+        album: AlbumKey? = null,
+        track: Int? = null,
+        disc: Int? = null,
+        year: Int? = null,
+        compilation: Boolean = false,
+        coverHash: String? = null,
+        folder: String = INTERNAL,
+        path: String = "primary:Music/$title.opus",
+        found: Boolean = true,
+    ): ScannedSong {
+        val row = SongRow(title, artists, genres, album, track, disc, year, compilation, null, null, null, coverHash)
+        return ScannedSong(++nextId, row, ScanFile(folder, path, 0, 0), albumId, found)
+    }
+}

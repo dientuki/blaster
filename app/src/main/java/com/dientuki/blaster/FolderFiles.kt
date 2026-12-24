@@ -17,6 +17,9 @@ private val columns = arrayOf(
     Document.COLUMN_LAST_MODIFIED,
 )
 
+// Spec 007, REQ-9
+fun addressOf(folder: String, path: String): Uri = DocumentsContract.buildDocumentUriUsingTree(Uri.parse(folder), path)
+
 // Spec 006, REQ-4 NFR-5 NFR-6
 class FolderFiles(context: Context) {
     private val resolver = context.contentResolver
@@ -44,10 +47,7 @@ class FolderFiles(context: Context) {
     }
 
     fun open(file: ScanFile): ParcelFileDescriptor? =
-        resolver.openFileDescriptor(
-            DocumentsContract.buildDocumentUriUsingTree(Uri.parse(file.folder), file.path),
-            "r",
-        )
+        resolver.openFileDescriptor(addressOf(file.folder, file.path), "r")
 
     private fun query(folder: Uri, directory: String, onRow: (Cursor) -> Unit): Boolean =
         try {

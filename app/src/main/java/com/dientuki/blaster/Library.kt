@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import java.io.File
 import java.text.Collator
 import java.text.Normalizer
 import java.util.Locale
@@ -8,70 +9,104 @@ data class Song(
     val id: String,
     val title: String,
     val artists: List<String>,
-    val seconds: Int,
-    val source: String,
+    val seconds: Int? = null,
+    val albumId: String = "",
+    val genres: List<String> = emptyList(),
+    val folder: String = "",
+    val path: String = "",
     val disc: Int = 1,
+    val track: Int? = null,
     val trackGainDb: Double? = null,
+    val cover: File? = null,
+    val available: Boolean = true,
 )
 
 data class Album(
+    val id: String,
     val title: String,
-    val artist: String,
-    val year: Int,
+    val artists: List<String>,
+    val year: Int?,
     val genres: List<String>,
-    val cover: Int,
+    val cover: File?,
     val songs: List<Song>,
-)
+) {
+    // Spec 007, REQ-7
+    val available: Boolean = songs.any { it.available }
+}
 
 data class Group(
     val name: String,
     val albums: List<Album>,
-    val songCount: Int,
+    val songs: List<Song>,
+    val cover: File?,
 ) {
-    val cover: Int get() = albums.first().cover
+    val available: Boolean = songs.any { it.available }
+    val songCount: Int get() = songs.size
 }
 
 data class Playlist(val name: String, val songCount: Int, val madeHere: Boolean = false)
 
 // Spec 002, REQ-6 REQ-10
-class Library(
-    source: List<Album>,
-    val playlists: List<Playlist> = emptyList(),
-    val pastSongs: List<Song> = emptyList(),
-) {
+class Library(source: List<Album>) {
     private val collator = Collator.getInstance(Locale.ROOT)
-    private val albumsBySong = source.flatMap { album -> album.songs.map { it.id to album } }.toMap()
 
     val albums: List<Album> = source.sortedByName { it.title }
     val tracks: List<Song> = source.flatMap { it.songs }.sortedByName { it.title }
 
-    val artists: List<Group> = groups { _, song -> song.artists }
-    val genres: List<Group> = groups { album, _ -> album.genres }
+    // Spec 007, REQ-1
+    val artists: List<Group> = groups({ it.artists }, ::ownNewestFirst)
+    val genres: List<Group> = groups({ it.genres }) { _, albums -> albums }
 
-    fun album(title: String): Album = albums.first { it.title == title }
+    private val albumsById = albums.associateBy { it.id }
+    private val songsById = tracks.associateBy { it.id }
+    private val artistsByName = artists.associateBy { it.name }
+    private val genresByName = genres.associateBy { it.name }
 
-    fun artist(name: String): Group = artists.first { it.name == name }
+    fun album(id: String): Album? = albumsById[id]
 
-    fun genre(name: String): Group = genres.first { it.name == name }
+    fun artist(name: String): Group? = artistsByName[name]
 
-    fun tracksOf(genre: Group): List<Song> = tracks.filter { albumOf(it) in genre.albums }
+    fun genre(name: String): Group? = genresByName[name]
 
-    fun albumOf(song: Song): Album = albumsBySong.getValue(song.id)
+    fun song(id: String): Song? = songsById[id]
 
-    fun song(id: String): Song = albumsBySong.getValue(id).songs.first { it.id == id }
+    // Spec 002, REQ-6
+    private fun ownNewestFirst(artist: String, albums: List<Album>): List<Album> =
+        albums.sortedWith(compareByDescending<Album> { artist in it.artists }.thenByDescending { it.year ?: 0 })
 
-    private fun groups(namesOf: (Album, Song) -> List<String>): List<Group> =
+    private fun groups(
+        namesOf: (Song) -> List<String>,
+        coverOrder: (String, List<Album>) -> List<Album>,
+    ): List<Group> =
         albums
             .flatMap { album ->
-                album.songs.flatMap { song -> namesOf(album, song).map { name -> name to album } }
+                album.songs.flatMap { song -> namesOf(song).distinct().map { name -> Triple(name, album, song) } }
             }
-            .groupBy({ it.first }, { it.second })
-            .map { (name, albumPerSong) -> Group(name, albumPerSong.distinct(), albumPerSong.size) }
+            .groupBy { it.first }
+            .map { (name, entries) ->
+                val albums = entries.map { it.second }.distinctBy { it.id }
+                Group(
+                    name = name,
+                    albums = albums,
+                    songs = entries.map { it.third }.sortedByName { it.title },
+                    cover = coverOrder(name, albums).firstNotNullOfOrNull { it.cover },
+                )
+            }
             .sortedByName { it.name }
 
     private fun <T> List<T>.sortedByName(name: (T) -> String): List<T> =
         sortedWith { first, second -> collator.compare(name(first), name(second)) }
 }
 
-fun <T> List<T>.byInitial(name: (T) -> String): Map<String, List<T>> =
-    groupBy { Normalizer.normalize(name(it), Normalizer.Form.NFD).take(1).uppercase(Locale.ROOT) }
+private const val NOT_A_LETTER = "#"
+
+// Spec 002, REQ-46
+fun <T> List<T>.byInitial(name: (T) -> String): Map<String, List<T>> {
+    val sections = groupBy { initialOf(name(it)) }
+    return sections.filterKeys { it == NOT_A_LETTER } + sections.filterKeys { it != NOT_A_LETTER }
+}
+
+private fun initialOf(name: String): String {
+    val first = Normalizer.normalize(name, Normalizer.Form.NFD).firstOrNull()
+    return if (first?.isLetter() == true) first.toString().uppercase(Locale.ROOT) else NOT_A_LETTER
+}

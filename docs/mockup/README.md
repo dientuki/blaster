@@ -22,6 +22,15 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling
   down at the top shows the refresh animation and starts a scan; a thin bar under the tabs shows its
   progress.
+- Music that cannot be played is greyed, cover included. Library with no folders invites the user to add
+  one. The other empty states, the drawn cover of a file with none, the "#" heading and the names given
+  to missing data are not drawn.
+- Long Library lists have a fast-scroll handle at the right, shown while scrolling; dragging it
+  shows a bubble with the letter, or with the year or month in an order by date.
+- A song's title takes up to two lines in every list of songs; the mini player and the titles of albums,
+  artists and genres keep to one.
+- Grid or list is remembered for Library, a genre, an artist's albums and History, each on its own. All
+  but History start as a grid.
 - A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
 - Album detail: Play and shuffle, and a heading per disc when there are several.
 - Now playing: a position bar that can be tapped or dragged, shuffle and the choice of what happens when the queue ends, both limited for queues

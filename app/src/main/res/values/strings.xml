@@ -47,6 +47,10 @@
     <string name="scan_never">Not scanned yet</string>
     <string name="player_empty">Nothing playing</string>
     <string name="play_song_failed">A song could not be played.</string>
+    <string name="play_folder_unavailable">Paused: the folder %s is not available.</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_album">Unknown album</string>
+    <string name="various_artists">Various artists</string>
     <string name="scan_failed">The scan could not finish. Tap to try again.</string>
     <plurals name="scan_unreadable">
         <item quantity="one">%,d file could not be read</item>
@@ -81,60 +85,12 @@
         <item quantity="one">%,d song</item>
         <item quantity="other">%,d songs</item>
     </plurals>
-    <string name="mock_artist_marea_baja" translatable="false">Marea Baja</string>
-    <string name="mock_artist_lu_ferreyra" translatable="false">Lu Ferreyra</string>
-    <string name="mock_artist_tomas_ibarra" translatable="false">Tomás Ibarra</string>
-    <string name="mock_artist_monte_claro" translatable="false">Monte Claro</string>
-    <string name="mock_artist_los_cuarzos" translatable="false">Los Cuarzos</string>
-    <string name="mock_artist_nina_saldivar" translatable="false">Nina Saldívar</string>
-    <string name="mock_artist_polo_norte_club" translatable="false">Polo Norte Club</string>
-    <string name="mock_artist_rio_quieto" translatable="false">Río Quieto</string>
-    <string name="mock_artist_various" translatable="false">Various artists</string>
-    <string name="mock_genre_indie" translatable="false">Indie</string>
-    <string name="mock_genre_dream_pop" translatable="false">Dream pop</string>
-    <string name="mock_genre_emo" translatable="false">Emo</string>
-    <string name="mock_genre_funk" translatable="false">Funk</string>
-    <string name="mock_genre_folk" translatable="false">Folk</string>
-    <string name="mock_genre_electronic" translatable="false">Electronic</string>
-    <string name="mock_album_dark_lighthouse" translatable="false">Dark Lighthouse</string>
-    <string name="mock_album_sea_salt" translatable="false">Sea Salt</string>
-    <string name="mock_album_low_tide" translatable="false">Low Tide</string>
-    <string name="mock_album_summer_of_98" translatable="false">Summer of 98</string>
-    <string name="mock_album_night_shift" translatable="false">Night Shift</string>
-    <string name="mock_album_orbits" translatable="false">Orbits</string>
-    <string name="mock_album_fourteen_floors" translatable="false">Fourteen Floors</string>
-    <string name="mock_album_into_the_hills" translatable="false">Into the Hills</string>
-    <string name="mock_song_dark_lighthouse" translatable="false">Dark Lighthouse</string>
-    <string name="mock_song_pier_3" translatable="false">Pier 3</string>
-    <string name="mock_song_southeaster" translatable="false">Southeaster</string>
-    <string name="mock_song_letters_to_the_port" translatable="false">Letters to the Port</string>
-    <string name="mock_song_fog" translatable="false">Fog</string>
-    <string name="mock_song_last_ferry" translatable="false">Last Ferry</string>
-    <string name="mock_song_sea_salt" translatable="false">Sea Salt</string>
-    <string name="mock_song_low_tide" translatable="false">Low Tide</string>
-    <string name="mock_song_long_weekend" translatable="false">Long Weekend</string>
-    <string name="mock_song_blue_bicycle" translatable="false">Blue Bicycle</string>
-    <string name="mock_song_last_bus" translatable="false">Last Bus</string>
-    <string name="mock_song_night_shift" translatable="false">Night Shift</string>
-    <string name="mock_song_orbits" translatable="false">Orbits</string>
-    <string name="mock_song_apogee" translatable="false">Apogee</string>
-    <string name="mock_song_perigee" translatable="false">Perigee</string>
-    <string name="mock_song_slow_spin" translatable="false">Slow Spin</string>
-    <string name="mock_song_night_side" translatable="false">Night Side</string>
-    <string name="mock_song_free_fall" translatable="false">Free Fall</string>
-    <string name="mock_song_tidal_lock" translatable="false">Tidal Lock</string>
-    <string name="mock_song_second_orbit" translatable="false">Second Orbit</string>
-    <string name="mock_song_static" translatable="false">Static</string>
-    <string name="mock_song_solar_wind" translatable="false">Solar Wind</string>
-    <string name="mock_song_drift" translatable="false">Drift</string>
-    <string name="mock_song_eclipse" translatable="false">Eclipse</string>
-    <string name="mock_song_re_entry" translatable="false">Re-entry</string>
-    <string name="mock_song_splashdown" translatable="false">Splashdown</string>
-    <string name="mock_song_fourteen_floors" translatable="false">Fourteen Floors</string>
-    <string name="mock_song_into_the_hills" translatable="false">Into the Hills</string>
     <string name="mock_playlist_recently_added" translatable="false">Recently added</string>
     <string name="mock_playlist_rock_in_spanish" translatable="false">Rock in Spanish</string>
     <string name="mock_playlist_road_trip" translatable="false">Road trip</string>
     <string name="mock_playlist_chill" translatable="false">Chill</string>
     <string name="mock_playlist_similar" translatable="false">Similar to “Dark Lighthouse”</string>
+    <string name="song_unavailable">Not available</string>
+    <string name="library_no_songs">No Opus songs in your folders.</string>
+    <string name="history_empty">Nothing played yet.</string>
 </resources>

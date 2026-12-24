@@ -29,11 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.scale
+import java.io.File
 
 private val lockBackground = ComposeColor(0xFF0B0910)
 
@@ -102,13 +104,12 @@ class LockScreenActivity : ComponentActivity() {
 
 // Spec 002, REQ-34
 @Composable
-private fun Ambilight(cover: Int) {
+private fun Ambilight(cover: File?) {
     val context = LocalContext.current
-    val glow = remember(cover) {
-        val colours = coverBitmap(context, cover, 6)
-        colours.scale(24, 24).scale(96, 96).asImageBitmap()
+    val glow by produceState<ImageBitmap?>(null, cover) {
+        value = coverBitmap(context, cover, 6).scale(24, 24).scale(96, 96).asImageBitmap()
     }
-    Image(glow, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    glow?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     Box(
         Modifier
             .fillMaxSize()
@@ -118,12 +119,11 @@ private fun Ambilight(cover: Int) {
 
 @Composable
 private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
-    val app = LocalContext.current.applicationContext as BlasterApplication
     val player = rememberController()
     val song = nowPlaying.song
 
     Surface(color = lockBackground, contentColor = MaterialTheme.colorScheme.onBackground) {
-        Ambilight(app.library.albumOf(song).cover)
+        Ambilight(song.cover)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -143,7 +143,7 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
             ) {
-                Cover(app.library.albumOf(song).cover, Modifier.weight(1f, fill = false).aspectRatio(1f), radius = 20.dp)
+                Cover(song.cover, Modifier.weight(1f, fill = false).aspectRatio(1f), radius = 20.dp)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),

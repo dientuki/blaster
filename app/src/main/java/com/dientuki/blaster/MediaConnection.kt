@@ -50,9 +50,13 @@ fun rememberController(): Player? {
 }
 
 // Spec 002, REQ-12
-fun Player.playQueue(songs: List<Song>, start: Int, shuffled: Boolean = false) {
+// Spec 007, REQ-10
+fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false) {
+    val playable = songs.filter { it.available }
+    val start = playable.indexOfFirst { it.id == from.id }
+    if (start < 0) return
     shuffleModeEnabled = false
-    setMediaItems(songs.map { MediaItem.Builder().setMediaId(it.id).build() }, start, 0)
+    setMediaItems(playable.map { MediaItem.Builder().setMediaId(it.id).build() }, start, 0)
     shuffleModeEnabled = shuffled
     prepare()
     play()

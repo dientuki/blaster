@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import com.dientuki.blaster.tags.Cover
 import com.dientuki.blaster.tags.readOpusDurationMs
 import com.dientuki.blaster.tags.readOpusTags
 import java.io.FileInputStream
@@ -35,7 +36,7 @@ private const val SQL_VARIABLES = 900
 private val lastScanKey = longPreferencesKey("last_scan")
 
 private sealed interface Outcome {
-    class Song(val row: SongRow) : Outcome
+    class Song(val row: SongRow, val cover: Cover?) : Outcome
     data object Unreadable : Outcome
     data object Failed : Outcome
 }
@@ -46,6 +47,7 @@ class LibraryScanner(
     scope: CoroutineScope,
     private val folders: LibraryFolders,
     private val dao: LibraryDao,
+    private val covers: CoverFiles,
 ) {
     private val files = FolderFiles(context)
     private val requests = Channel<Set<String>>(Channel.CONFLATED)
@@ -120,6 +122,7 @@ class LibraryScanner(
         val read = read(plan.read)
         finished.update { it + covered.intersect(judged) }
         context.settings.edit { it[lastScanKey] = System.currentTimeMillis() }
+        sweepCovers()
         report(listed.size, read, plan, SystemClock.elapsedRealtime() - started)
     }
 
@@ -135,6 +138,7 @@ class LibraryScanner(
             if (file.folder !in stopped) {
                 when (val outcome = open(file)) {
                     is Outcome.Song -> {
+                        keepCover(outcome)
                         dao.save(file, outcome.row, names)
                         read++
                     }
@@ -148,6 +152,13 @@ class LibraryScanner(
             current.value = ScanStatus.Reading(index + 1, pending.size)
         }
         return read
+    }
+
+    // Spec 007, REQ-14 REQ-17
+    private suspend fun keepCover(song: Outcome.Song) {
+        val hash = song.row.coverHash ?: return
+        val cover = song.cover ?: return
+        withContext(Dispatchers.IO) { covers.save(hash, cover.bytes) }
     }
 
     private fun stop(folder: String, stopped: MutableSet<String>) {
@@ -164,7 +175,7 @@ class LibraryScanner(
                     if (tags == null) {
                         Outcome.Unreadable
                     } else {
-                        Outcome.Song(songRow(tags, readOpusDurationMs(stream.channel)))
+                        Outcome.Song(songRow(tags, readOpusDurationMs(stream.channel)), tags.cover)
                     }
                 }
             } ?: Outcome.Failed
@@ -181,16 +192,17 @@ class LibraryScanner(
     }
 
     // Spec 006, REQ-7
-    private suspend fun names(): KnownNames {
-        val albums = dao.albumArtistNames()
-            .groupBy { it.albumId }
-            .entries
-            .associate { (id, rows) -> AlbumKey(rows.first().title, rows.mapNotNull { it.artist }) to id }
-        return KnownNames(
-            artists = dao.artists().associate { it.name to it.id }.toMutableMap(),
-            genres = dao.genres().associate { it.name to it.id }.toMutableMap(),
-            albums = albums.toMutableMap(),
-        )
+    private suspend fun names() = KnownNames(
+        artists = dao.artists().associate { it.name to it.id }.toMutableMap(),
+        genres = dao.genres().associate { it.name to it.id }.toMutableMap(),
+        albums = dao.albumKeys().entries.associate { (id, key) -> key to id }.toMutableMap(),
+    )
+
+    // Spec 007, REQ-17 NFR-8
+    private suspend fun sweepCovers() {
+        val used = dao.coverHashes().toSet()
+        val deleted = withContext(Dispatchers.IO) { covers.deleteUnused(used) }
+        Log.i(TAG, "Covers: ${used.size} kept, $deleted deleted")
     }
 
     private suspend fun report(found: Int, read: Int, plan: ScanPlan, millis: Long) {

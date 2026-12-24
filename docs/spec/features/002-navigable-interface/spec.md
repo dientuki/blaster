@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.8.0
+spec_version: 0.10.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -55,13 +55,19 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks.
 - [ ] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
-      albums, never loose tracks; tapping a genre, the screen of REQ-27.
+      albums, never loose tracks; tapping a genre, the screen of REQ-27. An artist's cover must be
+      that of their newest album, taking an album of their own before one where they only appear,
+      such as a compilation. Changed by the user on 2026-12-24.
 - [ ] **REQ-7 (Albums)**: Albums must show cover, title and album artist. Tapping one must open
       its detail.
 - [ ] **REQ-8 (Tracks)**: Tracks must always be a list, with cover, title, artists and duration.
 - [ ] **REQ-9 (Grid or list)**: The toggle must switch Artists, Albums, Genres and the albums of an
       artist or genre between grid and list. In list, each entry is a row with the same cover and
       text as in grid. Tracks must not show the toggle.
+- [ ] **REQ-49 (Grid or list is remembered)**: The albums of an artist, like Library and a genre, must
+      be a grid at first, and History a list. Each of these four must keep the choice the user last
+      made there, for every artist or genre alike and after the app is closed. Library's tabs share
+      one choice. Added by the user on 2026-12-24.
 - [ ] **REQ-10 (Albums of an artist or genre)**: This screen must be headed by the artist's or
       genre's name and show each album with its album artist and year. An artist's albums include
       any album with a song of theirs, compilations too.
@@ -90,8 +96,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       itself and REQ-38 shows the progress. Added by the user on 2026-12-24; the scan, for spec
       `006`.
 - [ ] **REQ-32 (History)**: History must show the last songs heard, newest first, in list or grid,
-      starting from made-up ones; tapping one plays it. It is forgotten when the app's process ends.
-      Added by the user on 2026-12-24.
+      starting empty, which the screen must say; tapping one plays it. It is forgotten when the app's
+      process ends. Added by the user on 2026-12-24; it started from made-up songs until spec `007`.
 
 - [ ] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
       screen, the one at first, and the system's media card, which then shows the cover. The choice
@@ -99,6 +105,37 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-34 (Ambilight)**: Blaster's lock screen must have, instead of a plain dark background,
       the colours of the current cover spread over the whole screen, dimmed so the text stays
       readable. Added by the user on 2026-12-24.
+
+- [ ] **REQ-43 (Unavailable music)**: A song that cannot be played because its file is missing or its
+      folder is not connected must be greyed, cover included, in every list, and do nothing when
+      tapped. An album, artist or genre whose songs are all so must be greyed too, but still open; in
+      such an album, Play and shuffle must be dimmed and do nothing. The counts include these songs.
+      The music of a folder the user removed is not shown at all. Added by the user on 2026-12-24, for
+      spec `007`.
+- [ ] **REQ-44 (Library with no songs)**: With no folders, every Library tab must say so and offer Add
+      folder, which does what REQ-36 says. With folders and no song yet, it must say that songs are
+      being looked for while a scan runs, and otherwise that the folders hold none. Added
+      on 2026-12-24, for spec `007`.
+- [ ] **REQ-45 (Missing data)**: A song with no title must show its file name without the extension; with no
+      artist, "Unknown artist", which is an entry in Artists; with no album, it belongs to an "Unknown
+      album" of its artist. A compilation with no album artist shows "Various artists". A year, genre or
+      duration that is missing is left out, with its separator. Added by the user on 2026-12-24, for
+      spec `007`.
+- [ ] **REQ-46 (Letter headings)**: Names that do not start with a letter must share one heading, "#",
+      before the letters. Added on 2026-12-24, for spec `007`.
+- [ ] **REQ-47 (Covers)**: Covers must be those inside the music files, cropped to a square. Where there
+      is none, or while it loads, a drawn cover, the same for all, must take its place without moving
+      anything; the system's media card shows no picture then. Added on 2026-12-24, for spec `007`.
+- [ ] **REQ-48 (Long song titles)**: In every list of songs, a title that does not fit on one line must
+      go on to a second one, and only then be cut with an ellipsis. The mini player and the names of
+      albums, artists and genres keep to one line. Added by the user on 2026-12-24.
+
+- [ ] **REQ-50 (Fast scroll)**: While a list of REQ-25 that is longer than the screen is scrolled, a
+      handle must show at its right edge, and go away by itself shortly after. Dragging it must move
+      through the whole list, with a bubble beside it that says where the list is: the letter of the
+      entry at the top, "#" as in REQ-46, while the order is by name. When sort offers an order by
+      date, the bubble must say the year of release, or the month and year a song was added, whichever
+      that order is. Added by the user on 2026-12-24.
 
 **Playback**
 
@@ -141,8 +178,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       `010`.
 - [ ] **REQ-41 (Playback notices)**: While the app is on screen, a song that cannot be played must be
       explained in a notice, over any screen, that goes away by itself. Songs that fail one after
-      another share one notice. A failure with the app off screen shows none. Added on 2026-12-24,
-      for spec `010`.
+      another share one notice. When playback pauses because the song's folder is out of reach, the
+      notice must name the folder, and come back each time play is tapped in vain. A failure with the
+      app off screen shows none. Added on 2026-12-24, for spec `010`; the folder, for spec `007`.
 
 **Other sections**
 
@@ -189,9 +227,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Nothing real is touched)**: Apart from the folders of spec `005` and their
-      scan (spec `006`), the app must not read, list or ask for any folder or file on the phone.
-      All music shown is the made-up music below, with drawn covers shipped in the APK.
+- [ ] **NFR-1 (Only the user's folders)**: The app must not read, list or ask for any folder or file on
+      the phone beyond the folders of spec `005`. Until spec `007` is built, all music shown is the
+      made-up music below, with drawn covers shipped in the APK.
 - [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.
 - [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), under the
       system's memory cap for widgets.
@@ -208,6 +246,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       (REQ-7), the fixed title and stopping at the clip's end (REQ-8, REQ-10).
 
 ## Made-up Music
+
+Spec `007` replaces all of this with the user's library, except the playlists, which stay until `008`.
+The acceptance criteria below that name made-up music are checked before `007` is built.
 
 | Album | Album artist | Year | Genres | Songs |
 | :-- | :-- | :-- | :-- | :-- |
@@ -278,8 +319,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `folder_connected` | `Connected` | Folder that can be read |
 | `folder_unavailable` | `Unavailable` | Folder whose card is out, or that no longer exists |
 | `folder_access_lost` | `Access lost. Add it again` | Folder Android no longer lets Blaster read |
-| `folder_add` | `Add folder` | Folders button |
-| `folders_empty` | `No folders yet. Add the one that holds your music.` | Folders with an empty list |
+| `folder_add` | `Add folder` | Button in Folders, and in Library with no folders |
+| `folders_empty` | `No folders yet. Add the one that holds your music.` | Folders with an empty list, and Library with no folders |
 | `location_internal` | `Internal storage` | Where a folder is |
 | `location_sd_card` | `SD card` | Where a folder is: any removable storage |
 | `song_count_unknown` | `Song count not known yet` | Spoken: the animation of REQ-35 |
@@ -296,13 +337,20 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `lock_style_system` | `System` | Choice of REQ-33 |
 | `settings_history` | `History` | Settings row and screen title |
 | `settings_rescan` | `Rescan library` | Settings row |
-| `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet |
+| `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet. In Library with no songs, during a scan |
 | `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |
 | `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
 | `scan_never` | `Not scanned yet` | Under the rescan row: no scan has finished |
 | `scan_unreadable` | `%d file could not be read` / `%d files could not be read` | Under the rescan row (plural) |
 | `player_empty` | `Nothing playing` | Spoken: the skeleton of REQ-40 |
 | `play_song_failed` | `A song could not be played.` | Notice of REQ-41: its file is missing or damaged |
+| `play_folder_unavailable` | `Paused: the folder %s is not available.` | Notice of REQ-41: the folder of the current song is out of reach |
+| `unknown_artist` | `Unknown artist` | Song or album with no artist |
+| `unknown_album` | `Unknown album` | Songs with no album |
+| `various_artists` | `Various artists` | Compilation with no album artist |
+| `song_unavailable` | `Not available` | Spoken: a greyed entry (REQ-43) |
+| `library_no_songs` | `No Opus songs in your folders.` | Library of REQ-44 |
+| `history_empty` | `Nothing played yet.` | History with no songs |
 | `scan_failed` | `The scan could not finish. Tap to try again.` | Under the rescan row: the last scan failed |
 | `after_stop` | `Stop` | Menu of REQ-30 |
 | `after_album` | `Continue with the album` | Menu of REQ-30 |
@@ -325,8 +373,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `action_remove_folder` | `Remove %s` | Spoken: remove folder button |
 | `playback_position` | `%1$s of %2$s` | Spoken: position bar |
 
-The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`)
-and a song that cannot be played (spec `010`).
+The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`),
+a song that cannot be played (spec `010`) and a folder out of reach (spec `007`).
 
 ## Data Model Changes
 
@@ -398,6 +446,13 @@ None.
 - [ ] **AC-26**: Given a scan reading files, then Library shows the bar under its tabs and Settings the
       number of songs read; when it ends, then the bar is gone and Settings shows the time.
 
+- [ ] **AC-27**: Given Tracks longer than the screen, when the user scrolls, then the handle shows;
+      when it is dragged to the bottom, then the bubble goes through the letters and the list ends at
+      its last song; when left alone, then the handle goes away.
+
+REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
+REQ-48 is checked on the phone with a song whose title is longer than its row.
+
 ## Out of Scope
 
 - **Real music.** Tags, folders, scanning and playlists keep their own entries in the roadmap, and
@@ -405,9 +460,9 @@ None.
 - **What the inert controls will do.** What sort offers and what a song's options hold belong to the
   specs that make them work.
 - **Playlist contents.** The mockup draws no playlist detail; the playlists spec decides it.
-- **Remembering anything else between runs.** Only the lock screen choice and the folders are
-  kept. Grid or list returns to its initial state, and the current song and the queue are
-  forgotten, once the app and its service stop.
+- **Remembering anything else between runs.** Only the lock screen choice, the folders and the
+  choice of grid or list (REQ-49) are kept. The current song and the queue are forgotten once the
+  app and its service stop.
 - **A light theme.** The mockup is dark only.
 - **The UI language.** Still not decided; the text is English, as in the mockup.
 - **Search and repeat.** Neither the mockup nor the discovery notes have them.

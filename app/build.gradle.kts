@@ -26,10 +26,6 @@ android {
         compose = true
     }
 
-    androidResources {
-        noCompress += "opus"
-    }
-
     lint {
         error += listOf("NewApi", "HardcodedText", "SetTextI18n")
     }
@@ -52,6 +48,7 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
+    implementation(libs.coil.compose)
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.session)
 

@@ -70,7 +70,7 @@ Artist, album and genre views, each in grid or list and always listing albums; a
 the play queue. This is the first version usable as a daily player. The screens already exist from
 002: this replaces their made-up music with the library, and brings real covers to the lock screen
 and the widget. It also plays the files in the library folders in place of the demo clip, which is
-deleted with the made-up music.
+deleted with the made-up music. The made-up playlists stay until 008.
 
 Decided by the user on 2026-12-24 for that moment: when the folder of the current song is out of
 reach, such as its SD card taken out, playback pauses with a notice and keeps the song, the queue
@@ -78,7 +78,7 @@ and the position, instead of skipping through the queue; it goes on only when th
 
 ## 008 — Playlists
 
-Reads the `.m3u8` playlists Perceptor already puts in the device folder. Creating playlists in
+Reads the `.m3u8` playlists Perceptor already puts in the device folder, and deletes the made-up ones. Creating playlists in
 the app is optional and may be left out. Shuffle and the "Random album" choice of 002 are enabled
 for albums and playlists only; 002 tells an album queue by all its songs sharing one album, so this
 spec has to tell a playlist queue apart and enable both for it.

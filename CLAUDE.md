@@ -11,7 +11,7 @@ there is out until a spec adds it.
 ## Stack
 
 Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
-and `Flow` for async, Coil for covers, DataStore for preferences; Coil is not in the build yet.
+and `Flow` for async, Coil for covers, DataStore for preferences.
 Room 2 (not 3: WorkManager, under Glance, already brings it) generates its code through KSP. No
 dependency injection
 framework: dependencies are built by hand in one application-level container (Article X).
@@ -46,12 +46,15 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `ScanPlan.kt`, `SongRows.kt` | The scan's rules, pure Kotlin: what to read, restore or mark as gone, and how tags become rows and albums |
 | `LibraryDatabase.kt` | The Room database: songs, albums, artists, genres, their links and the unreadable files |
 | `FolderFiles.kt`, `LibraryScanner.kt` | Lists the folders through `DocumentsContract`, and the scan that fills the database |
-| `Library.kt`, `MockMusic.kt` | The music model, pure Kotlin, and the made-up music that fills it |
+| `Library.kt`, `LibraryBuilder.kt` | The music model and how the scanned rows become it, pure Kotlin |
+| `LibraryStore.kt` | The `Library` the screens and playback read, rebuilt as the database and the folders change |
+| `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
+| `MockMusic.kt` | The made-up playlists, until 008 |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 track gain: from decibels to a volume, pure Kotlin, and the audio step that applies it |
-| `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
+| `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `GridChoice.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
 | `LockScreen*.kt`, `LockStyle.kt`, `PlayerWidget.kt` | The lock screen, the choice of it, and the home widget |
 
 ## Docker-first workflow
@@ -125,17 +128,16 @@ each one comes where it does.
 
 - Constitution 1.3.0 (ratified 2026-12-12; last amended 2026-12-24).
 - Spec `001` is built. Its `tasks.md` lists the checks still pending.
-- Spec `002` is built and not yet checked on the phone: every screen of the mockup, the lock screen
-  and the widget, over made-up music; whatever song is chosen, the bundled clip sounds. The
-  `mock_` strings and `MockMusic.kt` are temporary, to be deleted by the specs that bring real data.
+- Spec `002` is built and not yet fully checked on the phone. Its made-up music and the bundled clip
+  are gone; only the `mock_playlist_` strings and `MockMusic.kt` remain, to be deleted by 008.
 - Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back.
-- Spec `006` is built and checked on the phone except AC-6, the SD card ejected during a scan. The folders are scanned into
-  the database, but Library still shows the made-up music and the bundled clip still sounds. A song is
-  available when its row is `found` and its folder is connected. A first scan of the user's 5,941
-  songs takes about 6 minutes, and Android may end it if the app is left; the next opening carries on.
-- Spec `010` is built and not yet checked on the phone: the volume of each song, failed songs skipped with a
-  notice, and a player that holds no song (`nowPlaying` is `null`) until one is chosen. Five made-up
-  songs carry a gain or a fault to try it (its REQ-7).
+- Spec `006` is built and checked on the phone except AC-6, the SD card ejected during a scan. A song
+  is available when its row is `found` and its folder is connected. A first scan of the user's 5,941
+  songs takes about 8 minutes, and Android may end it if the app is left; the next opening carries on.
+- Spec `007` is built: Library shows and plays the user's music. It stays open: the SD card checks
+  and part of the final pass on the phone are pending (`docs/pending.md`).
+- Spec `010` is built and not yet fully checked on the phone: the volume of each song, failed songs
+  skipped with a notice, and a player that holds no song (`nowPlaying` is `null`) until one is chosen.
 - Spec `011` (draft) holds the widget: it showed "Problem loading widget" on 2026-12-24.
 - MP3 and FLAC are to be added by a spec of their own; only Opus is read today.
 - Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header

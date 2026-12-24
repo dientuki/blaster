@@ -5,6 +5,23 @@ it is closed there.
 
 ## Checks on the phone
 
+### 007 Library views
+
+- [ ] T010: eject the SD card while one of its songs plays, from the settings, by hand and with the
+      phone locked (AC-7).
+- [ ] AC-8: with the card out, its music is greyed and does nothing; with the card back, it recovers.
+- [ ] AC-1, the part left: the numbers of albums, artists and genres agree with the log.
+- [ ] AC-9: a test song removed before a scan gives the notice; after a scan it is grey.
+- [ ] AC-10: removing a folder takes its music away; adding it brings it back.
+- [ ] AC-11, the part left: with no folder, Library invites to add one.
+- [ ] AC-12: a test song with no tags is under "Unknown artist" and "Unknown album", and plays.
+- [ ] AC-14, the part left: a test song with another cover shows it after a scan, and the log counts
+      one deleted.
+- [ ] T015: the pass that covers the five lines above with test songs in a folder made for it.
+
+The checks of 002 and 010 below that name made-up songs can no longer be run as written, since 007
+deleted them; they have to be run with the user's music.
+
 ### 005 Library folders
 
 - [ ] AC-6: with Folders open, unmount the SD card (`bin/adb shell sm unmount <volume>`; the name
@@ -41,6 +58,15 @@ it is closed there.
 - [ ] T013: the lock screen.
 - [ ] T016: the widget.
 - [ ] T019: walk the acceptance criteria and close the feature.
+
+## Bugs and loose ends
+
+- [ ] "Previous" cannot get past a song that fails: the skip always goes on to the next one.
+- [ ] One crash on a media button, 2026-12-24 12:29: media3 `packageName should be nonempty` in
+      `onMediaButtonEvent`.
+- [ ] One scan of two folders found no file, 2026-12-24; not explained, and not seen again.
+- [ ] Twelve artists show in Japanese script, as the files carry them. Perceptor's side: its draft
+      spec `179`.
 
 ## Features not built
 

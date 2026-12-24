@@ -1,11 +1,7 @@
 package com.dientuki.blaster
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -30,18 +26,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,19 +50,24 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.createBitmap
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
-import java.util.Locale
+import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
+import java.io.File
+import java.util.Locale
 
-val LocalLibrary = staticCompositionLocalOf<Library> { error("No library provided") }
+// Spec 002, REQ-48
+const val SONG_TITLE_LINES = 2
+
+val LocalLibrary = compositionLocalOf<Library> { error("No library provided") }
 
 fun formatTime(seconds: Long): String =
     String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60)
@@ -71,13 +75,43 @@ fun formatTime(seconds: Long): String =
 @Composable
 fun joinedArtists(song: Song): String = song.artists.joinToString(stringResource(R.string.detail_separator))
 
+private val NoColour = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+
+// Spec 002, REQ-43
+fun Modifier.greyedWhen(greyed: Boolean): Modifier = if (greyed) alpha(0.38f) else this
+
+// Spec 002, REQ-43
 @Composable
-fun Cover(@DrawableRes cover: Int?, modifier: Modifier = Modifier, radius: Dp = 8.dp) {
-    if (cover == null) {
+fun Modifier.spokenAsUnavailable(greyed: Boolean): Modifier {
+    if (!greyed) return this
+    val spoken = stringResource(R.string.song_unavailable)
+    return semantics(mergeDescendants = true) { stateDescription = spoken }
+}
+
+// Spec 007, REQ-13 NFR-2
+@Composable
+fun Cover(
+    cover: File?,
+    modifier: Modifier = Modifier,
+    radius: Dp = 8.dp,
+    empty: Boolean = false,
+    greyed: Boolean = false,
+) {
+    if (empty) {
         val spoken = stringResource(R.string.player_empty)
         MissingShape(modifier.semantics { contentDescription = spoken }, radius)
     } else {
-        Image(painterResource(cover), contentDescription = null, modifier.clip(RoundedCornerShape(radius)))
+        val missing = painterResource(R.drawable.cover_missing)
+        AsyncImage(
+            model = cover,
+            contentDescription = null,
+            modifier = modifier.clip(RoundedCornerShape(radius)),
+            placeholder = missing,
+            error = missing,
+            fallback = missing,
+            contentScale = ContentScale.Crop,
+            colorFilter = if (greyed) NoColour else null,
+        )
     }
 }
 
@@ -156,6 +190,7 @@ fun TwoLines(
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
     subtitleLines: Int = 1,
+    titleLines: Int = 1,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         TextOrShape(
@@ -163,7 +198,7 @@ fun TwoLines(
             shapeWidth = 130.dp,
             style = MaterialTheme.typography.bodyLarge,
             color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
+            maxLines = titleLines,
         )
         if (subtitle != null || title == null) {
             TextOrShape(
@@ -185,30 +220,34 @@ fun ListRow(
     highlighted: Boolean = false,
     subtitleLines: Int = 1,
     onClick: (() -> Unit)? = null,
+    greyed: Boolean = false,
+    titleLines: Int = 1,
     trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable () -> Unit,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp),
+        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp).greyedWhen(greyed),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier
                 .weight(1f)
-                .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick)),
+                .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+                .spokenAsUnavailable(greyed),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading()
-            TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines)
+            TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines, titleLines)
         }
         trailing()
     }
 }
 
 @Composable
-fun Duration(seconds: Int) {
+fun Duration(seconds: Int?) {
+    if (seconds == null) return
     Text(
         text = formatTime(seconds.toLong()),
         style = MaterialTheme.typography.bodySmall,
@@ -355,14 +394,4 @@ fun PositionBar(player: Player?, empty: Boolean = false) {
             }
         }
     }
-}
-
-// Spec 002, NFR-3
-fun coverBitmap(context: Context, @DrawableRes cover: Int, pixels: Int): Bitmap {
-    val bitmap = createBitmap(pixels, pixels)
-    context.getDrawable(cover)?.run {
-        setBounds(0, 0, pixels, pixels)
-        draw(Canvas(bitmap))
-    }
-    return bitmap
 }

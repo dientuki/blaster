@@ -2,6 +2,7 @@
 // no error anywhere.
 package com.dientuki.blaster
 
+import com.dientuki.blaster.tags.Cover
 import com.dientuki.blaster.tags.SongTags
 import com.dientuki.blaster.tags.readOpusDurationMs
 import com.dientuki.blaster.tags.readOpusTags
@@ -69,10 +70,31 @@ class SongRowsTest {
         assertNull(songRow(tags(album = null), null).album)
     }
 
+    // Spec 007, AC-14
+    @Test
+    fun `names a cover by its bytes`() {
+        assertEquals("53f9fba44211c2c5f745ee0681a805a6b85c0ee4938d895c1d3a3bfc5dd74a31", row("compilation.opus").coverHash)
+    }
+
+    @Test
+    fun `gives two songs with the same picture the same name`() {
+        val cover = read("compilation.opus").cover!!
+        val other = tags(album = "Another").copy(cover = Cover(cover.mimeType, cover.bytes.copyOf()))
+
+        assertEquals(row("compilation.opus").coverHash, songRow(other, null).coverHash)
+    }
+
+    @Test
+    fun `gives no cover name to a song without a picture`() {
+        assertNull(row("r128.opus").coverHash)
+    }
+
+    private fun read(name: String): SongTags =
+        File(javaClass.getResource("/$name")!!.toURI()).inputStream().use { readOpusTags(it)!! }
+
     private fun row(name: String): SongRow {
         val file = File(javaClass.getResource("/$name")!!.toURI())
-        val tags = file.inputStream().use { readOpusTags(it)!! }
-        return songRow(tags, RandomAccessFile(file, "r").use { readOpusDurationMs(it.channel) })
+        return songRow(read(name), RandomAccessFile(file, "r").use { readOpusDurationMs(it.channel) })
     }
 
     private fun albumOf(

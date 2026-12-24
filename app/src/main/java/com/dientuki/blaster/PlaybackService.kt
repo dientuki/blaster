@@ -1,9 +1,11 @@
 package com.dientuki.blaster
 
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
+import android.content.IntentFilter
+import android.net.Uri
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.glance.appwidget.updateAll
@@ -28,16 +30,19 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
-import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 const val PLAYBACK_LOG = "BlasterPlayback"
-private const val ARTWORK_PIXELS = 256
 
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var lockScreen: LockScreenNotifier? = null
-    private val artworks = mutableMapOf<Int, ByteArray>()
+    private var order = emptyList<Int>()
+    private var queue = emptyList<Song>()
+    private val scope = MainScope()
+    private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
 
     // Spec 002, REQ-16
@@ -45,9 +50,14 @@ class PlaybackService : MediaSessionService() {
         @OptIn(UnstableApi::class)
         override fun onEvents(player: Player, events: Player.Events) {
             if (player.mediaItemCount == 0) return
-            val order = playOrder(player)
+            // Spec 007, NFR-3
+            val reordered = events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)
+            if (reordered || queue.size != player.mediaItemCount) {
+                order = playOrder(player)
+                queue = order.map { songOf(player.getMediaItemAt(it)) }
+            }
             val nowPlaying = NowPlaying(
-                queue = order.map { app.library.song(player.getMediaItemAt(it).mediaId) },
+                queue = queue,
                 index = order.indexOf(player.currentMediaItemIndex),
                 playing = !Util.shouldShowPlayButton(player),
                 shuffled = player.shuffleModeEnabled,
@@ -64,7 +74,7 @@ class PlaybackService : MediaSessionService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>,
         ): ListenableFuture<List<MediaItem>> =
-            Futures.immediateFuture(mediaItems.map { mediaItem(app.library.song(it.mediaId)) })
+            Futures.immediateFuture(mediaItems.mapNotNull { app.library.value?.song(it.mediaId)?.let(::mediaItem) })
     }
 
     @OptIn(UnstableApi::class)
@@ -84,6 +94,7 @@ class PlaybackService : MediaSessionService() {
         player.addListener(shuffleFromCurrent(player))
         player.addListener(skipFailed(player))
         player.addListener(publisher)
+        ejection = releaseBeforeEjection(player)
         refreshWidget()
 
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this)
@@ -127,16 +138,52 @@ class PlaybackService : MediaSessionService() {
         },
     )
 
+    // Spec 007, REQ-11 REQ-12
     // Spec 010, REQ-5 NFR-1 NFR-3
     private fun skipFailed(player: ExoPlayer) = object : Player.Listener {
         override fun onPlayerError(error: PlaybackException) {
-            Log.w(PLAYBACK_LOG, "${player.mediaMetadata.title}: ${error.errorCodeName}, ${error.cause}")
-            app.songFailures.trySend(Unit)
-            if (!player.hasNextMediaItem()) return
-            player.seekToNextMediaItem()
-            player.prepare()
+            val song = player.currentMediaItem?.let(::songOf) ?: return
+            Log.w(PLAYBACK_LOG, "${song.title}: ${error.errorCodeName}, ${error.cause}")
+            scope.launch {
+                val reachable = app.libraryFolders.isReachable(song.folder)
+                if (player.playerError !== error) return@launch
+                if (!reachable) {
+                    pauseOutOfReach(player, song)
+                    return@launch
+                }
+                app.notices.trySend(PlaybackNotice.SongFailed)
+                if (!player.hasNextMediaItem()) return@launch
+                player.seekToNextMediaItem()
+                player.prepare()
+            }
         }
     }
+
+    private fun pauseOutOfReach(player: Player, song: Song) {
+        player.pause()
+        val folder = app.libraryFolders.pathOf(song.folder)
+        Log.w(PLAYBACK_LOG, "Paused, folder out of reach: ${song.title}, ${folder.volume}:${folder.path}")
+        app.notices.trySend(PlaybackNotice.FolderUnavailable(folder))
+    }
+
+    // Spec 007, REQ-11 NFR-6
+    private fun releaseBeforeEjection(player: ExoPlayer): BroadcastReceiver {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                val volume = intent.data?.lastPathSegment ?: return
+                val song = player.currentMediaItem?.let(::songOf) ?: return
+                if (app.libraryFolders.pathOf(song.folder).volume != volume) return
+                player.stop()
+                pauseOutOfReach(player, song)
+            }
+        }
+        val filter = IntentFilter(Intent.ACTION_MEDIA_EJECT)
+        filter.addDataScheme("file")
+        registerReceiver(receiver, filter)
+        return receiver
+    }
+
+    private fun songOf(item: MediaItem): Song = item.localConfiguration?.tag as Song
 
     // Spec 002, REQ-29
     @OptIn(UnstableApi::class)
@@ -161,8 +208,8 @@ class PlaybackService : MediaSessionService() {
 
     private fun remember(song: Song) {
         val history = app.history.value
-        if (history.firstOrNull() == song) return
-        app.history.value = listOf(song) + (history - song)
+        if (history.firstOrNull()?.id == song.id) return
+        app.history.value = listOf(song) + history.filterNot { it.id == song.id }
     }
 
     // Spec 002, REQ-16
@@ -177,24 +224,16 @@ class PlaybackService : MediaSessionService() {
         context.scope.launch { PlayerWidget().updateAll(context) }
     }
 
-    // Spec 002, REQ-33
-    private fun artwork(cover: Int): ByteArray = artworks.getOrPut(cover) {
-        ByteArrayOutputStream().use { bytes ->
-            coverBitmap(this, cover, ARTWORK_PIXELS).compress(Bitmap.CompressFormat.PNG, 100, bytes)
-            bytes.toByteArray()
-        }
-    }
-
     private fun mediaItem(song: Song): MediaItem =
         MediaItem.Builder()
             .setMediaId(song.id)
-            .setUri(song.source)
-            .setTag(song.trackGainDb)
+            .setUri(addressOf(song.folder, song.path))
+            .setTag(song)
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(song.title)
                     .setArtist(song.artists.joinToString(getString(R.string.detail_separator)))
-                    .setArtworkData(artwork(app.library.albumOf(song).cover), MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                    .setArtworkUri(song.cover?.let(Uri::fromFile))
                     .build(),
             )
             .build()
@@ -202,6 +241,8 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        scope.cancel()
+        ejection?.let(::unregisterReceiver)
         session?.run {
             player.release()
             release()

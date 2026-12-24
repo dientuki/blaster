@@ -6,12 +6,11 @@ import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Shader
-import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -63,9 +62,11 @@ class PlayerWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val app = context.applicationContext as BlasterApplication
+        val first = widgetCover(context, app.nowPlaying.value)
         provideContent {
             val nowPlaying by app.nowPlaying.collectAsState()
-            WidgetContent(nowPlaying?.let { app.library.albumOf(it.song).cover } ?: R.mipmap.ic_launcher, nowPlaying)
+            val cover by produceState(first, nowPlaying?.song) { value = widgetCover(context, nowPlaying) }
+            WidgetContent(cover, nowPlaying)
         }
     }
 }
@@ -75,11 +76,10 @@ class PlayerWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun WidgetContent(@DrawableRes cover: Int, nowPlaying: NowPlaying?) {
+private fun WidgetContent(cover: Bitmap, nowPlaying: NowPlaying?) {
     val enabled = nowPlaying != null
     val playing = nowPlaying?.playing == true
     val context = LocalContext.current
-    val bitmap = remember(cover) { roundedCover(context, cover) }
     val button = min(48.dp, (LocalSize.current.width - 20.dp) / 3)
 
     Column(
@@ -90,7 +90,7 @@ private fun WidgetContent(@DrawableRes cover: Int, nowPlaying: NowPlaying?) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            provider = ImageProvider(bitmap),
+            provider = ImageProvider(cover),
             contentDescription = context.getString(R.string.app_name),
             modifier = GlanceModifier
                 .defaultWeight()
@@ -146,8 +146,12 @@ private fun WidgetButton(
 }
 
 // Spec 002, NFR-3 NFR-4
-private fun roundedCover(context: Context, @DrawableRes cover: Int): Bitmap {
-    val square = coverBitmap(context, cover, COVER_PIXELS)
+private suspend fun widgetCover(context: Context, nowPlaying: NowPlaying?): Bitmap {
+    val square = if (nowPlaying == null) {
+        drawableBitmap(context, R.mipmap.ic_launcher, COVER_PIXELS)
+    } else {
+        coverBitmap(context, nowPlaying.song.cover, COVER_PIXELS)
+    }
     val rounded = createBitmap(COVER_PIXELS, COVER_PIXELS)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         shader = BitmapShader(square, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)

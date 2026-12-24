@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -32,7 +33,7 @@ fun AlbumScreen(
     album: Album,
     currentSong: Song?,
     onBack: () -> Unit,
-    play: (List<Song>, Int) -> Unit,
+    play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
 ) {
     val discs = album.songs.groupBy { it.disc }
@@ -43,18 +44,25 @@ fun AlbumScreen(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            item { AlbumHeader(album, { play(album.songs, 0) }, { shuffle(album.songs) }) }
+            item(key = "header", contentType = "header") {
+                AlbumHeader(
+                    album = album,
+                    onPlay = { album.songs.firstOrNull { it.available }?.let { play(album.songs, it) } },
+                    onShuffle = { shuffle(album.songs) },
+                )
+            }
             discs.forEach { (disc, songs) ->
                 if (discs.size > 1) {
-                    stickyHeader { DiscHeading(disc) }
+                    stickyHeader(key = "disc:$disc", contentType = "disc") { DiscHeading(disc) }
                 }
-                items(songs.size) { index ->
-                    val song = songs[index]
+                itemsIndexed(songs, key = { _, song -> "song:${song.id}" }, contentType = { _, _ -> "song" }) { index, song ->
                     ListRow(
                         title = song.title,
                         subtitle = joinedArtists(song),
                         highlighted = song.id == currentSong?.id,
-                        onClick = { play(album.songs, album.songs.indexOf(song)) },
+                        onClick = { play(album.songs, song) }.takeIf { song.available },
+                        greyed = !song.available,
+                        titleLines = SONG_TITLE_LINES,
                         trailing = {
                             Duration(song.seconds)
                             SongOptions(song)
@@ -92,21 +100,27 @@ private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit)
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
-        Cover(album.cover, Modifier.size(132.dp), radius = 10.dp)
+        Cover(album.cover, Modifier.size(132.dp), radius = 10.dp, greyed = !album.available)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(album.title, style = MaterialTheme.typography.headlineSmall)
-            Text(album.artist, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = album.year.toString() + stringResource(R.string.detail_separator) +
-                    album.genres.joinToString(stringResource(R.string.genre_separator)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(album.artists.joinToString(stringResource(R.string.detail_separator)), style = MaterialTheme.typography.bodyMedium)
+            // Spec 002, REQ-45
+            val details = listOfNotNull(
+                album.year?.toString(),
+                album.genres.joinToString(stringResource(R.string.genre_separator)).ifEmpty { null },
+            ).joinToString(stringResource(R.string.detail_separator))
+            if (details.isNotEmpty()) {
+                Text(
+                    text = details,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(onClick = onPlay) {
+                Button(onClick = onPlay, enabled = album.available) {
                     Icon(painterResource(R.drawable.ic_play), contentDescription = null, Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.action_play))
@@ -117,6 +131,7 @@ private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit)
                     modifier = Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
                     size = 40.dp,
                     iconSize = 20.dp,
+                    enabled = album.available,
                     onClick = onShuffle,
                 )
             }

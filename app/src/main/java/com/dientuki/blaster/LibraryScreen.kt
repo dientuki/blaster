@@ -1,6 +1,5 @@
 package com.dientuki.blaster
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -22,11 +22,17 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarState
@@ -49,6 +55,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -58,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import java.io.File
 import kotlin.math.roundToInt
 
 private enum class Tab(val title: Int) {
@@ -69,7 +77,7 @@ private enum class Tab(val title: Int) {
 
 // Spec 002, REQ-5 REQ-9 REQ-26
 @Composable
-fun LibraryScreen(navigate: (Route, String) -> Unit, play: (List<Song>, Int) -> Unit) {
+fun LibraryScreen(navigate: (Route, String) -> Unit, play: (List<Song>, Song) -> Unit) {
     val library = LocalLibrary.current
     Browser(
         title = stringResource(R.string.app_name),
@@ -83,12 +91,12 @@ fun LibraryScreen(navigate: (Route, String) -> Unit, play: (List<Song>, Int) -> 
 
 // Spec 002, REQ-27
 @Composable
-fun GenreScreen(genre: Group, onBack: () -> Unit, navigate: (Route, String) -> Unit, play: (List<Song>, Int) -> Unit) {
+fun GenreScreen(genre: Group, onBack: () -> Unit, navigate: (Route, String) -> Unit, play: (List<Song>, Song) -> Unit) {
     Browser(
         title = genre.name,
         tabs = listOf(Tab.Albums, Tab.Tracks),
         albums = genre.albums,
-        tracks = LocalLibrary.current.tracksOf(genre),
+        tracks = genre.songs,
         navigate = navigate,
         play = play,
         onBack = onBack,
@@ -103,13 +111,17 @@ private fun Browser(
     albums: List<Album>,
     tracks: List<Song>,
     navigate: (Route, String) -> Unit,
-    play: (List<Song>, Int) -> Unit,
+    play: (List<Song>, Song) -> Unit,
     onBack: (() -> Unit)? = null,
 ) {
     val library = LocalLibrary.current
     val app = LocalContext.current.applicationContext as BlasterApplication
+    val loaded by app.library.collectAsStateWithLifecycle()
+    val empty = onBack == null && loaded?.tracks?.isEmpty() == true
+    val notices = remember { SnackbarHostState() }
+    val pickFolder = rememberFolderPicker(app, notices)
     var tab by rememberSaveable { mutableStateOf(tabs.first()) }
-    var asGrid by rememberSaveable { mutableStateOf(true) }
+    val (asGrid, toggleGrid) = rememberGrid(if (onBack == null) GridView.Library else GridView.Genre)
     var refreshing by remember { mutableStateOf(false) }
     val refresh = rememberPullToRefreshState()
     LaunchedEffect(refreshing) {
@@ -118,6 +130,9 @@ private fun Browser(
             refreshing = false
         }
     }
+    val artistSections = remember(library) { library.artists.byInitial { it.name } }
+    val albumSections = remember(albums) { albums.byInitial { it.title } }
+    val genreSections = remember(library) { library.genres.byInitial { it.name } }
     val scroll = Tab.entries.map { rememberLazyGridState() }
     val state = scroll[tab.ordinal]
     val headerState = rememberTopAppBarState()
@@ -126,66 +141,120 @@ private fun Browser(
         canScroll = { headerState.heightOffset < 0f || state.canScrollForward || state.canScrollBackward },
     )
 
-    Column(Modifier.fillMaxSize().nestedScroll(header.nestedScrollConnection)) {
-        Column(Modifier.collapsedBy(headerState)) {
-            TitleBar(title, onBack) {
-                IconAction(R.drawable.ic_sort, stringResource(R.string.action_sort))
-                if (tab != Tab.Tracks) ViewToggle(asGrid) { asGrid = !asGrid }
-                IconAction(R.drawable.ic_folder, stringResource(R.string.folders_title)) { navigate(Route.Folders, "") }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().nestedScroll(header.nestedScrollConnection)) {
+            Column(Modifier.collapsedBy(headerState)) {
+                TitleBar(title, onBack) {
+                    IconAction(R.drawable.ic_sort, stringResource(R.string.action_sort))
+                    if (tab != Tab.Tracks) ViewToggle(asGrid, toggleGrid)
+                    IconAction(R.drawable.ic_folder, stringResource(R.string.folders_title)) { navigate(Route.Folders, "") }
+                }
+                Tabs(tabs, tab) { tab = it }
             }
-            Tabs(tabs, tab) { tab = it }
-        }
-        if (onBack == null) ScanBar(app.scanner)
-        // Spec 002, REQ-31
-        PullToRefreshBox(
-            isRefreshing = refreshing,
-            onRefresh = {
-                refreshing = true
-                app.scanner.request()
-            },
-            state = refresh,
-            indicator = {
-                PullToRefreshDefaults.Indicator(
-                    state = refresh,
-                    isRefreshing = refreshing,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            },
-        ) {
-            when (tab) {
-                Tab.Artists -> Catalog(library.artists.byInitial { it.name }, asGrid, state) { group ->
-                    CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid) {
-                        navigate(Route.ArtistAlbums, group.name)
+            if (onBack == null) ScanBar(app.scanner)
+            // Spec 002, REQ-31
+            PullToRefreshBox(
+                isRefreshing = refreshing,
+                onRefresh = {
+                    refreshing = true
+                    app.scanner.request()
+                },
+                state = refresh,
+                indicator = {
+                    PullToRefreshDefaults.Indicator(
+                        state = refresh,
+                        isRefreshing = refreshing,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+            ) {
+                val separator = stringResource(R.string.detail_separator)
+                if (empty) {
+                    EmptyLibrary(app, onAdd = { pickFolder(null) })
+                } else when (tab) {
+                    Tab.Artists -> Catalog(artistSections, asGrid, state, key = { it.name }) { group ->
+                        CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid, greyed = !group.available) {
+                            navigate(Route.ArtistAlbums, group.name)
+                        }
                     }
-                }
-                Tab.Albums -> Catalog(albums.byInitial { it.title }, asGrid, state) { album ->
-                    CoverEntry(album.cover, album.title, album.artist, asGrid) {
-                        navigate(Route.AlbumDetail, album.title)
-                    }
-                }
-                Tab.Genres -> Catalog(library.genres.byInitial { it.name }, asGrid, state) { group ->
-                    CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid) {
-                        navigate(Route.GenreAlbums, group.name)
-                    }
-                }
-                Tab.Tracks -> Catalog(mapOf(null to tracks), false, state) { song ->
-                    ListRow(
-                        title = song.title,
-                        subtitle = joinedArtists(song),
-                        onClick = { play(tracks, tracks.indexOf(song)) },
-                        trailing = {
-                            Duration(song.seconds)
-                            SongOptions(song)
-                        },
+                    Tab.Albums -> Catalog(albumSections, asGrid, state, key = { it.id }) { album ->
+                        CoverEntry(
+                        cover = album.cover,
+                        title = album.title,
+                        subtitle = album.artists.joinToString(separator),
+                        asGrid = asGrid,
+                        greyed = !album.available,
                     ) {
-                        Cover(library.albumOf(song).cover, Modifier.size(48.dp))
+                            navigate(Route.AlbumDetail, album.id)
+                        }
+                    }
+                    Tab.Genres -> Catalog(genreSections, asGrid, state, key = { it.name }) { group ->
+                        CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid, greyed = !group.available) {
+                            navigate(Route.GenreAlbums, group.name)
+                        }
+                    }
+                    Tab.Tracks -> Catalog(mapOf(null to tracks), false, state, key = { it.id }) { song ->
+                        ListRow(
+                            title = song.title,
+                            subtitle = joinedArtists(song),
+                            onClick = { play(tracks, song) }.takeIf { song.available },
+                            greyed = !song.available,
+                        titleLines = SONG_TITLE_LINES,
+                            trailing = {
+                                Duration(song.seconds)
+                                SongOptions(song)
+                            },
+                        ) {
+                            Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+                        }
                     }
                 }
+            }
+        }
+        SnackbarHost(notices, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+// Spec 002, REQ-44
+@Composable
+private fun EmptyLibrary(app: BlasterApplication, onAdd: () -> Unit) {
+    val folders by app.libraryFolders.folders.collectAsStateWithLifecycle(initialValue = null)
+    val status by app.scanner.status.collectAsStateWithLifecycle()
+    val listed = folders ?: return
+    val scanning = status == ScanStatus.Searching || status is ScanStatus.Reading
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+    ) {
+        EmptyText(
+            when {
+                listed.isEmpty() -> R.string.folders_empty
+                scanning -> R.string.scan_searching
+                else -> R.string.library_no_songs
+            },
+        )
+        if (listed.isEmpty()) {
+            Button(onClick = onAdd, modifier = Modifier.height(48.dp)) {
+                Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.folder_add))
             }
         }
     }
+}
+
+@Composable
+fun EmptyText(message: Int, modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(message),
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 // Spec 002, REQ-38
@@ -223,16 +292,17 @@ private fun Modifier.collapsedBy(header: TopAppBarState): Modifier =
 // Spec 002, REQ-10
 @Composable
 fun ArtistAlbumsScreen(artist: Group, onBack: () -> Unit, navigate: (Route, String) -> Unit) {
-    var asGrid by rememberSaveable { mutableStateOf(false) }
+    val (asGrid, toggleGrid) = rememberGrid(GridView.Artist)
     val separator = stringResource(R.string.detail_separator)
 
     Column(Modifier.fillMaxSize()) {
         TitleBar(artist.name, onBack) {
-            ViewToggle(asGrid) { asGrid = !asGrid }
+            ViewToggle(asGrid, toggleGrid)
         }
-        Catalog(mapOf(null to artist.albums), asGrid, rememberLazyGridState()) { album ->
-            CoverEntry(album.cover, album.title, album.artist + separator + album.year, asGrid) {
-                navigate(Route.AlbumDetail, album.title)
+        Catalog(mapOf(null to artist.albums), asGrid, rememberLazyGridState(), key = { it.id }) { album ->
+            val subtitle = listOfNotNull(album.artists.joinToString(separator), album.year?.toString()).joinToString(separator)
+            CoverEntry(album.cover, album.title, subtitle, asGrid, greyed = !album.available) {
+                navigate(Route.AlbumDetail, album.id)
             }
         }
     }
@@ -287,6 +357,7 @@ fun <T> Catalog(
     sections: Map<out String?, List<T>>,
     asGrid: Boolean,
     state: LazyGridState,
+    key: (T) -> String,
     entry: @Composable (T) -> Unit,
 ) {
     LazyVerticalGrid(
@@ -299,11 +370,11 @@ fun <T> Catalog(
     ) {
         sections.forEach { (heading, entries) ->
             if (heading == null) {
-                item(span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier) }
+                item(key = "top", span = { GridItemSpan(maxLineSpan) }, contentType = "top") { Spacer(Modifier) }
             } else {
-                stickyHeader { LetterHeading(heading) }
+                stickyHeader(key = "heading:$heading", contentType = "heading") { LetterHeading(heading) }
             }
-            items(entries) { entry(it) }
+            items(entries, key = { "entry:${key(it)}" }, contentType = { "entry" }) { entry(it) }
         }
     }
 }
@@ -326,20 +397,28 @@ private fun albumAndSongCounts(group: Group): String =
 
 @Composable
 fun CoverEntry(
-    @DrawableRes cover: Int,
+    cover: File?,
     title: String,
     subtitle: String,
     asGrid: Boolean,
-    onClick: () -> Unit,
+    greyed: Boolean = false,
+    titleLines: Int = 1,
+    onClick: (() -> Unit)?,
 ) {
     if (asGrid) {
-        Column(Modifier.clickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp)
-            TwoLines(title, subtitle)
+        Column(
+            modifier = Modifier
+                .greyedWhen(greyed)
+                .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+                .spokenAsUnavailable(greyed),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+            TwoLines(title, subtitle, titleLines = titleLines)
         }
     } else {
-        ListRow(title, subtitle, onClick = onClick) {
-            Cover(cover, Modifier.size(56.dp))
+        ListRow(title, subtitle, onClick = onClick, greyed = greyed, titleLines = titleLines) {
+            Cover(cover, Modifier.size(56.dp), greyed = greyed)
         }
     }
 }

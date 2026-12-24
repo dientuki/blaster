@@ -26,7 +26,7 @@ class TrackGainProcessor : BaseAudioProcessor() {
     // Spec 010, NFR-3
     override fun onFlush(streamMetadata: StreamMetadata) {
         val item = startingItem(streamMetadata)
-        val gain = item?.localConfiguration?.tag as? Double
+        val gain = (item?.localConfiguration?.tag as? Song)?.trackGainDb
         volume = volumeFor(gain)
         if (item != null) {
             Log.i(PLAYBACK_LOG, "${item.mediaMetadata.title}: gain ${gain?.let { "$it dB" } ?: "none"}, volume $volume")

@@ -25,10 +25,9 @@ import androidx.media3.common.Player
 @Composable
 fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -> Unit) {
     val song = nowPlaying?.song
-    val library = LocalLibrary.current
-    val album = song?.let(library::albumOf)
     // Spec 002, REQ-29
-    val fromAlbum = nowPlaying != null && nowPlaying.queue.size > 1 && nowPlaying.queue.all { library.albumOf(it) == album }
+    val fromAlbum = nowPlaying != null && nowPlaying.queue.size > 1 &&
+        nowPlaying.queue.all { it.albumId == nowPlaying.song.albumId }
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -46,16 +45,21 @@ fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -
             modifier = Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Cover(album?.cover, Modifier.weight(1f, fill = false).aspectRatio(1f), radius = 18.dp)
+            Cover(
+                song?.cover,
+                Modifier.weight(1f, fill = false).aspectRatio(1f),
+                radius = 18.dp,
+                empty = song == null,
+            )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextOrShape(song?.title, 210.dp, MaterialTheme.typography.headlineLarge)
                 TextOrShape(song?.let { joinedArtists(it) }, 170.dp, MaterialTheme.typography.bodyLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (album == null) {
+                    if (song == null) {
                         MissingChip(58.dp)
                         MissingChip(88.dp)
                     } else {
-                        album.genres.forEach { GenreChip(it) }
+                        song.genres.forEach { GenreChip(it) }
                     }
                 }
             }

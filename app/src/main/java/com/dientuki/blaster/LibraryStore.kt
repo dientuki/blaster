@@ -1,0 +1,48 @@
+package com.dientuki.blaster
+
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transform
+
+private const val REBUILD_PAUSE_MS = 2_000L
+
+private val tables = arrayOf("track", "album", "artist", "genre", "track_artist", "track_genre", "album_artist")
+
+// Spec 007, REQ-6 NFR-2 NFR-4
+class LibraryStore(
+    private val context: Context,
+    scope: CoroutineScope,
+    private val database: LibraryDatabase,
+    folders: LibraryFolders,
+    private val covers: CoverFiles,
+) {
+    val library: StateFlow<Library?> =
+        combine(database.invalidationTracker.createFlow(*tables), folders.folders) { _, listed -> listed }
+            .conflate()
+            .transform { listed ->
+                emit(build(listed))
+                delay(REBUILD_PAUSE_MS)
+            }
+            .flowOn(Dispatchers.Default)
+            .stateIn(scope, SharingStarted.WhileSubscribed(), null)
+
+    private suspend fun build(listed: List<Folder>): Library =
+        buildLibrary(
+            songs = database.dao().scannedSongs(),
+            folders = listed.associate { it.uri.toString() to (it.state == FolderState.Connected) },
+            names = UnknownNames(
+                artist = context.getString(R.string.unknown_artist),
+                album = context.getString(R.string.unknown_album),
+                variousArtists = context.getString(R.string.various_artists),
+            ),
+            coverFile = covers::file,
+        )
+}

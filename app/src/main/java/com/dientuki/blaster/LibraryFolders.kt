@@ -65,6 +65,9 @@ class LibraryFolders(private val context: Context, scope: CoroutineScope) {
 
     suspend fun isConnected(address: String): Boolean = isConnected(address.toUri())
 
+    // Spec 007, REQ-11
+    suspend fun isReachable(address: String): Boolean = address in saved() && isConnected(address)
+
     // Spec 005, REQ-1 REQ-2 REQ-3 REQ-4 NFR-1
     suspend fun add(uri: Uri): Refusal? {
         var refusal: Refusal? = null
@@ -115,6 +118,8 @@ class LibraryFolders(private val context: Context, scope: CoroutineScope) {
                 Folder(uri, pathOf(uri), stateOf(uri))
             }
             .sortedWith { first, second -> collator.compare(first.path.path, second.path.path) }
+
+    fun pathOf(address: String): FolderPath = pathOf(address.toUri())
 
     private fun pathOf(uri: Uri): FolderPath = FolderPath.of(DocumentsContract.getTreeDocumentId(uri))
 

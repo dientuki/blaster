@@ -29,6 +29,7 @@ data class TrackEntity(
     val trackGainDb: Double?,
     val albumGainDb: Double?,
     val albumId: Long?,
+    val coverHash: String?,
     val found: Boolean,
 )
 
@@ -54,6 +55,8 @@ data class AlbumArtistEntity(val albumId: Long, val position: Int, val artistId:
 data class UnreadableEntity(@Embedded val file: ScanFile)
 
 data class AlbumArtistName(val albumId: Long, val title: String, val artist: String?)
+
+data class TrackName(val trackId: Long, val name: String)
 
 data class FolderCount(val folder: String, val files: Int)
 
@@ -93,6 +96,9 @@ interface LibraryDao {
     )
     suspend fun totals(folders: List<String>): LibraryTotals
 
+    @Query("SELECT DISTINCT coverHash FROM track WHERE coverHash IS NOT NULL")
+    suspend fun coverHashes(): List<String>
+
     @Query("UPDATE track SET found = :found WHERE id IN (:ids)")
     suspend fun setFound(ids: List<Long>, found: Boolean)
 
@@ -115,6 +121,58 @@ interface LibraryDao {
         """,
     )
     suspend fun albumArtistNames(): List<AlbumArtistName>
+
+    @Query("SELECT * FROM track")
+    suspend fun allTracks(): List<TrackEntity>
+
+    @Query(
+        """
+        SELECT trackId, artist.name AS name
+        FROM track_artist JOIN artist ON artist.id = artistId
+        ORDER BY trackId, position
+        """,
+    )
+    suspend fun trackArtistNames(): List<TrackName>
+
+    @Query(
+        """
+        SELECT trackId, genre.name AS name
+        FROM track_genre JOIN genre ON genre.id = genreId
+        ORDER BY trackId, position
+        """,
+    )
+    suspend fun trackGenreNames(): List<TrackName>
+
+    // Spec 007, REQ-1
+    @Transaction
+    suspend fun scannedSongs(): List<ScannedSong> {
+        val albums = albumKeys()
+        val artists = trackArtistNames().groupBy({ it.trackId }, { it.name })
+        val genres = trackGenreNames().groupBy({ it.trackId }, { it.name })
+        return allTracks().map { track ->
+            val row = SongRow(
+                title = track.title,
+                artists = artists[track.id].orEmpty(),
+                genres = genres[track.id].orEmpty(),
+                album = track.albumId?.let(albums::get),
+                track = track.track,
+                disc = track.disc,
+                year = track.year,
+                compilation = track.compilation,
+                durationMs = track.durationMs,
+                trackGainDb = track.trackGainDb,
+                albumGainDb = track.albumGainDb,
+                coverHash = track.coverHash,
+            )
+            ScannedSong(track.id, row, track.file, track.albumId, track.found)
+        }
+    }
+
+    // Spec 006, REQ-7
+    suspend fun albumKeys(): Map<Long, AlbumKey> =
+        albumArtistNames()
+            .groupBy { it.albumId }
+            .mapValues { (_, rows) -> AlbumKey(rows.first().title, rows.mapNotNull { it.artist }) }
 
     @Query("SELECT id FROM track WHERE folder = :folder AND path = :path")
     suspend fun trackId(folder: String, path: String): Long?
@@ -172,6 +230,7 @@ interface LibraryDao {
                 trackGainDb = song.trackGainDb,
                 albumGainDb = song.albumGainDb,
                 albumId = albumId,
+                coverHash = song.coverHash,
                 found = true,
             ),
         )
@@ -212,7 +271,7 @@ interface LibraryDao {
         AlbumArtistEntity::class,
         UnreadableEntity::class,
     ],
-    version = 1,
+    version = 2,
 )
 abstract class LibraryDatabase : RoomDatabase() {
     abstract fun dao(): LibraryDao
