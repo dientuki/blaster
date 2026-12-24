@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.3.0
+spec_version: 0.4.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -141,6 +141,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-37 (Removing a folder)**: Remove must ask for confirmation in a dialog that names the
       folder and says that its files are not touched. Added by the user on 2026-12-24, for spec
       `005`.
+- [ ] **REQ-39 (Restoring access)**: Tapping a folder whose access was lost must open the system's
+      folder picker at that folder. Added by the user on 2026-12-24, for spec `005`.
 
 **Outside the app**
 

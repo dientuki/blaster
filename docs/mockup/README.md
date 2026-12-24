@@ -22,7 +22,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Album detail: Play and shuffle, and a heading per disc when there are several.
 - Now playing: shuffle and the choice of what happens when the queue ends, both limited for queues
   that are not an album or a playlist.
-- Folders: connected, unavailable or access lost; an animation takes the place of a song count not
+- Folders: connected, unavailable or access lost (tapping it opens
+  the system's picker at that folder); an animation takes the place of a song count not
   known yet. The empty list, the notices and the dialog that confirms removing are not drawn.
 - Settings: History, Folders, Lock screen (Blaster's or the system's card, which is not drawn) and
   Rescan library.

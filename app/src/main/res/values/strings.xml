@@ -22,7 +22,20 @@
     <string name="folders_title">Folders</string>
     <string name="folder_connected">Connected</string>
     <string name="folder_unavailable">Unavailable</string>
+    <string name="folder_access_lost">Access lost. Add it again</string>
     <string name="folder_add">Add folder</string>
+    <string name="folders_empty">No folders yet. Add the one that holds your music.</string>
+    <string name="location_internal">Internal storage</string>
+    <string name="location_sd_card">SD card</string>
+    <string name="song_count_unknown">Song count not known yet</string>
+    <string name="folder_overlaps">Not added: it overlaps with %s, already in the list.</string>
+    <string name="folder_already_added">%s is already in the list.</string>
+    <string name="folder_not_local">Not added: only folders on the phone or an SD card can be used.</string>
+    <string name="folder_add_failed">This folder could not be added.</string>
+    <string name="folder_remove_title">Remove %s?</string>
+    <string name="folder_remove_text">Blaster will stop using this folder. Your music files are not touched.</string>
+    <string name="folder_remove_confirm">Remove</string>
+    <string name="folder_remove_cancel">Cancel</string>
     <string name="settings_lock_screen">Lock screen</string>
     <string name="lock_style_blaster">Blaster</string>
     <string name="lock_style_system">System</string>
@@ -114,10 +127,4 @@
     <string name="mock_playlist_road_trip" translatable="false">Road trip</string>
     <string name="mock_playlist_chill" translatable="false">Chill</string>
     <string name="mock_playlist_similar" translatable="false">Similar to “Dark Lighthouse”</string>
-    <string name="mock_folder_perceptor" translatable="false">Music/Perceptor</string>
-    <string name="mock_folder_downloads" translatable="false">Music/Downloads</string>
-    <string name="mock_folder_old" translatable="false">Old music</string>
-    <string name="mock_location_sd_card" translatable="false">SD card</string>
-    <string name="mock_location_internal" translatable="false">Internal storage</string>
-    <string name="mock_location_other_sd_card" translatable="false">Another SD card</string>
 </resources>

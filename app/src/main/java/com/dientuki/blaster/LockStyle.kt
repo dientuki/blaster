@@ -17,7 +17,7 @@ enum class LockStyle(@param:StringRes val label: Int) {
     System(R.string.lock_style_system),
 }
 
-private val Context.settings by preferencesDataStore("settings")
+internal val Context.settings by preferencesDataStore("settings")
 private val lockStyleKey = stringPreferencesKey("lock_style")
 
 // Spec 002, REQ-33

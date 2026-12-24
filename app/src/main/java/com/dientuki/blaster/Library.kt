@@ -31,13 +31,10 @@ data class Group(
 
 data class Playlist(val name: String, val songCount: Int, val madeHere: Boolean = false)
 
-data class Folder(val name: String, val location: String, val songCount: Int, val connected: Boolean)
-
 // Spec 002, REQ-6 REQ-10
 class Library(
     source: List<Album>,
     val playlists: List<Playlist> = emptyList(),
-    val folders: List<Folder> = emptyList(),
     val pastSongs: List<Song> = emptyList(),
 ) {
     private val collator = Collator.getInstance(Locale.ROOT)

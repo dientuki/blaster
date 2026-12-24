@@ -98,10 +98,5 @@ fun mockLibrary(resources: Resources): Library {
             Playlist(text(R.string.mock_playlist_similar), 22, madeHere = true),
         ),
         pastSongs = played,
-        folders = listOf(
-            Folder(text(R.string.mock_folder_perceptor), text(R.string.mock_location_sd_card), 3105, true),
-            Folder(text(R.string.mock_folder_downloads), text(R.string.mock_location_internal), 84, true),
-            Folder(text(R.string.mock_folder_old), text(R.string.mock_location_other_sd_card), 512, false),
-        ),
     )
 }

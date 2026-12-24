@@ -42,6 +42,7 @@ which imports nothing from Android (Article V):
 | :-- | :-- |
 | `tags/` | The Opus tag reader: `readOpusTags(InputStream)` returns `SongTags`, or `null` for an unreadable file |
 | `Library.kt`, `MockMusic.kt` | The music model, pure Kotlin, and the made-up music that fills it |
+| `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
@@ -121,6 +122,8 @@ each one comes where it does.
 - Spec `002` is built and not yet checked on the phone: every screen of the mockup, the lock screen
   and the widget, over made-up music; whatever song is chosen, the bundled clip sounds. The
   `mock_` strings and `MockMusic.kt` are temporary, to be deleted by the specs that bring real data.
+- Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back. The
+  folders are real; nothing looks inside them yet.
 - Spec `003` is built. Nothing in the app calls the tag reader yet. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - **Article VIII is on hold**: the database may be wiped on any upgrade while the app is in
