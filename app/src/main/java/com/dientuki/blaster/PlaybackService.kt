@@ -1,19 +1,28 @@
 package com.dientuki.blaster
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.glance.appwidget.updateAll
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -22,6 +31,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.launch
 
+const val PLAYBACK_LOG = "BlasterPlayback"
 private const val ARTWORK_PIXELS = 256
 
 class PlaybackService : MediaSessionService() {
@@ -42,7 +52,7 @@ class PlaybackService : MediaSessionService() {
                 playing = !Util.shouldShowPlayButton(player),
                 shuffled = player.shuffleModeEnabled,
             )
-            if (nowPlaying.playing) remember(nowPlaying.song)
+            if (player.isPlaying) remember(nowPlaying.song)
             publish(nowPlaying)
             lockScreen?.update(nowPlaying)
         }
@@ -54,7 +64,7 @@ class PlaybackService : MediaSessionService() {
             controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>,
         ): ListenableFuture<List<MediaItem>> =
-            Futures.immediateFuture(mediaItems.map { clipItem(app.library.song(it.mediaId)) })
+            Futures.immediateFuture(mediaItems.map { mediaItem(app.library.song(it.mediaId)) })
     }
 
     @OptIn(UnstableApi::class)
@@ -64,16 +74,15 @@ class PlaybackService : MediaSessionService() {
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
-        val player = ExoPlayer.Builder(this)
+        val player = ExoPlayer.Builder(this, renderers(), sources())
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-        player.setMediaItems(app.initialNowPlaying.queue.map(::clipItem))
-        player.prepare()
         app.lockStyle
         lockScreen = LockScreenNotifier(this)
         player.addListener(shuffleFromCurrent(player))
+        player.addListener(skipFailed(player))
         player.addListener(publisher)
         refreshWidget()
 
@@ -93,6 +102,40 @@ class PlaybackService : MediaSessionService() {
             .setCallback(resolver)
             .setSessionActivity(openApp)
             .build()
+    }
+
+    // Spec 010, REQ-1
+    @OptIn(UnstableApi::class)
+    private fun renderers() = object : DefaultRenderersFactory(this) {
+        override fun buildAudioSink(
+            context: Context,
+            enableFloatOutput: Boolean,
+            enableAudioOutputPlaybackParams: Boolean,
+        ): AudioSink =
+            DefaultAudioSink.Builder(context)
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
+                .setAudioProcessors(arrayOf(TrackGainProcessor()))
+                .build()
+    }
+
+    // Spec 010, REQ-5
+    @OptIn(UnstableApi::class)
+    private fun sources() = DefaultMediaSourceFactory(this).setLoadErrorHandlingPolicy(
+        object : DefaultLoadErrorHandlingPolicy() {
+            override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo) = C.TIME_UNSET
+        },
+    )
+
+    // Spec 010, REQ-5 NFR-1 NFR-3
+    private fun skipFailed(player: ExoPlayer) = object : Player.Listener {
+        override fun onPlayerError(error: PlaybackException) {
+            Log.w(PLAYBACK_LOG, "${player.mediaMetadata.title}: ${error.errorCodeName}, ${error.cause}")
+            app.songFailures.trySend(Unit)
+            if (!player.hasNextMediaItem()) return
+            player.seekToNextMediaItem()
+            player.prepare()
+        }
     }
 
     // Spec 002, REQ-29
@@ -123,7 +166,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     // Spec 002, REQ-16
-    private fun publish(nowPlaying: NowPlaying) {
+    private fun publish(nowPlaying: NowPlaying?) {
         if (app.nowPlaying.value == nowPlaying) return
         app.nowPlaying.value = nowPlaying
         refreshWidget()
@@ -142,10 +185,11 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
-    private fun clipItem(song: Song): MediaItem =
+    private fun mediaItem(song: Song): MediaItem =
         MediaItem.Builder()
             .setMediaId(song.id)
-            .setUri("android.resource://$packageName/${R.raw.test_clip}")
+            .setUri(song.source)
+            .setTag(song.trackGainDb)
             .setMediaMetadata(
                 MediaMetadata.Builder()
                     .setTitle(song.title)
@@ -165,7 +209,7 @@ class PlaybackService : MediaSessionService() {
         session = null
         lockScreen?.release()
         lockScreen = null
-        publish(app.initialNowPlaying)
+        publish(null)
         super.onDestroy()
     }
 }

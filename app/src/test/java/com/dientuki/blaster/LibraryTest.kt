@@ -16,8 +16,8 @@ class LibraryTest {
         genres = listOf("Indie", "Pop"),
         cover = 1,
         songs = listOf(
-            Song("1", "Duet", listOf("Marea", "Águila"), 100),
-            Song("2", "Solo", listOf("Marea"), 100),
+            Song("1", "Duet", listOf("Marea", "Águila"), 100, "clip.opus"),
+            Song("2", "Solo", listOf("Marea"), 100, "clip.opus"),
         ),
     )
     private val compilation = Album(
@@ -27,8 +27,8 @@ class LibraryTest {
         genres = listOf("Folk"),
         cover = 2,
         songs = listOf(
-            Song("3", "Guest", listOf("Marea"), 100),
-            Song("4", "Other", listOf("Zorro"), 100),
+            Song("3", "Guest", listOf("Marea"), 100, "clip.opus"),
+            Song("4", "Other", listOf("Zorro"), 100, "clip.opus"),
         ),
     )
     private val library = Library(listOf(ownAlbum, compilation))

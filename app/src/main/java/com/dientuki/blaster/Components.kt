@@ -8,6 +8,8 @@ import androidx.annotation.OptIn
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,17 +32,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -61,8 +72,37 @@ fun formatTime(seconds: Long): String =
 fun joinedArtists(song: Song): String = song.artists.joinToString(stringResource(R.string.detail_separator))
 
 @Composable
-fun Cover(@DrawableRes cover: Int, modifier: Modifier = Modifier, radius: Dp = 8.dp) {
-    Image(painterResource(cover), contentDescription = null, modifier.clip(RoundedCornerShape(radius)))
+fun Cover(@DrawableRes cover: Int?, modifier: Modifier = Modifier, radius: Dp = 8.dp) {
+    if (cover == null) {
+        val spoken = stringResource(R.string.player_empty)
+        MissingShape(modifier.semantics { contentDescription = spoken }, radius)
+    } else {
+        Image(painterResource(cover), contentDescription = null, modifier.clip(RoundedCornerShape(radius)))
+    }
+}
+
+// Spec 002, REQ-40
+@Composable
+private fun MissingShape(modifier: Modifier, radius: Dp = 5.dp) {
+    Box(modifier.background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(radius)))
+}
+
+// Spec 002, REQ-40
+@Composable
+fun TextOrShape(
+    text: String?,
+    shapeWidth: Dp,
+    style: TextStyle,
+    color: Color = Color.Unspecified,
+    maxLines: Int = Int.MAX_VALUE,
+) {
+    Box(contentAlignment = Alignment.CenterStart) {
+        Text(text.orEmpty(), style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+        if (text == null) {
+            val height = with(LocalDensity.current) { (style.fontSize * 0.9f).toDp() }
+            MissingShape(Modifier.size(shapeWidth, height))
+        }
+    }
 }
 
 @Composable
@@ -76,7 +116,7 @@ fun IconAction(
     enabled: Boolean = true,
     onClick: () -> Unit = {},
 ) {
-    IconButton(onClick, modifier.size(size), enabled) {
+    IconButton(onClick, Modifier.alpha(if (enabled) 1f else 0.38f).then(modifier).size(size), enabled) {
         Icon(painterResource(icon), description, Modifier.size(iconSize), tint)
     }
 }
@@ -111,27 +151,27 @@ fun TitleBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable R
 
 @Composable
 fun TwoLines(
-    title: String,
+    title: String?,
     subtitle: String?,
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
     subtitleLines: Int = 1,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
+        TextOrShape(
             text = title,
+            shapeWidth = 130.dp,
             style = MaterialTheme.typography.bodyLarge,
             color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
-        if (subtitle != null) {
-            Text(
+        if (subtitle != null || title == null) {
+            TextOrShape(
                 text = subtitle,
+                shapeWidth = 100.dp,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = subtitleLines,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -190,17 +230,25 @@ fun SongOptions(song: Song) {
 @Composable
 fun TransportButtons(
     player: Player?,
-    playing: Boolean,
+    nowPlaying: NowPlaying?,
     large: Boolean,
     spacing: Dp = if (large) 28.dp else 2.dp,
 ) {
     val side = if (large) 56.dp else 44.dp
     val sideIcon = if (large) 30.dp else 24.dp
+    val enabled = nowPlaying != null
+    val playing = nowPlaying?.playing == true
     Row(
         horizontalArrangement = Arrangement.spacedBy(spacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconAction(R.drawable.ic_previous, stringResource(R.string.action_previous), size = side, iconSize = sideIcon) {
+        IconAction(
+            icon = R.drawable.ic_previous,
+            description = stringResource(R.string.action_previous),
+            size = side,
+            iconSize = sideIcon,
+            enabled = enabled,
+        ) {
             player?.seekToPrevious()
         }
         IconAction(
@@ -214,20 +262,29 @@ fun TransportButtons(
             size = if (large) 80.dp else 44.dp,
             iconSize = if (large) 32.dp else 24.dp,
             tint = if (large) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current,
+            enabled = enabled,
         ) {
             Util.handlePlayPauseButtonAction(player)
         }
-        IconAction(R.drawable.ic_next, stringResource(R.string.action_next), size = side, iconSize = sideIcon) {
+        IconAction(
+            icon = R.drawable.ic_next,
+            description = stringResource(R.string.action_next),
+            size = side,
+            iconSize = sideIcon,
+            enabled = enabled,
+        ) {
             player?.seekToNext()
         }
     }
 }
 
-// Spec 002, REQ-13
+// Spec 002, REQ-13 REQ-42
 @Composable
-fun PositionBar(player: Player?) {
+fun PositionBar(player: Player?, empty: Boolean = false) {
     var position by remember { mutableLongStateOf(0L) }
     var length by remember { mutableLongStateOf(0L) }
+    var dragged by remember { mutableStateOf<Float?>(null) }
+    val seekable = player != null && !empty && length > 0L
     LaunchedEffect(player) {
         while (player != null) {
             length = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
@@ -235,11 +292,42 @@ fun PositionBar(player: Player?) {
             delay(200)
         }
     }
-    val elapsed = formatTime(position / 1000)
+    val seekTo: (Float) -> Unit = { fraction ->
+        position = (fraction * length).toLong()
+        player?.seekTo(position)
+    }
+    val shown = dragged?.let { (it * length).toLong() } ?: position
+    val elapsed = formatTime(shown / 1000)
     val total = formatTime(length / 1000)
     val spoken = stringResource(R.string.playback_position, elapsed, total)
+    val played = if (empty || length == 0L) 0f else shown.toFloat() / length
     Column(
-        modifier = Modifier.clearAndSetSemantics { contentDescription = spoken },
+        modifier = Modifier
+            .clearAndSetSemantics {
+                if (!empty) contentDescription = spoken
+                if (seekable) {
+                    progressBarRangeInfo = ProgressBarRangeInfo(played, 0f..1f)
+                    setProgress { target ->
+                        seekTo(target.coerceIn(0f, 1f))
+                        true
+                    }
+                }
+            }
+            .pointerInput(player, seekable) {
+                if (seekable) detectTapGestures { seekTo((it.x / size.width).coerceIn(0f, 1f)) }
+            }
+            .pointerInput(player, seekable) {
+                if (!seekable) return@pointerInput
+                detectHorizontalDragGestures(
+                    onDragStart = { dragged = (it.x / size.width).coerceIn(0f, 1f) },
+                    onDragEnd = {
+                        dragged?.let(seekTo)
+                        dragged = null
+                    },
+                    onDragCancel = { dragged = null },
+                ) { change, _ -> dragged = (change.position.x / size.width).coerceIn(0f, 1f) }
+            }
+            .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
@@ -251,14 +339,19 @@ fun PositionBar(player: Player?) {
         ) {
             Box(
                 Modifier
-                    .fillMaxWidth(if (length == 0L) 0f else position.toFloat() / length)
+                    .fillMaxWidth(played)
                     .fillMaxHeight()
                     .background(MaterialTheme.colorScheme.primary),
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             listOf(elapsed, total).forEach {
-                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextOrShape(
+                    text = it.takeUnless { empty },
+                    shapeWidth = 26.dp,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

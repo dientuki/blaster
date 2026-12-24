@@ -21,6 +21,13 @@ it is closed there.
 - [ ] Clean up: remove the `blaster-test` folder from Blaster and delete it, now empty, from the SD
       card.
 
+### 010 Player
+
+- [ ] T005: volume and failures (AC-1, AC-3, AC-4, AC-5).
+- [ ] T009: the empty player, the notice, a call and what 001 already did (AC-3, AC-4, AC-6, AC-7,
+      AC-10, AC-11).
+- [ ] T010 and T011: bring the docs up to date and close the feature.
+
 ### 001 Skeleton and playback
 
 - [ ] AC-2 (T009): `bin/build` with the computer offline exits 0.
@@ -37,5 +44,4 @@ it is closed there.
 
 ## Features not built
 
-- [ ] 010 Player: tasks written; next is `/implement 010`. It does not depend on 006.
 - [ ] 004 Loudness measurement: spec in draft. It comes after 007 (`docs/spec/roadmap.md`).

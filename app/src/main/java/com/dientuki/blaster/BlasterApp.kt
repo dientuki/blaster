@@ -1,6 +1,7 @@
 package com.dientuki.blaster
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,12 +23,15 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +51,7 @@ import androidx.media3.common.Player
 fun BlasterApp() {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val nowPlaying by app.nowPlaying.collectAsState()
+    val miniPlayerVisible by app.miniPlayerVisible.collectAsState()
     val player = rememberController()
     val backStack = rememberBackStack()
     val screenStates = rememberSaveableStateHolder()
@@ -64,10 +69,13 @@ fun BlasterApp() {
     }
     BackHandler(enabled = backStack.canGoBack, onBack = back)
     ScanTrigger(app)
+    val notices = remember { SnackbarHostState() }
+    PlaybackNotices(app, notices)
 
     CompositionLocalProvider(LocalLibrary provides app.library) {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
+            snackbarHost = { SnackbarHost(notices) },
             bottomBar = {
                 Column(
                     Modifier
@@ -76,7 +84,9 @@ fun BlasterApp() {
                 ) {
                     // Spec 002, REQ-4
                     if (screen.route != Route.NowPlaying) {
-                        MiniPlayer(nowPlaying, player) { backStack.push(Route.NowPlaying) }
+                        AnimatedVisibility(miniPlayerVisible) {
+                            MiniPlayer(nowPlaying, player) { backStack.push(Route.NowPlaying) }
+                        }
                     }
                     BottomBar(screen.route.section) { backStack.push(it) }
                 }
@@ -90,7 +100,7 @@ fun BlasterApp() {
                         Route.GenreAlbums ->
                             GenreScreen(app.library.genre(screen.argument), back, navigate, play)
                         Route.AlbumDetail ->
-                            AlbumScreen(app.library.album(screen.argument), nowPlaying.song, back, play, shuffle)
+                            AlbumScreen(app.library.album(screen.argument), nowPlaying?.song, back, play, shuffle)
                         Route.Folders -> FoldersScreen(back)
                         Route.NowPlaying -> NowPlayingScreen(nowPlaying, player) { backStack.push(Route.Queue) }
                         Route.Queue -> QueueScreen(nowPlaying, back)
@@ -120,24 +130,40 @@ private fun ScanTrigger(app: BlasterApplication) {
     }
 }
 
+// Spec 002, REQ-41
 @Composable
-private fun MiniPlayer(nowPlaying: NowPlaying, player: Player?, onOpen: () -> Unit) {
-    val song = nowPlaying.song
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, end = 8.dp, bottom = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun PlaybackNotices(app: BlasterApplication, notices: SnackbarHostState) {
+    val owner = LocalLifecycleOwner.current
+    val text = stringResource(R.string.play_song_failed)
+    LaunchedEffect(owner, text) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            for (failure in app.songFailures) notices.showSnackbar(text)
+        }
+    }
+}
+
+// Spec 002, REQ-4
+@Composable
+private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> Unit) {
+    val song = nowPlaying?.song
+    val library = LocalLibrary.current
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(
-            modifier = Modifier.weight(1f).clickable(onClick = onOpen),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 12.dp, top = 10.dp, end = 8.dp, bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Cover(LocalLibrary.current.albumOf(song).cover, Modifier.size(48.dp))
-            TwoLines(song.title, joinedArtists(song), Modifier.weight(1f))
+            Row(
+                modifier = Modifier.weight(1f).clickable(onClick = onOpen),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Cover(song?.let { library.albumOf(it).cover }, Modifier.size(48.dp))
+                TwoLines(song?.title, song?.let { joinedArtists(it) }, Modifier.weight(1f))
+            }
+            TransportButtons(player, nowPlaying, large = false)
         }
-        TransportButtons(player, nowPlaying.playing, large = false)
     }
 }
 

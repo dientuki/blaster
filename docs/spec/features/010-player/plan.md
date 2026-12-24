@@ -1,6 +1,6 @@
 ---
 title: Player — Implementation Plan
-spec_version: 0.2.0
+spec_version: 0.4.0
 last_updated: 2026-12-24
 status: Approved
 ---
@@ -32,9 +32,15 @@ network and not a local file.
 then points at every place that assumed a song. The made-up opening album and the queue loaded in
 advance are deleted. The alternative, an "empty" `NowPlaying`, would let a screen forget the case.
 
-**The skeleton is the same screen without data.** Now playing and the mini player keep one layout; the
+**The skeleton is the same screen without data.** Now playing keeps one layout; the
 cover, the texts and the chips accept no value and draw a shape in the space they would take. A
 second, separate skeleton screen would drift from the first and make things jump (REQ-40 of `002`).
+
+**The mini player's absence is one state.** `miniPlayerVisible`, derived from `nowPlaying` in the
+container, is false with no song and one minute after playback stops (REQ-4 of `002`). It lives
+there, not in the screen, so changing screens or leaving the app does not restart the minute. The
+minute is measured with the clock that keeps counting while the phone sleeps. Added on 2026-12-24, by
+the user's decision after seeing the skeleton on the phone.
 
 **The notice is an event, not a state.** The service offers it to a channel with no memory: if the app
 is not on screen, or a notice is already showing, it is dropped. That gives REQ-41 of `002`
@@ -72,9 +78,9 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`, tests in
 | `MockMusic.kt` | Modified | Every song's source, and the five exceptions of REQ-7 |
 | `app/src/main/res/raw/not_audio.opus` | New | A few bytes of text, for "Fog". The build already leaves `.opus` uncompressed, which playback from resources needs |
 | `PlaybackService.kt` | Modified | Audio step, no retries, skipping, notice, empty start and end, history |
-| `BlasterApplication.kt` | Modified | `nowPlaying` starts at `null`; `initialNowPlaying` deleted; the notice channel |
-| `Components.kt` | Modified | Shapes for missing data; dimmed, disabled buttons |
-| `BlasterApp.kt` | Modified | Mini player without a song; the notice, in the `Scaffold`'s own slot |
+| `BlasterApplication.kt` | Modified | `nowPlaying` starts at `null`; `initialNowPlaying` deleted; the notice channel; `miniPlayerVisible` |
+| `Components.kt` | Modified | Shapes for missing data; dimmed, disabled buttons; the position bar taps and drags (REQ-42 of `002`) |
+| `BlasterApp.kt` | Modified | The mini player only while `miniPlayerVisible`; the notice, in the `Scaffold`'s own slot |
 | `NowPlayingScreen.kt`, `AfterQueue.kt` | Modified | Skeleton; every button can be disabled |
 | `AlbumScreen.kt`, `QueueScreen.kt` | Modified | Accept that there is no current song |
 | `LockScreenActivity.kt` | Modified | Closes when there is no song |

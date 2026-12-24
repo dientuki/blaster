@@ -9,7 +9,9 @@ data class Song(
     val title: String,
     val artists: List<String>,
     val seconds: Int,
+    val source: String,
     val disc: Int = 1,
+    val trackGainDb: Double? = null,
 )
 
 data class Album(
@@ -40,7 +42,6 @@ class Library(
     private val collator = Collator.getInstance(Locale.ROOT)
     private val albumsBySong = source.flatMap { album -> album.songs.map { it.id to album } }.toMap()
 
-    val openingAlbum: Album = source.first()
     val albums: List<Album> = source.sortedByName { it.title }
     val tracks: List<Song> = source.flatMap { it.songs }.sortedByName { it.title }
 

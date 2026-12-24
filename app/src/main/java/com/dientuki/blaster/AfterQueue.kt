@@ -33,7 +33,7 @@ enum class AfterQueue(@param:DrawableRes val icon: Int, @param:StringRes val lab
 
 // Spec 002, REQ-30
 @Composable
-fun AfterQueueMenu(fromAlbum: Boolean) {
+fun AfterQueueMenu(fromAlbum: Boolean, enabled: Boolean) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val chosen by app.afterQueue.collectAsState()
     val shown = if (chosen == AfterQueue.RandomAlbum && !fromAlbum) AfterQueue.Stop else chosen
@@ -46,6 +46,7 @@ fun AfterQueueMenu(fromAlbum: Boolean) {
             description = stringResource(R.string.action_after_queue),
             size = 44.dp,
             tint = if (shown == AfterQueue.Stop) colors.onSurfaceVariant else colors.primary,
+            enabled = enabled,
         ) {
             open = true
         }

@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.6.0
+spec_version: 0.8.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -44,8 +44,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       the screen the user came from, with its tab and scroll position kept.
 - [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
       bottom bar, the current song's cover, title and artists, with previous, play/pause and next.
-      Tapping it outside the buttons must open Now playing. With no current song it is
-      drawn as REQ-40 says.
+      Tapping it outside the buttons must open Now playing. It must not be there with no current
+      song, nor once playback has been paused or stopped for one minute; the screen takes its space. It
+      comes back when something plays. Hiding it changes neither the current song nor the queue:
+      Player still shows them. Changed by the user on 2026-12-24, for spec `010`; with no current song
+      it was a skeleton, and it never went away.
 
 **Library**
 
@@ -114,6 +117,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-13 (Now playing)**: It must show the current song's cover, title, every artist and
       every genre, the real position and length of what sounds, previous, play/pause, next,
       and access to the queue.
+- [ ] **REQ-42 (Seeking)**: On Now playing and on Blaster's lock screen, tapping the position bar must
+      take the song to that point, and dragging along it must move the bar and the elapsed time with
+      the finger and take the song there on release. A paused song stays paused. With no current song,
+      or one whose length is not known, the bar does nothing. Added by the user on 2026-12-24, for
+      spec `010`.
 - [ ] **REQ-14 (Previous and next)**: They must move through the queue and start the song from the
       beginning. Previous on the first song restarts it; next on the last song does nothing. When
       a song ends, the next one starts; after the last one, playback stops.
@@ -124,11 +132,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-17 (Initial state)**: Before anything has been played, and again after the playback service
       has stopped, there must be no current song and no queue. Changed by the user on 2026-12-24, for
       spec `010`; it was "Dark Lighthouse", paused.
-- [ ] **REQ-40 (Nothing playing)**: With no current song, Player and the mini player must be a skeleton
-      of themselves: the same layout, with still, plain shapes of the same size and place where the
+- [ ] **REQ-40 (Nothing playing)**: With no current song, Player must be a skeleton
+      of itself: the same layout, with still, plain shapes of the same size and place where the
       cover, title, artists, genres, times and position go, and every button in its place, dimmed and
       doing nothing. When a song is chosen, its data must fill those shapes without anything else
-      moving. The mini player still opens Player. No song is highlighted in any list, and no media
+      moving. The mini player is absent (REQ-4). No song is highlighted in any list, and no media
       notification or lock screen of Blaster's is shown. Added by the user on 2026-12-24, for spec
       `010`.
 - [ ] **REQ-41 (Playback notices)**: While the app is on screen, a song that cannot be played must be
@@ -330,7 +338,7 @@ None.
       no permission beyond those of 001 and the three in the Android Surface Delta, apart from any
       app-private one the libraries declare for themselves.
 - [ ] **AC-2**: Given the app just installed, when it opens, then it shows Library on Artists,
-      with the skeleton of the mini player.
+      with no mini player.
 - [ ] **AC-3**: Given the app open, when the user visits each section, each tab, an artist, a
       genre, an album, the queue and Folders, then each matches the mockup's layout and colours,
       and no control sits behind the system bars.
@@ -397,7 +405,6 @@ None.
 - **What the inert controls will do.** What sort offers and what a song's options hold belong to the
   specs that make them work.
 - **Playlist contents.** The mockup draws no playlist detail; the playlists spec decides it.
-- **Seeking.** The position bar shows progress and cannot be dragged.
 - **Remembering anything else between runs.** Only the lock screen choice and the folders are
   kept. Grid or list returns to its initial state, and the current song and the queue are
   forgotten, once the app and its service stop.

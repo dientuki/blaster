@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AlbumScreen(
     album: Album,
-    currentSong: Song,
+    currentSong: Song?,
     onBack: () -> Unit,
     play: (List<Song>, Int) -> Unit,
     shuffle: (List<Song>) -> Unit,
@@ -53,7 +53,7 @@ fun AlbumScreen(
                     ListRow(
                         title = song.title,
                         subtitle = joinedArtists(song),
-                        highlighted = song.id == currentSong.id,
+                        highlighted = song.id == currentSong?.id,
                         onClick = { play(album.songs, album.songs.indexOf(song)) },
                         trailing = {
                             Duration(song.seconds)

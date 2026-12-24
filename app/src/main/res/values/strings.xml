@@ -45,6 +45,8 @@
     <string name="scan_progress">Reading %1$,d of %2$,d songs</string>
     <string name="scan_last">Last scan: %s</string>
     <string name="scan_never">Not scanned yet</string>
+    <string name="player_empty">Nothing playing</string>
+    <string name="play_song_failed">A song could not be played.</string>
     <string name="scan_failed">The scan could not finish. Tap to try again.</string>
     <plurals name="scan_unreadable">
         <item quantity="one">%,d file could not be read</item>

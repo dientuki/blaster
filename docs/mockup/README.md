@@ -13,8 +13,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 
 - Bottom bar: Player, Library, Playlists, Settings, each drawn as a button.
 - Mini player (previous, play or pause, next) above the bottom bar, on every screen except Now
-  playing.
-- With nothing playing, Player and the mini player are a still skeleton of themselves with their
+  playing. It is absent with nothing playing, and after a minute in pause, which is not drawn.
+- With nothing playing, Player is a still skeleton of itself with its
   buttons dimmed, and the widget shows the app's icon (a stand-in here) with its buttons dimmed. The
   playback notices are not drawn.
 - Library tabs: Artists, Albums, Genres, Tracks. All are drawn by one grid or list with the same
@@ -24,7 +24,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   progress.
 - A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
 - Album detail: Play and shuffle, and a heading per disc when there are several.
-- Now playing: shuffle and the choice of what happens when the queue ends, both limited for queues
+- Now playing: a position bar that can be tapped or dragged, shuffle and the choice of what happens when the queue ends, both limited for queues
   that are not an album or a playlist.
 - Folders: connected, unavailable or access lost (tapping it opens
   the system's picker at that folder); an animation takes the place of a song count not

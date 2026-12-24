@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -61,7 +62,9 @@ class LockScreenActivity : ComponentActivity() {
         registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_PRESENT))
         setContent {
             BlasterTheme {
-                LockScreen(::unlock)
+                val nowPlaying by (application as BlasterApplication).nowPlaying.collectAsState()
+                val current = nowPlaying
+                if (current == null) LaunchedEffect(Unit) { finish() } else LockScreen(current, ::unlock)
             }
         }
     }
@@ -79,7 +82,7 @@ class LockScreenActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!(application as BlasterApplication).nowPlaying.value.playing) finish()
+        if ((application as BlasterApplication).nowPlaying.value?.playing != true) finish()
     }
 
     override fun onDestroy() {
@@ -114,9 +117,8 @@ private fun Ambilight(cover: Int) {
 }
 
 @Composable
-private fun LockScreen(onUnlock: () -> Unit) {
+private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
-    val nowPlaying by app.nowPlaying.collectAsState()
     val player = rememberController()
     val song = nowPlaying.song
 
@@ -155,7 +157,7 @@ private fun LockScreen(onUnlock: () -> Unit) {
                     )
                 }
                 PositionBar(player)
-                TransportButtons(player, nowPlaying.playing, large = true)
+                TransportButtons(player, nowPlaying, large = true)
             }
             Text(
                 text = stringResource(R.string.lock_swipe),

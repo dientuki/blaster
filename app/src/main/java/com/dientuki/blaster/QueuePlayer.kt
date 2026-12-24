@@ -10,12 +10,14 @@ import androidx.media3.common.util.UnstableApi
 class QueuePlayer(player: Player) : ForwardingPlayer(player) {
     override fun seekToPrevious() {
         if (hasPreviousMediaItem()) seekToPreviousMediaItem() else seekTo(0)
+        prepare()
         play()
     }
 
     override fun seekToNext() {
         if (!hasNextMediaItem()) return
         seekToNextMediaItem()
+        prepare()
         play()
     }
 }

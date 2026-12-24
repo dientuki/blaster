@@ -50,6 +50,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
+| `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 track gain: from decibels to a volume, pure Kotlin, and the audio step that applies it |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
 | `LockScreen*.kt`, `LockStyle.kt`, `PlayerWidget.kt` | The lock screen, the choice of it, and the home widget |
 
@@ -132,6 +133,9 @@ each one comes where it does.
   the database, but Library still shows the made-up music and the bundled clip still sounds. A song is
   available when its row is `found` and its folder is connected. A first scan of the user's 5,941
   songs takes about 6 minutes, and Android may end it if the app is left; the next opening carries on.
+- Spec `010` is built and not yet checked on the phone: the volume of each song, failed songs skipped with a
+  notice, and a player that holds no song (`nowPlaying` is `null`) until one is chosen. Five made-up
+  songs carry a gain or a fault to try it (its REQ-7).
 - Spec `011` (draft) holds the widget: it showed "Problem loading widget" on 2026-12-24.
 - MP3 and FLAC are to be added by a spec of their own; only Opus is read today.
 - Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header

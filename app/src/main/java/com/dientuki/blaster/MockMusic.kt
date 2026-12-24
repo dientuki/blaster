@@ -5,10 +5,23 @@ import android.content.res.Resources
 // Spec 002, NFR-1
 fun mockLibrary(resources: Resources): Library {
     fun text(id: Int) = resources.getString(id)
+    fun raw(id: Int) = "android.resource://${resources.getResourcePackageName(id)}/$id"
     var songNumber = 0
 
-    fun song(title: Int, minutes: Int, seconds: Int, vararg artists: Int, disc: Int = 1) =
-        Song((songNumber++).toString(), text(title), artists.map(::text), minutes * 60 + seconds, disc)
+    // Spec 010, REQ-7
+    val clip = raw(R.raw.test_clip)
+    val notAudio = raw(R.raw.not_audio)
+    val missingFile = "file:///missing.opus"
+
+    fun song(
+        title: Int,
+        minutes: Int,
+        seconds: Int,
+        vararg artists: Int,
+        disc: Int = 1,
+        source: String = clip,
+        gain: Double? = null,
+    ) = Song((songNumber++).toString(), text(title), artists.map(::text), minutes * 60 + seconds, source, disc, gain)
 
     fun album(title: Int, artist: Int, year: Int, cover: Int, genres: List<Int>, songs: List<Song>) =
         Album(text(title), text(artist), year, genres.map(::text), cover, songs)
@@ -23,10 +36,13 @@ fun mockLibrary(resources: Resources): Library {
             listOf(R.string.mock_genre_indie, R.string.mock_genre_dream_pop),
             listOf(
                 song(R.string.mock_song_dark_lighthouse, 4, 12, mareaBaja, luFerreyra),
-                song(R.string.mock_song_pier_3, 3, 38, mareaBaja),
-                song(R.string.mock_song_southeaster, 5, 1, mareaBaja),
-                song(R.string.mock_song_letters_to_the_port, 3, 54, mareaBaja, R.string.mock_artist_tomas_ibarra),
-                song(R.string.mock_song_fog, 2, 47, mareaBaja),
+                song(R.string.mock_song_pier_3, 3, 38, mareaBaja, gain = -10.5),
+                song(R.string.mock_song_southeaster, 5, 1, mareaBaja, gain = 2.0),
+                song(
+                    R.string.mock_song_letters_to_the_port, 3, 54, mareaBaja, R.string.mock_artist_tomas_ibarra,
+                    source = missingFile,
+                ),
+                song(R.string.mock_song_fog, 2, 47, mareaBaja, source = notAudio),
                 song(R.string.mock_song_last_ferry, 6, 20, mareaBaja),
             ),
         ),
@@ -46,7 +62,7 @@ fun mockLibrary(resources: Resources): Library {
             listOf(
                 song(R.string.mock_song_long_weekend, 3, 12, mareaBaja),
                 song(R.string.mock_song_blue_bicycle, 2, 51, R.string.mock_artist_monte_claro),
-                song(R.string.mock_song_last_bus, 3, 26, luFerreyra),
+                song(R.string.mock_song_last_bus, 3, 26, luFerreyra, source = missingFile),
             ),
         ),
         album(

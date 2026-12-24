@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,38 +17,49 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 
-// Spec 002, REQ-13
+// Spec 002, REQ-13 REQ-40
 @Composable
-fun NowPlayingScreen(nowPlaying: NowPlaying, player: Player?, onShowQueue: () -> Unit) {
-    val song = nowPlaying.song
+fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -> Unit) {
+    val song = nowPlaying?.song
     val library = LocalLibrary.current
-    val album = library.albumOf(song)
+    val album = song?.let(library::albumOf)
     // Spec 002, REQ-29
-    val fromAlbum = nowPlaying.queue.size > 1 && nowPlaying.queue.all { library.albumOf(it) == album }
+    val fromAlbum = nowPlaying != null && nowPlaying.queue.size > 1 && nowPlaying.queue.all { library.albumOf(it) == album }
 
     Column(Modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.End,
         ) {
-            IconAction(R.drawable.ic_queue, stringResource(R.string.action_show_queue), onClick = onShowQueue)
+            IconAction(
+                icon = R.drawable.ic_queue,
+                description = stringResource(R.string.action_show_queue),
+                enabled = nowPlaying != null,
+                onClick = onShowQueue,
+            )
         }
         Column(
             modifier = Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 36.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Cover(album.cover, Modifier.weight(1f, fill = false).aspectRatio(1f), radius = 18.dp)
+            Cover(album?.cover, Modifier.weight(1f, fill = false).aspectRatio(1f), radius = 18.dp)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(song.title, style = MaterialTheme.typography.headlineLarge)
-                Text(joinedArtists(song), style = MaterialTheme.typography.bodyLarge)
+                TextOrShape(song?.title, 210.dp, MaterialTheme.typography.headlineLarge)
+                TextOrShape(song?.let { joinedArtists(it) }, 170.dp, MaterialTheme.typography.bodyLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    album.genres.forEach { GenreChip(it) }
+                    if (album == null) {
+                        MissingChip(58.dp)
+                        MissingChip(88.dp)
+                    } else {
+                        album.genres.forEach { GenreChip(it) }
+                    }
                 }
             }
-            PositionBar(player)
+            PositionBar(player, empty = nowPlaying == null)
             // Spec 002, REQ-29 REQ-30
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -57,20 +70,32 @@ fun NowPlayingScreen(nowPlaying: NowPlaying, player: Player?, onShowQueue: () ->
                     icon = R.drawable.ic_shuffle,
                     description = stringResource(R.string.action_shuffle),
                     size = 44.dp,
-                    tint = when {
-                        !fromAlbum -> MaterialTheme.colorScheme.outlineVariant
-                        nowPlaying.shuffled -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = if (fromAlbum && nowPlaying.shuffled) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     },
                     enabled = fromAlbum,
                 ) {
-                    player?.shuffleModeEnabled = !nowPlaying.shuffled
+                    player?.shuffleModeEnabled = nowPlaying?.shuffled != true
                 }
-                TransportButtons(player, nowPlaying.playing, large = true, spacing = 12.dp)
-                AfterQueueMenu(fromAlbum)
+                TransportButtons(player, nowPlaying, large = true, spacing = 12.dp)
+                AfterQueueMenu(fromAlbum, enabled = nowPlaying != null)
             }
         }
     }
+}
+
+@Composable
+private fun MissingChip(width: Dp) {
+    Text(
+        text = "",
+        modifier = Modifier
+            .width(width)
+            .background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+            .padding(vertical = 5.dp),
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 @Composable

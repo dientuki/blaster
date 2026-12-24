@@ -65,7 +65,7 @@ class PlayerWidget : GlanceAppWidget() {
         val app = context.applicationContext as BlasterApplication
         provideContent {
             val nowPlaying by app.nowPlaying.collectAsState()
-            WidgetContent(app.library.albumOf(nowPlaying.song).cover, nowPlaying.playing)
+            WidgetContent(nowPlaying?.let { app.library.albumOf(it.song).cover } ?: R.mipmap.ic_launcher, nowPlaying)
         }
     }
 }
@@ -75,7 +75,9 @@ class PlayerWidgetReceiver : GlanceAppWidgetReceiver() {
 }
 
 @Composable
-private fun WidgetContent(@DrawableRes cover: Int, playing: Boolean) {
+private fun WidgetContent(@DrawableRes cover: Int, nowPlaying: NowPlaying?) {
+    val enabled = nowPlaying != null
+    val playing = nowPlaying?.playing == true
     val context = LocalContext.current
     val bitmap = remember(cover) { roundedCover(context, cover) }
     val button = min(48.dp, (LocalSize.current.width - 20.dp) / 3)
@@ -99,31 +101,44 @@ private fun WidgetContent(@DrawableRes cover: Int, playing: Boolean) {
             modifier = GlanceModifier.fillMaxWidth().padding(top = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            WidgetButton(Command.Previous, R.drawable.ic_previous, R.string.action_previous, button)
+            WidgetButton(Command.Previous, R.drawable.ic_previous, R.string.action_previous, button, enabled)
             WidgetButton(
                 command = Command.PlayPause,
                 icon = if (playing) R.drawable.ic_pause else R.drawable.ic_play,
                 description = if (playing) R.string.action_pause else R.string.action_play,
                 side = button,
+                enabled = enabled,
                 filled = true,
             )
-            WidgetButton(Command.Next, R.drawable.ic_next, R.string.action_next, button)
+            WidgetButton(Command.Next, R.drawable.ic_next, R.string.action_next, button, enabled)
         }
     }
 }
 
 @Composable
-private fun WidgetButton(command: Command, icon: Int, description: Int, side: Dp, filled: Boolean = false) {
-    val base = GlanceModifier
-        .size(side)
-        .clickable(actionRunCallback<PlayerAction>(actionParametersOf(commandKey to command.name)))
+private fun WidgetButton(
+    command: Command,
+    icon: Int,
+    description: Int,
+    side: Dp,
+    enabled: Boolean,
+    filled: Boolean = false,
+) {
+    val alpha = if (enabled) 1f else 0.38f
+    val sized = GlanceModifier.size(side)
+    val base = if (enabled) {
+        sized.clickable(actionRunCallback<PlayerAction>(actionParametersOf(commandKey to command.name)))
+    } else {
+        sized
+    }
     Box(
-        modifier = if (filled) base.background(ImageProvider(R.drawable.widget_button)) else base,
+        modifier = if (filled) base.background(ImageProvider(R.drawable.widget_button), alpha = alpha) else base,
         contentAlignment = Alignment.Center,
     ) {
         Image(
             provider = ImageProvider(icon),
             contentDescription = LocalContext.current.getString(description),
+            alpha = alpha,
             modifier = GlanceModifier.size(side / 2),
             colorFilter = ColorFilter.tint(ColorProvider(if (filled) Color(0xFF17141F) else Color(0xFFF3F0FA))),
         )

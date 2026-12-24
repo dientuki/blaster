@@ -18,12 +18,13 @@ import androidx.compose.ui.unit.dp
 
 // Spec 002, REQ-15
 @Composable
-fun QueueScreen(nowPlaying: NowPlaying, onBack: () -> Unit) {
+fun QueueScreen(nowPlaying: NowPlaying?, onBack: () -> Unit) {
     val library = LocalLibrary.current
-    val upNext = nowPlaying.queue.drop(nowPlaying.index + 1)
 
     Column(Modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.queue_title), onBack)
+        if (nowPlaying == null) return@Column
+        val upNext = nowPlaying.queue.drop(nowPlaying.index + 1)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
