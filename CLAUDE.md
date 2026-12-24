@@ -1,0 +1,101 @@
+# Blaster
+
+An offline Android music player for Opus files. Its main library is the folder Perceptor's spec
+`156` sends to the phone through Syncthing-Fork, but it plays any folder the user chooses. It
+exists because stock players flatten the multi-valued tags Perceptor writes.
+
+`docs/discovery.md` holds the founding decisions: scope, stack, and the technical notes per
+requirement. Read it before writing a spec. The scope is deliberately small; anything not listed
+there is out until a spec adds it.
+
+## Stack
+
+Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
+and `Flow` for async, Coil for covers, DataStore for preferences. No dependency injection
+framework: dependencies are built by hand in one application-level container (Article X).
+
+`minSdk = 30`. The phone of record runs Android 11; every feature works there (Article IV). The
+app is installed by hand, never through the Play Store.
+
+The user knows TypeScript/React, not Kotlin yet. When explaining Kotlin or Compose, map it to the
+TypeScript/React equivalent (`docs/discovery.md` has the table).
+
+## Layout
+
+Planned, not created yet:
+
+| Path | Holds |
+| :-- | :-- |
+| `app/` | The single Gradle module |
+| `app/src/test/` | JVM tests; `resources/` holds the real `.opus` fixtures (Article IX) |
+| `app/schemas/` | Exported Room schemas (Article VIII) |
+| `gradle/libs.versions.toml` | Every dependency and version |
+| `bin/` | The only way to run anything (Article I) |
+| `docs/spec/features/NNN-slug/` | One directory per feature spec |
+
+## Docker-first workflow
+
+**Nothing is installed on the host.** No JDK, no Android SDK, no Gradle. Never run `gradle`,
+`./gradlew`, `java`, `sdkmanager` or `adb` directly; always go through `bin/`:
+
+| Wrapper | Does |
+| :-- | :-- |
+| `bin/build` | Builds the APK in the container |
+| `bin/test` | Runs the JVM tests |
+| `bin/lint` | Runs Android lint |
+| `bin/install` | Installs the APK on the phone through `adb` in the container |
+| `bin/logcat` | Streams the app's log from the phone |
+
+None of them exists yet; spec `001` creates them. Testing happens on the real phone, over USB or
+wireless ADB. There is no emulator. Android Studio may be used as an editor (Compose previews,
+debugger), never as the build of record.
+
+## Conventions
+
+- **Language**: chat with the user in Spanish. Everything committed is English: code, comments,
+  identifiers, docs, specs, commit messages (Article VI). User-facing text lives only in
+  `res/values/strings.xml`; the UI language is not decided yet.
+- **Commits**: `[scope] lowercase message`, scope `[app]`, `[build]` or `[docs]`.
+- **Comments**: none, except an external URL, an Article IX test header, or a
+  `// Spec NNN, <ref>[ <ref>…]` locator (Article XI).
+- **Music files are read-only** (Article II), **there is no network** (Article III), and **tags are
+  read by our own parser, never `MediaStore`** (Article V). These three are the ones a helpful
+  shortcut is most likely to break.
+
+## Spec Driven Development
+
+`docs/constitution.md` holds the rules that outrank every other document here. When it and a
+`CLAUDE.md` disagree, the constitution wins and the `CLAUDE.md` is the bug. `/constitution`
+reviews it or guides an amendment.
+
+A change starts as a feature spec when it adds something the user can see or do, changes the Room
+schema, adds or removes a dependency, or touches the manifest (Article VII). A bug fix, a rename or
+a doc correction does not need one. The flow:
+
+| Step | Produces |
+| :-- | :-- |
+| `/specify <description>` | `docs/spec/features/NNN-slug/spec.md`: requirements, Android surface delta, user-facing text, acceptance criteria. Open questions left as `[NEEDS CLARIFICATION]` |
+| `/plan-feature NNN` | `plan.md`: approach, new Kotlin/Android concepts, files, steps, surface freeze, data model, risks, tests, verification. Refuses to run while any clarification is open; on the user's yes, approves spec and plan |
+| `/tasks NNN` | `tasks.md`: tasks tagged `[build]`, `[app]`, `[phone]` (a check only the user can do on the phone) or `[docs]`, each with a *Done when* and its dependencies |
+| `/implement NNN` | The code, task by task, verified through `bin/`; pauses at each `[phone]` task for the user to check on the phone; ticks the acceptance criteria only when seen holding |
+
+`docs/spec/features/_templates/` holds the templates.
+
+`.claude/skills/` holds official skills vendored from Google (Android) and Docker; `VENDORED.md`
+there lists their sources, pinned commits, and every piece searched with nothing found. Every
+framework, library or tool that enters the build is first looked up for its vendor's official
+skill, and vendored when it applies (Article XIII); `/plan-feature` does the search. Skills inform,
+the constitution decides: a skill that asks for a host install, Hilt, an emulator or the network is
+overruled.
+
+`/q <question>` answers a closed question about the repo (yes/no, a path, a count) in one line,
+through the read-only `quick` agent (`.claude/agents/quick.md`, Haiku).
+
+The spec order is in `docs/spec/roadmap.md`: the planned features, their dependencies, and why
+each one comes where it does.
+
+## Current state
+
+- Constitution 1.1.0 (ratified 2026-12-12; Article XIII added the same day). No code, no `bin/`, no git repository yet.
+- **Article VIII is on hold**: the database may be wiped on any upgrade while the app is in
+  development. The user will say when development is over; lifting the hold is an amendment.
