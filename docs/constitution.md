@@ -1,6 +1,6 @@
 ---
 title: Blaster Constitution
-version: 1.1.1
+version: 1.2.0
 ratified_at: 2026-12-12
 last_amended: 2026-12-24
 ---
@@ -226,6 +226,20 @@ the skill stays as it is.
 `.claude/skills/VENDORED.md`, and every directory in `.claude/skills/` has a row naming its source
 and commit.
 
+## Article XIV — One source for the interface
+
+`docs/spec/features/002-navigable-interface/spec.md` is the only source of truth for the interface:
+screens, navigation, controls, the lock screen and the widget. A change to any of them is written
+there first, even when another feature brings it; that feature's spec points to it instead of
+describing the interface again.
+
+The mockup, `docs/mockup/index.html`, is always up to date: it is updated from spec `002` in the
+same change. Where the two differ, the spec wins and the mockup is the bug.
+
+**Check** — a diff that changes what the interface shows or does also touches spec `002`, and also
+`docs/mockup/index.html` when a drawn screen changes; no later spec states an interface requirement
+of its own.
+
 ---
 
 ## Changelog
@@ -235,3 +249,4 @@ and commit.
 | 1.0.0 | 2026-12-12 | Ratified before the first line of code, from the decisions in `docs/discovery.md`. Articles I, VI, VII, IX, X and XI adapt Perceptor's; II–V, VIII and XII are Blaster's own. Article VIII is ratified on hold: the database may be wiped during development. |
 | 1.1.0 | 2026-12-12 | Article XIII added: an official vendor skill is looked up for every framework, library or tool that enters the build, and vendored when it applies. |
 | 1.1.1 | 2026-12-24 | Article III's Check: the merged manifest path gains the `processReleaseMainManifest/` folder the Android Gradle Plugin writes. The rule is unchanged. |
+| 1.2.0 | 2026-12-24 | Article XIV added, by the user's decision: spec `002` is the only source of truth for the interface, and the mockup is always kept up to date with it. |

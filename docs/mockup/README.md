@@ -1,27 +1,30 @@
 # Interface mockup
 
-`index.html` is the agreed direction for the interface so far (2026-12-24). Open it in a browser;
-it needs no server. It is a sketch, not a spec: each feature spec decides its own behaviour and
-text, and the UI language is still not decided. Artists, albums and covers are made up.
+`index.html` shows the interface of spec `002`
+(`docs/spec/features/002-navigable-interface/spec.md`), which is the only source of truth for it
+(Article XIV). It is updated from that spec in the same change; where the two differ, the spec wins.
+Open it in a browser; it needs no server. Artists, albums and covers are made up, and the UI language
+is still not decided.
 
-The editable original is private to the author:
+The first editable original, private to the author, predates these changes and is no longer kept:
 https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 
 ## Decisions it shows
 
 - Bottom bar: Player, Library, Playlists, Settings, each drawn as a button.
-- Mini player (previous, pause, next) above the bottom bar, on every screen except Now playing.
-- Library tabs: Artists, Albums, Genres, Tracks.
-- Artists and Genres in grid are grouped by initial letter, with a cover taken from one of their
-  songs. Artists show album and song counts; genres show the song count only.
-- Tracks is always a list.
-- Header: sort, grid/list toggle (not on Tracks) and folders. The folders screen only adds and
-  removes folders.
-- Rescan lives in Settings.
+- Mini player (previous, play or pause, next) above the bottom bar, on every screen except Now
+  playing.
+- Library tabs: Artists, Albums, Genres, Tracks. All are drawn by one grid or list with the same
+  margins; Artists, Albums and Genres are headed by initial letter, and the letter stays at the top.
+- The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling
+  down at the top shows the refresh animation.
+- A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
+- Album detail: Play and shuffle, and a heading per disc when there are several.
+- Now playing: shuffle and the choice of what happens when the queue ends, both limited for queues
+  that are not an album or a playlist.
+- Settings: History, Folders and Rescan library.
 
 ## Open
 
 - What the sort button offers.
-
-Settled by spec `002`: Tracks, sorting and Settings are in the scope of `docs/discovery.md`, and
-Artists and Genres in list are rows with the same cover and text as in grid.
+- What the choices of "When the queue ends" do.

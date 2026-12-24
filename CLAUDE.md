@@ -113,7 +113,7 @@ each one comes where it does.
 
 ## Current state
 
-- Constitution 1.1.1 (ratified 2026-12-12; last amended 2026-12-24).
+- Constitution 1.2.0 (ratified 2026-12-12; last amended 2026-12-24).
 - Spec `001` is built. Its `tasks.md` lists the checks still pending.
 - Spec `002` is built and not yet checked on the phone: every screen of the mockup, the lock screen
   and the widget, over made-up music; whatever song is chosen, the bundled clip sounds. The
