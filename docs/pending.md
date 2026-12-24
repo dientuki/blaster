@@ -37,4 +37,5 @@ it is closed there.
 
 ## Features not built
 
-- [ ] 004 Loudness measurement: spec in draft. It comes after 010 (`docs/spec/roadmap.md`).
+- [ ] 010 Player: tasks written; next is `/implement 010`. It does not depend on 006.
+- [ ] 004 Loudness measurement: spec in draft. It comes after 007 (`docs/spec/roadmap.md`).

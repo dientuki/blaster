@@ -4,25 +4,24 @@ The order in which features are specified and built. It comes from `docs/discove
 spec order", with two additions: the playlist from a song (2026-12-23) and the navigable interface
 (2026-12-24), which was built before the tag reader and renumbered what follows. Specs written
 before that date use the old numbers. Loudness measurement took 004 the same day, when its spec was
-written, and moved the rest one place. Playing the library was added last, as 010, to avoid
-renumbering again. Each entry becomes a `features/NNN-slug/` directory through `/specify`. The
-numbers are planned, not reserved: a spec takes the next free number when it is created.
+written, and moved the rest one place. The player was added last, as 010, to avoid renumbering
+again. Each entry becomes a `features/NNN-slug/` directory through `/specify`. The numbers are planned, not reserved: a spec takes the next free number when it is created.
 
-The numbers are not the build order from 004 on. That order is 005, 006, 010, then 004 and 007 in
-either order, 008 and 009.
+The numbers are not the build order from 004 on. That order is 005, 006 and 010 in either order, 007,
+then 004, 008 and 009.
 
 | # | Feature | Depends on |
 | :-- | :-- | :-- |
 | 001 | Skeleton and playback | — |
 | 002 | Navigable interface | 001 |
 | 003 | Opus tag reader | — |
-| 004 | Loudness measurement | 003, 006, 010 |
+| 004 | Loudness measurement | 003, 006, 007, 010 |
 | 005 | Library folders | 002 |
 | 006 | Library scan | 003, 005 |
 | 007 | Library views | 006, 010 |
 | 008 | Playlists | 007 |
 | 009 | Playlist from a song | 007, 008 |
-| 010 | Play the library | 001, 003, 006 |
+| 010 | Player | 002, 003 |
 | 011 | Widget fix and customization | 002 |
 
 ## 001 — Skeleton and playback
@@ -50,8 +49,8 @@ these tags.
 
 Measures the loudness of the songs whose files carry no R128 gain, in the background, while the
 phone is locked and charging, and keeps the results in the database. It needs the library in Room
-(006) and real music playing (010), so it is built after them. It only measures: 010 uses the
-results.
+(006) and real music playing (007), so it is built after them. The player of 010 already levels the
+volume with the gains in the files; 004 brings it the measured ones.
 
 ## 005 — Library folders
 
@@ -70,7 +69,12 @@ deleted.
 Artist, album and genre views, each in grid or list and always listing albums; album detail and
 the play queue. This is the first version usable as a daily player. The screens already exist from
 002: this replaces their made-up music with the library, and brings real covers to the lock screen
-and the widget.
+and the widget. It also plays the files in the library folders in place of the demo clip, which is
+deleted with the made-up music.
+
+Decided by the user on 2026-12-24 for that moment: when the folder of the current song is out of
+reach, such as its SD card taken out, playback pauses with a notice and keeps the song, the queue
+and the position, instead of skipping through the queue; it goes on only when the user taps play.
 
 ## 008 — Playlists
 
@@ -92,12 +96,12 @@ Known limit: Perceptor assigns genres per album (or inherits them from the artis
 to every track, so a ballad on a metal album still counts as metal. Tracks with no genre need a
 defined behaviour in the spec.
 
-## 010 — Play the library
+## 010 — Player
 
-Continues 001, whose service only plays the bundled clip: each song plays its own file from the
-library folders. It defines what happens when a file is missing or damaged, or its SD card is out.
-It also levels the volume with the R128 gains, those in the files and those 004 measures; a song
-with no gain plays at its own level, so levelling is heard as 004 measures songs.
+What the player does beyond playing a clip: it levels the volume with the R128 track gain, goes on
+with the next song when one is missing or damaged, and has an empty state for when nothing has been
+chosen. A song with no gain plays at its own level. It is built and checked with the demo clip, so it
+needs neither the folders nor the scan; 007 connects it to the real files.
 
 ## 011 — Widget fix and customization
 

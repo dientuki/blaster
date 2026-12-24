@@ -24,7 +24,7 @@ Blaster's database.
 `docs/discovery.md` lists honouring the R128 gains a file carries, not calculating them. By the
 user's decision on 2026-12-24 this **widens the scope**, and that document now lists it. Also by the
 user's decision, it only measures: 010 is the spec that levels the volume with the gains. It needs
-the library in Room (006) and real music playing (010), so it is built after them.
+the library in Room (006) and real music playing (007), so it is built after them.
 
 ## Requirements
 
@@ -124,8 +124,9 @@ While the hold lasts, wiping the database means measuring the whole library agai
 
 ## Out of Scope
 
-- **Adjusting the volume with the gains.** The user wants this spec to measure only. 010 takes
-  it, for the gains in the files and the measured ones alike.
+- **Adjusting the volume with the gains.** The user wants this spec to measure only. 010
+  defines it; once this spec is built, a measured gain goes through the same rule when the file has
+  none.
 - **Writing the gains into the files.** Article II: the music is read-only.
 - **Measuring in Perceptor.** It would do it once, on the server, for every player. If it ever writes
   the tags, REQ-1 already makes Blaster use them and stop measuring those songs.
