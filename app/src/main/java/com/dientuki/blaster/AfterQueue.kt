@@ -33,10 +33,10 @@ enum class AfterQueue(@param:DrawableRes val icon: Int, @param:StringRes val lab
 
 // Spec 002, REQ-30
 @Composable
-fun AfterQueueMenu(fromAlbum: Boolean, enabled: Boolean) {
+fun AfterQueueMenu(canShuffle: Boolean, enabled: Boolean) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val chosen by app.afterQueue.collectAsState()
-    val shown = if (chosen == AfterQueue.RandomAlbum && !fromAlbum) AfterQueue.Stop else chosen
+    val shown = if (chosen == AfterQueue.RandomAlbum && !canShuffle) AfterQueue.Stop else chosen
     var open by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
 
@@ -59,7 +59,7 @@ fun AfterQueueMenu(fromAlbum: Boolean, enabled: Boolean) {
             )
             AfterQueue.entries.forEach { option ->
                 val tint = if (option == shown) colors.primary else colors.onSurface
-                val enabled = option != AfterQueue.RandomAlbum || fromAlbum
+                val enabled = option != AfterQueue.RandomAlbum || canShuffle
                 DropdownMenuItem(
                     text = { Text(stringResource(option.label)) },
                     leadingIcon = { Icon(painterResource(option.icon), contentDescription = null, Modifier.size(20.dp)) },

@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -51,11 +52,13 @@ fun rememberController(): Player? {
 
 // Spec 002, REQ-12
 // Spec 007, REQ-10
-fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false) {
-    val playable = songs.filter { it.available }
+// Spec 015, REQ-10
+fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false, fromPlaylist: Boolean = false) {
+    val playable = playableOf(songs)
     val start = playable.indexOfFirst { it.id == from.id }
     if (start < 0) return
     shuffleModeEnabled = false
+    playlistMetadata = if (fromPlaylist) playlistMark else MediaMetadata.EMPTY
     setMediaItems(playable.map(::itemOf), start, 0)
     shuffleModeEnabled = shuffled
     prepare()
@@ -68,9 +71,11 @@ fun Player.playNext(songs: List<Song>) = enqueue(songs) { addMediaItems(currentM
 fun Player.addToQueue(songs: List<Song>) = enqueue(songs) { addMediaItems(it) }
 
 private fun Player.enqueue(songs: List<Song>, add: Player.(List<MediaItem>) -> Unit) {
-    val playable = songs.filter { it.available }
+    val playable = playableOf(songs)
     if (playable.isEmpty()) return
     if (mediaItemCount == 0) playQueue(playable, playable.first()) else add(playable.map(::itemOf))
 }
+
+private val playlistMark = MediaMetadata.Builder().setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
 
 private fun itemOf(song: Song): MediaItem = MediaItem.Builder().setMediaId(song.id).build()

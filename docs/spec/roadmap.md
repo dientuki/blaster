@@ -8,7 +8,7 @@ written, and moved the rest one place. The player was added last, as 010, to avo
 again. Each entry becomes a `features/NNN-slug/` directory through `/specify`. The numbers are planned, not reserved: a spec takes the next free number when it is created.
 
 The numbers are not the build order from 004 on. That order is 005, 006 and 010 in either order, 007,
-then 004, 008 and 009.
+then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decision on 2026-12-24.
 
 | # | Feature | Depends on |
 | :-- | :-- | :-- |
@@ -19,10 +19,11 @@ then 004, 008 and 009.
 | 005 | Library folders | 002 |
 | 006 | Library scan | 003, 005 |
 | 007 | Library views | 006, 010 |
-| 008 | Playlists | 007 |
+| 008 | Playlists | 007, 015 |
 | 009 | Playlist from a song | 007, 008 |
 | 010 | Player | 002, 003 |
 | 011 | Widget fix and customization | 002 |
+| 015 | Favorites | 007 |
 
 ## 001 — Skeleton and playback
 
@@ -107,6 +108,13 @@ needs neither the folders nor the scan; 007 connects it to the real files.
 
 Added on 2026-12-24, when the widget showed "Problem loading widget" while 006 was being checked. It
 fixes that and changes how the widget looks: text, more shapes and another background.
+
+## 015 — Favorites
+
+Added on 2026-12-24. A playlist that comes with the app and cannot be deleted, renamed or reordered: the
+heart in the options of a song or an album puts songs in it and takes them out. It is built before 008,
+and brings the first screen that shows the songs of a playlist, which 008 reuses. Its songs survive an
+upgrade that wipes the library, and so do the playlists of 008.
 
 ## Later
 

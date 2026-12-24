@@ -61,6 +61,7 @@ class PlaybackService : MediaSessionService() {
                 index = order.indexOf(player.currentMediaItemIndex),
                 playing = !Util.shouldShowPlayButton(player),
                 shuffled = player.shuffleModeEnabled,
+                fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST,
             )
             if (player.isPlaying) remember(nowPlaying.song)
             publish(nowPlaying)
@@ -151,7 +152,7 @@ class PlaybackService : MediaSessionService() {
                     pauseOutOfReach(player, song)
                     return@launch
                 }
-                app.notices.trySend(PlaybackNotice.SongFailed)
+                app.notices.trySend(Notice.SongFailed)
                 if (!player.hasNextMediaItem()) return@launch
                 player.seekToNextMediaItem()
                 player.prepare()
@@ -163,7 +164,7 @@ class PlaybackService : MediaSessionService() {
         player.pause()
         val folder = app.libraryFolders.pathOf(song.folder)
         Log.w(PLAYBACK_LOG, "Paused, folder out of reach: ${song.title}, ${folder.volume}:${folder.path}")
-        app.notices.trySend(PlaybackNotice.FolderUnavailable(folder))
+        app.notices.trySend(Notice.FolderUnavailable(folder))
     }
 
     // Spec 007, REQ-11 NFR-6

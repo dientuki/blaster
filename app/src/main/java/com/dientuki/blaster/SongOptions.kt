@@ -20,21 +20,31 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.io.File
+import kotlinx.coroutines.launch
 
 // Spec 002, REQ-51
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SongOptions(song: Song, onPlay: () -> Unit, navigate: (Route, String) -> Unit, fromAlbum: Boolean = false) {
+fun SongOptions(
+    song: Song,
+    onPlay: () -> Unit,
+    navigate: (Route, String) -> Unit,
+    fromAlbum: Boolean = false,
+    openGreyed: Boolean = false,
+) {
     var open by remember { mutableStateOf(false) }
     val player = LocalPlayer.current
     IconAction(
@@ -43,9 +53,20 @@ fun SongOptions(song: Song, onPlay: () -> Unit, navigate: (Route, String) -> Uni
         size = 44.dp,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
-        if (song.available) open = true
+        if (song.available || openGreyed) open = true
     }
     if (!open) return
+    // Spec 015, REQ-13
+    if (!song.available) {
+        OptionsSheet(
+            cover = song.cover,
+            title = song.title,
+            subtitle = joinedArtists(song),
+            onDismiss = { open = false },
+            favorite = listOf(song),
+        )
+        return
+    }
 
     var choosingArtist by remember { mutableStateOf(false) }
     val artists = song.artists - stringResource(R.string.unknown_artist)
@@ -62,6 +83,7 @@ fun SongOptions(song: Song, onPlay: () -> Unit, navigate: (Route, String) -> Uni
         subtitle = joinedArtists(song),
         onInfo = { go(Route.SongInfo, song.id) },
         onDismiss = close,
+        favorite = listOf(song),
     ) {
             if (choosingArtist) {
                 Text(
@@ -111,7 +133,8 @@ fun OptionsSheet(
     subtitle: String,
     onDismiss: () -> Unit,
     onInfo: (() -> Unit)? = null,
-    options: @Composable ColumnScope.() -> Unit,
+    favorite: List<Song>? = null,
+    options: @Composable ColumnScope.() -> Unit = {},
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -126,13 +149,9 @@ fun OptionsSheet(
             ) {
                 Cover(cover, Modifier.size(48.dp))
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES)
-                if (onInfo != null) {
-                    Row {
-                        IconAction(
-                            icon = R.drawable.ic_favorite,
-                            description = stringResource(R.string.option_add_to_favorites),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                Row {
+                    if (favorite != null) FavoriteButton(favorite, onFailed = onDismiss)
+                    if (onInfo != null) {
                         IconAction(
                             icon = R.drawable.ic_info,
                             description = stringResource(R.string.option_information),
@@ -145,6 +164,24 @@ fun OptionsSheet(
             HorizontalDivider(Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
             options()
         }
+    }
+}
+
+// Spec 002, REQ-56
+@Composable
+private fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val saved by app.favorites.paths.collectAsState()
+    val marked = allIn(songs, saved.orEmpty())
+    val scope = rememberCoroutineScope()
+    IconAction(
+        icon = if (marked) R.drawable.ic_favorite_filled else R.drawable.ic_favorite,
+        description = stringResource(
+            if (marked) R.string.option_remove_from_favorites else R.string.option_add_to_favorites,
+        ),
+        tint = if (marked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    ) {
+        scope.launch { if (!app.favorites.toggle(songs).await()) onFailed() }
     }
 }
 

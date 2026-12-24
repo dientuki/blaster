@@ -5,6 +5,16 @@ it is closed there.
 
 ## Checks on the phone
 
+### 015 Favorites
+
+- [ ] T009: daily use (AC-1 to AC-5, AC-13). Installed on 2026-12-24; the user saw Favorites in
+      Playlists, added two songs with the heart and played them. Left: taking a song out, adding and
+      taking out an album and its order, an album with one song taken out, the empty screen, Shuffle
+      and "Random album" from Favorites and from Tracks, and taking out the song that sounds.
+- [ ] T010: what goes missing: restart, SD card, a moved file, a removed folder (AC-6 to AC-9).
+- [ ] T011: a wiped library and 1,000 songs (AC-14, NFR-6).
+- [ ] T013: tick the criteria and close the feature.
+
 ### 007 Library views
 
 - [ ] T010: eject the SD card while one of its songs plays, from the settings, by hand and with the

@@ -19,6 +19,7 @@ enum class Route(val section: Section) {
     NowPlaying(Section.Player),
     Queue(Section.Player),
     Playlists(Section.Playlists),
+    Favorites(Section.Playlists),
     Settings(Section.Settings),
     History(Section.Settings),
 }

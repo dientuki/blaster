@@ -169,6 +169,35 @@ class LibraryBuilderTest {
         assertEquals(1, library.albums.size)
     }
 
+    // Spec 015, AC-9
+    @Test
+    fun `finds a song of a removed folder by its path`() {
+        val path = "primary:Card/Removed.opus"
+        val library = build(
+            listOf(song("Kept"), song("Removed", folder = CARD, path = path, coverHash = "abc")),
+            mapOf(INTERNAL to true),
+        )
+
+        val removed = library.songAt(path)!!
+        assertEquals("Removed", removed.title)
+        assertEquals(false, removed.available)
+        assertEquals(File("abc"), removed.cover)
+        assertEquals(listOf("Kept"), library.tracks.map { it.title })
+    }
+
+    // Spec 015, REQ-12
+    @Test
+    fun `prefers the song of a listed folder for a path`() {
+        val path = "primary:Music/Twice.opus"
+        val library = build(
+            listOf(song("Listed", path = path), song("Removed", folder = CARD, path = path)),
+            mapOf(INTERNAL to true),
+        )
+
+        assertEquals("Listed", library.songAt(path)!!.title)
+        assertNull(library.songAt("primary:Music/Nothing.opus"))
+    }
+
     private fun build(songs: List<ScannedSong>, folders: Map<String, Boolean> = mapOf(INTERNAL to true)) =
         buildLibrary(songs, folders, names, ::File)
 

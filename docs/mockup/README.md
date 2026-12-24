@@ -22,6 +22,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling
   down at the top shows the refresh animation and starts a scan; a thin bar under the tabs shows its
   progress.
+- Favorites is the first entry in Playlists, with a heart, and opens a screen headed like an album.
+  The heart in a sheet is filled and in the accent colour when marked (the sheet opened from an album
+  shows it so). Its empty state and the sheet of a greyed song are not drawn.
 - Music that cannot be played is greyed, cover included. Library with no folders invites the user to add
   one. The other empty states, the drawn cover of a file with none, the "#" heading and the names given
   to missing data are not drawn.

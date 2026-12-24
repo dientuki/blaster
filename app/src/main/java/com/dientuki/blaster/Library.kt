@@ -54,7 +54,7 @@ data class Group(
 data class Playlist(val name: String, val songCount: Int, val madeHere: Boolean = false)
 
 // Spec 002, REQ-6 REQ-10
-class Library(source: List<Album>) {
+class Library(source: List<Album>, removed: List<Song> = emptyList()) {
     private val collator = Collator.getInstance(Locale.ROOT)
 
     val albums: List<Album> = source.sortedByName { it.title }
@@ -68,6 +68,7 @@ class Library(source: List<Album>) {
     private val songsById = tracks.associateBy { it.id }
     private val artistsByName = artists.associateBy { it.name }
     private val genresByName = genres.associateBy { it.name }
+    private val songsByPath = (removed + tracks).associateBy { it.path }
 
     fun album(id: String): Album? = albumsById[id]
 
@@ -76,6 +77,9 @@ class Library(source: List<Album>) {
     fun genre(name: String): Group? = genresByName[name]
 
     fun song(id: String): Song? = songsById[id]
+
+    // Spec 015, REQ-12
+    fun songAt(path: String): Song? = songsByPath[path]
 
     // Spec 002, REQ-6
     private fun ownNewestFirst(artist: String, albums: List<Album>): List<Album> =

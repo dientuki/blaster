@@ -14,17 +14,20 @@ private class Entry(val song: Song, val source: ScannedSong)
 private val albumOrder = compareBy<Entry>({ it.song.disc }, { it.song.track ?: Int.MAX_VALUE }, { it.song.title })
 
 // Spec 007, REQ-2 REQ-3 REQ-4 REQ-5 REQ-7 REQ-8 REQ-13
+// Spec 015, REQ-12
 fun buildLibrary(
     songs: List<ScannedSong>,
     folders: Map<String, Boolean>,
     names: UnknownNames,
     coverFile: (String) -> File,
 ): Library {
-    val entries = songs.mapNotNull { scanned ->
-        val connected = folders[scanned.file.folder] ?: return@mapNotNull null
-        Entry(songOf(scanned, scanned.found && connected, names, coverFile), scanned)
-    }
-    return Library(entries.groupBy { it.song.albumId }.map { (id, members) -> albumOf(id, members.sortedWith(albumOrder), names) })
+    val (listed, removed) = songs.partition { it.file.folder in folders }
+    fun albumsOf(scanned: List<ScannedSong>): List<Album> =
+        scanned
+            .map { Entry(songOf(it, it.found && folders[it.file.folder] == true, names, coverFile), it) }
+            .groupBy { it.song.albumId }
+            .map { (id, members) -> albumOf(id, members.sortedWith(albumOrder), names) }
+    return Library(albumsOf(listed), removed = albumsOf(removed).flatMap { it.songs })
 }
 
 private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames, coverFile: (String) -> File): Song {
@@ -68,5 +71,5 @@ private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Albu
     )
 }
 
-private fun fileName(path: String): String =
+fun fileName(path: String): String =
     path.substringAfterLast('/').substringAfterLast(':').substringBeforeLast('.')

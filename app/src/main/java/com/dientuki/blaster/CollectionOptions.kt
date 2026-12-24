@@ -22,6 +22,7 @@ fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, 
                 navigate(Route.AlbumInfo, album.id)
             },
             onDismiss = close,
+            favorite = album.songs,
         ) {
             if (play != null) PlayOption(album.songs, play, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_album_radio))

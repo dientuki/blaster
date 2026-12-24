@@ -15,9 +15,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 
-sealed interface PlaybackNotice {
-    data object SongFailed : PlaybackNotice
-    data class FolderUnavailable(val folder: FolderPath) : PlaybackNotice
+sealed interface Notice {
+    data object SongFailed : Notice
+    data class FolderUnavailable(val folder: FolderPath) : Notice
+    data object FavoritesSaveFailed : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
@@ -59,7 +60,13 @@ class BlasterApplication : Application() {
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     // Spec 002, REQ-41
-    val notices = Channel<PlaybackNotice>()
+    val notices = Channel<Notice>()
+
+    // Spec 015, NFR-4 NFR-5
+    private val playlistDatabase by lazy { openPlaylistDatabase(this) }
+    val favorites by lazy {
+        Favorites(playlistDatabase.favorites(), scope) { notices.trySend(Notice.FavoritesSaveFailed) }
+    }
 
     // Spec 002, REQ-32
     val history = MutableStateFlow(emptyList<Song>())

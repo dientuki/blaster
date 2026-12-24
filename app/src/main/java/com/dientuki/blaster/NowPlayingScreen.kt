@@ -26,8 +26,7 @@ import androidx.media3.common.Player
 fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -> Unit) {
     val song = nowPlaying?.song
     // Spec 002, REQ-29
-    val fromAlbum = nowPlaying != null && nowPlaying.queue.size > 1 &&
-        nowPlaying.queue.all { it.albumId == nowPlaying.song.albumId }
+    val canShuffle = nowPlaying?.canShuffle == true
 
     Column(Modifier.fillMaxSize()) {
         Row(
@@ -74,17 +73,17 @@ fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -
                     icon = R.drawable.ic_shuffle,
                     description = stringResource(R.string.action_shuffle),
                     size = 44.dp,
-                    tint = if (fromAlbum && nowPlaying.shuffled) {
+                    tint = if (canShuffle && nowPlaying.shuffled) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
-                    enabled = fromAlbum,
+                    enabled = canShuffle,
                 ) {
                     player?.shuffleModeEnabled = nowPlaying?.shuffled != true
                 }
                 TransportButtons(player, nowPlaying, large = true, spacing = 12.dp)
-                AfterQueueMenu(fromAlbum, enabled = nowPlaying != null)
+                AfterQueueMenu(canShuffle, enabled = nowPlaying != null)
             }
         }
     }

@@ -61,18 +61,19 @@ fun BlasterApp() {
 
     val back: () -> Unit = { screenStates.removeState(backStack.pop().id) }
     val navigate: (Route, String) -> Unit = backStack::push
-    val play: (List<Song>, Song) -> Unit = { songs, from ->
-        if (from.available) {
-            player?.playQueue(songs, from)
-            backStack.push(Route.NowPlaying)
-        }
+    // Spec 015, REQ-10
+    fun playFrom(songs: List<Song>, from: Song, shuffled: Boolean, fromPlaylist: Boolean) {
+        player?.playQueue(songs, from, shuffled, fromPlaylist)
+        backStack.push(Route.NowPlaying)
     }
-    val shuffle: (List<Song>) -> Unit = { songs ->
-        songs.filter { it.available }.randomOrNull()?.let { from ->
-            player?.playQueue(songs, from, shuffled = true)
-            backStack.push(Route.NowPlaying)
-        }
+    fun playAll(songs: List<Song>, from: Song, fromPlaylist: Boolean) {
+        if (from.available) playFrom(songs, from, shuffled = false, fromPlaylist)
     }
+    fun shuffleAll(songs: List<Song>, fromPlaylist: Boolean) {
+        songs.filter { it.available }.randomOrNull()?.let { playFrom(songs, it, shuffled = true, fromPlaylist) }
+    }
+    val play: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, fromPlaylist = false) }
+    val shuffle: (List<Song>) -> Unit = { songs -> shuffleAll(songs, fromPlaylist = false) }
     val library by app.library.collectAsStateWithLifecycle()
     BackHandler(enabled = backStack.canGoBack, onBack = back)
     ScanTrigger(app)
@@ -121,7 +122,16 @@ fun BlasterApp() {
                         Route.Folders -> FoldersScreen(back)
                         Route.NowPlaying -> NowPlayingScreen(nowPlaying, player) { backStack.push(Route.Queue) }
                         Route.Queue -> QueueScreen(nowPlaying, back)
-                        Route.Playlists -> PlaylistsScreen()
+                        Route.Playlists -> PlaylistsScreen { backStack.push(Route.Favorites) }
+                        Route.Favorites -> library?.let {
+                            FavoritesScreen(
+                                library = it,
+                                onBack = back,
+                                navigate = navigate,
+                                play = { songs, from -> playAll(songs, from, fromPlaylist = true) },
+                                shuffle = { songs -> shuffleAll(songs, fromPlaylist = true) },
+                            )
+                        }
                         Route.Settings -> SettingsScreen(navigate)
                         Route.History -> HistoryScreen(back, play)
                     }
@@ -169,12 +179,13 @@ private fun PlaybackNotices(app: BlasterApplication, notices: SnackbarHostState)
     }
 }
 
-private fun textOf(context: Context, notice: PlaybackNotice): String = when (notice) {
-    PlaybackNotice.SongFailed -> context.getString(R.string.play_song_failed)
-    is PlaybackNotice.FolderUnavailable -> context.getString(
+private fun textOf(context: Context, notice: Notice): String = when (notice) {
+    Notice.SongFailed -> context.getString(R.string.play_song_failed)
+    is Notice.FolderUnavailable -> context.getString(
         R.string.play_folder_unavailable,
         notice.folder.path.ifEmpty { context.getString(locationName(notice.folder)) },
     )
+    Notice.FavoritesSaveFailed -> context.getString(R.string.favorites_save_failed)
 }
 
 // Spec 002, REQ-4

@@ -1,0 +1,59 @@
+package com.dientuki.blaster
+
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+
+// Spec 015, REQ-1 REQ-2 NFR-1 NFR-2
+class Favorites(
+    private val dao: FavoriteDao,
+    private val scope: CoroutineScope,
+    private val onSaveFailed: () -> Unit,
+) {
+    val paths: StateFlow<List<String>?> = dao.paths().stateIn(scope, SharingStarted.Eagerly, null)
+
+    fun toggle(songs: List<Song>): Deferred<Boolean> = scope.async {
+        val saved = paths.value.orEmpty()
+        try {
+            if (allIn(songs, saved)) {
+                dao.delete(songs.map { it.path })
+            } else {
+                dao.insert(missingFrom(songs, saved).map { FavoriteEntity(it) })
+            }
+            true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            onSaveFailed()
+            false
+        }
+    }
+}
+
+// Spec 015, REQ-2
+fun allIn(songs: List<Song>, saved: Collection<String>): Boolean {
+    val paths = saved.toHashSet()
+    return songs.isNotEmpty() && songs.all { it.path in paths }
+}
+
+// Spec 015, REQ-4 REQ-8
+fun missingFrom(songs: List<Song>, saved: Collection<String>): List<String> {
+    val paths = saved.toHashSet()
+    return songs.map { it.path }.distinct().filterNot { it in paths }.asReversed()
+}
+
+// Spec 015, REQ-8 REQ-12
+fun favoriteSongs(saved: List<String>, library: Library, unknownArtist: String): List<Song> =
+    saved.map { path ->
+        library.songAt(path) ?: Song(
+            id = path,
+            title = fileName(path),
+            artists = listOf(unknownArtist),
+            path = path,
+            available = false,
+        )
+    }

@@ -34,8 +34,9 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
 five seconds of two songs as Perceptor filed them, and a copy of one with R128 gains. `app/schemas/`
-holds the exported Room schemas (Article VIII). Any change to the database tables raises its version,
+holds the exported Room schemas (Article VIII), of both databases. Any change to the database tables raises its version,
 even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
+`PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
 `tags`, which imports nothing from Android (Article V):
@@ -49,6 +50,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Library.kt`, `LibraryBuilder.kt` | The music model and how the scanned rows become it, pure Kotlin |
 | `InfoRows.kt` | Which tags of a file the Information screen lists, and in which rows, pure Kotlin |
 | `LibraryStore.kt` | The `Library` the screens and playback read, rebuilt as the database and the folders change |
+| `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `MockMusic.kt` | The made-up playlists, until 008 |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
@@ -74,7 +76,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 
 There is no `gradlew`: Gradle is installed in the image, which the wrappers rebuild only when the
 `Dockerfile` changes. The Gradle cache, the debug keystore and the ADB key live in
-`~/.local/share/blaster`; losing it forces an uninstall of the app. The `adb` server stays up
+`~/.local/share/blaster`; losing it forces an uninstall of the app, which loses Favorites. The `adb` server stays up
 between commands; `docker compose down` stops it.
 
 Testing happens on the real phone, over USB or wireless ADB (`bin/adb pair`, then, if it does not
@@ -139,9 +141,11 @@ each one comes where it does.
   and part of the final pass on the phone are pending (`docs/pending.md`).
 - Spec `010` is built and not yet fully checked on the phone: the volume of each song, failed songs
   skipped with a notice, and a player that holds no song (`nowPlaying` is `null`) until one is chosen.
+- Spec `015` is built and not yet checked on the phone: the heart in the sheets of a song and of an
+  album, and the Favorites playlist. Favorites holds document paths, so it outlives a wiped library.
 - Spec `011` (draft) holds the widget: it showed "Problem loading widget" on 2026-12-24.
 - MP3 and FLAC are to be added by a spec of their own; only Opus is read today.
 - Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
-- **Article VIII is on hold**: the database may be wiped on any upgrade while the app is in
-  development. The user will say when development is over; lifting the hold is an amendment.
+- **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
+  development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

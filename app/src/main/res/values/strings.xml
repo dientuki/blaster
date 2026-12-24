@@ -19,6 +19,8 @@
     <string name="queue_now_playing">Now playing</string>
     <string name="queue_up_next">Up next</string>
     <string name="playlist_made_here">made in Blaster</string>
+    <string name="playlist_favorites">Favorites</string>
+    <string name="favorites_empty">No favorites yet. Tap the heart in the options of a song or album.</string>
     <string name="folders_title">Folders</string>
     <string name="folder_connected">Connected</string>
     <string name="folder_unavailable">Unavailable</string>
@@ -82,6 +84,8 @@
     <string name="option_go_to_artist">Go to artist</string>
     <string name="option_go_to_album">Go to album</string>
     <string name="option_add_to_favorites">Add to favorites</string>
+    <string name="option_remove_from_favorites">Remove from favorites</string>
+    <string name="favorites_save_failed">Favorites could not be changed.</string>
     <string name="option_information">Information</string>
     <string name="action_remove_folder">Remove %s</string>
     <string name="playback_position">%1$s of %2$s</string>
