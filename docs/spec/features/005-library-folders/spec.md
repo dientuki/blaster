@@ -134,7 +134,7 @@ None. Room arrives with 006.
 
 - **Looking inside the folders.** Finding songs, reading tags and counting are 006. Until then the
   animation of 002's REQ-35 stays in place of the count.
-- **Real music in the library.** Library, playback and playlists stay made up until 006, 010 and 007
+- **Real music in the library.** Library, playback and playlists stay made up until 006 and 007
   replace them. Adding a folder changes nothing outside the Folders screen.
 - **Rescan.** The row in Settings stays inert until 006.
 - **What removing a folder does to its songs.** There are none yet; 006 decides it.
