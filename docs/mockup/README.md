@@ -35,7 +35,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   shows a bubble with the letter, or with the year or month in an order by date.
 - A song's options button opens a bottom sheet, with favorite and information as icons beside the
   song: Play, Play song radio, Play next, Add to queue, Add to playlist, Go to artist, Go to album (not from that
-  album). Radio, favorite and playlist do nothing yet.
+  album). Add to playlist does nothing yet. The radio entries, here and in the sheets of an album and an artist,
+  start a radio (spec `009`); in the mockup they only close the sheet.
 - Albums and artists have an options button in their grid or list, and open the same sheet when
   held. An artist's has Play, Shuffle, Play artist radio, Play next, Add to queue and Add to
   playlist, with no favorite or information.

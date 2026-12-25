@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, Song) -> Unit)? = null): (Album) -> Unit {
     var chosen by remember { mutableStateOf<Album?>(null) }
     val close = { chosen = null }
+    val radio = LocalRadio.current
     chosen?.let { album ->
         OptionsSheet(
             cover = album.cover,
@@ -25,7 +26,10 @@ fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, 
             favorite = album.songs,
         ) {
             if (play != null) PlayOption(album.songs, play, close)
-            Option(R.drawable.ic_radio, stringResource(R.string.option_play_album_radio))
+            Option(R.drawable.ic_radio, stringResource(R.string.option_play_album_radio)) {
+                close()
+                radio.play(RadioOrigin.OfAlbum(album.id))
+            }
             QueueOptions(album.songs, close)
         }
     }
@@ -37,6 +41,7 @@ fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, 
 fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>) -> Unit): (Group) -> Unit {
     var chosen by remember { mutableStateOf<Group?>(null) }
     val close = { chosen = null }
+    val radio = LocalRadio.current
     chosen?.let { artist ->
         val songs = artist.inAlbumOrder
         OptionsSheet(
@@ -50,7 +55,10 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
                 close()
                 shuffle(songs)
             }
-            Option(R.drawable.ic_radio, stringResource(R.string.option_play_artist_radio))
+            Option(R.drawable.ic_radio, stringResource(R.string.option_play_artist_radio)) {
+                close()
+                radio.play(RadioOrigin.OfArtist(artist.name))
+            }
             QueueOptions(songs, close)
         }
     }

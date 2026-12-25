@@ -121,4 +121,5 @@
     <string name="info_duration">DURATION</string>
     <string name="info_size">SIZE</string>
     <string name="option_play_artist_radio">Play artist radio</string>
+    <string name="radio_nothing_similar">No similar songs found.</string>
 </resources>

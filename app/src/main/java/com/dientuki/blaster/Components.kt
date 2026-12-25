@@ -75,6 +75,10 @@ val LocalLibrary = compositionLocalOf<Library> { error("No library provided") }
 
 val LocalPlayer = compositionLocalOf<Player?> { null }
 
+class RadioActions(val play: (RadioOrigin) -> Unit, val similar: () -> Unit)
+
+val LocalRadio = compositionLocalOf<RadioActions> { error("No radio provided") }
+
 fun formatTime(seconds: Long): String =
     String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60)
 

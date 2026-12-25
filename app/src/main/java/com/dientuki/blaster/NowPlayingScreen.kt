@@ -83,7 +83,7 @@ fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -
                     player?.shuffleModeEnabled = nowPlaying?.shuffled != true
                 }
                 TransportButtons(player, nowPlaying, large = true, spacing = 12.dp)
-                AfterQueueMenu(canShuffle, enabled = nowPlaying != null)
+                AfterQueueMenu(canShuffle, nowPlaying?.radio == true, player, enabled = nowPlaying != null)
             }
         }
     }

@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.24.0
+spec_version: 0.25.0
 created_at: 2026-12-24
-last_updated: 2026-12-24
+last_updated: 2026-12-25
 status: Approved
 ---
 
@@ -147,8 +147,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       screen. With no current song, both play the song. Go to artist is there only when the song has
       an artist; Go to album only when it has an album and the sheet was not opened from that album's
       screen. For a song by several artists, Go to artist must first list them in the sheet to choose
-      one. Play song radio and Add to playlist do nothing until their specs; favorite is
-      that of REQ-56; information opens the screen of
+      one. Play song radio starts the radio of the song and opens Now playing (spec `009`; when there is
+      nothing similar, the sheet closes, a notice shows and the screen stays). Add to playlist does
+      nothing until its spec; favorite is that of REQ-56; information opens the screen of
       REQ-52. Swiping the sheet down, tapping outside it or going back closes it. A song that cannot
       be played (REQ-43) opens no sheet, except in Favorites (REQ-57). Added by the user on 2026-12-24.
 
@@ -178,7 +179,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       options button on each album or by holding it. Its header has the cover, title, album artist and the same two icons; under it: Play (not
       in the detail, which has its own button), Play album radio, Play next, Add to queue and Add to playlist. It has no Go to artist. Play next
       and Add to queue take all the album's available songs in order, after the current song or last.
-      Play album radio and Add to playlist do nothing until their specs; favorite is that of REQ-56; an
+      Play album radio starts the radio of the album, as Play song radio does for a song (spec `009`);
+      Add to playlist does nothing until its spec; favorite is that of REQ-56; an
       album with no available song opens no sheet. Added by the user on 2026-12-24.
 
 - [ ] **REQ-54 (Album information)**: Its information button must open a screen headed by the album's
@@ -191,8 +193,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-55 (Artist options)**: In the grid or list of artists, each artist must have the same
       options button, and holding it opens the same sheet, with no favorite and no information: Play,
       Shuffle, Play artist radio, Play next, Add to queue and Add to playlist. They take the artist's
-      available songs, album by album in the order of the artist's screen. Play artist radio and Add to
-      playlist do nothing until their specs; an artist with no available song opens no sheet. Added
+      available songs, album by album in the order of the artist's screen. Play artist radio starts the
+      radio of the artist, as Play song radio does for a song (spec `009`); Add to playlist does
+      nothing until its spec; an artist with no available song opens no sheet. Added
       by the user on 2026-12-24.
 
 - [ ] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
@@ -207,12 +210,16 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-29 (Shuffle)**: The album detail must offer a shuffle button next to Play, and Now
       playing one left of previous. Shuffle plays the queue in a random order that starts at the
       current song, and the queue shows that order. In Now playing it is enabled only when the queue
-      is an album or a playlist, not for a queue from Tracks or History. Added by the user on
+      is an album or a playlist, not for a queue from Tracks or History, nor during a radio (spec `009`),
+      which is already mixed. Added by the user on
       2026-12-24.
 - [ ] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
       Continue with the album, Similar songs, Random album and Repeat the queue. The button shows
-      the chosen one, Stop at first. Random album is enabled only when shuffle is. Choosing changes
-      nothing in playback yet. Added by the user on 2026-12-24.
+      the chosen one, Stop at first. Random album is enabled only when shuffle is. Choosing Similar songs
+      turns what is playing into the radio of the current song, at once (spec `009`, REQ-6), and it is
+      shown as chosen during any radio, however it was started. The other choices change nothing in
+      playback yet, except that they stop a radio from adding songs; playing anything else ends the
+      radio and the button shows Stop again. Added by the user on 2026-12-24.
 - [ ] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
       must make it the current song, start it from the beginning and open Now playing. The list
       it was chosen from becomes the queue; Play starts at the first song.
@@ -243,7 +250,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       `010`.
 - [ ] **REQ-41 (Playback notices)**: While the app is on screen, a song that cannot be played must be
       explained in a notice, over any screen, that goes away by itself. Songs that fail one after
-      another share one notice. When playback pauses because the song's folder is out of reach, the
+      another share one notice. Asking for a radio with nothing similar (spec `009`, REQ-11) shows a
+      notice too, and changes neither what sounds, the queue nor the menu of REQ-30. When playback pauses because the song's folder is out of reach, the
       notice must name the folder, and come back each time play is tapped in vain. A failure with the
       app off screen shows none. Added on 2026-12-24, for spec `010`; the folder, for spec `007`.
 
@@ -446,6 +454,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `after_similar` | `Similar songs` | Menu of REQ-30 |
 | `after_random_album` | `Random album` | Menu of REQ-30 |
 | `after_repeat` | `Repeat the queue` | Menu of REQ-30 |
+| `radio_nothing_similar` | `No similar songs found.` | Failure: notice of REQ-41 when a radio is asked for or Similar songs is chosen |
 | `action_shuffle` | `Shuffle` | Spoken: shuffle button |
 | `action_after_queue` | `When the queue ends` | Spoken: the button of REQ-30 |
 | `lock_swipe` | `Swipe to unlock` | Lock screen |
@@ -489,8 +498,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `playback_position` | `%1$s of %2$s` | Spoken: position bar |
 
 The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`),
-a song that cannot be played (spec `010`), a folder out of reach (spec `007`) and a change to
-Favorites that cannot be saved (spec `015`).
+a song that cannot be played (spec `010`), a folder out of reach (spec `007`), a change to
+Favorites that cannot be saved (spec `015`) and a radio with nothing similar (spec `009`).
 
 ## Data Model Changes
 

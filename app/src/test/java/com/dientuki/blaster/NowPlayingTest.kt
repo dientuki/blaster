@@ -19,6 +19,12 @@ class NowPlayingTest {
         assertFalse(queueOf(mixed).canShuffle)
     }
 
+    // Spec 009, AC-10
+    @Test
+    fun `offers no shuffle during a radio, also when all its songs share an album`() {
+        assertFalse(queueOf(listOf(song("a"), song("b")), radio = true).canShuffle)
+    }
+
     // Spec 015, AC-10
     @Test
     fun `leaves an unavailable song out of a queue and keeps the order`() {
@@ -27,8 +33,8 @@ class NowPlayingTest {
         assertEquals(listOf("c", "a"), playableOf(songs).map { it.id })
     }
 
-    private fun queueOf(songs: List<Song>, fromPlaylist: Boolean = false) =
-        NowPlaying(songs, index = 0, playing = true, fromPlaylist = fromPlaylist)
+    private fun queueOf(songs: List<Song>, fromPlaylist: Boolean = false, radio: Boolean = false) =
+        NowPlaying(songs, index = 0, playing = true, fromPlaylist = fromPlaylist, radio = radio)
 
     private fun song(id: String, album: String = "1", available: Boolean = true) =
         Song(id = id, title = id, artists = listOf("Nina"), albumId = album, available = available)

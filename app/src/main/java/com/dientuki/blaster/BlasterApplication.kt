@@ -19,6 +19,7 @@ sealed interface Notice {
     data object SongFailed : Notice
     data class FolderUnavailable(val folder: FolderPath) : Notice
     data object FavoritesSaveFailed : Notice
+    data object NothingSimilar : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
@@ -38,6 +39,8 @@ class BlasterApplication : Application() {
     val libraryDao by lazy { libraryDatabase.dao() }
     val coverFiles by lazy { CoverFiles(File(filesDir, "covers")) }
     val scanner by lazy { LibraryScanner(this, scope, libraryFolders, libraryDao, coverFiles) }
+    // Spec 009, REQ-11
+    val unnamedArtists by lazy { setOf(getString(R.string.unknown_artist), getString(R.string.various_artists)) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
     val library by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles).library }
 

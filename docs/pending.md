@@ -5,6 +5,18 @@ it is closed there.
 
 ## Checks on the phone
 
+### 009 Radio
+
+The code is built and `bin/test`, `bin/lint` and `bin/build` pass; installed on 2026-12-25. The user said
+the radios sounded good. The log holds one song radio, started in 149 ms with 31 songs.
+
+- [ ] T009: still to see: the radios of an album of 11 songs, of an artist with more than 26 and of one with
+      5, played twice; and that a song radio opens Now playing from the start with no song twice (AC-1, AC-2,
+      AC-11). If radios feel short, lower the threshold of `Radio.kt`.
+- [ ] T010: it goes on, also with the app closed; "Similar songs" and the menu (AC-3, AC-4, AC-5, AC-10).
+- [ ] T011: nothing similar, and the SD card out (AC-6, AC-7).
+- [ ] T013: tick the criteria and close the feature.
+
 ### 014 M4A support
 
 The code is built and `bin/test`, `bin/lint` and `bin/build` pass; it was never installed. AC-1 to AC-4,

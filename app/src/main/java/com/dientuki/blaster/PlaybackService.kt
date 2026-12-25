@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.glance.appwidget.updateAll
@@ -32,9 +33,13 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 const val PLAYBACK_LOG = "BlasterPlayback"
 
@@ -64,6 +69,7 @@ class PlaybackService : MediaSessionService() {
                 playing = !Util.shouldShowPlayButton(player),
                 shuffled = player.shuffleModeEnabled,
                 fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST,
+                radio = player.radio != null,
             )
             if (player.isPlaying) remember(nowPlaying.song)
             publish(nowPlaying)
@@ -112,7 +118,9 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        session = MediaSession.Builder(this, QueuePlayer(player))
+        val queuePlayer = QueuePlayer(player)
+        queuePlayer.addListener(keepRadioGoing(queuePlayer))
+        session = MediaSession.Builder(this, queuePlayer)
             .setCallback(resolver)
             .setSessionActivity(openApp)
             .build()
@@ -189,6 +197,41 @@ class PlaybackService : MediaSessionService() {
         registerReceiver(receiver, filter)
         return receiver
     }
+
+    // Spec 009, REQ-4 REQ-5 NFR-1 NFR-2 NFR-3
+    private fun keepRadioGoing(player: Player) = object : Player.Listener {
+        private var seed: RadioSeed? = null
+        private var adding: Job? = null
+
+        override fun onEvents(source: Player, events: Player.Events) {
+            if (!events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_PLAYLIST_METADATA_CHANGED)) return
+            adding?.cancel()
+            val origin = player.radio
+            if (origin == null) {
+                seed = null
+                return
+            }
+            val library = app.library.value ?: return
+            val kept = seed?.takeIf { it.origin == origin } ?: library.seedOf(origin, app.unnamedArtists) ?: return
+            seed = kept
+            if (!radioIsDue(player.mediaItemCount, player.currentMediaItemIndex)) return
+            adding = scope.launch { addGroup(player, library, kept) }
+        }
+    }
+
+    private suspend fun addGroup(player: Player, library: Library, seed: RadioSeed) {
+        val started = SystemClock.elapsedRealtime()
+        val folders = app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() }
+        val queue = songsOf(player)
+        val group = withContext(Dispatchers.Default) { library.radioGroup(seed, queue, folders, Random.Default) }
+        if (player.radio != seed.origin || songsOf(player).map { it.id } != queue.map { it.id }) return
+        player.addMediaItems(group.songs.map(::mediaItem))
+        val took = SystemClock.elapsedRealtime() - started
+        Log.i(PLAYBACK_LOG, "Radio ${seed.origin.text}: added ${group.songs.size}, left ${group.left}, $took ms")
+    }
+
+    private fun songsOf(player: Player): List<Song> =
+        (0 until player.mediaItemCount).map { songOf(player.getMediaItemAt(it)) }
 
     private fun songOf(item: MediaItem): Song = item.localConfiguration?.tag as Song
 

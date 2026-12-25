@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.Player
 
 enum class AfterQueue(@param:DrawableRes val icon: Int, @param:StringRes val label: Int) {
     Stop(R.drawable.ic_stop, R.string.after_stop),
@@ -32,11 +33,17 @@ enum class AfterQueue(@param:DrawableRes val icon: Int, @param:StringRes val lab
 }
 
 // Spec 002, REQ-30
+// Spec 009, REQ-6 REQ-7
 @Composable
-fun AfterQueueMenu(canShuffle: Boolean, enabled: Boolean) {
+fun AfterQueueMenu(canShuffle: Boolean, radioOn: Boolean, player: Player?, enabled: Boolean) {
+    val radio = LocalRadio.current
     val app = LocalContext.current.applicationContext as BlasterApplication
     val chosen by app.afterQueue.collectAsState()
-    val shown = if (chosen == AfterQueue.RandomAlbum && !canShuffle) AfterQueue.Stop else chosen
+    val shown = when {
+        radioOn -> AfterQueue.Similar
+        chosen == AfterQueue.RandomAlbum && !canShuffle -> AfterQueue.Stop
+        else -> chosen
+    }
     var open by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
 
@@ -70,7 +77,12 @@ fun AfterQueueMenu(canShuffle: Boolean, enabled: Boolean) {
                         MenuDefaults.itemColors()
                     },
                     onClick = {
-                        app.afterQueue.value = option
+                        if (option == AfterQueue.Similar) {
+                            radio.similar()
+                        } else {
+                            player?.stopRadio()
+                            app.afterQueue.value = option
+                        }
                         open = false
                     },
                 )

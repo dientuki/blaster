@@ -20,7 +20,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 006 | Library scan | 003, 005 |
 | 007 | Library views | 006, 010 |
 | 008 | Playlists | 007, 015 |
-| 009 | Playlist from a song | 007, 008 |
+| 009 | Radio | 007 |
 | 010 | Player | 002, 003 |
 | 011 | Widget fix and customization | 002 |
 | 012 | MP3 support | 003, 006, 007, 010 |
@@ -88,18 +88,20 @@ deleted; the made-up ones go away. Reading Perceptor's `.m3u8` files was taken o
 for albums and playlists only; 002 tells an album queue by all its songs sharing one album, so this
 spec has to tell a playlist queue apart and enable both for it.
 
-## 009 — Playlist from a song
+## 009 — Radio
 
-Builds a playlist of similar tracks from one chosen song, using only the library on the device and
-the tags already in Room; no network. Similarity comes from shared genres, weighted by their
-position in the file (Perceptor writes them most voted first) and by how rare each genre is in the
-library, so sharing only "Rock" counts for little. Close years and shared artists adjust the score.
-Tracks under a minimum score are left out, even if the playlist ends up short: a song by Árbol must
-not bring in "Enter Sandman". A cap per artist and some randomness keep it varied.
+Plays songs similar to a song, an album or an artist, using only the library on the device and the
+tags already in Room; no network. "Similar songs", when the queue ends, is the radio of the current
+song. It makes a queue and not a saved playlist, by the user's decision on 2026-12-25, so it does not
+depend on 008; it goes on adding songs while there are similar ones. Similarity comes from shared
+genres, weighted by their position in the file (Perceptor writes them most voted first) and by how rare
+each genre is in the library, so sharing only "Rock" counts for little. Close years and shared artists
+adjust the score. Songs under a minimum score are left out, even if the radio ends up short: a song by
+Árbol must not bring in "Enter Sandman". A cap per artist and some randomness keep it varied.
 
 Known limit: Perceptor assigns genres per album (or inherits them from the artist) and copies them
-to every track, so a ballad on a metal album still counts as metal. Tracks with no genre need a
-defined behaviour in the spec.
+to every track, so a ballad on a metal album still counts as metal. A song with no genre takes the
+others by its artists.
 
 ## 010 — Player
 

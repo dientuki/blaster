@@ -65,6 +65,41 @@ fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false, f
     play()
 }
 
+// Spec 009, REQ-7
+val Player.radio: RadioOrigin?
+    get() = playlistMetadata
+        .takeIf { it.mediaType == MediaMetadata.MEDIA_TYPE_RADIO_STATION }
+        ?.let { radioOriginOf(it.station?.toString()) }
+
+// Spec 009, REQ-3
+fun Player.playRadio(songs: List<Song>, origin: RadioOrigin) {
+    playQueue(songs, songs.first())
+    markRadio(origin)
+}
+
+// Spec 009, REQ-6
+fun Player.turnIntoRadio(songs: List<Song>, origin: RadioOrigin) {
+    stopRadio()
+    shuffleModeEnabled = false
+    val current = currentMediaItemIndex
+    removeMediaItems(current + 1, mediaItemCount)
+    removeMediaItems(0, current)
+    addMediaItems(songs.map(::itemOf))
+    markRadio(origin)
+}
+
+// Spec 009, REQ-7
+fun Player.stopRadio() {
+    if (radio != null) playlistMetadata = MediaMetadata.EMPTY
+}
+
+private fun Player.markRadio(origin: RadioOrigin) {
+    playlistMetadata = MediaMetadata.Builder()
+        .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+        .setStation(origin.text)
+        .build()
+}
+
 // Spec 002, REQ-51 REQ-53
 fun Player.playNext(songs: List<Song>) = enqueue(songs) { addMediaItems(currentMediaItemIndex + 1, it) }
 

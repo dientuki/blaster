@@ -56,6 +56,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `MockMusic.kt` | The made-up playlists, until 008 |
+| `Radio.kt` | Radio: what is similar to a song, album or artist, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
@@ -154,6 +155,10 @@ each one comes where it does.
 - Spec `013` (FLAC) is built and was never installed; its checks are in `docs/pending.md`.
 - Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built; `bin/test`, `bin/lint` and `bin/build` pass,
   and it was never installed.
+- Spec `009` (Radio) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass, and it is not yet
+  fully checked on the phone (`docs/pending.md`).
+  A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
+  mark is there. "Similar songs" is the only choice of `AfterQueue.kt` that acts.
 - Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in

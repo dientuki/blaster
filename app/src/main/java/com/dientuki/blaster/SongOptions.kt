@@ -47,6 +47,7 @@ fun SongOptions(
 ) {
     var open by remember { mutableStateOf(false) }
     val player = LocalPlayer.current
+    val radio = LocalRadio.current
     IconAction(
         icon = R.drawable.ic_options,
         description = stringResource(R.string.action_song_options, song.title),
@@ -100,7 +101,10 @@ fun SongOptions(
                     close()
                     onPlay()
                 }
-                Option(R.drawable.ic_radio, stringResource(R.string.option_play_radio))
+                Option(R.drawable.ic_radio, stringResource(R.string.option_play_radio)) {
+                    close()
+                    radio.play(RadioOrigin.OfSong(song.id))
+                }
                 Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next)) {
                     close()
                     player?.playNext(listOf(song))

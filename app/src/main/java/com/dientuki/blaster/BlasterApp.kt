@@ -1,6 +1,8 @@
 package com.dientuki.blaster
 
 import android.content.Context
+import android.os.SystemClock
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -33,6 +35,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +52,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.random.Random
 
 @Composable
 fun BlasterApp() {
@@ -80,7 +88,13 @@ fun BlasterApp() {
     val notices = remember { SnackbarHostState() }
     PlaybackNotices(app, notices)
 
-    CompositionLocalProvider(LocalLibrary provides (library ?: noLibrary), LocalPlayer provides player) {
+    val radio = rememberRadio(app, player) { backStack.push(Route.NowPlaying) }
+
+    CompositionLocalProvider(
+        LocalLibrary provides (library ?: noLibrary),
+        LocalPlayer provides player,
+        LocalRadio provides radio,
+    ) {
         Scaffold(
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(notices) },
@@ -143,6 +157,56 @@ fun BlasterApp() {
 
 private val noLibrary = Library(emptyList())
 
+// Spec 009, REQ-1 REQ-2 REQ-6 REQ-11 NFR-1
+@Composable
+private fun rememberRadio(app: BlasterApplication, player: Player?, onStarted: () -> Unit): RadioActions {
+    val scope = rememberCoroutineScope()
+    val started by rememberUpdatedState(onStarted)
+    return remember(app, player) {
+        suspend fun <T> find(origin: RadioOrigin, choose: Library.(RadioSeed, Set<String>) -> List<T>): List<T> {
+            val library = app.library.value ?: return emptyList()
+            val seed = library.seedOf(origin, app.unnamedArtists) ?: return emptyList()
+            val folders = app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() }
+            return withContext(Dispatchers.Default) { library.choose(seed, folders) }
+        }
+        RadioActions(
+            play = { origin ->
+                scope.launch {
+                    val tapped = SystemClock.elapsedRealtime()
+                    val songs = find(origin) { seed, folders -> startRadio(seed, folders, Random.Default) }
+                    if (player == null) return@launch
+                    if (songs.isEmpty()) {
+                        app.notices.trySend(Notice.NothingSimilar)
+                        return@launch
+                    }
+                    player.playRadio(songs, origin)
+                    app.afterQueue.value = AfterQueue.Stop
+                    started()
+                    val took = SystemClock.elapsedRealtime() - tapped
+                    Log.i(PLAYBACK_LOG, "Radio ${origin.text}: started with ${songs.size}, $took ms")
+                }
+            },
+            similar = {
+                scope.launch {
+                    val current = player?.currentMediaItem?.mediaId ?: return@launch
+                    val song = app.library.value?.song(current) ?: return@launch
+                    val origin = RadioOrigin.OfSong(current)
+                    val songs = find(origin) { seed, folders ->
+                        radioGroup(seed, listOf(song), folders, Random.Default).songs
+                    }
+                    if (player.currentMediaItem?.mediaId != current) return@launch
+                    if (songs.isEmpty()) {
+                        app.notices.trySend(Notice.NothingSimilar)
+                        return@launch
+                    }
+                    player.turnIntoRadio(songs, origin)
+                    app.afterQueue.value = AfterQueue.Stop
+                }
+            },
+        )
+    }
+}
+
 // Spec 007, REQ-8
 @Composable
 private fun <T : Any> Found(library: Library?, find: (Library) -> T?, onMissing: () -> Unit, content: @Composable (T) -> Unit) {
@@ -186,6 +250,7 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
         notice.folder.path.ifEmpty { context.getString(locationName(notice.folder)) },
     )
     Notice.FavoritesSaveFailed -> context.getString(R.string.favorites_save_failed)
+    Notice.NothingSimilar -> context.getString(R.string.radio_nothing_similar)
 }
 
 // Spec 002, REQ-4

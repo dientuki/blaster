@@ -6,13 +6,15 @@ data class NowPlaying(
     val playing: Boolean,
     val shuffled: Boolean = false,
     val fromPlaylist: Boolean = false,
+    val radio: Boolean = false,
 ) {
     val song: Song get() = queue[index]
 
     // Spec 002, REQ-29
     // Spec 015, REQ-10
+    // Spec 009, REQ-7
     val canShuffle: Boolean
-        get() = fromPlaylist || queue.size > 1 && queue.all { it.albumId == song.albumId }
+        get() = !radio && (fromPlaylist || queue.size > 1 && queue.all { it.albumId == song.albumId })
 }
 
 // Spec 007, REQ-10
