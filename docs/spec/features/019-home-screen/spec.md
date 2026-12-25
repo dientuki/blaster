@@ -121,32 +121,40 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given three songs heard one after another, when Home opens, then Recently played shows them
+- [x] **AC-1**: Given three songs heard one after another, when Home opens, then Recently played shows them
       newest first; hearing the oldest again moves it to the front, with no song twice.
-- [ ] **AC-2**: Given Recently played with several songs, when one is tapped, then it plays, Now playing opens
+- [x] **AC-2**: Given Recently played with several songs, when one is tapped, then it plays, Now playing opens
       and the queue holds the songs of the row in order.
 - [ ] **AC-3**: Given an album newer than the rest copied to a library folder, when a scan ends with Home on
       screen, then it is the first of Recently added.
+      *Not checked: no new album was copied.*
 - [ ] **AC-4**: Given Random, when the user opens one of its albums, goes back, turns the phone and visits
       Library, then the row has the same 5 albums; after closing the app from recents and opening it, it
       has been picked again.
-- [ ] **AC-5**: Given an album of Recently added or Random, when it is tapped, then its detail opens; when Play
+      *Not checked whole: turning the phone was not tried. The rest held.*
+- [x] **AC-5**: Given an album of Recently added or Random, when it is tapped, then its detail opens; when Play
       next is chosen in its options, then its songs follow the current one in the queue.
-- [ ] **AC-6**: Given a song of Recently played, when its options open, then they are those of Tracks, and Go to
+- [x] **AC-6**: Given a song of Recently played, when its options open, then they are those of Tracks, and Go to
       album opens its album.
 - [ ] **AC-7 (failure)**: Given a song and an album of the SD card in the rows, when the card is taken out, then
       both are greyed, tapping the song does nothing and nothing crashes; with the card back, both recover.
+      *Not checked: the card was not taken out.*
 - [ ] **AC-8 (failure)**: Given no folders, when Home opens, then it says so and offers Add folder, with no
       rows and no empty titles.
+      *Not checked: the folders were not removed.*
 - [ ] **AC-9**: Given nothing heard yet, when Home opens, then Recently played is not there and the rest is.
-- [ ] **AC-10**: Given Home with music, then the only made-up entries are those of For you, which do nothing.
+      *Not checked: by the time Home was read there was something heard.*
+- [x] **AC-10**: Given Home with music, then the only made-up entries are those of For you, which do nothing.
 - [ ] **AC-11**: Given songs heard, when the app is closed from recents, its process ended and the phone
       restarted, then Recently played and History show the same songs in the same order.
+      *Not checked whole: the phone was not restarted. Closing from recents and a force-stop held.*
 - [ ] **AC-12**: Given an old album in the library, when its files are replaced by newly tagged ones with the same
       names and a scan reads them again, then the album does not move in Recently added.
+      *Not checked: no file was replaced.*
 - [ ] **AC-13**: Given Favorites, playlists and a last queue, when this version is installed over the previous
       one, then all three are as before.
-- [ ] **AC-14**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of which albums Recently added holds
+      *Not checked: the three were there after the upgrade, but nobody compared them with those noted before.*
+- [x] **AC-14**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of which albums Recently added holds
       and in what order, ties included, of the date each song is given, and of Random never repeating an album nor taking one that cannot be played.
 
 ## Out of Scope

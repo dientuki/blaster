@@ -119,6 +119,16 @@ neither the image, nor Gradle, nor a dependency changes.
       7. Scroll Home up, down and sideways: no stall (NFR-2).
 
       *Done when:* the user confirms each check.
+
+      *Driven by Claude over `adb`, with the user's yes (2026-12-25), and nothing failed.* Seen holding: check 1
+      (AC-1, also changing with Home on screen), check 2 (AC-2), check 3 (AC-6; an open sheet keeps its song
+      when the row moves) and check 5 (AC-5). Check 4: the same 5 albums after an album, Library and another
+      app, and 5 others after closing from recents with music playing. Check 6: the row and History the same
+      after closing from recents and after a force-stop. Also the cards of For you did nothing, and Play in one
+      of their sheets did nothing (AC-10), and Recently added was in the order of the files' dates (T010, check
+      3).
+
+      *Left for the user:* turning the phone (check 4), restarting it (check 6) and how it scrolls (check 7).
 - [ ] **T012** `[phone]` Check new and changed music, in the same install, in a folder made for the test. Only the files put there
       are deleted afterwards (Article II). → T010
       1. Copy a new album and scan with Home on screen, scrolled a little: the album is the first of Recently added,
@@ -144,13 +154,20 @@ neither the image, nor Gradle, nor a dependency changes.
 
 ### Group 7 — closing
 
-- [ ] **T015** `[docs]` Update `CLAUDE.md`: `History.kt` and `HomeRows.kt` in the table, what `MockHome.kt` still holds, version 4 of
+- [x] **T015** `[docs]` Update `CLAUDE.md`: `History.kt` and `HomeRows.kt` in the table, what `MockHome.kt` still holds, version 4 of
       `PlaylistDatabase` and that no older APK may be installed over it, and the current state. Add to
       `docs/pending.md` what is left open here, and take out what T014 closed. → T009
       *Done when:* both describe the code as it is.
 - [ ] **T016** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on
       `spec.md` and `plan.md` and `status: Done` here. → T010, T011, T012, T013, T014, T015
       *Done when:* every box is ticked, including AC-14 by a last run of `bin/build`, `bin/test` and `bin/lint`.
+
+## Closed here
+
+On 2026-12-25 the user left the feature at this point and asked to record what Claude had validated. Ticked in
+`spec.md`: AC-1, AC-2, AC-5, AC-6, AC-10 (seen on the phone, driven over `adb`) and AC-14 (`bin/`). The other
+criteria are not ticked, each with its reason, so T010 to T014 and T016 stay open and `spec.md` and `plan.md`
+stay `Approved`. What is left is in `docs/pending.md`.
 
 ## Blocked
 

@@ -5,6 +5,20 @@ it is closed there.
 
 ## Checks on the phone
 
+### 019 Home screen
+
+The code is built and installed, `bin/test`, `bin/lint` and `bin/build` pass. On 2026-12-25 Claude checked the
+rows, taps, options, Random and For you on the phone over `adb`, and nothing failed (AC-1, AC-2, AC-5, AC-6,
+AC-10). Once installed, no older APK may be installed over it.
+
+- [ ] T010: favorites, the playlist and the last queue against those noted before the upgrade (AC-13); Home
+      with nothing heard yet (AC-9).
+- [ ] T011: turn the phone with Random on screen (AC-4); restart it (AC-11); scroll Home (NFR-2).
+- [ ] T012: a new album and a re-tagged one, in a test folder (AC-3, AC-12, NFR-3).
+- [ ] T013: the SD card ejected, and Home with no folders (AC-7, AC-8).
+- [ ] T014: history after a wiped library (NFR-4).
+- [ ] T016: tick the criteria left and close the feature.
+
 ### 017 Crossfade
 
 The code is built and `bin/test`, `bin/lint` and `bin/build` pass. The user saw on 2026-12-25 that two songs
