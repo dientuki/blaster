@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.32.0
+spec_version: 0.33.0
 created_at: 2026-12-24
 last_updated: 2026-12-25
 status: Approved
@@ -54,8 +54,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       - **Random**: up to 5 albums picked at random, the same ones until the app is opened again.
 
       Each album is drawn as in the Albums grid and does what it does there (REQ-25, REQ-53). More
-      rows may come later. Until the specs that bring their data, every row shows made-up songs,
-      albums and mixes: tapping one does nothing, and the options of their sheets do nothing. Added by the user on 2026-12-25.
+      rows may come later. A row that holds nothing is not there, and with no songs in the library
+      Home shows what REQ-44 says in place of the rows. What the rows hold is in spec `019`, except
+      For you: until spec `016`, it shows made-up mixes, and tapping one or an option of its sheet
+      does nothing. Added by the user on 2026-12-25, and changed that day for spec `019`.
 - [ ] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
       user on 2026-12-25; it opened on Library.
 - [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
@@ -117,8 +119,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       itself and REQ-38 shows the progress. Added by the user on 2026-12-24; the scan, for spec
       `006`.
 - [ ] **REQ-32 (History)**: History must show the last songs heard, newest first, in list or grid,
-      starting empty, which the screen must say; tapping one plays it. It is forgotten when the app's
-      process ends. Added by the user on 2026-12-24; it started from made-up songs until spec `007`.
+      starting empty, which the screen must say; tapping one plays it. It is kept between runs, as spec
+      `019` says; changed by the user on 2026-12-25, it was forgotten when the app's process ended. Added by
+      the user on 2026-12-24; it started from made-up songs until spec `007`.
 
 - [ ] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
       screen, the one at first, and the system's media card, which then shows the cover. The choice
@@ -326,6 +329,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
       Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
       do, and how they start, is in spec `017`. Added by the user on 2026-12-25.
+- [ ] **REQ-62 (Export log)**: In Soundwave, the development build, Settings must end with the row "Export
+      log", which opens Android's share sheet with the log of spec `020`. If it cannot, a notice says so.
+      Blaster has no such row. Added by the user on 2026-12-25.
 - [ ] **REQ-21 (Inert controls)**: Sort and queue rows must be drawn as in the mockup and do nothing when
       tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
@@ -515,6 +521,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `crossfade_seconds` | `%d s` | Value of the slider of REQ-59 |
 | `settings_crossfade_albums` | `Off for albums` | Switch of REQ-59 |
 | `settings_rescan` | `Rescan library` | Settings row |
+| `settings_export_log` | `Export log` | Settings row of REQ-62, only in Soundwave |
+| `export_log_failed` | `The log could not be exported.` | Notice of REQ-62 |
 | `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet. In Library with no songs, during a scan |
 | `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |
 | `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
@@ -676,6 +684,8 @@ None.
 - [ ] **AC-33**: Given any screen with the bottom bar, when the user taps Home, then the rows of
       REQ-58 are shown, each scrolling sideways, within their limits, and tapping an album opens its
       detail.
+- [ ] **AC-34**: Given Soundwave, then the last row of Settings is Export log and tapping it opens the share
+      sheet; given Blaster, then the row is not there.
 
 REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
 REQ-48 is checked on the phone with a song whose title is longer than its row.
@@ -687,8 +697,8 @@ REQ-48 is checked on the phone with a song whose title is longer than its row.
 - **What the inert controls will do.** What sort offers
   belong to the specs that make them work.
 - **Renaming a playlist, and Perceptor's playlists.** As spec `008` says.
-- **Remembering anything else between runs.** Only the lock screen choice, the folders and the
-  choice of grid or list (REQ-49) are kept. The current song and the queue are forgotten once the
+- **Remembering anything else between runs.** Only the lock screen choice, the folders, the
+  choice of grid or list (REQ-49) and History (REQ-32) are kept. The current song and the queue are forgotten once the
   app and its service stop.
 - **Choosing the theme in Settings.** The app follows the system.
 - **The UI language.** Still not decided; the text is English, as in the mockup.
