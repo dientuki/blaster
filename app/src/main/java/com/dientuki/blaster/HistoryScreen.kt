@@ -20,15 +20,16 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun HistoryScreen(onBack: () -> Unit, play: (List<Song>, Song) -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
-    val heard by app.history.collectAsState()
+    val heard by app.history.paths.collectAsState()
     val library = LocalLibrary.current
-    val songs = remember(heard, library) { heard.mapNotNull { library.song(it.id) } }
+    val songs = remember(heard, library) { heard?.let(library::heardSongs) }
     val (asGrid, toggleGrid) = rememberGrid(GridView.History)
 
     Column(Modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.settings_history), onBack) {
             ViewToggle(asGrid, toggleGrid)
         }
+        if (songs == null) return@Column
         if (songs.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 EmptyText(R.string.history_empty, Modifier.padding(horizontal = 40.dp))

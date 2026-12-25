@@ -3,7 +3,14 @@ package com.dientuki.blaster
 import java.io.File
 
 // Spec 007, REQ-1
-class ScannedSong(val id: Long, val row: SongRow, val file: ScanFile, val albumId: Long?, val found: Boolean)
+class ScannedSong(
+    val id: Long,
+    val row: SongRow,
+    val file: ScanFile,
+    val albumId: Long?,
+    val found: Boolean,
+    val added: Long = 0,
+)
 
 class UnknownNames(val artist: String, val album: String, val variousArtists: String)
 
@@ -60,6 +67,8 @@ private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Albu
         members.any { it.source.row.compilation } -> listOf(names.variousArtists)
         else -> listOf(names.artist)
     }
+    // Spec 019, REQ-5 REQ-6
+    val newest = members.map { it.source }.maxWith(compareBy({ it.added }, { it.file.modified }))
     return Album(
         id = id,
         title = key?.title ?: names.album,
@@ -68,6 +77,8 @@ private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Albu
         genres = songs.flatMap { it.genres }.distinct(),
         cover = cover,
         songs = songs,
+        added = newest.added,
+        modified = newest.file.modified,
     )
 }
 

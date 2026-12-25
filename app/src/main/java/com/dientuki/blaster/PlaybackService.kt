@@ -194,7 +194,7 @@ class PlaybackService : MediaSessionService() {
             fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST,
             radio = player.radio != null,
         )
-        if (player.isPlaying) remember(nowPlaying.song)
+        if (player.isPlaying) app.history.add(nowPlaying.song.path)
         publish(nowPlaying)
         lockScreen?.update(nowPlaying)
         keep(player)
@@ -389,12 +389,6 @@ class PlaybackService : MediaSessionService() {
             val order = (listOf(current) + others).toIntArray()
             player.setShuffleOrder(DefaultShuffleOrder(order, System.nanoTime()))
         }
-    }
-
-    private fun remember(song: Song) {
-        val history = app.history.value
-        if (history.firstOrNull()?.id == song.id) return
-        app.history.value = listOf(song) + history.filterNot { it.id == song.id }
     }
 
     // Spec 002, REQ-16

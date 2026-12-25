@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import com.dientuki.blaster.tags.Cover
 import com.dientuki.blaster.tags.formatOfPath
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,6 +35,7 @@ sealed interface ScanStatus {
 private const val TAG = "BlasterScan"
 private const val SQL_VARIABLES = 900
 private val lastScanKey = longPreferencesKey("last_scan")
+private val scannedVersionKey = intPreferencesKey("scanned_library_version")
 
 private sealed interface Outcome {
     class Song(val row: SongRow, val cover: Cover?) : Outcome
@@ -119,14 +122,20 @@ class LibraryScanner(
         plan.gone.chunked(SQL_VARIABLES).forEach { dao.setFound(it, false) }
         plan.forget.forEach { dao.forgetUnreadable(it.folder, it.path) }
 
-        val read = read(plan.read)
+        // Spec 019, REQ-6
+        val firstScan = context.settings.data.first()[scannedVersionKey] != LIBRARY_VERSION
+        val read = read(plan.read, firstScan, System.currentTimeMillis())
         finished.update { it + covered.intersect(judged) }
-        context.settings.edit { it[lastScanKey] = System.currentTimeMillis() }
+        val whole = covered.intersect(judged).size == connected.size
+        context.settings.edit {
+            it[lastScanKey] = System.currentTimeMillis()
+            if (whole) it[scannedVersionKey] = LIBRARY_VERSION
+        }
         sweepCovers()
         report(listed.size, read, plan, SystemClock.elapsedRealtime() - started)
     }
 
-    private suspend fun read(pending: List<ScanFile>): Int {
+    private suspend fun read(pending: List<ScanFile>, firstScan: Boolean, scanTime: Long): Int {
         if (pending.isEmpty()) return 0
         val names = names()
         val stopped = mutableSetOf<String>()
@@ -139,7 +148,7 @@ class LibraryScanner(
                 when (val outcome = open(file)) {
                     is Outcome.Song -> {
                         keepCover(outcome)
-                        dao.save(file, outcome.row, names)
+                        dao.save(file, outcome.row, names, firstScan, scanTime)
                         read++
                     }
                     Outcome.Unreadable -> {

@@ -123,5 +123,8 @@ class BlasterApplication : Application() {
     }
 
     // Spec 002, REQ-32
-    val history = MutableStateFlow(emptyList<Song>())
+    // Spec 019, REQ-4 NFR-4
+    val history by lazy {
+        History(playlistDatabase.history(), scope) { Log.w(PLAYBACK_LOG, "History: not read or not saved") }
+    }
 }

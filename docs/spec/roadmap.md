@@ -29,6 +29,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 015 | Favorites | 007 |
 | 017 | Crossfade | 009, 010 |
 | 018 | External controls | 008, 009, 010 |
+| 019 | Home screen | 002, 006, 007 |
 
 ## 001 — Skeleton and playback
 
@@ -150,6 +151,11 @@ the next one overlap for the seconds chosen in Settings, with a choice to leave 
 
 Added on 2026-12-25 by the user's decision: the buttons of a smartwatch work, a play from outside with
 Blaster closed goes on with the last queue, and the app opens with that queue, paused.
+
+## 019 — Home screen
+
+Added on 2026-12-25 by the user's decision: Recently played, Recently added and Random show the user's
+music in place of the made-up one. For you stays made up until the mixes of 016.
 
 ## Perceptor's playlists
 

@@ -35,6 +35,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -85,6 +88,9 @@ fun BlasterApp() {
     val playAlbum: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Album) }
     val shuffleAlbum: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Album) }
     val library by app.library.collectAsStateWithLifecycle()
+    // Spec 019, REQ-8 REQ-9
+    var randomAlbums by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(library) { library?.let { randomAlbums = it.randomAlbums(randomAlbums) } }
     BackHandler(enabled = backStack.canGoBack, onBack = back)
     ScanTrigger(app)
     val notices = remember { SnackbarHostState() }
@@ -119,7 +125,7 @@ fun BlasterApp() {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
-                        Route.Home -> HomeScreen()
+                        Route.Home -> HomeScreen(randomAlbums, navigate, play, playAlbum)
                         Route.Library -> LibraryScreen(navigate, play, shuffle, playAlbum)
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
                             ArtistAlbumsScreen(artist, back, navigate, playAlbum)

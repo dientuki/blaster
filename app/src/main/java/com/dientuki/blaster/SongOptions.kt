@@ -31,12 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import java.io.File
 import kotlinx.coroutines.launch
 
 // Spec 002, REQ-51
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongOptions(
     song: Song,
@@ -47,23 +47,42 @@ fun SongOptions(
     onRemove: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
-    var adding by remember { mutableStateOf(false) }
-    val player = LocalPlayer.current
-    val radio = LocalRadio.current
+    SongOptionsButton(song) {
+        if (song.available || openGreyed) open = true
+    }
+    if (open) SongSheet(song, onPlay, navigate, { open = false }, fromAlbum, onRemove)
+}
+
+@Composable
+fun SongOptionsButton(song: Song, size: Dp = 44.dp, onClick: () -> Unit) {
     IconAction(
         icon = R.drawable.ic_options,
         description = stringResource(R.string.action_song_options, song.title),
-        size = 44.dp,
+        size = size,
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-    ) {
-        if (song.available || openGreyed) open = true
-    }
-    if (!open) return
+        onClick = onClick,
+    )
+}
+
+// Spec 002, REQ-51
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SongSheet(
+    song: Song,
+    onPlay: () -> Unit,
+    navigate: (Route, String) -> Unit,
+    onDismiss: () -> Unit,
+    fromAlbum: Boolean = false,
+    onRemove: (() -> Unit)? = null,
+) {
+    var adding by remember { mutableStateOf(false) }
+    val player = LocalPlayer.current
+    val radio = LocalRadio.current
     // Spec 008, REQ-3
     if (adding) {
         AddToPlaylistSheet(listOf(song)) {
             adding = false
-            open = false
+            onDismiss()
         }
         return
     }
@@ -71,7 +90,7 @@ fun SongOptions(
     val removeOption: @Composable () -> Unit = {
         if (onRemove != null) {
             Option(R.drawable.ic_remove, stringResource(R.string.playlist_remove_song)) {
-                open = false
+                onDismiss()
                 onRemove()
             }
         }
@@ -82,7 +101,7 @@ fun SongOptions(
             cover = song.cover,
             title = song.title,
             subtitle = joinedArtists(song),
-            onDismiss = { open = false },
+            onDismiss = onDismiss,
             favorite = listOf(song).takeIf { onRemove == null },
         ) {
             removeOption()
@@ -93,9 +112,8 @@ fun SongOptions(
     var choosingArtist by remember { mutableStateOf(false) }
     val artists = song.artists - stringResource(R.string.unknown_artist)
     val hasAlbum = !song.albumId.startsWith(NO_ALBUM_PREFIX)
-    val close = { open = false }
     val go = { route: Route, argument: String ->
-        close()
+        onDismiss()
         navigate(route, argument)
     }
 
@@ -104,7 +122,7 @@ fun SongOptions(
         title = song.title,
         subtitle = joinedArtists(song),
         onInfo = { go(Route.SongInfo, song.id) },
-        onDismiss = close,
+        onDismiss = onDismiss,
         favorite = listOf(song),
     ) {
             if (choosingArtist) {
@@ -119,19 +137,19 @@ fun SongOptions(
                 }
             } else {
                 Option(R.drawable.ic_play, stringResource(R.string.option_play)) {
-                    close()
+                    onDismiss()
                     onPlay()
                 }
                 Option(R.drawable.ic_radio, stringResource(R.string.option_play_radio)) {
-                    close()
+                    onDismiss()
                     radio.play(RadioOrigin.OfSong(song.id))
                 }
                 Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next)) {
-                    close()
+                    onDismiss()
                     player?.playNext(listOf(song))
                 }
                 Option(R.drawable.ic_add_to_queue, stringResource(R.string.option_add_to_queue)) {
-                    close()
+                    onDismiss()
                     player?.addToQueue(listOf(song))
                 }
                 Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist)) {

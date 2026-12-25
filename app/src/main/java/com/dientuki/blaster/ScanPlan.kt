@@ -8,6 +8,10 @@ data class Subfolder(val folder: String, val path: String)
 
 data class ScanPlan(val read: List<ScanFile>, val restore: List<Long>, val gone: List<Long>, val forget: List<ScanFile>)
 
+// Spec 019, REQ-6
+fun dateAdded(known: Long?, file: ScanFile, firstScan: Boolean, scanTime: Long): Long =
+    known ?: if (firstScan) file.modified else scanTime
+
 // Spec 006, REQ-8 REQ-9 REQ-10 NFR-5
 fun planScan(
     listed: List<ScanFile>,

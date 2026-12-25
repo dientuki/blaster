@@ -90,6 +90,22 @@ class ScanPlanTest {
         assertEquals(nothing(), planScan(emptyList(), listOf(track), listOf(song), emptySet(), emptyList()))
     }
 
+    // Spec 019, AC-14
+    @Test
+    fun `dates a new song by its file in a first scan and by the scan later`() {
+        assertEquals(1000, dateAdded(null, song, firstScan = true, scanTime = 5000))
+        assertEquals(5000, dateAdded(null, song, firstScan = false, scanTime = 5000))
+    }
+
+    // Spec 019, AC-12 AC-14
+    @Test
+    fun `keeps the date of a known song in any scan`() {
+        val tagged = song.copy(size = 101, modified = 9000)
+
+        assertEquals(42, dateAdded(42, tagged, firstScan = true, scanTime = 5000))
+        assertEquals(42, dateAdded(42, tagged, firstScan = false, scanTime = 5000))
+    }
+
     private fun plan(
         listed: List<ScanFile>,
         tracks: List<KnownTrack> = emptyList(),

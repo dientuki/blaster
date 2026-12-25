@@ -198,6 +198,22 @@ class LibraryBuilderTest {
         assertNull(library.songAt("primary:Music/Nothing.opus"))
     }
 
+    // Spec 019, AC-14
+    @Test
+    fun `makes an album as new as its newest song, by date added and then by file`() {
+        val album = AlbumKey("Orbits", listOf("Nina"))
+        val library = build(
+            listOf(
+                song("Old", albumId = 1, album = album, added = 10, modified = 900),
+                song("Late", albumId = 1, album = album, added = 20, modified = 100),
+                song("Later file", albumId = 1, album = album, added = 20, modified = 200),
+            ),
+        )
+
+        assertEquals(20, library.albums.single().added)
+        assertEquals(200, library.albums.single().modified)
+    }
+
     private fun build(songs: List<ScannedSong>, folders: Map<String, Boolean> = mapOf(INTERNAL to true)) =
         buildLibrary(songs, folders, names, ::File)
 
@@ -222,8 +238,10 @@ class LibraryBuilderTest {
         folder: String = INTERNAL,
         path: String = "primary:Music/$title.opus",
         found: Boolean = true,
+        added: Long = 0,
+        modified: Long = 0,
     ): ScannedSong {
         val row = SongRow(title, artists, genres, album, track, disc, year, compilation, null, null, null, coverHash)
-        return ScannedSong(++nextId, row, ScanFile(folder, path, 0, 0), albumId, found)
+        return ScannedSong(++nextId, row, ScanFile(folder, path, 0, modified), albumId, found, added)
     }
 }

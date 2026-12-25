@@ -29,6 +29,8 @@ data class Album(
     val genres: List<String>,
     val cover: File?,
     val songs: List<Song>,
+    val added: Long = 0,
+    val modified: Long = 0,
 ) {
     // Spec 007, REQ-7
     val available: Boolean = songs.any { it.available }

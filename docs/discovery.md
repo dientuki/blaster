@@ -40,6 +40,8 @@ In:
 - Library folders chosen by the user, on internal storage or an SD card.
 - Controls from a smartwatch and other apps allowed to read notifications, and going on with the last
   queue where it was left (added on 2026-12-25 by spec `018`).
+- A Home screen with what was heard last, the albums added last and some at random (added on 2026-12-25 by
+  spec `019`).
 
 Out:
 

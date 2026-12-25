@@ -247,7 +247,7 @@ private fun Browser(
 
 // Spec 002, REQ-44
 @Composable
-private fun EmptyLibrary(app: BlasterApplication, onAdd: () -> Unit) {
+fun EmptyLibrary(app: BlasterApplication, onAdd: () -> Unit) {
     val folders by app.libraryFolders.folders.collectAsStateWithLifecycle(initialValue = null)
     val status by app.scanner.status.collectAsStateWithLifecycle()
     val listed = folders ?: return

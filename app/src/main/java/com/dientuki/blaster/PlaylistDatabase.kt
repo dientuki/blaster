@@ -152,9 +152,23 @@ interface QueueDao {
     }
 }
 
+// Spec 019, REQ-4
+@Entity(tableName = "heard")
+data class HeardEntity(@PrimaryKey val path: String, val at: Long)
+
+@Dao
+interface HistoryDao {
+    @Query("SELECT path FROM heard ORDER BY at DESC")
+    fun paths(): Flow<List<String>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(heard: HeardEntity)
+}
+
 // Spec 015, NFR-4
 // Spec 008, NFR-3
 // Spec 018, NFR-1
+// Spec 019, NFR-4
 @Database(
     entities = [
         FavoriteEntity::class,
@@ -162,9 +176,14 @@ interface QueueDao {
         PlaylistSongEntity::class,
         QueueSongEntity::class,
         QueueStateEntity::class,
+        HeardEntity::class,
     ],
-    version = 3,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    version = 4,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
+    ],
 )
 abstract class PlaylistDatabase : RoomDatabase() {
     abstract fun favorites(): FavoriteDao
@@ -172,6 +191,8 @@ abstract class PlaylistDatabase : RoomDatabase() {
     abstract fun playlists(): PlaylistDao
 
     abstract fun queue(): QueueDao
+
+    abstract fun history(): HistoryDao
 }
 
 fun openPlaylistDatabase(context: Context): PlaylistDatabase =

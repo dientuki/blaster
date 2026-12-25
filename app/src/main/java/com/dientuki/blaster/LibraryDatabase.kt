@@ -16,6 +16,8 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+const val LIBRARY_VERSION = 3
+
 @Entity(tableName = "track", indices = [Index("folder", "path", unique = true)])
 data class TrackEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -31,6 +33,8 @@ data class TrackEntity(
     val albumId: Long?,
     val coverHash: String?,
     val found: Boolean,
+    // Spec 019, REQ-6
+    val added: Long,
 )
 
 @Entity(tableName = "album")
@@ -55,6 +59,8 @@ data class AlbumArtistEntity(val albumId: Long, val position: Int, val artistId:
 data class UnreadableEntity(@Embedded val file: ScanFile)
 
 data class AlbumArtistName(val albumId: Long, val title: String, val artist: String?)
+
+data class SavedTrack(val id: Long, val added: Long)
 
 data class TrackName(val trackId: Long, val name: String)
 
@@ -164,7 +170,7 @@ interface LibraryDao {
                 albumGainDb = track.albumGainDb,
                 coverHash = track.coverHash,
             )
-            ScannedSong(track.id, row, track.file, track.albumId, track.found)
+            ScannedSong(track.id, row, track.file, track.albumId, track.found, track.added)
         }
     }
 
@@ -174,8 +180,8 @@ interface LibraryDao {
             .groupBy { it.albumId }
             .mapValues { (_, rows) -> AlbumKey(rows.first().title, rows.mapNotNull { it.artist }) }
 
-    @Query("SELECT id FROM track WHERE folder = :folder AND path = :path")
-    suspend fun trackId(folder: String, path: String): Long?
+    @Query("SELECT id, added FROM track WHERE folder = :folder AND path = :path")
+    suspend fun savedTrack(folder: String, path: String): SavedTrack?
 
     @Query("UPDATE track SET found = 0 WHERE folder = :folder AND path = :path")
     suspend fun loseTrack(folder: String, path: String)
@@ -212,14 +218,14 @@ interface LibraryDao {
 
     // Spec 006, REQ-5 REQ-8 NFR-4
     @Transaction
-    suspend fun save(file: ScanFile, song: SongRow, names: KnownNames) {
+    suspend fun save(file: ScanFile, song: SongRow, names: KnownNames, firstScan: Boolean, scanTime: Long) {
         val artistIds = song.artists.map { artistId(it, names) }
         val genreIds = song.genres.map { name -> names.genres[name] ?: insert(GenreEntity(name = name)).also { names.genres[name] = it } }
         val albumId = song.album?.let { albumId(it, names) }
-        val existing = trackId(file.folder, file.path)
+        val existing = savedTrack(file.folder, file.path)
         val inserted = upsert(
             TrackEntity(
-                id = existing ?: 0,
+                id = existing?.id ?: 0,
                 file = file,
                 title = song.title,
                 track = song.track,
@@ -232,9 +238,10 @@ interface LibraryDao {
                 albumId = albumId,
                 coverHash = song.coverHash,
                 found = true,
+                added = dateAdded(existing?.added, file, firstScan, scanTime),
             ),
         )
-        val id = existing ?: inserted
+        val id = existing?.id ?: inserted
         deleteTrackArtists(id)
         deleteTrackGenres(id)
         insertTrackArtists(artistIds.mapIndexed { position, artistId -> TrackArtistEntity(id, position, artistId) })
@@ -271,7 +278,7 @@ interface LibraryDao {
         AlbumArtistEntity::class,
         UnreadableEntity::class,
     ],
-    version = 2,
+    version = LIBRARY_VERSION,
 )
 abstract class LibraryDatabase : RoomDatabase() {
     abstract fun dao(): LibraryDao
