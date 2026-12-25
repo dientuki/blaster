@@ -10,6 +10,7 @@ enum class SongFormat(
     val readComments: (InputStream) -> FileComments?,
     val readDurationMs: (FileChannel) -> Long?,
 ) {
+    FLAC("flac", ::readFlacTags, ::readFlacComments, ::readFlacDurationMs),
     MP3("mp3", ::readMp3Tags, ::readMp3Comments, ::readMp3DurationMs),
     OPUS("opus", ::readOpusTags, ::readOpusComments, ::readOpusDurationMs),
 }

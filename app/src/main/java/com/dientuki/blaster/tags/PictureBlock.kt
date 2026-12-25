@@ -8,20 +8,22 @@ internal const val LINK_MIME_TYPE = "-->"
 private const val DIMENSION_FIELDS = 4
 
 // Spec 003, REQ-8 NFR-4
-internal fun coverOf(blocks: List<String>): Cover? = frontCover(blocks.mapNotNull(::readPicture))
+internal fun coverOf(blocks: List<String>): Cover? = frontCover(blocks.mapNotNull(::readEncodedPicture))
 
 internal fun frontCover(pictures: List<Picture>): Cover? =
     (pictures.firstOrNull { it.type == FRONT_COVER } ?: pictures.firstOrNull())?.cover
 
 internal class Picture(val type: Int, val cover: Cover)
 
-// https://www.rfc-editor.org/rfc/rfc9639#section-8.8
-private fun readPicture(block: String): Picture? {
-    val bytes = try {
-        Base64.getDecoder().decode(block)
+private fun readEncodedPicture(block: String): Picture? =
+    try {
+        readPicture(Base64.getDecoder().decode(block))
     } catch (_: IllegalArgumentException) {
-        return null
+        null
     }
+
+// https://www.rfc-editor.org/rfc/rfc9639#section-8.8
+internal fun readPicture(bytes: ByteArray): Picture? {
     val buffer = ByteBuffer.wrap(bytes)
     if (buffer.remaining() < Int.SIZE_BYTES) return null
     val type = buffer.int

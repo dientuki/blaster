@@ -5,6 +5,7 @@
  */
 package com.dientuki.blaster
 
+import com.dientuki.blaster.tags.readFlacTags
 import com.dientuki.blaster.tags.readMp3Tags
 import com.dientuki.blaster.tags.readOpusTags
 import org.junit.Assert.assertEquals
@@ -22,6 +23,14 @@ class TrackGainTest {
     @Test
     fun `lowers an MP3 by its ReplayGain matched to R128`() {
         val tags = javaClass.getResourceAsStream("/second_disc.mp3")!!.use { readMp3Tags(it) }!!
+
+        assertEquals(0.27f, volumeFor(tags.trackGainDb), 0.01f)
+    }
+
+    // Spec 013, REQ-9
+    @Test
+    fun `lowers a FLAC by its ReplayGain matched to R128`() {
+        val tags = javaClass.getResourceAsStream("/second_disc.flac")!!.use { readFlacTags(it) }!!
 
         assertEquals(0.27f, volumeFor(tags.trackGainDb), 0.01f)
     }

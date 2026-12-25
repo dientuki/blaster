@@ -24,6 +24,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 010 | Player | 002, 003 |
 | 011 | Widget fix and customization | 002 |
 | 012 | MP3 support | 003, 006, 007, 010 |
+| 013 | FLAC support | 012 |
 | 015 | Favorites | 007 |
 
 ## 001 — Skeleton and playback
@@ -114,6 +115,11 @@ fixes that and changes how the widget looks: text, more shapes and another backg
 
 Added on 2026-12-24, outside the first scope, by the user's decision: Blaster reads, lists and plays
 MP3 beside Opus, with a second pure Kotlin reader for ID3v2.3 and ID3v2.4.
+
+## 013 — FLAC support
+
+Added on 2026-12-24 by the user's decision: Blaster reads, lists and plays FLAC too. It reuses the
+Vorbis comments of 003, and it comes after 012, which prepared the app for more than one format.
 
 ## 015 — Favorites
 

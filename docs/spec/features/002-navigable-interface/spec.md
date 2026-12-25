@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.21.0
+spec_version: 0.22.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -458,6 +458,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `info_format` | `FORMAT` | Information, first row |
 | `info_format_opus` | `Opus` | Information, first row |
 | `info_format_mp3` | `MP3` | Information, first row |
+| `info_format_flac` | `FLAC` | Information, first row |
 | `info_bitrate` | `BITRATE` | Information, first row |
 | `info_kbps` | `%1$d kbps` | Information, first row |
 | `info_more` | `Info for geeks` | Information, unfolds the other tags |

@@ -12,6 +12,8 @@ class SongFormatTest {
         assertEquals(SongFormat.MP3, songFormatOf("song.mp3"))
         assertEquals(SongFormat.MP3, songFormatOf("SONG.MP3"))
         assertEquals(SongFormat.OPUS, songFormatOf("primary:Music/song.Opus"))
+        assertEquals(SongFormat.FLAC, songFormatOf("song.flac"))
+        assertEquals(SongFormat.FLAC, songFormatOf("SONG.FLAC"))
         assertNull(songFormatOf("notes.txt"))
         assertNull(songFormatOf("mp3"))
     }

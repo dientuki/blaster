@@ -12,9 +12,6 @@ private const val GENRE = "TCON"
 private const val LANGUAGE_SIZE = 3
 private const val MUSICBRAINZ_OWNER = "http://musicbrainz.org"
 
-// Spec 012, REQ-10
-private const val REPLAY_GAIN_ABOVE_R128_DB = 5.0
-
 private val userDefined = setOf(USER_TEXT, USER_URL, COMMENT)
 
 private val numberPairs = mapOf(
@@ -58,8 +55,6 @@ private val userTextNames = mapOf(
     "MusicBrainz Album Artist Id" to "MUSICBRAINZ_ALBUMARTISTID",
     "MusicBrainz Release Track Id" to "MUSICBRAINZ_RELEASETRACKID",
 )
-
-private val replayGain = Regex("""\s*([+-]?\d+(\.\d+)?)\s*(dB)?\s*""", RegexOption.IGNORE_CASE)
 
 private class Entry(val frame: String, val name: String, val values: List<String>)
 
@@ -151,6 +146,3 @@ private fun pictureOf(frame: Id3Frame): Picture? {
     val image = strings.rest().takeIf { it.isNotEmpty() } ?: return null
     return Picture(type, Cover(mimeType, image))
 }
-
-private fun String.toR128GainDb(): Double? =
-    replayGain.matchEntire(this)?.let { it.groupValues[1].toDouble() - REPLAY_GAIN_ABOVE_R128_DB }

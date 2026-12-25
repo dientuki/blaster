@@ -5,6 +5,20 @@ it is closed there.
 
 ## Checks on the phone
 
+### 013 FLAC support
+
+The code is built and `bin/test`, `bin/lint` and `bin/build` pass; it was never installed. The test
+files are in `~/blaster-flac-test`, outside the repository.
+
+- [ ] T008: `bin/install` over the app, with the phone connected.
+- [ ] T009: copy the test files to a new folder on the phone, without adding it to Blaster yet.
+- [ ] T010: the updated app keeps the library, and the log counts the known files as unchanged (AC-7).
+- [ ] T011: scan the test folder, play, seek and queue an Opus with a FLAC; `cut.flac` counts as
+      unreadable (AC-4, AC-8).
+- [ ] T012: the gain of `gain.flac`, Information of a FLAC and of the mixed album, and `96khz.flac` in a
+      queue (AC-5, AC-6, AC-9). Then remove the test folder and delete only the files put there.
+- [ ] T013 and T014: update `CLAUDE.md` and this file, tick the criteria and close the feature.
+
 ### 012 MP3 support
 
 - [ ] T012: with the test folder, an MP3 shows cover and length, plays and seeks, a queue goes from an

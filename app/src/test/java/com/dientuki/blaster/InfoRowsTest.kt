@@ -2,6 +2,7 @@ package com.dientuki.blaster
 
 import com.dientuki.blaster.tags.SongFormat
 import com.dientuki.blaster.tags.TagField
+import com.dientuki.blaster.tags.readFlacComments
 import com.dientuki.blaster.tags.readMp3Comments
 import com.dientuki.blaster.tags.readOpusComments
 import org.junit.Assert.assertEquals
@@ -11,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // Fixture: compilation.opus, five seconds of a song as Perceptor filed it (Article IX); compilation.mp3,
-// the same song tagged by Perceptor's code.
+// the same song tagged by Perceptor's code, and compilation.flac, converted and tagged the same way.
 class InfoRowsTest {
     private val comments = javaClass.getResourceAsStream("/compilation.opus")!!.use { readOpusComments(it) }!!
     private val fields = comments.fields
@@ -99,5 +100,27 @@ class InfoRowsTest {
         )
         val folded = listed.folded.flatten().map { it?.name }
         assertTrue("$folded", "PERCEPTOR_SOURCE" in folded && "ARTISTS" !in folded)
+    }
+
+    // Spec 013, AC-6
+    @Test
+    fun aFlacListsItsTagsUnderTheirOwnNames() {
+        val flac = javaClass.getResourceAsStream("/compilation.flac")!!.use { readFlacComments(it) }!!
+        val listed = infoRows(flac.fields, listOf("Hagi", "Furukawa Nobuo"))
+        assertEquals(
+            rows.shown.map { row -> row.map { it?.name } },
+            listed.shown.map { row -> row.map { it?.name } },
+        )
+        val folded = listed.folded.flatten().map { it?.name }
+        assertTrue("$folded", "PERCEPTOR_SOURCE" in folded && "ARTISTS" !in folded)
+    }
+
+    // Spec 013, AC-6
+    @Test
+    fun anAlbumWithFlacAndOpusListsFlacFirst() {
+        val opus = SongFile(1, 0, SongFormat.OPUS)
+        val flac = SongFile(1, 0, SongFormat.FLAC)
+        val album = albumFiles(listOf(opus, flac), listOf(5, 5))!!
+        assertEquals(listOf(SongFormat.FLAC, SongFormat.OPUS), album.formats)
     }
 }
