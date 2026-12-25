@@ -7,7 +7,7 @@ export BLASTER_UID="$(id -u)"
 export BLASTER_GID="$(id -g)"
 BLASTER_IMAGE_TAG="$(sha256sum Dockerfile | cut -c1-12)"
 export BLASTER_IMAGE_TAG
-PACKAGE=com.dientuki.blaster
+PACKAGE=com.dientuki.blaster.dev
 
 die() {
     echo "$*" >&2
