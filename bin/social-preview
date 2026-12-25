@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/lib.sh"
+
+SOURCE=docs/social-preview.svg
+IMAGE=docs/social-preview.png
+RENDERER=blaster-social-preview
+
+[ -f "$SOURCE" ] || die "The source is missing: $SOURCE"
+
+docker build -q -t "$RENDERER" - > /dev/null <<'DOCKERFILE'
+FROM alpine:3.22
+RUN apk add --no-cache rsvg-convert adwaita-fonts-sans
+DOCKERFILE
+
+docker run --rm --network none -e XDG_CACHE_HOME=/tmp --user "$BLASTER_UID:$BLASTER_GID" -v "$PWD/docs:/docs" "$RENDERER" \
+    rsvg-convert "/$SOURCE" -o "/$IMAGE"
+
+echo "$PWD/$IMAGE"
+echo "Upload it by hand: repository Settings > General > Social preview."
