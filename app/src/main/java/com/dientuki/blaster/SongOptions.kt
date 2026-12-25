@@ -112,7 +112,7 @@ fun SongOptions(
                     text = stringResource(R.string.option_go_to_artist),
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = MaterialTheme.colorScheme.secondary,
                 )
                 artists.forEach { artist ->
                     Option(R.drawable.ic_artist, artist) { go(Route.ArtistAlbums, artist) }
@@ -207,7 +207,7 @@ private fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit) {
         description = stringResource(
             if (marked) R.string.option_remove_from_favorites else R.string.option_add_to_favorites,
         ),
-        tint = if (marked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        tint = MaterialTheme.colorScheme.primary,
     ) {
         scope.launch { if (!app.favorites.toggle(songs).await()) onFailed() }
     }

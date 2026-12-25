@@ -53,7 +53,7 @@ import java.io.File
 
 private const val FADE = 0.08f
 
-private val lockBackground = ComposeColor(0xFF0B0910)
+private val lockBackground = ComposeColor(0xFF0B0E13)
 
 // Spec 002, REQ-22 REQ-23
 class LockScreenActivity : ComponentActivity() {
@@ -69,7 +69,7 @@ class LockScreenActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = darkBars, navigationBarStyle = darkBars)
         registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_PRESENT))
         setContent {
-            BlasterTheme {
+            BlasterTheme(dark = true) {
                 val nowPlaying by (application as BlasterApplication).nowPlaying.collectAsState()
                 val current = nowPlaying
                 if (current == null) LaunchedEffect(Unit) { finish() } else LockScreen(current, ::unlock)

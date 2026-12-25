@@ -197,7 +197,7 @@ private fun FolderCard(folder: Folder, songs: Int?, onRestore: () -> Unit, onRem
     val name = nameOf(folder.path)
     val connected = folder.state == FolderState.Connected
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-    val stateColor = if (connected) ConnectedGreen else secondary
+    val stateColor = if (connected) LocalConnectedColor.current else secondary
 
     Row(
         modifier = Modifier

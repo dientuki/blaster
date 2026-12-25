@@ -41,7 +41,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -323,6 +322,7 @@ private fun BottomBar(current: Section?, onOpen: (Route) -> Unit) {
             }
             val selected = section == current
             val accent = MaterialTheme.colorScheme.primary
+            val neutral = MaterialTheme.colorScheme.onSurface
             val content = if (selected) accent else MaterialTheme.colorScheme.onSurfaceVariant
             val shape = RoundedCornerShape(14.dp)
             Column(
@@ -330,8 +330,8 @@ private fun BottomBar(current: Section?, onOpen: (Route) -> Unit) {
                     .weight(1f)
                     .height(56.dp)
                     .clip(shape)
-                    .background(if (selected) accent.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.04f))
-                    .border(1.dp, if (selected) accent.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.14f), shape)
+                    .background(if (selected) accent.copy(alpha = 0.12f) else neutral.copy(alpha = 0.04f))
+                    .border(1.dp, if (selected) accent.copy(alpha = 0.6f) else neutral.copy(alpha = 0.14f), shape)
                     .selectable(selected, role = Role.Tab) { onOpen(sectionRoute(section)) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),

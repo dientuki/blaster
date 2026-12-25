@@ -227,7 +227,7 @@ fun TwoLines(
             text = title,
             shapeWidth = 130.dp,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = if (highlighted) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
             maxLines = titleLines,
         )
         if (subtitle != null || title == null) {
@@ -405,7 +405,7 @@ fun PositionBar(player: Player?, empty: Boolean = false, seconds: Int? = null) {
                 Modifier
                     .fillMaxWidth(played)
                     .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.primary),
+                    .background(MaterialTheme.colorScheme.secondary),
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

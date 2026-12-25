@@ -63,6 +63,6 @@ private fun QueueHeading(title: Int) {
         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
         style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.Medium,
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.secondary,
     )
 }

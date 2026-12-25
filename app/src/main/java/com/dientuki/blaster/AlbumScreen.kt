@@ -82,7 +82,7 @@ private fun DiscHeading(disc: Int) {
         Text(
             text = stringResource(R.string.disc_number, disc),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.secondary,
         )
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }

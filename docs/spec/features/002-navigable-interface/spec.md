@@ -223,7 +223,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       user on 2026-12-24.
 
 - [ ] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
-      filled one in the accent colour. In a song's sheet it is marked when the song is in Favorites, and
+      filled one, always red. In a song's sheet it is marked when the song is in Favorites, and
       in an album's when all its songs are. Tapping it adds or takes out, as spec `015` says, and leaves
       the sheet open. A change that cannot be saved closes the sheet and shows a notice, and the heart
       goes on showing what is saved. An artist's sheet has none (REQ-55). Added by the user on
@@ -376,8 +376,10 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **NFR-4 (Android 11 widget)**: The widget must declare its default size as 110dp by 110dp,
       let itself be resized down to 40dp of height (one row) and draw its own rounded corners, since
       Android 11 offers neither target cells nor automatic corners.
-- [ ] **NFR-5 (Dark only)**: The app must always use the mockup's dark colours, whatever the
-      system theme.
+- [ ] **NFR-5 (Dark and light)**: The app must follow the system theme, with the dark and light
+      palettes of `Theme.kt`. Red marks what is tapped or chosen, and every
+      heart; yellow marks headings, progress, the current song and the icons of Settings. The mockup
+      draws the dark one. Blaster's lock screen and the widget are always dark. Decided by the user on 2026-12-25.
 - [ ] **NFR-6 (System bars)**: No control or text may be hidden behind the status bar or the
       navigation bar.
 - [ ] **NFR-7 (Accessibility)**: Every button with only an icon must have a spoken description.
@@ -608,8 +610,8 @@ None.
 - [ ] **AC-14 (failure)**: Given a song paused and the app swiped away from recents, when the user
       looks at the widget, then it shows the app's icon and its buttons dimmed; tapping them does
       nothing, and tapping the icon opens the app.
-- [ ] **AC-15**: Given the system in light theme, when the app opens, then it keeps the dark
-      colours.
+- [ ] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
+      palette, and its lock screen and widget stay dark.
 
 - [ ] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
       cover size and letter headings; when either is scrolled, then the current letter stays at the
@@ -680,6 +682,6 @@ REQ-48 is checked on the phone with a song whose title is longer than its row.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders and the
   choice of grid or list (REQ-49) are kept. The current song and the queue are forgotten once the
   app and its service stop.
-- **A light theme.** The mockup is dark only.
+- **Choosing the theme in Settings.** The app follows the system.
 - **The UI language.** Still not decided; the text is English, as in the mockup.
 - **Search and repeat.** Neither the mockup nor the discovery notes have them.

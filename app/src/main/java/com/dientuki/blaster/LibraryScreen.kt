@@ -181,7 +181,7 @@ private fun Browser(
                         isRefreshing = refreshing,
                         modifier = Modifier.align(Alignment.TopCenter),
                         containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.secondary,
                     )
                 },
             ) {
@@ -293,7 +293,7 @@ private fun ScanBar(scanner: LibraryScanner) {
             (status.value as? ScanStatus.Reading)?.let { it.done.toFloat() / it.total } ?: 0f
         },
         modifier = Modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = spoken },
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.secondary,
         trackColor = MaterialTheme.colorScheme.outlineVariant,
         strokeCap = StrokeCap.Butt,
         gapSize = 0.dp,
@@ -424,7 +424,7 @@ fun <T> Catalog(
 @Composable
 private fun LetterHeading(letter: String) {
     Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(top = 6.dp)) {
-        Text(letter, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        Text(letter, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.secondary)
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

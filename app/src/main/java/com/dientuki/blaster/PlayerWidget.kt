@@ -211,7 +211,7 @@ private fun WidgetButton(
             contentDescription = LocalContext.current.getString(description),
             alpha = alpha,
             modifier = GlanceModifier.size(side / 2),
-            colorFilter = ColorFilter.tint(ColorProvider(if (filled) Color(0xFF17141F) else Color(0xFFF3F0FA))),
+            colorFilter = ColorFilter.tint(ColorProvider(if (filled) Color(0xFFFFFFFF) else Color(0xFFE2E6EE))),
         )
     }
 }

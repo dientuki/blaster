@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blaster · dark and light palettes</title>
+<style>
+  :root { --radius: 14px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #d9d6e0; color: #1e1a2a; padding: 24px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.note { margin: 0 0 20px; color: #5e5873; font-size: 13px; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+
+  .a-dark { --primary: #E53935; --on-primary: #FFFFFF; --secondary: #F2B705; --bg: #12161D; --surface: #161B23; --surface-container: #202632; --outline: #2D333F; --on-bg: #E2E6EE; --on-variant: #9BA3B3; --connected: #3BD67F; }
+  .a-light { --primary: #C62828; --on-primary: #FFFFFF; --secondary: #8A6500; --bg: #F7F9FC; --surface: #FFFFFF; --surface-container: #ECEFF5; --outline: #DDE1E8; --on-bg: #12161D; --on-variant: #575E6A; --connected: #1E9E51; }
+  .b-dark { --primary: #E5392E; --on-primary: #FFFFFF; --secondary: #F5C518; --bg: #14171C; --surface: #14171C; --surface-container: #232830; --outline: #39404B; --on-bg: #EEF1F5; --on-variant: #9AA5B1; --connected: #5BB8E8; }
+  .b-light { --primary: #C4231C; --on-primary: #FFFFFF; --secondary: #8A6500; --bg: #F5F6F8; --surface: #F5F6F8; --surface-container: #E6E9ED; --outline: #CDD3DA; --on-bg: #171A1F; --on-variant: #56606C; --connected: #1F6F9C; }
+
+  .swatches { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+  .sw { width: 64px; font-size: 10px; }
+  .sw i { display: block; height: 36px; border-radius: 8px; border: 1px solid rgba(128,128,128,.35); margin-bottom: 4px; }
+  .sw span { display: block; line-height: 1.3; color: var(--on-variant); }
+
+  /* phone */
+  .phone {
+    width: 300px; height: 600px; border-radius: 28px; overflow: hidden; position: relative;
+    background: var(--bg); color: var(--on-bg); border: 6px solid #2a2635;
+    display: flex; flex-direction: column;
+  }
+  .status { height: 26px; font-size: 11px; padding: 6px 16px 0; color: var(--on-variant); }
+  .top { padding: 8px 16px 12px; font-size: 22px; font-weight: 700; }
+  .content { flex: 1; overflow: hidden; padding: 0 12px; }
+
+  .section { font-size: 12px; font-weight: 600; color: var(--secondary); margin: 10px 4px 8px; text-transform: uppercase; letter-spacing: .06em; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { background: var(--surface-container); border-radius: var(--radius); padding: 8px; font-size: 12px; }
+  .cover { aspect-ratio: 1; border-radius: 10px; background: linear-gradient(135deg, var(--primary), var(--surface-container)); margin-bottom: 6px; }
+  .cover.alt { background: linear-gradient(135deg, var(--secondary), var(--primary)); }
+  .cover.alt2 { background: linear-gradient(135deg, var(--connected), var(--surface-container)); }
+
+  .item { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--outline); font-size: 13px; }
+  .item .thumb { width: 40px; height: 40px; border-radius: 8px; background: var(--surface-container); flex: none; }
+  .item small { display: block; color: var(--on-variant); font-size: 11px; }
+  .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--connected); flex: none; }
+
+  .chip-row { display: flex; gap: 6px; margin: 4px 0 10px; }
+  .chip { font-size: 11px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--outline); color: var(--on-variant); }
+  .chip.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+
+  .np-cover { width: 100%; aspect-ratio: 1; border-radius: 18px; background: linear-gradient(160deg, var(--primary), var(--surface-container) 70%); margin: 6px 0 14px; }
+  .np-title { font-size: 18px; font-weight: 700; }
+  .np-sub { font-size: 12px; color: var(--on-variant); margin-bottom: 14px; }
+  .bar { height: 4px; background: var(--outline); border-radius: 2px; position: relative; margin-bottom: 14px; }
+  .bar b { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--secondary); border-radius: 2px; }
+  .controls { display: flex; justify-content: space-around; align-items: center; }
+  .btn { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-container); display: grid; place-items: center; font-size: 14px; color: var(--on-bg); }
+  .btn.play { width: 62px; height: 62px; background: var(--primary); color: var(--on-primary); font-size: 18px; }
+
+  .mini { margin: 0 8px 6px; background: var(--surface-container); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .mini .thumb { width: 28px; height: 28px; border-radius: 6px; background: var(--primary); }
+  .mini .ctl { margin-left: auto; color: var(--primary); font-weight: 700; }
+
+  .nav { display: flex; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--outline); padding: 8px 0 14px; font-size: 10px; color: var(--on-variant); }
+  .nav .on { color: var(--primary); font-weight: 700; }
+
+  .toggle { position: relative; width: 36px; height: 20px; border-radius: 10px; background: var(--outline); margin-left: auto; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--on-bg); }
+  .toggle.on { background: var(--primary); }
+  .toggle.on::after { left: 18px; background: var(--on-primary); }
+  .conn { color: var(--connected); font-size: 11px; font-weight: 600; }
+
+  .label { font-size: 12px; font-weight: 700; margin: 0 0 6px; }
+  .theme-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<h1>Blaster · palettes to compare</h1>
+<p class="note">Static exploration, not the reference of spec 002. The same four screens in each palette.</p>
+<h2>A · Pasted palette (applied in the app)</h2>
+<div class="a-dark" style="background:var(--bg);color:var(--on-bg);padding:16px;border-radius:12px;margin-bottom:16px"><div class="theme-title">Dark</div><div class="swatches"><div class="sw"><i style="background:#E53935"></i><span>primary<br>E53935</span></div><div class="sw"><i style="background:#FFFFFF"></i><span>on primary<br>FFFFFF</span></div><div class="sw"><i style="background:#F2B705"></i><span>secondary<br>F2B705</span></div><div class="sw"><i style="background:#12161D"></i><span>bg<br>12161D</span></div><div class="sw"><i style="background:#161B23"></i><span>surface<br>161B23</span></div><div class="sw"><i style="background:#202632"></i><span>surface container<br>202632</span></div><div class="sw"><i style="background:#2D333F"></i><span>outline<br>2D333F</span></div><div class="sw"><i style="background:#E2E6EE"></i><span>on bg<br>E2E6EE</span></div><div class="sw"><i style="background:#9BA3B3"></i><span>on variant<br>9BA3B3</span></div><div class="sw"><i style="background:#3BD67F"></i><span>connected<br>3BD67F</span></div></div></div>
+<div class="row">
+
+  <!-- Home -->
+  <div class="phone a-dark">
+    <div class="status">9:41</div>
+    <div class="top">Home</div>
+    <div class="content">
+      <div class="section">Recently played</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover"></div>Song A<small style="display:block;color:var(--on-variant)">Artist</small></div>
+        <div class="tile"><div class="cover alt"></div>Song B<small style="display:block;color:var(--on-variant)">Artist</small></div>
+      </div>
+      <div class="section">For you</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover alt2"></div>Mix 1</div>
+        <div class="tile"><div class="cover"></div>Mix 2</div>
+      </div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span class="on">Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <!-- Library -->
+  <div class="phone a-dark">
+    <div class="status">9:41</div>
+    <div class="top">Library</div>
+    <div class="content">
+      <div class="chip-row"><span class="chip on">Artists</span><span class="chip">Albums</span><span class="chip">Genres</span><span class="chip">Tracks</span></div>
+      <div class="item"><div class="thumb"></div><div>Artist A<small>3 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist B<small>1 album</small></div><span class="dot"></span></div>
+      <div class="item"><div class="thumb"></div><div>Artist C<small>5 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist D<small>2 albums</small></div></div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span>Home</span><span class="on">Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <!-- Now playing -->
+  <div class="phone a-dark">
+    <div class="status">9:41</div>
+    <div class="top" style="font-size:14px;color:var(--on-variant);font-weight:600;">Now playing</div>
+    <div class="content">
+      <div class="np-cover"></div>
+      <div class="np-title">Song A</div>
+      <div class="np-sub">Artist · Album</div>
+      <div class="bar"><b></b></div>
+      <div class="controls">
+        <div class="btn">⏮</div>
+        <div class="btn play">❚❚</div>
+        <div class="btn">⏭</div>
+      </div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <!-- Settings -->
+  <div class="phone a-dark">
+    <div class="status">9:41</div>
+    <div class="top">Settings</div>
+    <div class="content">
+      <div class="section">Appearance</div>
+      <div class="item">Dark theme<span class="toggle on" style="margin-left:auto"></span></div>
+      <div class="item">Follow the system<span class="toggle" style="margin-left:auto"></span></div>
+      <div class="section">Library</div>
+      <div class="item">Folders<small>2 connected</small></div>
+      <div class="item">State<span class="conn" style="margin-left:auto">● connected</span></div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span class="on">Settings</span></div>
+  </div>
+
+</div>
+
+<div class="a-light" style="background:var(--bg);color:var(--on-bg);padding:16px;border-radius:12px;margin-bottom:16px"><div class="theme-title">Light</div><div class="swatches"><div class="sw"><i style="background:#C62828"></i><span>primary<br>C62828</span></div><div class="sw"><i style="background:#FFFFFF"></i><span>on primary<br>FFFFFF</span></div><div class="sw"><i style="background:#8A6500"></i><span>secondary<br>8A6500</span></div><div class="sw"><i style="background:#F7F9FC"></i><span>bg<br>F7F9FC</span></div><div class="sw"><i style="background:#FFFFFF"></i><span>surface<br>FFFFFF</span></div><div class="sw"><i style="background:#ECEFF5"></i><span>surface container<br>ECEFF5</span></div><div class="sw"><i style="background:#DDE1E8"></i><span>outline<br>DDE1E8</span></div><div class="sw"><i style="background:#12161D"></i><span>on bg<br>12161D</span></div><div class="sw"><i style="background:#575E6A"></i><span>on variant<br>575E6A</span></div><div class="sw"><i style="background:#1E9E51"></i><span>connected<br>1E9E51</span></div></div></div>
+<div class="row">
+
+  <div class="phone a-light">
+    <div class="status">9:41</div>
+    <div class="top">Home</div>
+    <div class="content">
+      <div class="section">Recently played</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover"></div>Song A<small style="display:block;color:var(--on-variant)">Artist</small></div>
+        <div class="tile"><div class="cover alt"></div>Song B<small style="display:block;color:var(--on-variant)">Artist</small></div>
+      </div>
+      <div class="section">For you</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover alt2"></div>Mix 1</div>
+        <div class="tile"><div class="cover"></div>Mix 2</div>
+      </div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span class="on">Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <div class="phone a-light">
+    <div class="status">9:41</div>
+    <div class="top">Library</div>
+    <div class="content">
+      <div class="chip-row"><span class="chip on">Artists</span><span class="chip">Albums</span><span class="chip">Genres</span><span class="chip">Tracks</span></div>
+      <div class="item"><div class="thumb"></div><div>Artist A<small>3 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist B<small>1 album</small></div><span class="dot"></span></div>
+      <div class="item"><div class="thumb"></div><div>Artist C<small>5 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist D<small>2 albums</small></div></div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span>Home</span><span class="on">Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <div class="phone a-light">
+    <div class="status">9:41</div>
+    <div class="top" style="font-size:14px;color:var(--on-variant);font-weight:600;">Now playing</div>
+    <div class="content">
+      <div class="np-cover"></div>
+      <div class="np-title">Song A</div>
+      <div class="np-sub">Artist · Album</div>
+      <div class="bar"><b></b></div>
+      <div class="controls">
+        <div class="btn">⏮</div>
+        <div class="btn play">❚❚</div>
+        <div class="btn">⏭</div>
+      </div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <div class="phone a-light">
+    <div class="status">9:41</div>
+    <div class="top">Settings</div>
+    <div class="content">
+      <div class="section">Appearance</div>
+      <div class="item">Dark theme<span class="toggle" style="margin-left:auto"></span></div>
+      <div class="item">Follow the system<span class="toggle on" style="margin-left:auto"></span></div>
+      <div class="section">Library</div>
+      <div class="item">Folders<small>2 connected</small></div>
+      <div class="item">State<span class="conn" style="margin-left:auto">● connected</span></div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span class="on">Settings</span></div>
+  </div>
+
+</div>
+
+<h2>B · Alternative palette (blue accent for the connected state)</h2>
+<div class="b-dark" style="background:var(--bg);color:var(--on-bg);padding:16px;border-radius:12px;margin-bottom:16px"><div class="theme-title">Dark</div><div class="swatches"><div class="sw"><i style="background:#E5392E"></i><span>primary<br>E5392E</span></div><div class="sw"><i style="background:#FFFFFF"></i><span>on primary<br>FFFFFF</span></div><div class="sw"><i style="background:#F5C518"></i><span>secondary<br>F5C518</span></div><div class="sw"><i style="background:#14171C"></i><span>bg<br>14171C</span></div><div class="sw"><i style="background:#14171C"></i><span>surface<br>14171C</span></div><div class="sw"><i style="background:#232830"></i><span>surface container<br>232830</span></div><div class="sw"><i style="background:#39404B"></i><span>outline<br>39404B</span></div><div class="sw"><i style="background:#EEF1F5"></i><span>on bg<br>EEF1F5</span></div><div class="sw"><i style="background:#9AA5B1"></i><span>on variant<br>9AA5B1</span></div><div class="sw"><i style="background:#5BB8E8"></i><span>connected<br>5BB8E8</span></div></div></div>
+<div class="row">
+
+  <!-- Home -->
+  <div class="phone b-dark">
+    <div class="status">9:41</div>
+    <div class="top">Home</div>
+    <div class="content">
+      <div class="section">Recently played</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover"></div>Song A<small style="display:block;color:var(--on-variant)">Artist</small></div>
+        <div class="tile"><div class="cover alt"></div>Song B<small style="display:block;color:var(--on-variant)">Artist</small></div>
+      </div>
+      <div class="section">For you</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover alt2"></div>Mix 1</div>
+        <div class="tile"><div class="cover"></div>Mix 2</div>
+      </div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span class="on">Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <!-- Library -->
+  <div class="phone b-dark">
+    <div class="status">9:41</div>
+    <div class="top">Library</div>
+    <div class="content">
+      <div class="chip-row"><span class="chip on">Artists</span><span class="chip">Albums</span><span class="chip">Genres</span><span class="chip">Tracks</span></div>
+      <div class="item"><div class="thumb"></div><div>Artist A<small>3 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist B<small>1 album</small></div><span class="dot"></span></div>
+      <div class="item"><div class="thumb"></div><div>Artist C<small>5 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist D<small>2 albums</small></div></div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span>Home</span><span class="on">Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <!-- Now playing -->
+  <div class="phone b-dark">
+    <div class="status">9:41</div>
+    <div class="top" style="font-size:14px;color:var(--on-variant);font-weight:600;">Now playing</div>
+    <div class="content">
+      <div class="np-cover"></div>
+      <div class="np-title">Song A</div>
+      <div class="np-sub">Artist · Album</div>
+      <div class="bar"><b></b></div>
+      <div class="controls">
+        <div class="btn">⏮</div>
+        <div class="btn play">❚❚</div>
+        <div class="btn">⏭</div>
+      </div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <!-- Settings -->
+  <div class="phone b-dark">
+    <div class="status">9:41</div>
+    <div class="top">Settings</div>
+    <div class="content">
+      <div class="section">Appearance</div>
+      <div class="item">Dark theme<span class="toggle on" style="margin-left:auto"></span></div>
+      <div class="item">Follow the system<span class="toggle" style="margin-left:auto"></span></div>
+      <div class="section">Library</div>
+      <div class="item">Folders<small>2 connected</small></div>
+      <div class="item">State<span class="conn" style="margin-left:auto">● connected</span></div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span class="on">Settings</span></div>
+  </div>
+
+</div>
+
+<div class="b-light" style="background:var(--bg);color:var(--on-bg);padding:16px;border-radius:12px;margin-bottom:16px"><div class="theme-title">Light</div><div class="swatches"><div class="sw"><i style="background:#C4231C"></i><span>primary<br>C4231C</span></div><div class="sw"><i style="background:#FFFFFF"></i><span>on primary<br>FFFFFF</span></div><div class="sw"><i style="background:#8A6500"></i><span>secondary<br>8A6500</span></div><div class="sw"><i style="background:#F5F6F8"></i><span>bg<br>F5F6F8</span></div><div class="sw"><i style="background:#F5F6F8"></i><span>surface<br>F5F6F8</span></div><div class="sw"><i style="background:#E6E9ED"></i><span>surface container<br>E6E9ED</span></div><div class="sw"><i style="background:#CDD3DA"></i><span>outline<br>CDD3DA</span></div><div class="sw"><i style="background:#171A1F"></i><span>on bg<br>171A1F</span></div><div class="sw"><i style="background:#56606C"></i><span>on variant<br>56606C</span></div><div class="sw"><i style="background:#1F6F9C"></i><span>connected<br>1F6F9C</span></div></div></div>
+<div class="row">
+
+  <div class="phone b-light">
+    <div class="status">9:41</div>
+    <div class="top">Home</div>
+    <div class="content">
+      <div class="section">Recently played</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover"></div>Song A<small style="display:block;color:var(--on-variant)">Artist</small></div>
+        <div class="tile"><div class="cover alt"></div>Song B<small style="display:block;color:var(--on-variant)">Artist</small></div>
+      </div>
+      <div class="section">For you</div>
+      <div class="tiles">
+        <div class="tile"><div class="cover alt2"></div>Mix 1</div>
+        <div class="tile"><div class="cover"></div>Mix 2</div>
+      </div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span class="on">Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <div class="phone b-light">
+    <div class="status">9:41</div>
+    <div class="top">Library</div>
+    <div class="content">
+      <div class="chip-row"><span class="chip on">Artists</span><span class="chip">Albums</span><span class="chip">Genres</span><span class="chip">Tracks</span></div>
+      <div class="item"><div class="thumb"></div><div>Artist A<small>3 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist B<small>1 album</small></div><span class="dot"></span></div>
+      <div class="item"><div class="thumb"></div><div>Artist C<small>5 albums</small></div></div>
+      <div class="item"><div class="thumb"></div><div>Artist D<small>2 albums</small></div></div>
+    </div>
+    <div class="mini"><div class="thumb"></div>Song A<span class="ctl">❚❚</span></div>
+    <div class="nav"><span>Home</span><span class="on">Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <div class="phone b-light">
+    <div class="status">9:41</div>
+    <div class="top" style="font-size:14px;color:var(--on-variant);font-weight:600;">Now playing</div>
+    <div class="content">
+      <div class="np-cover"></div>
+      <div class="np-title">Song A</div>
+      <div class="np-sub">Artist · Album</div>
+      <div class="bar"><b></b></div>
+      <div class="controls">
+        <div class="btn">⏮</div>
+        <div class="btn play">❚❚</div>
+        <div class="btn">⏭</div>
+      </div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span>Settings</span></div>
+  </div>
+
+  <div class="phone b-light">
+    <div class="status">9:41</div>
+    <div class="top">Settings</div>
+    <div class="content">
+      <div class="section">Appearance</div>
+      <div class="item">Dark theme<span class="toggle" style="margin-left:auto"></span></div>
+      <div class="item">Follow the system<span class="toggle on" style="margin-left:auto"></span></div>
+      <div class="section">Library</div>
+      <div class="item">Folders<small>2 connected</small></div>
+      <div class="item">State<span class="conn" style="margin-left:auto">● connected</span></div>
+    </div>
+    <div class="nav"><span>Home</span><span>Library</span><span>Playlists</span><span class="on">Settings</span></div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -92,7 +92,7 @@ private fun Section(title: Int, content: @Composable () -> Unit) {
             stringResource(title),
             modifier = Modifier.padding(horizontal = EDGE),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.secondary,
         )
         content()
     }
