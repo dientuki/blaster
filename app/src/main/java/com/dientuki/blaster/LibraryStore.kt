@@ -8,9 +8,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transform
+import kotlinx.coroutines.withContext
 
 private const val REBUILD_PAUSE_MS = 2_000L
 
@@ -21,7 +23,7 @@ class LibraryStore(
     private val context: Context,
     scope: CoroutineScope,
     private val database: LibraryDatabase,
-    folders: LibraryFolders,
+    private val folders: LibraryFolders,
     private val covers: CoverFiles,
 ) {
     val library: StateFlow<Library?> =
@@ -33,6 +35,13 @@ class LibraryStore(
             }
             .flowOn(Dispatchers.Default)
             .stateIn(scope, SharingStarted.WhileSubscribed(), null)
+
+    // Spec 018, REQ-7
+    suspend fun read(): QueueSources = withContext(Dispatchers.Default) {
+        val listed = folders.folders.first()
+        val outOfReach = listed.filter { it.state != FolderState.Connected }.map { it.uri.toString() }
+        QueueSources(build(listed), outOfReach.toSet())
+    }
 
     private suspend fun build(listed: List<Folder>): Library =
         buildLibrary(

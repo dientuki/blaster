@@ -1,9 +1,25 @@
 # Pending
 
-Work left open, as of 2026-12-24. Each feature's `tasks.md` holds the detail: remove a line here when
+Work left open, as of 2026-12-25. Each feature's `tasks.md` holds the detail: remove a line here when
 it is closed there.
 
 ## Checks on the phone
+
+### 018 External controls
+
+The code is built, `bin/test`, `bin/lint` and `bin/build` pass, and it was installed on 2026-12-25. The watch
+buttons work, and the log no longer says that Xiaomi's app does not exist (AC-1, AC-2). The user has not
+tested the rest. Once installed, no older APK may be installed over it.
+
+- [ ] T003: take the access to notifications away from Xiaomi's app: the watch must not control Blaster; give it
+      back and it does (AC-3).
+- [ ] T012: favorites and playlists as before; play on the headphones before anything was played, and after
+      swiping the app away; play from the watch; opening the app; the widget (AC-4, AC-5, AC-6, AC-9).
+- [ ] T013: restart with a shuffled album and a radio; end the process while playing; reconnect the
+      headphones (AC-7).
+- [ ] T014: the current song on the SD card, with the card out and back (AC-8).
+- [ ] T015: a wiped library (NFR-1).
+- [ ] T017: tick the criteria left and close the feature.
 
 ### 009 Radio
 

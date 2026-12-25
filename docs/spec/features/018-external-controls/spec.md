@@ -1,0 +1,143 @@
+---
+title: External Controls
+spec_version: 0.1.0
+created_at: 2026-12-25
+last_updated: 2026-12-25
+status: Approved
+---
+
+# SPEC: External Controls (`spec.md`)
+
+## Context & Goal
+
+The user's Xiaomi watch shows what Blaster plays, but its buttons do nothing, while with VLC and Spotify
+they work. Seen on the phone on 2026-12-25: each tap reaches Xiaomi's app (`com.xiaomi.wearable`), which
+names Blaster as its target, and Blaster drops it. Since version 1.11, Media3 lets only apps it trusts
+control playback, and the rest may only look. An app with access to notifications, such as Xiaomi's, is
+trusted, but to check it Blaster has to see that the app exists, and Android 11 hides it: the log says
+`Package com.xiaomi.wearable doesn't exist`. The volume works because it does not go through Blaster.
+
+There is a second gap. With Blaster closed, a play button outside the app starts the playback service,
+which holds nothing to play, so nothing sounds. Once this ships, that play goes on with the last queue
+where it was left, and opening the app shows that queue too, paused.
+
+Neither part is in the scope of `docs/discovery.md`. Keeping the queue also **reverses a decision**: spec
+`010` left it out because the user had chosen an empty player. The user chose the opposite for this spec
+on 2026-12-25.
+
+## Requirements
+
+What the screens and the widget show belongs to spec `002` (Article XIV). The requirements here are what
+lies behind it. Before any code is written, these change there:
+
+- **REQ-17 (Initial state)**: with a remembered queue, the app opens with it, paused, and the widget shows
+  its current song. There is no current song only when there is nothing to remember.
+- **REQ-4 (Mini player)**: it is also there when the app opens with a remembered queue, and goes away after
+  one minute, as with any paused song. It is the only way to Now playing.
+
+Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line of its Out of Scope.
+
+### Functional Requirements
+
+**Controls from outside**
+
+- [ ] **REQ-1 (Watch)**: Play, pause, next and previous, sent by an app to which the user has given access
+      to notifications, must do in Blaster what its own buttons do (002, REQ-14 and REQ-16). It must
+      work for any such app, not only Xiaomi's.
+- [ ] **REQ-2 (Unknown apps)**: An app without that access that Android does not vouch for either must
+      still be unable to control playback.
+
+**The last queue**
+
+- [ ] **REQ-3 (Remembered)**: Blaster must remember the last queue: its songs, their order, the current
+      song and its position, whether it is shuffled, and whether it comes from a playlist or is a radio.
+      Only the last one is kept: starting another queue replaces it.
+- [ ] **REQ-4 (Play with Blaster closed)**: A play that Android delivers to Blaster while it is closed,
+      from headphones, a watch or another control, must start the remembered queue at its current song
+      and position, without opening the app.
+- [ ] **REQ-5 (Opening the app)**: When the app is opened with nothing loaded, the remembered queue must be
+      there, paused. It must never start to sound by itself.
+- [ ] **REQ-6 (The same queue)**: A remembered queue must behave as it did before: next and previous follow
+      the same order, a shuffled one can be put back in order, and a radio goes on adding songs.
+- [ ] **REQ-7 (Songs that are gone)**: Songs no longer in the library must be left out of the remembered
+      queue. If the current one is among them, the next one left takes its place, from its beginning. A
+      song whose folder is out of reach stays, and playing it does what spec `007` says (REQ-11).
+- [ ] **REQ-8 (Nothing to remember)**: With no remembered queue, or with none of its songs left, the player
+      must be empty, as in spec `010`, and a play from outside must do nothing.
+
+### Non-Functional & Operational Requirements
+
+- [ ] **NFR-1 (Kept)**: The remembered queue must survive closing the app, its process being killed,
+      restarting the phone, and every upgrade, also one that wipes the library.
+- [ ] **NFR-2 (Position)**: After the process is killed while playing, the position must be at most 10
+      seconds behind.
+- [ ] **NFR-3 (Quick)**: With the user's library of 5,942 songs, a play with Blaster closed must sound
+      within 5 seconds.
+- [ ] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
+      notification behind.
+- [ ] **NFR-5 (001 still holds)**: Playback must not go on by itself after headphones are disconnected or
+      connected (001, REQ-11).
+- [ ] **NFR-6 (Followable)**: `bin/logcat` must show when a queue is restored, with its number of songs, how
+      many were left out and how long it took.
+
+## Android Surface Delta
+
+| Kind | Change | Article |
+| :-- | :-- | :-- |
+| Permission | None | III, IV |
+| Component | None added. The manifest gains a `<queries>` element for the apps that declare a notification listener service: Blaster may see that they exist, and nothing else | VII |
+| Dependency | None | IV, X, XIII |
+| Minimum API | None. Package visibility exists since API 30, the floor | IV |
+
+Media3's own media button receiver is not declared: on the phone, with Blaster closed, Android already
+delivered a play button to the playback service without it. After restarting the phone this has not been seen.
+
+## User-Facing Text
+
+None. A failed song and a folder out of reach use the notices of specs `010` and `007`.
+
+## Data Model Changes
+
+| Entity | Change | Nullable / default | Survives an upgrade? |
+| :-- | :-- | :-- | :-- |
+| The last queue, outside the library's database | New: what REQ-3 lists. Songs are kept by their address, as Favorites does (015) | Absent until something is played | Yes. If it goes in the `playlists` database, it ships a migration |
+
+## Acceptance Criteria
+
+- [x] **AC-1**: Given an album playing in Blaster, when pause, play, next and previous are tapped on the
+      Xiaomi watch, then each does the same as in the app, and the app, the notification and the widget
+      agree.
+- [x] **AC-2**: Given the same, `bin/logcat` no longer shows `Package com.xiaomi.wearable doesn't exist`.
+- [ ] **AC-3 (failure)**: Given Xiaomi's app with its access to notifications taken away in Android's
+      settings, when the watch's buttons are tapped, then Blaster does not obey. With the access given
+      back and Blaster restarted, it does.
+- [ ] **AC-4**: Given a queue paused halfway through its third song, when the app is swiped away, its
+      service has stopped, and play is pressed on the headphones, then that song goes on from there within
+      5 seconds, and next goes to the fourth.
+- [ ] **AC-5**: Given the same, when play is tapped on the watch, if it still offers it, then the same
+      happens.
+- [ ] **AC-6**: Given the same, when the app is opened instead, then the song is there, paused, at its
+      position, in the app and in the widget, and nothing sounds until play is tapped.
+- [ ] **AC-7**: Given a shuffled album, and then a radio, when the phone is restarted and the app opened,
+      then each queue has the same order as before, and the radio still adds songs.
+- [ ] **AC-8 (failure)**: Given a remembered queue whose current song is on the SD card, when the card is
+      taken out and play is pressed on the headphones, then nothing sounds and the app does not crash;
+      with the card back, play goes on with that song.
+- [ ] **AC-9 (failure)**: Given the app just installed, when play is pressed on the headphones, then
+      nothing sounds, no crash is logged and no notification stays.
+- [x] **AC-10**: `bin/test` passes tests of REQ-7 and REQ-8: songs left out, the current one gone, and none
+      left.
+- [x] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
+      permission.
+
+## Out of Scope
+
+- **What the watch shows.** The cover, the text and the buttons are up to Xiaomi's app and the watch.
+- **Making the watch offer play with Blaster closed.** Whether Xiaomi's app sends anything then has not been
+  seen. If it does not, only headphones and other controls start the remembered queue.
+- **Next and previous from outside with Blaster closed.** Media3 starts the service only for play.
+- **Browsing the library from a car or a watch.** It needs a media browser service, which nobody asked for.
+- **The media card Android keeps after a restart.** It needs that same browser service.
+- **A history between runs.** Spec `016` (REQ-14).
+- **The crash with `adb shell cmd media_session dispatch`.** On Android 11 that command names no sender, and
+  Media3 fails on it. It was seen only from that command, never from the watch.

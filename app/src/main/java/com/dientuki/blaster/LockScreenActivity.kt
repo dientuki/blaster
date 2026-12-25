@@ -180,7 +180,7 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
                         textAlign = TextAlign.Center,
                     )
                 }
-                PositionBar(player)
+                PositionBar(player, seconds = song.seconds)
                 TransportButtons(player, nowPlaying, large = true)
             }
             Text(

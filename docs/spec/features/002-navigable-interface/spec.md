@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.31.0
+spec_version: 0.32.0
 created_at: 2026-12-24
 last_updated: 2026-12-25
 status: Approved
@@ -66,7 +66,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       song, nor once playback has been paused or stopped for one minute; the screen takes its space. It
       comes back when something plays. Hiding it changes neither the current song nor the queue:
       Now playing still shows them. Changed by the user on 2026-12-24, for spec `010`; with no current song
-      it was a skeleton, and it never went away.
+      it was a skeleton, and it never went away. It is also there, paused, for that minute when the app opens
+      with a remembered queue (spec `018`); changed on 2026-12-25.
 
 **Library**
 
@@ -261,9 +262,10 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause
       state, whichever of them changed it.
-- [ ] **REQ-17 (Initial state)**: Before anything has been played, and again after the playback service
-      has stopped, there must be no current song and no queue. Changed by the user on 2026-12-24, for
-      spec `010`; it was "Dark Lighthouse", paused.
+- [ ] **REQ-17 (Initial state)**: With a remembered queue (spec `018`), the app must open with it,
+      paused, and the widget must show its current song, also after the playback service has stopped. There
+      must be no current song and no queue only when there is nothing to remember. Changed by the user on
+      2026-12-25, for spec `018`; before that nothing was remembered (spec `010`).
 - [ ] **REQ-40 (Nothing playing)**: With no current song, Now playing must be a skeleton
       of itself: the same layout, with still, plain shapes of the same size and place where the
       cover, title, artists, genres, times and position go, and every button in its place, dimmed and

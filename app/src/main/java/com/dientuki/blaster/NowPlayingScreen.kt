@@ -66,7 +66,7 @@ fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -
                     }
                 }
             }
-            PositionBar(player, empty = nowPlaying == null)
+            PositionBar(player, empty = nowPlaying == null, seconds = song?.seconds)
             // Spec 002, REQ-29 REQ-30
             Row(
                 modifier = Modifier.fillMaxWidth(),

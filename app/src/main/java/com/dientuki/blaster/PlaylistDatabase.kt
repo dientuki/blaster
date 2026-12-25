@@ -109,17 +109,69 @@ interface PlaylistDao {
     }
 }
 
+// Spec 018, REQ-3
+@Entity(tableName = "queue_song")
+data class QueueSongEntity(@PrimaryKey val place: Int, val path: String, val turn: Int)
+
+@Entity(tableName = "queue_state")
+data class QueueStateEntity(
+    val place: Int,
+    val positionMs: Long,
+    val shuffled: Boolean,
+    val kind: QueueKind,
+    val origin: String?,
+    @PrimaryKey val id: Int = 0,
+)
+
+@Dao
+interface QueueDao {
+    @Query("SELECT * FROM queue_state")
+    suspend fun state(): QueueStateEntity?
+
+    @Query("SELECT * FROM queue_song ORDER BY place")
+    suspend fun songs(): List<QueueSongEntity>
+
+    @Query("DELETE FROM queue_song")
+    suspend fun clearSongs()
+
+    @Insert
+    suspend fun insert(songs: List<QueueSongEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun setState(state: QueueStateEntity)
+
+    @Query("UPDATE queue_state SET place = :place, positionMs = :positionMs")
+    suspend fun savePosition(place: Int, positionMs: Long)
+
+    // Spec 018, NFR-1
+    @Transaction
+    suspend fun replace(songs: List<QueueSongEntity>, state: QueueStateEntity) {
+        clearSongs()
+        insert(songs)
+        setState(state)
+    }
+}
+
 // Spec 015, NFR-4
 // Spec 008, NFR-3
+// Spec 018, NFR-1
 @Database(
-    entities = [FavoriteEntity::class, PlaylistEntity::class, PlaylistSongEntity::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    entities = [
+        FavoriteEntity::class,
+        PlaylistEntity::class,
+        PlaylistSongEntity::class,
+        QueueSongEntity::class,
+        QueueStateEntity::class,
+    ],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class PlaylistDatabase : RoomDatabase() {
     abstract fun favorites(): FavoriteDao
 
     abstract fun playlists(): PlaylistDao
+
+    abstract fun queue(): QueueDao
 }
 
 fun openPlaylistDatabase(context: Context): PlaylistDatabase =

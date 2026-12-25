@@ -1,8 +1,8 @@
 ---
 title: Player
-spec_version: 0.4.0
+spec_version: 0.5.0
 created_at: 2026-12-24
-last_updated: 2026-12-24
+last_updated: 2026-12-25
 status: Approved
 ---
 
@@ -50,8 +50,9 @@ behind it.
 
 **Nothing to play**
 
-- [ ] **REQ-6 (Empty player)**: Until a song is chosen, and again once the playback service has
-      stopped, the player must hold no song and no queue. Nothing is loaded in advance.
+- [ ] **REQ-6 (Empty player)**: Until a song is chosen, and with no queue to remember, the player must
+      hold no song and no queue. With one, it is loaded, paused, as spec `018` says. Changed on 2026-12-25
+      for spec `018`; before that nothing was loaded in advance.
 
 **Trying it**
 
@@ -109,8 +110,8 @@ None.
 - [ ] **AC-6**: Given the app just installed, when it opens, then there is no mini player, Player
       shows its skeleton, and its buttons and the widget's are dimmed and do nothing. When a song is
       tapped, its data takes the place of the shapes and nothing else on Player moves.
-- [ ] **AC-7**: Given a paused song, when the app is swiped away and opened again, then the player is
-      empty.
+- [ ] **AC-7**: Given a paused song, when the app is swiped away and opened again, then that song is
+      there, paused, and nothing sounds (spec `018`). Changed on 2026-12-25.
 - [x] **AC-8 (failure)**: Given a song playing, when a call comes in, then it pauses.
 - [ ] **AC-10**: Given a song paused with Library on screen, when one minute passes, then the mini
       player goes away and Player still shows the song; when play is tapped there, then the mini
@@ -129,7 +130,7 @@ None.
 - **The gains 004 measures.** 004 is built later, and brings them to the player.
 - **What the widget does with nothing playing.** The user wants it to look in the history to know what
   to play. That needs a history that survives closing the app, which no spec has yet.
-- **Remembering the song, queue and position between runs.** The user chose an empty player.
+- **Remembering the song, queue and position between runs.** Added later by spec `018`.
 - **Levelling by album.** The user chose the track gain, for albums too.
 - **Softening the jump between songs with and without a gain.** The user chose the original level for
   songs with no gain, so one with a gain may sound much quieter beside it.

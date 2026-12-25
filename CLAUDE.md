@@ -40,7 +40,7 @@ it (specs `012`, `013` and `014`); `fragmented.m4a` and `lossless.m4a` (ALAC, ig
 holds the exported Room schemas (Article VIII), of both databases. Any change to the database tables raises its version,
 even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
 `PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. It is at
-version 2 (spec `008`), and no APK built before it may be installed over it.
+version 3 (spec `018`), and no APK built before it may be installed over it.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
 `tags`, which imports nothing from Android (Article V):
@@ -57,6 +57,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
+| `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `MockHome.kt` | The made-up songs, albums and mixes of Home |
 | `Radio.kt` | Radio: what is similar to a song, album or artist, and the group of songs to add next, pure Kotlin |
@@ -166,5 +167,9 @@ each one comes where it does.
   mark is there. "Similar songs" is the only choice of `AfterQueue.kt` that acts.
 - Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
+- Spec `018` (External controls) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass. The watch
+  buttons work on the phone; going on with the last queue is not yet checked (`docs/pending.md`). A `<queries>`
+  element lets Media3 trust apps with access to notifications. `nowPlaying` holds the last queue, paused, from
+  the start of the process.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

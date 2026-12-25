@@ -58,7 +58,10 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
+private const val QUEUE_WAIT_MS = 5_000L
+private const val QUEUE_CHECK_MS = 50L
 private const val COVER_PIXELS = 300
 private const val EMPTY_ICON_PIXELS = 120
 private val EMPTY_COVER_COLOR = 0xFF17141F.toInt()
@@ -264,6 +267,10 @@ class PlayerAction : ActionCallback {
         withContext(Dispatchers.Main) {
             val controller = connectController(context.applicationContext)
             try {
+                // Spec 018, REQ-5
+                withTimeoutOrNull(QUEUE_WAIT_MS) {
+                    while (controller.mediaItemCount == 0) delay(QUEUE_CHECK_MS)
+                }
                 when (command) {
                     Command.Previous -> controller.seekToPrevious()
                     Command.PlayPause -> Util.handlePlayPauseButtonAction(controller)

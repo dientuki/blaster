@@ -36,6 +36,8 @@ In:
 - A home-screen widget, minimum 2x2: cover, previous, play/stop, next.
 - On the lock screen: the cover centered, with the controls.
 - Library folders chosen by the user, on internal storage or an SD card.
+- Controls from a smartwatch and other apps allowed to read notifications, and going on with the last
+  queue where it was left (added on 2026-12-25 by spec `018`).
 
 Out:
 

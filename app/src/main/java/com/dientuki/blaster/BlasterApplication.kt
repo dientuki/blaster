@@ -2,6 +2,8 @@ package com.dientuki.blaster
 
 import android.app.Application
 import android.os.SystemClock
+import android.util.Log
+import androidx.glance.appwidget.updateAll
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.MainScope
@@ -10,7 +12,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
@@ -36,6 +40,17 @@ class BlasterApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         gridChoice.current
+        showLastQueue()
+    }
+
+    // Spec 018, REQ-5
+    private fun showLastQueue() {
+        scope.launch {
+            val queue = lastQueue.restored().await() ?: return@launch
+            if (nowPlaying.value != null) return@launch
+            nowPlaying.value = queue.nowPlaying()
+            PlayerWidget().updateAll(this@BlasterApplication)
+        }
     }
     val libraryFolders by lazy { LibraryFolders(this, scope) }
     private val libraryDatabase by lazy { openLibraryDatabase(this) }
@@ -45,16 +60,22 @@ class BlasterApplication : Application() {
     // Spec 009, REQ-11
     val unnamedArtists by lazy { setOf(getString(R.string.unknown_artist), getString(R.string.various_artists)) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
-    val library by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles).library }
+    private val libraryStore by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles) }
+    val library by lazy { libraryStore.library }
 
     // Spec 002, REQ-16 REQ-17
     val nowPlaying = MutableStateFlow<NowPlaying?>(null)
 
+    private val restores = MutableStateFlow(0)
+
+    fun lingerAgain() {
+        restores.value++
+    }
+
     // Spec 002, REQ-4
     @OptIn(ExperimentalCoroutinesApi::class)
-    val miniPlayerVisible: StateFlow<Boolean> = nowPlaying
-        .map { it?.playing }
-        .distinctUntilChanged()
+    val miniPlayerVisible: StateFlow<Boolean> =
+        combine(nowPlaying.map { it?.playing }.distinctUntilChanged(), restores) { playing, _ -> playing }
         .transformLatest { playing ->
             emit(playing != null)
             if (playing == false) {
@@ -79,6 +100,18 @@ class BlasterApplication : Application() {
             scope = scope,
             onAdded = { queue(Notice.SongsAdded(it)) },
             onSaveFailed = { queue(Notice.PlaylistSaveFailed) },
+        )
+    }
+
+    // Spec 018, REQ-3 NFR-6
+    val lastQueue by lazy {
+        LastQueue(
+            dao = playlistDatabase.queue(),
+            scope = scope,
+            sources = { libraryStore.read() },
+            settle = { scanner.status.first { it is ScanStatus.Idle || it is ScanStatus.Failed } },
+            onRead = { songs, left, ms -> Log.i(PLAYBACK_LOG, "Last queue: $songs songs, $left left out, $ms ms") },
+            onFailed = { Log.w(PLAYBACK_LOG, "Last queue: not read or not saved") },
         )
     }
 

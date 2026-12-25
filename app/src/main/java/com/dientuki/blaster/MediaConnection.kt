@@ -93,7 +93,7 @@ fun Player.stopRadio() {
     if (radio != null) playlistMetadata = MediaMetadata.EMPTY
 }
 
-private fun Player.markRadio(origin: RadioOrigin) {
+fun Player.markRadio(origin: RadioOrigin) {
     playlistMetadata = MediaMetadata.Builder()
         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
         .setStation(origin.text)
@@ -111,6 +111,6 @@ private fun Player.enqueue(songs: List<Song>, add: Player.(List<MediaItem>) -> U
     if (mediaItemCount == 0) playQueue(playable, playable.first()) else add(playable.map(::itemOf))
 }
 
-private val playlistMark = MediaMetadata.Builder().setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
+val playlistMark = MediaMetadata.Builder().setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
 
 private fun itemOf(song: Song): MediaItem = MediaItem.Builder().setMediaId(song.id).build()

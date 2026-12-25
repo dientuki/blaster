@@ -33,21 +33,31 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.google.common.util.concurrent.SettableFuture
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 const val PLAYBACK_LOG = "BlasterPlayback"
+
+private const val POSITION_SAVE_MS = 5_000L
 
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var lockScreen: LockScreenNotifier? = null
     private var order = emptyList<Int>()
     private var queue = emptyList<Song>()
+    private var paths = emptyList<String>()
+    private var turns = emptyList<Int>()
+    private var restoredFrom: Library? = null
+    private var queuePlayer: QueuePlayer? = null
+    private var ticking: Job? = null
     private val scope = MainScope()
     private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
@@ -62,6 +72,8 @@ class PlaybackService : MediaSessionService() {
             if (reordered || queue.size != player.mediaItemCount) {
                 order = player.playOrder()
                 queue = order.map { songOf(player.getMediaItemAt(it)) }
+                turns = turnsOf(order)
+                paths = turns.map { queue[it].path }
             }
             val nowPlaying = NowPlaying(
                 queue = queue,
@@ -74,6 +86,8 @@ class PlaybackService : MediaSessionService() {
             if (player.isPlaying) remember(nowPlaying.song)
             publish(nowPlaying)
             lockScreen?.update(nowPlaying)
+            keep(player)
+            if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) keepPosition(player)
         }
     }
 
@@ -84,6 +98,26 @@ class PlaybackService : MediaSessionService() {
             mediaItems: List<MediaItem>,
         ): ListenableFuture<List<MediaItem>> =
             Futures.immediateFuture(mediaItems.mapNotNull { app.library.value?.song(it.mediaId)?.let(::mediaItem) })
+
+        // Spec 018, REQ-4 REQ-8
+        @OptIn(UnstableApi::class)
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            isForPlayback: Boolean,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val resumed = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            scope.launch {
+                val restored = app.lastQueue.restored().await()
+                if (restored == null) {
+                    resumed.setException(UnsupportedOperationException("No queue to resume"))
+                    return@launch
+                }
+                val items = expect(restored)
+                resumed.set(MediaSession.MediaItemsWithStartPosition(items, restored.place, restored.positionMs))
+            }
+            return resumed
+        }
     }
 
     @OptIn(UnstableApi::class)
@@ -118,12 +152,61 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val queuePlayer = QueuePlayer(player)
+        val queuePlayer = QueuePlayer(player, ::keep)
+        this.queuePlayer = queuePlayer
         queuePlayer.addListener(keepRadioGoing(queuePlayer))
         session = MediaSession.Builder(this, queuePlayer)
             .setCallback(resolver)
             .setSessionActivity(openApp)
             .build()
+        scope.launch { app.library.collect {} }
+        restore(queuePlayer)
+    }
+
+    // Spec 018, REQ-5 REQ-6
+    @OptIn(UnstableApi::class)
+    private fun restore(player: QueuePlayer) {
+        scope.launch {
+            val restored = app.lastQueue.restored().await() ?: return@launch
+            if (player.mediaItemCount > 0) return@launch
+            player.setMediaItems(expect(restored), restored.place, restored.positionMs)
+            app.lingerAgain()
+        }
+    }
+
+    private fun expect(restored: RestoredQueue): List<MediaItem> {
+        restoredFrom = restored.library
+        val items = restored.songs.map(::mediaItem)
+        queuePlayer?.expect(restored, items)
+        return items
+    }
+
+    // Spec 018, REQ-3 NFR-2
+    private fun keep(player: Player) {
+        if (player.mediaItemCount == 0 || paths.size != player.mediaItemCount || queuePlayer?.loading == true) return
+        val radio = player.radio?.let { (app.library.value ?: restoredFrom)?.savedOrigin(it) }
+        val fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST
+        val queue = SavedQueue(
+            paths = paths,
+            turns = turns,
+            place = player.currentMediaItemIndex,
+            positionMs = if (player.playbackState == Player.STATE_ENDED) 0 else player.currentPosition,
+            shuffled = player.shuffleModeEnabled,
+            kind = radio?.first ?: if (fromPlaylist) QueueKind.Playlist else QueueKind.Ordinary,
+            origin = radio?.second,
+        )
+        app.lastQueue.save(queue, player.isPlaying)
+    }
+
+    private fun keepPosition(player: Player) {
+        ticking?.cancel()
+        if (!player.isPlaying) return
+        ticking = scope.launch {
+            while (isActive) {
+                delay(POSITION_SAVE_MS)
+                keep(player)
+            }
+        }
     }
 
     // Spec 010, REQ-1
@@ -211,7 +294,7 @@ class PlaybackService : MediaSessionService() {
                 seed = null
                 return
             }
-            val library = app.library.value ?: return
+            val library = app.library.value ?: restoredFrom ?: return
             val kept = seed?.takeIf { it.origin == origin } ?: library.seedOf(origin, app.unnamedArtists) ?: return
             seed = kept
             if (!radioIsDue(player.mediaItemCount, player.currentMediaItemIndex)) return
@@ -285,13 +368,15 @@ class PlaybackService : MediaSessionService() {
         scope.cancel()
         ejection?.let(::unregisterReceiver)
         session?.run {
+            keep(player)
             player.release()
             release()
         }
         session = null
+        queuePlayer = null
         lockScreen?.release()
         lockScreen = null
-        publish(null)
+        publish(app.nowPlaying.value?.copy(playing = false))
         super.onDestroy()
     }
 }

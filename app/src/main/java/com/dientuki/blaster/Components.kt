@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -341,14 +342,16 @@ fun TransportButtons(
 
 // Spec 002, REQ-13 REQ-42
 @Composable
-fun PositionBar(player: Player?, empty: Boolean = false) {
+fun PositionBar(player: Player?, empty: Boolean = false, seconds: Int? = null) {
+    // Spec 018, REQ-5
+    val known by rememberUpdatedState((seconds ?: 0) * 1000L)
     var position by remember { mutableLongStateOf(0L) }
     var length by remember { mutableLongStateOf(0L) }
     var dragged by remember { mutableStateOf<Float?>(null) }
     val seekable = player != null && !empty && length > 0L
     LaunchedEffect(player) {
         while (player != null) {
-            length = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+            length = player.duration.takeIf { it != C.TIME_UNSET } ?: known
             position = player.currentPosition.coerceIn(0L, length)
             delay(200)
         }

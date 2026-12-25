@@ -4,6 +4,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -11,7 +12,40 @@ import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 
 // Spec 002, REQ-14
 @OptIn(UnstableApi::class)
-class QueuePlayer(private val player: ExoPlayer) : ForwardingPlayer(player) {
+class QueuePlayer(private val player: ExoPlayer, private val onLoaded: (Player) -> Unit) : ForwardingPlayer(player) {
+    private var expected: Pair<RestoredQueue, List<MediaItem>>? = null
+
+    var loading = false
+        private set
+
+    fun expect(queue: RestoredQueue, items: List<MediaItem>) {
+        expected = queue to items
+    }
+
+    // Spec 018, REQ-6
+    override fun setMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
+        val queue = expected
+            ?.takeIf { (_, items) -> items.size == mediaItems.size && items.first() === mediaItems.first() }
+            ?.first
+        if (queue == null) {
+            expected = null
+            player.setMediaItems(mediaItems, startIndex, startPositionMs)
+            return
+        }
+        loading = true
+        player.shuffleModeEnabled = false
+        player.playlistMetadata = MediaMetadata.EMPTY
+        player.setMediaItems(mediaItems, startIndex, startPositionMs)
+        player.shuffleModeEnabled = queue.shuffled
+        if (queue.shuffled) {
+            player.setShuffleOrder(DefaultShuffleOrder(queue.order.toIntArray(), System.nanoTime()))
+        }
+        if (queue.fromPlaylist) player.playlistMetadata = playlistMark
+        queue.radio?.let { player.markRadio(it) }
+        loading = false
+        onLoaded(this)
+    }
+
     override fun seekToPrevious() {
         if (hasPreviousMediaItem()) seekToPreviousMediaItem() else seekTo(0)
         prepare()
