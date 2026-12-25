@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.20.0
+spec_version: 0.21.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -164,7 +164,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       numbers are in sight: every other tag, the album artist included, stays folded under Info for geeks, which shows them and goes
       away when tapped. It scrolls, and belongs to
       Library. Added by
-      the user on 2026-12-24.
+      the user on 2026-12-24. The format is the song's own. An MP3's tags appear under the names Opus
+      uses, so the track number and its total share a row as `TRACKNUMBER` and `TRACKTOTAL`; a tag that
+      carries a name of its own, such as `PERCEPTOR_SOURCE`, keeps it, and one with no equivalent
+      appears under its ID3 code (added on 2026-12-24, for spec `012`).
 
 - [ ] **REQ-53 (Album options)**: A bottom sheet like that of REQ-51 must open for an album, from an
       options button beside Play and shuffle in its detail and, in any grid or list of albums, from an
@@ -178,7 +181,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       cover, title, album artist, year and genres, fixed as in REQ-52, over two columns: format and
       average bitrate of the audio, number of songs and of discs, total duration and size of the
       files. A figure that cannot be worked out for every song is left empty. Added by the user on
-      2026-12-24.
+      2026-12-24. An album whose songs have different formats lists each once, as `MP3, Opus` (added on
+      2026-12-24, for spec `012`).
 
 - [ ] **REQ-55 (Artist options)**: In the grid or list of artists, each artist must have the same
       options button, and holding it opens the same sheet, with no favorite and no information: Play,
@@ -419,7 +423,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `unknown_album` | `Unknown album` | Songs with no album |
 | `various_artists` | `Various artists` | Compilation with no album artist |
 | `song_unavailable` | `Not available` | Spoken: a greyed entry (REQ-43) |
-| `library_no_songs` | `No Opus songs in your folders.` | Library of REQ-44 |
+| `library_no_songs` | `No songs in your folders.` | Library of REQ-44 |
 | `history_empty` | `Nothing played yet.` | History with no songs |
 | `scan_failed` | `The scan could not finish. Tap to try again.` | Under the rescan row: the last scan failed |
 | `after_stop` | `Stop` | Menu of REQ-30 |
@@ -453,6 +457,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `option_information` | `Information` | Spoken: the information button of REQ-51 |
 | `info_format` | `FORMAT` | Information, first row |
 | `info_format_opus` | `Opus` | Information, first row |
+| `info_format_mp3` | `MP3` | Information, first row |
 | `info_bitrate` | `BITRATE` | Information, first row |
 | `info_kbps` | `%1$d kbps` | Information, first row |
 | `info_more` | `Info for geeks` | Information, unfolds the other tags |

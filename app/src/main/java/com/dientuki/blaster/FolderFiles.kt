@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
+import com.dientuki.blaster.tags.songFormatOf
 
 class Listing(val files: List<ScanFile>, val failed: List<Subfolder>)
 
@@ -37,7 +38,7 @@ class FolderFiles(context: Context) {
                 when {
                     name.startsWith('.') -> Unit
                     row.getString(2) == Document.MIME_TYPE_DIR -> pending.addLast(id)
-                    name.endsWith(".opus", ignoreCase = true) ->
+                    songFormatOf(name) != null ->
                         files += ScanFile(address, id, row.getLong(3), row.getLong(4))
                 }
             }

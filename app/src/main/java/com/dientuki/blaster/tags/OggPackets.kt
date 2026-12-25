@@ -31,29 +31,15 @@ internal class OggPackets(private val input: InputStream) {
     }
 
     private fun readPage(): Boolean {
-        val header = readExactly(HEADER_SIZE) ?: return false
+        val header = input.readExactly(HEADER_SIZE) ?: return false
         if (!header.startsWith("OggS") || header[4] != 0.toByte()) return false
         val pageSerial = header.copyOfRange(SERIAL_OFFSET, SERIAL_OFFSET + 4).toList()
         if (serial != null && serial != pageSerial) return false
         serial = pageSerial
-        lacing = readExactly(header[SEGMENT_COUNT_OFFSET].toInt() and 0xFF) ?: return false
-        data = readExactly(lacing.sumOf { it.toInt() and 0xFF }) ?: return false
+        lacing = input.readExactly(header[SEGMENT_COUNT_OFFSET].toInt() and 0xFF) ?: return false
+        data = input.readExactly(lacing.sumOf { it.toInt() and 0xFF }) ?: return false
         segment = 0
         offset = 0
         return true
     }
-
-    private fun readExactly(size: Int): ByteArray? {
-        val bytes = ByteArray(size)
-        var filled = 0
-        while (filled < size) {
-            val read = input.read(bytes, filled, size - filled)
-            if (read < 0) return null
-            filled += read
-        }
-        return bytes
-    }
 }
-
-internal fun ByteArray.startsWith(magic: String): Boolean =
-    size >= magic.length && magic.indices.all { this[it] == magic[it].code.toByte() }

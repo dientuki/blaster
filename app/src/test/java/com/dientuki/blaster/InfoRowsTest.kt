@@ -1,6 +1,8 @@
 package com.dientuki.blaster
 
+import com.dientuki.blaster.tags.SongFormat
 import com.dientuki.blaster.tags.TagField
+import com.dientuki.blaster.tags.readMp3Comments
 import com.dientuki.blaster.tags.readOpusComments
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,7 +10,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Fixture: compilation.opus, five seconds of a song as Perceptor filed it (Article IX).
+// Fixture: compilation.opus, five seconds of a song as Perceptor filed it (Article IX); compilation.mp3,
+// the same song tagged by Perceptor's code.
 class InfoRowsTest {
     private val comments = javaClass.getResourceAsStream("/compilation.opus")!!.use { readOpusComments(it) }!!
     private val fields = comments.fields
@@ -69,10 +72,32 @@ class InfoRowsTest {
     @Test
     fun anAlbumAddsItsFilesAndSaysNothingWhenOneCannotBeRead() {
         val size = javaClass.getResource("/compilation.opus")!!.openConnection().contentLengthLong
-        val file = SongFile(size, comments.headerBytes)
+        val file = SongFile(size, comments.headerBytes, SongFormat.OPUS)
         val album = albumFiles(listOf(file, file), listOf(5, 5))!!
         assertEquals(size * 2, album.bytes)
         assertEquals(averageKbps(size - comments.headerBytes, 5), album.kbps)
         assertNull(albumFiles(listOf(file, null), listOf(5, 5)))
+    }
+
+    // Spec 002, REQ-54
+    @Test
+    fun anAlbumListsEachFormatOnce() {
+        val opus = SongFile(1, 0, SongFormat.OPUS)
+        val mp3 = SongFile(1, 0, SongFormat.MP3)
+        val album = albumFiles(listOf(opus, mp3, opus), listOf(5, 5, 5))!!
+        assertEquals(listOf(SongFormat.MP3, SongFormat.OPUS), album.formats)
+    }
+
+    // Spec 002, REQ-52
+    @Test
+    fun anMp3ListsItsNumbersUnderTheNamesOfOpus() {
+        val mp3 = javaClass.getResourceAsStream("/compilation.mp3")!!.use { readMp3Comments(it) }!!
+        val listed = infoRows(mp3.fields, listOf("Hagi/Furukawa Nobuo"))
+        assertEquals(
+            listOf(listOf("TRACKNUMBER", "TRACKTOTAL"), listOf("DISCNUMBER", "DISCTOTAL")),
+            listed.shown.map { row -> row.map { it?.name } },
+        )
+        val folded = listed.folded.flatten().map { it?.name }
+        assertTrue("$folded", "PERCEPTOR_SOURCE" in folded && "ARTISTS" !in folded)
     }
 }

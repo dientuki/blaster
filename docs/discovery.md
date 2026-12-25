@@ -16,6 +16,8 @@ In:
 - Plays Opus, honouring the full Opus standard: multi-valued Vorbis comments (`ARTISTS`,
   `ALBUMARTIST`, several `GENRE`…), embedded cover (`METADATA_BLOCK_PICTURE`), the header output
   gain and `R128_TRACK_GAIN` / `R128_ALBUM_GAIN`.
+- Plays MP3 too, with ID3v2.3 or ID3v2.4 tags and `REPLAYGAIN_*` gains (added on 2026-12-24 by spec
+  `012`).
 - Views by artist, album and genre, each in grid or list. A category view always lists **albums**
   of that category, never loose tracks, except a genre, which also has a Tracks tab (2026-12-24).
 - A Tracks view listing every song, sorting of the views, and a Settings screen (added on

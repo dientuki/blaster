@@ -23,6 +23,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 009 | Playlist from a song | 007, 008 |
 | 010 | Player | 002, 003 |
 | 011 | Widget fix and customization | 002 |
+| 012 | MP3 support | 003, 006, 007, 010 |
 | 015 | Favorites | 007 |
 
 ## 001 — Skeleton and playback
@@ -108,6 +109,11 @@ needs neither the folders nor the scan; 007 connects it to the real files.
 
 Added on 2026-12-24, when the widget showed "Problem loading widget" while 006 was being checked. It
 fixes that and changes how the widget looks: text, more shapes and another background.
+
+## 012 — MP3 support
+
+Added on 2026-12-24, outside the first scope, by the user's decision: Blaster reads, lists and plays
+MP3 beside Opus, with a second pure Kotlin reader for ID3v2.3 and ID3v2.4.
 
 ## 015 — Favorites
 

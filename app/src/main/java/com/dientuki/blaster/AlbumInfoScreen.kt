@@ -23,7 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.dientuki.blaster.tags.TagField
-import com.dientuki.blaster.tags.readOpusComments
+import com.dientuki.blaster.tags.formatOfPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -38,7 +38,10 @@ fun AlbumInfoScreen(album: Album, onBack: () -> Unit) {
         }
     }
     val seconds = album.songs.map { it.seconds }
-    val format = files?.let { field(R.string.info_format, stringResource(R.string.info_format_opus)) }
+    val separator = stringResource(R.string.genre_separator)
+    val format = files?.let { read ->
+        field(R.string.info_format, read.formats.map { formatName(it) }.joinToString(separator))
+    }
     val bitrate = files?.kbps?.let { field(R.string.info_bitrate, stringResource(R.string.info_kbps, it)) }
     val duration = seconds.takeIf { all -> all.all { it != null } }
         ?.let { field(R.string.info_duration, formatTime(it.filterNotNull().sum().toLong())) }
@@ -71,8 +74,9 @@ private fun songFileOf(context: Context, song: Song): SongFile? =
     try {
         val address = addressOf(song.folder, song.path)
         val size = context.contentResolver.openFileDescriptor(address, "r")?.use { it.statSize }
-        val comments = context.contentResolver.openInputStream(address)?.use { readOpusComments(it.buffered()) }
-        if (size == null || comments == null) null else SongFile(size, comments.headerBytes)
+        val format = formatOfPath(song.path)
+        val comments = context.contentResolver.openInputStream(address)?.use { format.readComments(it.buffered()) }
+        if (size == null || comments == null) null else SongFile(size, comments.headerBytes, format)
     } catch (_: IOException) {
         null
     } catch (_: SecurityException) {

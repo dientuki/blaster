@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import com.dientuki.blaster.tags.SongFormat
 import com.dientuki.blaster.tags.TagField
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -15,16 +16,20 @@ data class InfoRows(
     val folded: List<List<TagField?>> = emptyList(),
 )
 
-data class SongFile(val bytes: Long, val headerBytes: Long)
+data class SongFile(val bytes: Long, val headerBytes: Long, val format: SongFormat)
 
-data class AlbumFiles(val bytes: Long, val kbps: Int?)
+data class AlbumFiles(val bytes: Long, val kbps: Int?, val formats: List<SongFormat>)
 
 // Spec 002, REQ-54
 fun albumFiles(files: List<SongFile?>, seconds: List<Int?>): AlbumFiles? {
     val read = files.filterNotNull()
     if (read.isEmpty() || read.size < files.size) return null
     val length = if (seconds.all { it != null }) seconds.filterNotNull().sum() else null
-    return AlbumFiles(read.sumOf { it.bytes }, averageKbps(read.sumOf { it.bytes - it.headerBytes }, length))
+    return AlbumFiles(
+        bytes = read.sumOf { it.bytes },
+        kbps = averageKbps(read.sumOf { it.bytes - it.headerBytes }, length),
+        formats = read.map { it.format }.distinct().sorted(),
+    )
 }
 
 // Spec 002, REQ-52

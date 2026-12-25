@@ -50,11 +50,3 @@ private fun ByteArray.isPageAt(start: Int): Boolean =
         this[start + 4] == 0.toByte()
 
 private fun ByteArray.littleEndian(): ByteBuffer = ByteBuffer.wrap(this).order(ByteOrder.LITTLE_ENDIAN)
-
-private fun FileChannel.bytesAt(position: Long, size: Int): ByteArray {
-    val buffer = ByteBuffer.allocate(size)
-    while (buffer.hasRemaining()) {
-        if (read(buffer, position + buffer.position()) < 0) break
-    }
-    return buffer.array().copyOf(buffer.position())
-}

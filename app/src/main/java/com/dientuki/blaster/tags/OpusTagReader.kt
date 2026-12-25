@@ -12,20 +12,27 @@ private const val GAIN_STEPS_PER_DB = 256.0
 
 // https://www.rfc-editor.org/rfc/rfc7845
 // Spec 003, REQ-1 NFR-3
-fun readOpusTags(input: InputStream): SongTags? =
-    readComments(input)?.fields?.associate { it.name.uppercase(Locale.ROOT) to it.values }?.toSongTags()
+fun readOpusTags(input: InputStream): SongTags? {
+    val fields = readComments(input)?.fields ?: return null
+    val values = fields.associate { it.name.uppercase(Locale.ROOT) to it.values }
+    return values.toSongTags(
+        cover = coverOf(values["METADATA_BLOCK_PICTURE"].orEmpty()),
+        trackGainDb = values["R128_TRACK_GAIN"]?.first()?.toGainDb(),
+        albumGainDb = values["R128_ALBUM_GAIN"]?.first()?.toGainDb(),
+    )
+}
 
 // Spec 002, REQ-52
-fun readOpusComments(input: InputStream): OpusComments? = readComments(input)
+fun readOpusComments(input: InputStream): FileComments? = readComments(input)
 
-private fun readComments(input: InputStream): OpusComments? {
+private fun readComments(input: InputStream): FileComments? {
     val packets = OggPackets(input)
     val idHeader = packets.next() ?: return null
     if (idHeader.size < ID_HEADER_SIZE || !idHeader.startsWith("OpusHead")) return null
     val commentHeader = packets.next() ?: return null
     if (!commentHeader.startsWith(COMMENTS_MAGIC)) return null
     val fields = parseComments(commentHeader) ?: return null
-    return OpusComments(fields, idHeader.size.toLong() + commentHeader.size)
+    return FileComments(fields, idHeader.size.toLong() + commentHeader.size)
 }
 
 // https://www.xiph.org/vorbis/doc/v-comment.html
@@ -67,28 +74,6 @@ private fun ByteArray.utf8From(start: Int): String? =
     } catch (_: CharacterCodingException) {
         null
     }
-
-// Spec 003, REQ-3 REQ-5 REQ-6
-private fun Map<String, List<String>>.toSongTags(): SongTags {
-    fun all(name: String) = this[name].orEmpty()
-    fun first(name: String) = this[name]?.first()
-    return SongTags(
-        title = first("TITLE"),
-        artists = all("ARTISTS").ifEmpty { all("ARTIST") },
-        albumArtists = all("ALBUMARTIST"),
-        album = first("ALBUM"),
-        track = first("TRACKNUMBER")?.substringBefore('/')?.toNumber(),
-        disc = first("DISCNUMBER")?.substringBefore('/')?.toNumber(),
-        year = first("DATE")?.take(4)?.takeIf { it.length == 4 }?.toNumber(),
-        genres = all("GENRE"),
-        compilation = first("COMPILATION") == "1",
-        trackGainDb = first("R128_TRACK_GAIN")?.toGainDb(),
-        albumGainDb = first("R128_ALBUM_GAIN")?.toGainDb(),
-        cover = coverOf(all("METADATA_BLOCK_PICTURE")),
-    )
-}
-
-private fun String.toNumber(): Int? = takeIf { text -> text.all { it in '0'..'9' } }?.toIntOrNull()
 
 // Spec 003, REQ-9
 private fun String.toGainDb(): Double? =

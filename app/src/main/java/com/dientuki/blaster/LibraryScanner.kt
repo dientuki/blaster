@@ -6,8 +6,7 @@ import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import com.dientuki.blaster.tags.Cover
-import com.dientuki.blaster.tags.readOpusDurationMs
-import com.dientuki.blaster.tags.readOpusTags
+import com.dientuki.blaster.tags.formatOfPath
 import java.io.FileInputStream
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
@@ -171,11 +170,12 @@ class LibraryScanner(
         try {
             files.open(file)?.use { descriptor ->
                 FileInputStream(descriptor.fileDescriptor).use { stream ->
-                    val tags = readOpusTags(stream.buffered())
+                    val format = formatOfPath(file.path)
+                    val tags = format.readTags(stream.buffered())
                     if (tags == null) {
                         Outcome.Unreadable
                     } else {
-                        Outcome.Song(songRow(tags, readOpusDurationMs(stream.channel)), tags.cover)
+                        Outcome.Song(songRow(tags, format.readDurationMs(stream.channel)), tags.cover)
                     }
                 }
             } ?: Outcome.Failed

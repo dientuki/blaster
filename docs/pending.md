@@ -5,6 +5,16 @@ it is closed there.
 
 ## Checks on the phone
 
+### 012 MP3 support
+
+- [ ] T012: with the test folder, an MP3 shows cover and length, plays and seeks, a queue goes from an
+      Opus to an MP3, and `broken.mp3`, a text file, counts as unreadable (AC-6, AC-10). The user added
+      one MP3 on 2026-12-24 and the scan read it.
+- [ ] T013: the gain in the log is the file's ReplayGain less 5 dB, and Information says "MP3" with
+      `TRACKNUMBER`, and "MP3, Opus" for a mixed album (AC-7, AC-8).
+- [ ] T015: tick the criteria left and close the feature.
+- [ ] The release APK with MP3 (`blaster-v0.apk`) was built on 2026-12-24 and never run on a phone.
+
 ### 015 Favorites
 
 - [ ] T009: daily use (AC-1 to AC-5, AC-13). Installed on 2026-12-24; the user saw Favorites in
@@ -77,6 +87,10 @@ deleted them; they have to be run with the user's music.
 - [ ] One scan of two folders found no file, 2026-12-24; not explained, and not seen again.
 - [ ] Twelve artists show in Japanese script, as the files carry them. Perceptor's side: its draft
       spec `179`.
+
+- [ ] 012: the reader renames some ID3 frames that no fixture holds, such as `TCOM` and `TPUB`, so no
+      test with a real file covers them (Article IX). Drop those names, so they show under their ID3
+      code, or add a fixture that has them.
 
 ## Features not built
 

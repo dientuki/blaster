@@ -29,8 +29,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.dientuki.blaster.tags.SongFormat
 import com.dientuki.blaster.tags.TagField
-import com.dientuki.blaster.tags.readOpusComments
+import com.dientuki.blaster.tags.formatOfPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -63,12 +64,21 @@ fun SongInfoScreen(song: Song, onBack: () -> Unit) {
 
 @Composable
 private fun AudioRow(audio: Audio) {
-    val format = TagField(stringResource(R.string.info_format), listOf(stringResource(R.string.info_format_opus)))
+    val format = TagField(stringResource(R.string.info_format), listOf(formatName(audio.format)))
     val bitrate = audio.kbps?.let {
         TagField(stringResource(R.string.info_bitrate), listOf(stringResource(R.string.info_kbps, it)))
     }
     TagRow(listOf(format, bitrate))
 }
+
+// Spec 002, REQ-52
+@Composable
+fun formatName(format: SongFormat): String = stringResource(
+    when (format) {
+        SongFormat.MP3 -> R.string.info_format_mp3
+        SongFormat.OPUS -> R.string.info_format_opus
+    },
+)
 
 @Composable
 fun TagRow(row: List<TagField?>) {
@@ -98,17 +108,18 @@ private fun MoreButton(onClick: () -> Unit) {
 
 private data class FileInfo(val rows: InfoRows = InfoRows(), val audio: Audio? = null)
 
-private data class Audio(val kbps: Int?)
+private data class Audio(val format: SongFormat, val kbps: Int?)
 
 private fun fileInfoOf(context: Context, song: Song): FileInfo {
     val address = addressOf(song.folder, song.path)
     return try {
         val size = context.contentResolver.openFileDescriptor(address, "r")?.use { it.statSize }
-        val comments = context.contentResolver.openInputStream(address)?.use { readOpusComments(it.buffered()) }
+        val format = formatOfPath(song.path)
+        val comments = context.contentResolver.openInputStream(address)?.use { format.readComments(it.buffered()) }
         if (size == null || comments == null) return FileInfo()
         FileInfo(
             rows = infoRows(comments.fields, song.artists),
-            audio = Audio(averageKbps(size - comments.headerBytes, song.seconds)),
+            audio = Audio(format, averageKbps(size - comments.headerBytes, song.seconds)),
         )
     } catch (_: IOException) {
         FileInfo()
