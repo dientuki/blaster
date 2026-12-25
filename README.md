@@ -1,4 +1,4 @@
-# <img src="docs/icon.png" alt="" width="48" align="center"> Blaster
+# <img src="docs/icon.png" alt="" width="64" align="absmiddle"> Blaster
 
 **Your music, on your phone, filed the way you tagged it. No account, no ads, no internet.**
 
