@@ -25,6 +25,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 011 | Widget fix and customization | 002 |
 | 012 | MP3 support | 003, 006, 007, 010 |
 | 013 | FLAC support | 012 |
+| 014 | M4A support | 012 |
 | 015 | Favorites | 007 |
 
 ## 001 — Skeleton and playback
@@ -81,8 +82,9 @@ and the position, instead of skipping through the queue; it goes on only when th
 
 ## 008 — Playlists
 
-Reads the `.m3u8` playlists Perceptor already puts in the device folder, and deletes the made-up ones. Creating playlists in
-the app is optional and may be left out. Shuffle and the "Random album" choice of 002 are enabled
+Playlists made in the app: created, filled with songs sent to one or several at once, reordered and
+deleted; the made-up ones go away. Reading Perceptor's `.m3u8` files was taken out by the user on
+2026-12-24 and is under "Perceptor's playlists" below. Shuffle and the "Random album" choice of 002 are enabled
 for albums and playlists only; 002 tells an album queue by all its songs sharing one album, so this
 spec has to tell a playlist queue apart and enable both for it.
 
@@ -121,12 +123,25 @@ MP3 beside Opus, with a second pure Kotlin reader for ID3v2.3 and ID3v2.4.
 Added on 2026-12-24 by the user's decision: Blaster reads, lists and plays FLAC too. It reuses the
 Vorbis comments of 003, and it comes after 012, which prepared the app for more than one format.
 
+## 014 — M4A support
+
+Added on 2026-12-24 by the user's decision, for the audio that programs take out of YouTube videos:
+Blaster reads, lists and plays an M4A with AAC, MP3, Opus or FLAC audio, whole or in fragments, and
+ignores ALAC. It comes after 012, which prepared the app for more than one format.
+
 ## 015 — Favorites
 
 Added on 2026-12-24. A playlist that comes with the app and cannot be deleted, renamed or reordered: the
 heart in the options of a song or an album puts songs in it and takes them out. It is built before 008,
 and brings the first screen that shows the songs of a playlist, which 008 reuses. Its songs survive an
 upgrade that wipes the library, and so do the playlists of 008.
+
+## Perceptor's playlists
+
+Not numbered yet; it takes the next free number when its spec is written. Reads the `.m3u8` files
+Perceptor puts at the root of the device folder, one per playlist, and shows them beside the ones
+made in the app. They are never modified (Article II). It comes after 008, which it was part of until
+2026-12-24.
 
 ## Later
 
