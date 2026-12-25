@@ -40,7 +40,7 @@ it (specs `012`, `013` and `014`); `fragmented.m4a` and `lossless.m4a` (ALAC, ig
 holds the exported Room schemas (Article VIII), of both databases. Any change to the database tables raises its version,
 even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
 `PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. It is at
-version 4 (spec `019`), and no APK built before it may be installed over it. Nor may one built before spec
+version 5 (spec `016`), and no APK built before it may be installed over it. Nor may one built before spec
 `017`: it cannot read a saved album queue.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
@@ -61,7 +61,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `History.kt`, `HomeRows.kt`, `HomeScreen.kt` | What was heard, kept in `playlists`; the rules of Recently played, Recently added and Random, pure Kotlin; and Home |
-| `MockHome.kt` | The made-up mixes of For you, until spec `016` |
+| `Listening.kt` | How long a song has sounded and when it counts as heard, pure Kotlin; and the record of it in `playlists` |
+| `Mixes.kt`, `MixCards.kt`, `DailyArtist.kt` | The mixes: their rules and renewal, pure Kotlin; the row of cards and when it is made again; and the artist of the day, kept in DataStore |
 | `Radio.kt` | Radio: what is similar to a song, album or artist, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
@@ -143,8 +144,7 @@ each one comes where it does.
 
 - Constitution 1.3.0 (ratified 2026-12-12; last amended 2026-12-24).
 - Spec `001` is built. Its `tasks.md` lists the checks still pending.
-- Spec `002` is built and not yet fully checked on the phone. Only For you is still made up (`MockHome.kt` and the
-  `mock_` strings); the made-up playlists are gone.
+- Spec `002` is built and not yet fully checked on the phone. Nothing in it is made up any more.
 - Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back.
 - Spec `006` is built and checked on the phone except AC-6, the SD card ejected during a scan. A song
   is available when its row is `found` and its folder is connected. A first scan of the user's 5,941
@@ -181,5 +181,7 @@ each one comes where it does.
 - Spec `019` (Home screen) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass. The rows, their
   taps and options and Random work on the phone; turning and restarting it, new and re-tagged music, the SD card,
   no folders and a wiped library are not yet checked (`docs/pending.md`).
+- Spec `016` (Mixes) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass, and nothing is checked
+  on the phone (`docs/pending.md`).
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

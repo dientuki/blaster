@@ -42,6 +42,8 @@ In:
   queue where it was left (added on 2026-12-25 by spec `018`).
 - A Home screen with what was heard last, the albums added last and some at random (added on 2026-12-25 by
   spec `019`).
+- Mixes on Home, made from the tags and from what was heard, and a record of each time a song was heard,
+  kept on the phone (added on 2026-12-25 by spec `016`).
 
 Out:
 

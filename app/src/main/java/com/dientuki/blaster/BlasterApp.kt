@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -50,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
@@ -91,6 +94,14 @@ fun BlasterApp() {
     // Spec 019, REQ-8 REQ-9
     var randomAlbums by rememberSaveable { mutableStateOf(emptyList<String>()) }
     LaunchedEffect(library) { library?.let { randomAlbums = it.randomAlbums(randomAlbums) } }
+    // Spec 016, REQ-2
+    var mixes by rememberSaveable { mutableStateOf<MixSet?>(null) }
+    var mixesSettled by rememberSaveable { mutableStateOf(false) }
+    if (screen.route != Route.Home) SideEffect { mixesSettled = false }
+    val activity = LocalActivity.current
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (activity?.isChangingConfigurations != true) mixesSettled = false
+    }
     BackHandler(enabled = backStack.canGoBack, onBack = back)
     ScanTrigger(app)
     val notices = remember { SnackbarHostState() }
@@ -125,7 +136,13 @@ fun BlasterApp() {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
-                        Route.Home -> HomeScreen(randomAlbums, navigate, play, playAlbum)
+                        Route.Home -> {
+                            RenewMixes(app, { mixes }, { !mixesSettled }) {
+                                mixes = it
+                                mixesSettled = true
+                            }
+                            HomeScreen(randomAlbums, mixes, navigate, play, playAlbum)
+                        }
                         Route.Library -> LibraryScreen(navigate, play, shuffle, playAlbum)
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
                             ArtistAlbumsScreen(artist, back, navigate, playAlbum)

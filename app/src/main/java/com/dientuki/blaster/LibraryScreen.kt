@@ -446,7 +446,7 @@ fun albumAndSongCounts(group: Group): String =
 fun CoverEntry(
     cover: File?,
     title: String,
-    subtitle: String,
+    subtitle: String?,
     asGrid: Boolean,
     greyed: Boolean = false,
     titleLines: Int = 1,

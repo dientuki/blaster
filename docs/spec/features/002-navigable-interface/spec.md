@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.33.0
+spec_version: 0.34.0
 created_at: 2026-12-24
 last_updated: 2026-12-25
 status: Approved
@@ -48,16 +48,16 @@ which controls appear. Where it and this spec differ, the spec wins.
         to two lines, and an options button. In order: Because you played a song, Never played, a
         genre, a decade, Artist of the day, Together (songs by more than one artist), Not heard in a
         while, and On repeat. Tapping one plays its mix; the button opens a sheet with Play, Play
-        next, Add to queue and Add to playlist. A mix with nothing to hold is not there. What each mix
-        holds, and keeping the history some of them need, belong to a later spec.
+        next, Add to queue and Add to playlist. A mix with fewer than 10 songs is not there. What each mix
+        holds, and the record of what was heard that some of them need, are in spec `016`.
       - **Recently added**: up to 7 albums, those last added to the library, newest first.
       - **Random**: up to 5 albums picked at random, the same ones until the app is opened again.
 
       Each album is drawn as in the Albums grid and does what it does there (REQ-25, REQ-53). More
       rows may come later. A row that holds nothing is not there, and with no songs in the library
-      Home shows what REQ-44 says in place of the rows. What the rows hold is in spec `019`, except
-      For you: until spec `016`, it shows made-up mixes, and tapping one or an option of its sheet
-      does nothing. Added by the user on 2026-12-25, and changed that day for spec `019`.
+      Home shows what REQ-44 says in place of the rows. What the rows hold is in spec `019`, and what
+      For you holds in spec `016`. Added by the user on 2026-12-25, and changed that day for specs
+      `019` and `016`.
 - [ ] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
       user on 2026-12-25; it opened on Library.
 - [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
@@ -452,7 +452,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `mix_because_you_played` | `Because you played %s` | Mix of REQ-58 |
 | `mix_never_played` | `Never played` | Mix of REQ-58 |
 | `mix_genre` | `%s mix` | Mix of REQ-58 |
-| `mix_decade` | `%s mix` | Mix of REQ-58: a decade, such as 90s |
+| `mix_decade` | `%02ds mix` | Mix of REQ-58: a decade, such as 90s |
 | `mix_artist_of_the_day` | `Artist of the day` | Mix of REQ-58 |
 | `mix_together` | `Together` | Mix of REQ-58 |
 | `mix_not_heard` | `Not heard in a while` | Mix of REQ-58 |

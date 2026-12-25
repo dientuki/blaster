@@ -5,6 +5,22 @@ it is closed there.
 
 ## Checks on the phone
 
+### 016 Mixes
+
+The code is built, `bin/test`, `bin/lint` and `bin/build` pass, and it was installed on 2026-12-25. Nothing was
+checked on the phone: the user chose to skip those checks for now. No older APK may be installed over it. AC-12 to
+AC-15 are ticked.
+
+- [ ] T011: the four of T002 after the upgrade, Home and the mixes with nothing heard yet (AC-3, AC-10, AC-11).
+- [ ] T012: the genre and decade mixes, the same cards on coming back and turning, the sheet (AC-1, AC-5, AC-7,
+      AC-8).
+- [ ] T013: what counts as heard, and the renewal, also the next day (AC-2, AC-9).
+- [ ] T014: the SD card ejected, and Home with no folders (AC-4, AC-6).
+- [ ] T015: what was heard after a wiped library (NFR-1).
+- [ ] T017: tick the criteria and close the feature.
+- [ ] On repeat needs ten songs heard three times in thirty days, so days of use; its test stands for it.
+- [ ] Not heard in a while cannot appear before 90 days of use; its test stands for it (REQ-12).
+
 ### 019 Home screen
 
 The code is built and installed, `bin/test`, `bin/lint` and `bin/build` pass. On 2026-12-25 Claude checked the

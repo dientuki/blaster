@@ -148,12 +148,9 @@
     <string name="mix_because_you_played">Because you played %s</string>
     <string name="mix_never_played">Never played</string>
     <string name="mix_genre">%s mix</string>
-    <string name="mix_decade">%s mix</string>
+    <string name="mix_decade">%02ds mix</string>
     <string name="mix_artist_of_the_day">Artist of the day</string>
     <string name="mix_together">Together</string>
     <string name="mix_not_heard">Not heard in a while</string>
     <string name="mix_on_repeat">On repeat</string>
-    <string name="mock_album_dark_lighthouse" translatable="false">Dark Lighthouse</string>
-    <string name="mock_genre_indie" translatable="false">Indie</string>
-    <string name="mock_decade_nineties" translatable="false">90s</string>
 </resources>

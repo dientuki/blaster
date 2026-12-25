@@ -165,10 +165,29 @@ interface HistoryDao {
     suspend fun insert(heard: HeardEntity)
 }
 
+// Spec 016, REQ-9 REQ-14
+@Entity(tableName = "listen")
+data class ListenEntity(val path: String, val at: Long, @PrimaryKey(autoGenerate = true) val id: Long = 0)
+
+data class SongListens(val path: String, val times: Int, val latest: Long)
+
+@Dao
+interface ListenDao {
+    @Insert
+    suspend fun insert(listen: ListenEntity)
+
+    @Query("SELECT path, COUNT(*) AS times, MAX(at) AS latest FROM listen GROUP BY path")
+    fun songs(): Flow<List<SongListens>>
+
+    @Query("SELECT * FROM listen WHERE at >= :since")
+    fun since(since: Long): Flow<List<ListenEntity>>
+}
+
 // Spec 015, NFR-4
 // Spec 008, NFR-3
 // Spec 018, NFR-1
 // Spec 019, NFR-4
+// Spec 016, NFR-1
 @Database(
     entities = [
         FavoriteEntity::class,
@@ -177,12 +196,14 @@ interface HistoryDao {
         QueueSongEntity::class,
         QueueStateEntity::class,
         HeardEntity::class,
+        ListenEntity::class,
     ],
-    version = 4,
+    version = 5,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5),
     ],
 )
 abstract class PlaylistDatabase : RoomDatabase() {
@@ -193,6 +214,8 @@ abstract class PlaylistDatabase : RoomDatabase() {
     abstract fun queue(): QueueDao
 
     abstract fun history(): HistoryDao
+
+    abstract fun listens(): ListenDao
 }
 
 fun openPlaylistDatabase(context: Context): PlaylistDatabase =

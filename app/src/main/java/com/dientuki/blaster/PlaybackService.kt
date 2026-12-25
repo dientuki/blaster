@@ -70,6 +70,10 @@ class PlaybackService : MediaSessionService() {
     private val scope = MainScope()
     private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
+    private val listening = Listening(SystemClock::elapsedRealtime) { path ->
+        app.listens.add(path)
+        Log.i(PLAYBACK_LOG, "Heard: $path")
+    }
 
     private val resolver = object : MediaSession.Callback {
         override fun onAddMediaItems(
@@ -158,6 +162,7 @@ class PlaybackService : MediaSessionService() {
         exo.addListener(shuffleFromCurrent(exo))
         exo.addListener(skipFailed(exo))
         exo.addListener(publisher(exo))
+        exo.addListener(countListens(exo))
         player.addListener(keepRadioGoing(exo))
         return Deck(exo, player)
     }
@@ -176,6 +181,28 @@ class PlaybackService : MediaSessionService() {
             refresh(player, reordered)
             if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) keepPosition(player)
         }
+    }
+
+    // Spec 016, REQ-9 NFR-5
+    private fun countListens(exo: ExoPlayer) = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (!isActive(exo)) return
+            val atItsEnd = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
+                reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
+            listening.start(mediaItem?.let { songOf(it).path }, atItsEnd)
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (isActive(exo) && playbackState == Player.STATE_ENDED) listening.end()
+        }
+
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (isActive(exo)) listen(player)
+        }
+    }
+
+    private fun listen(player: Player) {
+        listening.update(player.isPlaying, player.duration.takeIf { it != C.TIME_UNSET })
     }
 
     private fun refresh(player: Player, reordered: Boolean) {
@@ -204,6 +231,8 @@ class PlaybackService : MediaSessionService() {
     @OptIn(UnstableApi::class)
     private fun show(deck: Deck) {
         session?.player = deck.player
+        listening.start(deck.player.currentMediaItem?.let { songOf(it).path })
+        listen(deck.player)
         refresh(deck.player, reordered = true)
         keepPosition(deck.player)
         goOnWithRadio(deck.player)
@@ -255,6 +284,7 @@ class PlaybackService : MediaSessionService() {
             while (isActive) {
                 delay(POSITION_SAVE_MS)
                 keep(player)
+                listen(player)
             }
         }
     }

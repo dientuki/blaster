@@ -67,6 +67,21 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
     return { artist -> if (artist.available) chosen = artist }
 }
 
+// Spec 016, REQ-1 REQ-15
+@Composable
+fun rememberMixOptions(play: (List<Song>, Song) -> Unit): (MixCard) -> Unit {
+    var chosen by remember { mutableStateOf<MixCard?>(null) }
+    val close = { chosen = null }
+    val addToPlaylist = rememberAddToPlaylist()
+    chosen?.let { mix ->
+        OptionsSheet(cover = mix.cover, title = mix.title, subtitle = "", onDismiss = close) {
+            PlayOption(mix.songs, play, close)
+            QueueOptions(mix.songs, close, addToPlaylist)
+        }
+    }
+    return { chosen = it }
+}
+
 @Composable
 private fun PlayOption(songs: List<Song>, play: (List<Song>, Song) -> Unit, close: () -> Unit) {
     Option(R.drawable.ic_play, stringResource(R.string.option_play)) {

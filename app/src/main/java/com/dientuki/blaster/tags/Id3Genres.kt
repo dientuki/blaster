@@ -29,6 +29,13 @@ internal val id3GenreCount = names.size
 
 internal fun genreNumbered(number: Int): String? = names.getOrNull(number - 1)
 
+private val listed by lazy { names.mapTo(HashSet(), ::plain) }
+
+private fun plain(name: String) = name.lowercase().filterNot { it == ' ' || it == '-' }
+
+// Spec 016, REQ-5
+internal fun onId3List(genre: String): Boolean = plain(genre) in listed
+
 private val reference = Regex("""\((\d+)\)""")
 
 // https://id3.org/id3v2.3.0#TCON

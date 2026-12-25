@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -35,10 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,6 +50,7 @@ private const val TILE_ROWS = 2
 @Composable
 fun HomeScreen(
     randomAlbums: List<String>,
+    mixes: MixSet?,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
@@ -76,7 +73,10 @@ fun HomeScreen(
             val played = remember(library, heard) { library.recentlyPlayed(heard.orEmpty()) }
             val added = remember(library) { library.recentlyAdded() }
             val random = remember(library, randomAlbums) { randomAlbums.mapNotNull(library::album) }
+            val resources = LocalResources.current
+            val cards = remember(library, mixes, resources) { library.mixCards(mixes, resources) }
             val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum)
+            val showMixOptions = rememberMixOptions(play)
 
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
                 AppTitle()
@@ -84,8 +84,12 @@ fun HomeScreen(
                 if (played.isNotEmpty()) {
                     Section(R.string.home_recently_played) { Tiles(played, navigate, play) }
                 }
-                // Spec 019, REQ-14
-                Section(R.string.home_for_you) { Mixes() }
+                // Spec 016, REQ-1 REQ-3
+                if (cards.isNotEmpty()) {
+                    Section(R.string.home_for_you) {
+                        MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first()) }, showMixOptions)
+                    }
+                }
                 if (added.isNotEmpty()) {
                     Section(R.string.home_recently_added) { Albums(added, navigate, showAlbumOptions) }
                 }
@@ -183,47 +187,5 @@ private fun Albums(albums: List<Album>, navigate: (Route, String) -> Unit, onOpt
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun Mixes() {
-    val resources = LocalResources.current
-    var chosen by remember { mutableStateOf<MockEntry?>(null) }
-    chosen?.let { entry -> MockOptions(entry) { chosen = null } }
-
-    LazyRow(contentPadding = PaddingValues(horizontal = EDGE), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        items(mockMixes(resources)) { entry ->
-            Column(Modifier.width(CARD), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(
-                    Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)).background(entry.color),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(R.drawable.ic_album), null, Modifier.size(56.dp), Color.White.copy(alpha = 0.7f))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TwoLines(entry.title, null, Modifier.weight(1f), titleLines = 2)
-                    IconAction(
-                        icon = R.drawable.ic_options,
-                        description = stringResource(R.string.action_collection_options, entry.title),
-                        size = 36.dp,
-                        iconSize = 20.dp,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        onClick = { chosen = entry },
-                    )
-                }
-            }
-        }
-    }
-}
-
-// Spec 002, REQ-21 REQ-58
-@Composable
-private fun MockOptions(entry: MockEntry, onDismiss: () -> Unit) {
-    OptionsSheet(cover = null, title = entry.title, subtitle = "", onDismiss = onDismiss) {
-        Option(R.drawable.ic_play, stringResource(R.string.option_play))
-        Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next))
-        Option(R.drawable.ic_add_to_queue, stringResource(R.string.option_add_to_queue))
-        Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist))
     }
 }

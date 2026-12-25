@@ -123,6 +123,14 @@ class BlasterApplication : Application() {
         scope.launch { notices.send(notice) }
     }
 
+    // Spec 016, REQ-9 NFR-6
+    val listens by lazy {
+        Listens(playlistDatabase.listens(), scope) { Log.w(PLAYBACK_LOG, "Listens: not read or not saved") }
+    }
+
+    // Spec 016, REQ-7
+    val dailyArtist by lazy { DailyArtistSetting(this) }
+
     // Spec 002, REQ-32
     // Spec 019, REQ-4 NFR-4
     val history by lazy {

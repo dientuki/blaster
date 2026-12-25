@@ -27,6 +27,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 013 | FLAC support | 012 |
 | 014 | M4A support | 012 |
 | 015 | Favorites | 007 |
+| 016 | Mixes | 008, 009, 019 |
 | 017 | Crossfade | 009, 010 |
 | 018 | External controls | 008, 009, 010 |
 | 019 | Home screen | 002, 006, 007 |
@@ -141,6 +142,11 @@ heart in the options of a song or an album puts songs in it and takes them out. 
 and brings the first screen that shows the songs of a playlist, which 008 reuses. Its songs survive an
 upgrade that wipes the library, and so do the playlists of 008.
 
+
+## 016 — Mixes
+
+Added on 2026-12-25. Fills the "For you" row of Home: eight mixes made from the tags and from what was
+heard, which the app starts to keep between runs. Only that row, by the user's decision.
 
 ## 017 — Crossfade
 

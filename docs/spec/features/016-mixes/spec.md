@@ -1,87 +1,111 @@
 ---
 title: Mixes
-spec_version: 0.1.0
+spec_version: 0.3.0
 created_at: 2026-12-25
 last_updated: 2026-12-25
-status: Draft
+status: Approved
 ---
 
 # SPEC: Mixes (`spec.md`)
 
 ## Context & Goal
 
-Spec `002` draws Home with a "For you" row of eight mixes (REQ-58). Nothing fills it: the app does not
-know what a mix holds, and it forgets what was heard when its process ends, so half of them have
-nothing to work from.
+Spec `002` draws Home with a "For you" row of eight mixes (REQ-58). Since spec `019` it is the only made-up
+row left: tapping a mix does nothing. The app does not know what a mix holds, and it keeps only the last time
+each song started (019, REQ-4), so it cannot tell what is heard often from what was skipped once.
 
 Once this ships, the user opens Home, taps a mix and hears a queue built from their own library, from
 its tags and from what they have listened to. Nothing leaves the phone.
 
-`docs/discovery.md` lists neither mixes nor a kept history: approving this spec widens the scope on
-purpose. How the row, its cards and their sheet look is in spec `002` (Article XIV).
+This spec delivers only that row and the record of what was heard that it needs, decided by the user on
+2026-12-25. How the row, its cards and their sheet look is in spec `002` (Article XIV).
 
-[NEEDS CLARIFICATION: does this spec also deliver the rest of Home (the bottom bar, Recently played,
-Recently added and Random), or does that get a spec of its own that comes first?]
+`docs/discovery.md` lists neither mixes nor a record of each time a song was heard: approving this spec
+widens the scope on purpose.
 
 ## Requirements
+
+"Heard" always means what REQ-9 says, which is not what enters History. "Similar" is what spec `009` says
+(REQ-8 and REQ-9). "Renewal" is what REQ-2 says. The rules of each mix were chosen by the user on 2026-12-25.
 
 ### Functional Requirements
 
 **Every mix**
 
-- [ ] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs,
-      up to 50, with no song twice. Only available songs go in. Nothing is saved: it is not a playlist.
-      [NEEDS CLARIFICATION: does a mix end with its last song, or go on adding songs as a radio does
-      (009, REQ-4)?]
-- [ ] **REQ-2 (Same content for a while)**: A mix must hold the same songs while the user looks at it
-      and plays it. [NEEDS CLARIFICATION: when does it change: each time the app is opened, once a
-      day, or after it is played?]
-- [ ] **REQ-3 (Empty)**: A mix with fewer songs than its minimum must not be shown.
-      [NEEDS CLARIFICATION: how many songs is the minimum?]
-- [ ] **REQ-4 (Picture)**: Each card must show the cover of an album with songs in the mix.
-      [NEEDS CLARIFICATION: one cover as proposed, or a collage of four?]
+- [ ] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
+      the first and open Now playing. No song is there twice, and only songs that can be played at that moment
+      go in (007, REQ-7). It ends with its last song, and "Similar songs" can carry it on. Nothing is
+      saved: it is not a playlist. Shuffle stays disabled, as 002, REQ-29 says for any queue that is not an
+      album or a playlist.
+- [ ] **REQ-2 (Renewal)**: The mixes must be made again each time the app is opened, in the sense of
+      019, REQ-9 (closed from recents and opened, also when music went on playing meanwhile), and every 12 hours
+      after that while the app goes on, for whoever listens all day without closing it. Between renewals a mix
+      must keep its name, its picture and its songs in their order, and what its card says must be what
+      plays. A renewal must change neither the queue nor what sounds, and one that falls due with Home on
+      screen must wait until the user leaves it. A mix that is not there may appear between renewals, once it
+      reaches its minimum.
+- [ ] **REQ-3 (Size)**: A mix must hold as many songs as its rule gives, up to 50. With fewer than 10 it must
+      not be shown, and nothing is said about it. With none to show, the whole row must not be there, title
+      included.
+- [ ] **REQ-4 (Picture)**: Each card must show the cover of an album with songs in the mix, one that has a
+      cover when there is any.
+- [ ] **REQ-15 (Options)**: Play next, Add to queue and Add to playlist in the sheet of a mix must do with
+      its songs, in the mix's order, what they do with those of an album (002, REQ-53; 008, REQ-4 and REQ-5).
+- [ ] **REQ-16 (No made-up mixes)**: No made-up mix may remain in the app, nor any `mock_` string.
 
 **From the tags**
 
-- [ ] **REQ-5 (Genre)**: Must hold songs of one genre, shown in the card's name.
-      [NEEDS CLARIFICATION: which genre: the one most heard, the one with most songs, or a random one
-      among the large ones?]
-- [ ] **REQ-6 (Decade)**: Must hold songs of one decade, by their year. Songs with no year stay out.
-      [NEEDS CLARIFICATION: how is the decade chosen?]
-- [ ] **REQ-7 (Artist of the day)**: Must hold songs of one artist, mixed with songs similar to them,
-      with the likeness of spec `009` (REQ-8, REQ-9). The artist must change from one day to the next.
-      [NEEDS CLARIFICATION: is this the artist radio of 009, with its proportions, under another name?]
-- [ ] **REQ-8 (Together)**: Must hold songs credited to more than one artist.
-      [NEEDS CLARIFICATION: any song with two or more `ARTISTS`, or only those of artists the user
-      listens to? Do compilations count differently?]
+- [ ] **REQ-5 (Genre)**: Must hold songs of one genre, picked at random and named in the card as the library
+      writes it. Only a genre on the ID3 list the app already uses to name the numbered genres of an MP3 (012,
+      REQ-6) can be picked, for songs of any format, so that rarities such as "Electro Indie Rock" never name
+      a mix. Capitals, spaces and hyphens do not matter: "Hip Hop" is on the list as "Hip-Hop". It is picked
+      among those that reach 10 songs, all with the same chance. A song counts if the genre is any of its own.
+- [ ] **REQ-6 (Decade)**: Must hold songs of one decade, by their album's year, picked at random and named in
+      the card. The decade is any of those that reach 10 songs, all with the same chance. Songs with no year
+      stay out.
+- [ ] **REQ-7 (Artist of the day)**: Must hold songs of one artist and songs similar to them, in the
+      proportions of an artist radio (009, REQ-2 and REQ-10) but ending at 50. The artist must be the same from
+      midnight to midnight, also after a renewal or closing the app, while the songs are renewed with the
+      other mixes. The next day it must be another one, when there is another. It is picked at random among
+      those with 5 songs or more that can be played, and is never "Unknown artist" or "Various artists".
+- [ ] **REQ-8 (Together)**: Must hold songs credited to two artists or more, picked at random. A song in a
+      compilation counts only if it names several artists itself.
 
 **From what was heard**
 
-- [ ] **REQ-9 (What counts as heard)**: The app must keep, between runs, when each song was heard and
-      how many times. [NEEDS CLARIFICATION: when does a song count: as soon as it starts, after 30
-      seconds, or after half of it?]
-- [ ] **REQ-10 (Because you played)**: Must hold songs similar to one heard lately, named in the card,
-      with the likeness of spec `009`. [NEEDS CLARIFICATION: the last song heard, or one picked among
-      the last few? Is that song part of the mix?]
-- [ ] **REQ-11 (Never played)**: Must hold songs of albums of which nothing has been heard.
-      [NEEDS CLARIFICATION: whole albums in order, or loose songs at random? At first nearly the whole
-      library is unheard: is that all right?]
-- [ ] **REQ-12 (Not heard in a while)**: Must hold songs heard before and not for some time.
-      [NEEDS CLARIFICATION: how long: a month, three? Heard at least how many times?]
-- [ ] **REQ-13 (On repeat)**: Must hold the songs heard most lately, most heard first.
-      [NEEDS CLARIFICATION: over which period: a week, a month, ever?]
-- [ ] **REQ-14 (History is kept)**: History (002, REQ-32) and Recently played (002, REQ-58) must show
-      what was heard in earlier runs too. REQ-32 is changed in spec `002` to say so before this is
-      planned. [NEEDS CLARIFICATION: how far back? Must the user be able to clear it?]
+- [ ] **REQ-9 (What counts as heard)**: A song must count as heard once half of its length has sounded.
+      What is skipped by seeking has not sounded; pauses do not matter. It counts once each time it is
+      played, so a song that is repeated counts again. A song whose length is not known counts when it
+      reaches its end. The app must keep each time, with its moment, between runs, starting when this ships.
+- [ ] **REQ-10 (Because you played)**: Must open with a song heard lately, named in the card, followed by
+      songs similar to it, as a song radio (009, REQ-1 and REQ-10) but ending at 50 in all. The song is picked at
+      random among those heard in the 12 hours before the renewal; with none, among the last 30 different
+      songs heard. A song that cannot be played, or with too few similar ones to reach 10, is not picked.
+- [ ] **REQ-11 (Never played)**: Must hold loose songs, picked at random, of albums of which nothing has been
+      heard, at most 5 of each album. On a new install that is the whole library, and the mix is shown all
+      the same.
+- [ ] **REQ-12 (Not heard in a while)**: Must hold songs, picked at random, heard at least twice and not in
+      the last 90 days. It follows that the mix cannot appear until 90 days after this is installed.
+- [ ] **REQ-13 (On repeat)**: Must hold the songs heard at least 3 times in the last 30 days, most heard
+      first; between two heard as often, the one heard last goes first.
+- [ ] **REQ-14 (How long it is kept)**: What was heard must be kept forever, with no way to clear it.
 
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (Outlives the library)**: What was heard must survive a wiped or rescanned library, an
-      upgrade, and a song moved away and back.
-- [ ] **NFR-2 (Home stays quick)**: Building the mixes must not delay Home; a mix not ready yet is
-      shown when it is.
-- [ ] **NFR-3 (Missing music)**: With the SD card out, a mix must hold only what can be played.
-- [ ] **NFR-4 (Offline)**: Everything comes from the library and the kept history, with no network.
+      upgrade, the phone restarting, and a song taken away and brought back to the same place. Favorites, the
+      playlists, the last queue and History must come through this upgrade untouched.
+- [ ] **NFR-2 (Home stays quick)**: With the user's library, about 6,000 songs, making the mixes must not
+      delay Home nor make it stutter; a mix not ready yet is shown when it is. That must hold too with
+      years of songs heard.
+- [ ] **NFR-3 (Missing music)**: With the SD card out or a folder removed, a mix must hold only what can be
+      played, and one left with fewer than 10 songs must go away. With the card back, its songs return to it.
+- [ ] **NFR-4 (Offline)**: Everything comes from the library and the record of what was heard, with no
+      network (Article III).
+- [ ] **NFR-5 (Heard anywhere)**: A song must count as heard also with the app closed from recents and the
+      phone locked, however it was started, and also when it ends or begins in a crossfade (spec `017`).
+- [ ] **NFR-6 (Playback first)**: Failing to save or read what was heard must neither stop the music nor
+      show an error; it is written to the log. The mixes that need it are then not shown.
 
 ## Android Surface Delta
 
@@ -89,35 +113,70 @@ None.
 
 ## User-Facing Text
 
-The row's title and the names of the mixes are in spec `002` (`home_for_you` and `mix_*`).
+None new. The row's title and the names of the mixes are in spec `002` (`home_for_you` and `mix_*`), and so
+are the options of the sheet. A mix that cannot be filled is not shown, so there is no message for it; a
+song that fails and a folder out of reach use the notices of specs `010` and `007`.
 
-[NEEDS CLARIFICATION: is anything said before there is any history, or do those mixes just not show?]
+`mix_decade` keeps its text but takes the number of the decade in place of a word: `%02ds mix`, as in "90s mix".
+The strings `mock_album_dark_lighthouse`, `mock_genre_indie` and `mock_decade_nineties` are deleted (REQ-16).
 
 ## Data Model Changes
 
 | Entity | Change | Nullable / default | Survives an upgrade? |
 | :-- | :-- | :-- | :-- |
-| Heard songs, in the `playlists` database | New: which song, how many times, when last | Not null | Yes: a change to it ships a migration |
+| Times heard, in the `playlists` database | New: one entry per time a song was heard, with the path of its file, as Favorites keeps it (015), and the moment | Not null | Yes: it raises that database's version, now 4, and ships a migration |
 
-[NEEDS CLARIFICATION: do "a month" and similar periods need each listening with its date, rather than
-a count and the last time? It depends on REQ-12 and REQ-13.]
+Each time is kept, and not a count, because REQ-12 and REQ-13 ask about periods. The table of History (019,
+REQ-4) stays as it is: it holds what started, once per song, and this one what was heard. Once this is
+installed, no older APK may be installed over it.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given a library with several genres, when the user taps the genre mix, then a queue of
-      songs of that genre plays, with no song twice.
-- [ ] **AC-2**: Given a song heard, when the app is closed from recents and opened again, then it is
-      still in Recently played and History.
-- [ ] **AC-3**: Given the app just installed, when Home opens, then no mix that needs history is shown.
+- [ ] **AC-1**: Given a library with several genres, when the user taps the genre mix, then between 10 and 50
+      songs play, all of the genre in the card's name, with no song twice, and playback stops after the last.
+- [ ] **AC-2**: Given a song played past its half, when the app is closed from recents, its process ends and it
+      is opened again, then "Because you played" is there, names a song heard before, and opens with it.
+- [ ] **AC-3**: Given nothing heard yet, when Home opens, then Because you played, Not heard in a while and
+      On repeat are not shown, and Never played is.
 - [ ] **AC-4 (failure)**: Given songs on the SD card in a mix, when the card is taken out, then the mix
       holds none of them, and playing it shows no error.
 - [ ] **AC-5 (failure)**: Given songs with no year, when the decade mix is played, then none of them is
       in the queue.
-- [ ] **AC-6**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of what each mix holds.
+- [ ] **AC-6 (failure)**: Given no library folder, when Home opens, then the For you row is not there and
+      the app does not crash.
+- [ ] **AC-7**: Given a mix, when Play next, Add to queue and Add to playlist are chosen in its sheet, then
+      its songs go where each says, in the mix's order.
+- [ ] **AC-8**: Given a mix on screen, when it is played, then the queue matches the card, and going back to
+      Home, turning the phone or coming back from another app shows the same cards.
+- [ ] **AC-9**: Given a mix playing, when the app is closed from recents and opened again, then the mixes are
+      others, Artist of the day still holds mostly the same artist, and the queue and the song that sounds have
+      not changed.
+- [ ] **AC-10**: Given Favorites, playlists, a last queue and History, when this version is installed over the
+      previous one, then all four are intact.
+- [ ] **AC-11**: Given the user's library, when the app opens, then Home shows and scrolls at once, with the
+      mixes there or arriving after.
+- [x] **AC-12**: `bin/test` passes tests of what each of the eight mixes holds: its rule, the limit of 50,
+      the minimum of 10, no song twice and no unavailable song; for the genre, that one off the list is never
+      picked and that "Hip Hop" can be; and, for those that use what was heard, songs just inside and just
+      outside each period and count, and the last 30 songs when nothing was heard in 12 hours.
+- [x] **AC-13**: `bin/test` passes tests of when a song counts as heard: just under and just over its half,
+      with a seek past the half, played twice in a row, and with no known length.
+- [x] **AC-14**: `bin/test` passes tests of when the mixes are renewed: not before 12 hours, once after them,
+      and not while Home is on screen; and of the artist, the same through a day and another the next.
+- [x] **AC-15**: `bin/build`, `bin/test` and `bin/lint` exit 0, `grep -rn "mock_" app/src/main` returns
+      nothing, and the merged release manifest gains no permission.
+
+This feature reads no new tag, so it owes no new fixture (Article IX).
 
 ## Out of Scope
 
+- **The other rows of Home and the History screen.** Spec `019`. They go on showing what started, not what was
+  heard past its half.
+- **Counting what History already holds.** It has neither how many times nor whether a song was skipped, so
+  the mixes start from nothing: an album in History can still be in Never played.
 - **How Home looks.** Spec `002`.
-- **Saving a mix as a playlist.** Add to playlist belongs to spec `008`.
+- **Opening a mix to see its songs.** Its card plays it; the queue shows them.
+- **A mix that goes on by itself.** By the user's decision on 2026-12-25: "Similar songs" does that.
+- **Clearing or limiting what was heard.** By the user's decision on 2026-12-25.
 - **Favorites as a source.** Left out by the user on 2026-12-25.
 - **Learning from skips.** Only what was heard counts.
