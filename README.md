@@ -1,0 +1,145 @@
+# <img src="docs/icon.png" alt="" width="48" align="center"> Blaster
+
+**Your music, on your phone, filed the way you tagged it. No account, no ads, no internet.**
+
+Blaster is an Android music player for people who keep their own music files. Point it at a folder,
+on the phone or on an SD card, and it plays your Opus, MP3, FLAC and M4A files.
+
+## Why it exists
+
+You spend time getting your library right: a song with three artists has three artists, an album
+belongs to more than one genre. Then you copy it to your phone, and the player keeps the first
+artist, or glues all three into one that doesn't exist.
+
+That happens because many players rely on Android's own music index, which keeps a single value per
+tag. Blaster reads the files itself, so **a song by three artists shows up under all three**.
+
+## What you get
+
+- **A library that respects your tags.** Browse by artist, album, genre or track, as a grid or a list.
+- **Radio without the internet.** Start from a song, an album or an artist, and Blaster keeps adding
+  similar songs from your own library. A rare genre in common counts for more than both being "Rock".
+- **Even volume.** Songs that carry loudness information play at a matching level, so you don't reach
+  for the volume button.
+- **Crossfade that knows when to stay out.** Songs blend into each other for 1 to 12 seconds, while
+  albums played in order are left as they were recorded.
+- **It picks up where you left off.** The last queue is there when you come back, paused at the same spot.
+- **Favorites and playlists**, reordered by dragging.
+- **Controls where you need them.** A full-cover lock screen, a home screen widget in three sizes,
+  and your smartwatch.
+- **SD card friendly.** Take the card out and its songs turn grey. Put it back and they return, with
+  your playlists intact.
+
+### What it will never do
+
+- **Touch your files.** Blaster only asks for read access. It cannot edit, move or delete your music.
+- **Go online.** It has no internet permission, so nothing about what you listen to can leave the phone.
+
+## Status
+
+Blaster is in active development, and I build it for my own phone and a library of about 6,000 songs.
+There is no release to download yet; you can [build it yourself](#build-it).
+
+| | |
+| :-- | :-- |
+| **Built** | Library, playback, playlists, favorites, radio, crossfade, widget, lock screen, watch controls |
+| **Built, still to be tried on a phone** | FLAC and M4A. Several other features have checks left, all listed in [`docs/pending.md`](docs/pending.md) |
+| **Next** | The Home screen, which shows sample music for now; mixes; measuring the volume of songs that don't carry it |
+
+It needs Android 11 or later.
+
+## How it is made
+
+Kotlin, Jetpack Compose, Media3 (ExoPlayer), Room and Glance, in a single Gradle module.
+
+```mermaid
+flowchart LR
+    Files[Music folders<br/>read-only] --> Scan[Scanner]
+    Scan --> Tags[Tag readers<br/>pure Kotlin]
+    Tags --> Library[(Library<br/>Room)]
+    Library --> UI[Compose UI]
+    Library --> Service[Playback service<br/>Media3]
+    Personal[(Favorites, playlists,<br/>last queue)] --> UI
+    Personal --> Service
+    UI --> Service
+    Service --> Outside[Widget, lock screen,<br/>watch]
+```
+
+The parts I find most interesting:
+
+- **Tag readers written from scratch.** Four file formats, no tag library and no Android code, so they are
+  tested on a plain JVM against real audio files.
+  [`tags/`](app/src/main/java/com/dientuki/blaster/tags)
+- **Rules kept apart from Android.** What to scan, what counts as similar and when to crossfade are pure
+  functions: see [`ScanPlan.kt`](app/src/main/java/com/dientuki/blaster/ScanPlan.kt),
+  [`Radio.kt`](app/src/main/java/com/dientuki/blaster/Radio.kt) and
+  [`Crossfade.kt`](app/src/main/java/com/dientuki/blaster/Crossfade.kt).
+- **Scans that skip what they know.** The first scan of my library takes about 8 minutes. Later ones
+  read only the files that are new or have changed.
+- **Two databases, on purpose.** The library can always be rebuilt from the files. Favorites and
+  playlists cannot, so they live apart and survive when the library is wiped.
+- **Two players behind one session.** Crossfade alternates between two ExoPlayers, while Android, the
+  widget and the watch see a single one.
+  [`Crossfader.kt`](app/src/main/java/com/dientuki/blaster/Crossfader.kt)
+- **Promises checked by the build.** `bin/build` fails if the internet or a storage permission reaches
+  the release manifest, even through a dependency.
+
+### Specs first
+
+Every feature starts as a written spec with acceptance criteria, then becomes a plan, a list of tasks,
+and only then code. A short [constitution](docs/constitution.md) sets the rules nothing may break, and
+each one says how to check it.
+
+I write the code with AI agents (Claude Code) inside that process. The specs decide what gets built,
+the tests cover the bugs that would fail silently, and a feature is closed only when I have seen it
+work on a real phone.
+
+To follow one feature from idea to code, start with [radio](docs/spec/features/009-radio/spec.md).
+The scope and the reasons behind the stack are in [`docs/discovery.md`](docs/discovery.md).
+
+## Build it
+
+You need Docker with Compose, and nothing else: the JDK, the Android SDK and Gradle live in the image.
+
+```bash
+git clone https://github.com/dientuki/blaster.git
+cd blaster
+bin/build
+```
+
+Connect a phone with USB debugging on and install it:
+
+```bash
+bin/install
+```
+
+| Command | Does |
+| :-- | :-- |
+| `bin/test` | Runs the tests |
+| `bin/lint` | Runs Android lint |
+| `bin/logcat` | Shows the app's log from the phone |
+| `bin/adb` | Runs `adb`, for example to pair a phone over Wi-Fi |
+
+## About me
+
+I'm Juan "Dientuki" Farias, a developer with a TypeScript and React background. I started Blaster
+without knowing Kotlin, because the player I wanted didn't exist and a cross-platform framework would
+have got in the way of the widget, the lock screen and background playback.
+
+It shows how I like to work: start from a real problem, keep the scope small, write decisions down,
+and be clear about what is finished and what isn't.
+
+Blaster is the companion of [Perceptor](https://github.com/dientuki/perceptor), my self-hosted media
+stack, which prepares and tags the music I play here. Each works without the other.
+
+If you'd like to work together or talk about either project, find me on
+[GitHub](https://github.com/dientuki).
+
+## License
+
+Blaster is free software, licensed under the [GNU Affero General Public License v3.0](LICENSE)
+(`AGPL-3.0-only`). You can use, study, modify and share it; if you distribute a modified version, or
+run one as a service other people use over a network, you must offer them its source under the same
+license.
+
+The skills in `.claude/skills/` come from Google and Docker and keep their own licenses, included there.
