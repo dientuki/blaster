@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.22.0
+spec_version: 0.23.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -167,7 +167,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       the user on 2026-12-24. The format is the song's own. An MP3's tags appear under the names Opus
       uses, so the track number and its total share a row as `TRACKNUMBER` and `TRACKTOTAL`; a tag that
       carries a name of its own, such as `PERCEPTOR_SOURCE`, keeps it, and one with no equivalent
-      appears under its ID3 code (added on 2026-12-24, for spec `012`).
+      appears under its ID3 code (added on 2026-12-24, for spec `012`). An M4A's
+      tags appear under the names Opus uses too, so the track number and its total share a row as
+      `TRACKNUMBER` and `TRACKTOTAL`; a tag that carries a name of its own, such as `PERCEPTOR_SOURCE`,
+      keeps it, one with no equivalent appears under its MP4 code, and one that is not text is not listed
+      (added on 2026-12-24, for spec `014`).
 
 - [ ] **REQ-53 (Album options)**: A bottom sheet like that of REQ-51 must open for an album, from an
       options button beside Play and shuffle in its detail and, in any grid or list of albums, from an
@@ -459,6 +463,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `info_format_opus` | `Opus` | Information, first row |
 | `info_format_mp3` | `MP3` | Information, first row |
 | `info_format_flac` | `FLAC` | Information, first row |
+| `info_format_m4a` | `M4A` | Information, first row |
 | `info_bitrate` | `BITRATE` | Information, first row |
 | `info_kbps` | `%1$d kbps` | Information, first row |
 | `info_more` | `Info for geeks` | Information, unfolds the other tags |

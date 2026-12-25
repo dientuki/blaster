@@ -110,6 +110,7 @@
     <string name="info_format_opus">Opus</string>
     <string name="info_format_mp3">MP3</string>
     <string name="info_format_flac">FLAC</string>
+    <string name="info_format_m4a">M4A</string>
     <string name="info_bitrate">BITRATE</string>
     <string name="info_kbps">%1$d kbps</string>
     <string name="info_more">Info for geeks</string>

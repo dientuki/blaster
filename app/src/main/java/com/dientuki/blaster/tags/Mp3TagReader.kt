@@ -1,7 +1,6 @@
 package com.dientuki.blaster.tags
 
 import java.io.InputStream
-import java.util.Locale
 
 private const val USER_TEXT = "TXXX"
 private const val USER_URL = "WXXX"
@@ -48,22 +47,12 @@ private val frameNames = mapOf(
     "TSO2" to "ALBUMARTISTSORT",
 )
 
-private val userTextNames = mapOf(
-    "MusicBrainz Album Id" to "MUSICBRAINZ_ALBUMID",
-    "MusicBrainz Release Group Id" to "MUSICBRAINZ_RELEASEGROUPID",
-    "MusicBrainz Artist Id" to "MUSICBRAINZ_ARTISTID",
-    "MusicBrainz Album Artist Id" to "MUSICBRAINZ_ALBUMARTISTID",
-    "MusicBrainz Release Track Id" to "MUSICBRAINZ_RELEASETRACKID",
-)
-
-private class Entry(val frame: String, val name: String, val values: List<String>)
-
 private class Mp3File(val frames: List<Id3Frame>, val headerBytes: Long)
 
 // Spec 012, REQ-2 REQ-4 REQ-5 REQ-10 NFR-1 NFR-3
 fun readMp3Tags(input: InputStream): SongTags? {
     val file = readMp3(input) ?: return null
-    val values = fieldsOf(file.frames).associate { it.name.uppercase(Locale.ROOT) to it.values }
+    val values = fieldsOf(file.frames.flatMap(::entriesOf)).byName()
     return values.toSongTags(
         cover = frontCover(file.frames.filter { it.id == PICTURE }.mapNotNull(::pictureOf)),
         trackGainDb = values["REPLAYGAIN_TRACK_GAIN"]?.first()?.toR128GainDb(),
@@ -73,7 +62,7 @@ fun readMp3Tags(input: InputStream): SongTags? {
 
 // Spec 012, REQ-11
 fun readMp3Comments(input: InputStream): FileComments? =
-    readMp3(input)?.let { FileComments(fieldsOf(it.frames), it.headerBytes) }
+    readMp3(input)?.let { FileComments(fieldsOf(it.frames.flatMap(::entriesOf)), it.headerBytes) }
 
 // Spec 012, REQ-7 NFR-3
 private fun readMp3(input: InputStream): Mp3File? {
@@ -82,26 +71,15 @@ private fun readMp3(input: InputStream): Mp3File? {
     return Mp3File(tag.frames, tag.size + audio)
 }
 
-// Spec 012, REQ-3
-private fun fieldsOf(frames: List<Id3Frame>): List<TagField> =
-    frames.flatMap(::entriesOf)
-        .filter { it.values.isNotEmpty() }
-        .groupBy { it.name.uppercase(Locale.ROOT) }
-        .values
-        .map { entries ->
-            val winner = entries.firstOrNull { it.frame !in userDefined } ?: entries.first()
-            TagField(winner.name, entries.filter { it.frame == winner.frame }.flatMap { it.values })
-        }
-
-private fun entriesOf(frame: Id3Frame): List<Entry> {
+private fun entriesOf(frame: Id3Frame): List<TagEntry> {
     val id = frame.id
     val encoding = frame.content.firstOrNull()?.toInt() ?: return emptyList()
     val strings = Id3Strings(frame.content, encoding, 1)
-    fun entry(name: String, values: List<String>) = listOf(Entry(id, name, values))
+    fun entry(name: String, values: List<String>) = listOf(TagEntry(id, name, values, id in userDefined))
     return when {
         id == USER_TEXT -> {
             val description = strings.next() ?: return emptyList()
-            entry(userTextNames[description] ?: description.ifEmpty { id }, strings.all())
+            entry(musicBrainzNames[description] ?: description.ifEmpty { id }, strings.all())
         }
         id == USER_URL -> {
             val description = strings.next() ?: return emptyList()
@@ -126,12 +104,12 @@ private fun entriesOf(frame: Id3Frame): List<Entry> {
     }
 }
 
-private fun fileId(strings: Id3Strings): List<Entry> {
+private fun fileId(strings: Id3Strings): List<TagEntry> {
     val owner = strings.latin1()
     return if (owner == MUSICBRAINZ_OWNER) {
-        listOf(Entry(FILE_ID, "MUSICBRAINZ_TRACKID", listOf(String(strings.rest(), Charsets.US_ASCII))))
+        listOf(TagEntry(FILE_ID, "MUSICBRAINZ_TRACKID", listOf(String(strings.rest(), Charsets.US_ASCII)), false))
     } else {
-        listOf(Entry(FILE_ID, FILE_ID, listOf(owner)))
+        listOf(TagEntry(FILE_ID, FILE_ID, listOf(owner), false))
     }
 }
 

@@ -76,6 +76,7 @@ private fun AudioRow(audio: Audio) {
 fun formatName(format: SongFormat): String = stringResource(
     when (format) {
         SongFormat.FLAC -> R.string.info_format_flac
+        SongFormat.M4A -> R.string.info_format_m4a
         SongFormat.MP3 -> R.string.info_format_mp3
         SongFormat.OPUS -> R.string.info_format_opus
     },

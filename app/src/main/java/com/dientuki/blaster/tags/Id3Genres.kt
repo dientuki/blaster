@@ -27,6 +27,8 @@ private val names = listOf(
 
 internal val id3GenreCount = names.size
 
+internal fun genreNumbered(number: Int): String? = names.getOrNull(number - 1)
+
 private val reference = Regex("""\((\d+)\)""")
 
 // https://id3.org/id3v2.3.0#TCON

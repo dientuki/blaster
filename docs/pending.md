@@ -5,6 +5,19 @@ it is closed there.
 
 ## Checks on the phone
 
+### 014 M4A support
+
+The code is built and `bin/test`, `bin/lint` and `bin/build` pass; it was never installed. AC-1 to AC-4,
+AC-10 and AC-11 were seen holding through `bin/` and are not ticked yet.
+
+- [ ] T011: `bin/install` over the app, with the phone connected.
+- [ ] T012: prepare the test files outside the repository, from M4A files the user downloads from YouTube.
+- [ ] T013: the updated app keeps the library, and the log counts the known files as unchanged (AC-7).
+- [ ] T014 and T015: scan, play and seek the test folder; the ALAC copy is ignored and `broken.m4a` counts
+      as unreadable (AC-5, AC-8, AC-9, AC-12).
+- [ ] T016: Information says "M4A", and the gain in the log is the file's less 5 dB (AC-6, REQ-11).
+- [ ] T018: tick the criteria and close the feature.
+
 ### 013 FLAC support
 
 The code is built and `bin/test`, `bin/lint` and `bin/build` pass; it was never installed. The test

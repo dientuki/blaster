@@ -20,6 +20,8 @@ In:
   `012`).
 - Plays FLAC too, with its Vorbis comments, its picture blocks and `REPLAYGAIN_*` gains (added on
   2026-12-24 by spec `013`).
+- Plays M4A too, when its audio is AAC, MP3, Opus or FLAC, with its MP4 tags and `replaygain_*`
+  gains; ALAC is left out (added on 2026-12-24 by spec `014`).
 - Views by artist, album and genre, each in grid or list. A category view always lists **albums**
   of that category, never loose tracks, except a genre, which also has a Tracks tab (2026-12-24).
 - A Tracks view listing every song, sorting of the views, and a Settings screen (added on

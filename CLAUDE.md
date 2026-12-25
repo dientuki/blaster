@@ -1,6 +1,6 @@
 # Blaster
 
-An offline Android music player for Opus and MP3 files. Its main library is the folder Perceptor's spec
+An offline Android music player for Opus, MP3, FLAC and M4A files. Its main library is the folder Perceptor's spec
 `156` sends to the phone through Syncthing-Fork, but it plays any folder the user chooses. It
 exists because stock players flatten the multi-valued tags Perceptor writes.
 
@@ -33,8 +33,10 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
-five seconds of two songs as Perceptor filed them, and a copy of one with R128 gains. The three `.mp3` ones are
-those songs converted and tagged by Perceptor's own code, never filed by it (spec `012`). `app/schemas/`
+five seconds of two songs as Perceptor filed them, and a copy of one with R128 gains. The `.mp3`, `.flac` and
+`.m4a` ones are those songs converted and, for the most part, tagged by Perceptor's own code, never filed by
+it (specs `012`, `013` and `014`); `fragmented.m4a` and `lossless.m4a` (ALAC, ignored by the scan) come from
+`ffmpeg` alone. `app/schemas/`
 holds the exported Room schemas (Article VIII), of both databases. Any change to the database tables raises its version,
 even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
 `PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration.
@@ -44,7 +46,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 
 | Files | Hold |
 | :-- | :-- |
-| `tags/` | The Opus and MP3 readers, chosen by `SongFormat` from the file's extension: each format returns `SongTags`, or `null` for an unreadable file, and the length. MP3 tags take the names Opus uses |
+| `tags/` | The Opus, MP3, FLAC and M4A readers, chosen by `SongFormat` from the file's extension: each format returns `SongTags`, or `null` for an unreadable file, and the length, and may skip a file it cannot play (an M4A with ALAC or other audio). MP3 and M4A tags take the names Opus uses |
 | `ScanPlan.kt`, `SongRows.kt` | The scan's rules, pure Kotlin: what to read, restore or mark as gone, and how tags become rows and albums |
 | `LibraryDatabase.kt` | The Room database: songs, albums, artists, genres, their links and the unreadable files |
 | `FolderFiles.kt`, `LibraryScanner.kt` | Lists the folders through `DocumentsContract`, and the scan that fills the database |
@@ -147,7 +149,9 @@ each one comes where it does.
 - Spec `011` (draft) holds the widget: it showed "Problem loading widget" on 2026-12-24.
 - Spec `012` (MP3) is built. On the phone only the upgrade is checked (AC-9); playback, gain,
   Information and the broken file are pending (`docs/pending.md`).
-- FLAC and M4A are to be added by specs of their own (drafts `013` and `014`).
+- Spec `013` (FLAC) is built and was never installed; its checks are in `docs/pending.md`.
+- Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built; `bin/test`, `bin/lint` and `bin/build` pass,
+  and it was never installed.
 - Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in

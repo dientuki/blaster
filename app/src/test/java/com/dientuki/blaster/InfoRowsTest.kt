@@ -3,6 +3,7 @@ package com.dientuki.blaster
 import com.dientuki.blaster.tags.SongFormat
 import com.dientuki.blaster.tags.TagField
 import com.dientuki.blaster.tags.readFlacComments
+import com.dientuki.blaster.tags.readM4aComments
 import com.dientuki.blaster.tags.readMp3Comments
 import com.dientuki.blaster.tags.readOpusComments
 import org.junit.Assert.assertEquals
@@ -12,7 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // Fixture: compilation.opus, five seconds of a song as Perceptor filed it (Article IX); compilation.mp3,
-// the same song tagged by Perceptor's code, and compilation.flac, converted and tagged the same way.
+// the same song tagged by Perceptor's code, and compilation.flac and compilation.m4a, converted and tagged
+// the same way.
 class InfoRowsTest {
     private val comments = javaClass.getResourceAsStream("/compilation.opus")!!.use { readOpusComments(it) }!!
     private val fields = comments.fields
@@ -100,6 +102,21 @@ class InfoRowsTest {
         )
         val folded = listed.folded.flatten().map { it?.name }
         assertTrue("$folded", "PERCEPTOR_SOURCE" in folded && "ARTISTS" !in folded)
+    }
+
+    // Spec 014, AC-6
+    @Test
+    fun anM4aListsItsTagsUnderTheNamesOfOpus() {
+        val m4a = javaClass.getResourceAsStream("/compilation.m4a")!!.use { readM4aComments(it) }!!
+        val listed = infoRows(m4a.fields, listOf("Hagi", "Furukawa Nobuo"))
+        assertEquals(
+            rows.shown.map { row -> row.map { it?.name } },
+            listed.shown.map { row -> row.map { it?.name } },
+        )
+        val folded = listed.folded.flatten().map { it?.name }
+        assertTrue("$folded", "PERCEPTOR_SOURCE" in folded && "MUSICBRAINZ_TRACKID" in folded)
+        assertFalse("$folded", "ARTISTS" in folded || "covr" in folded)
+        assertTrue(m4a.headerBytes > 0)
     }
 
     // Spec 013, AC-6

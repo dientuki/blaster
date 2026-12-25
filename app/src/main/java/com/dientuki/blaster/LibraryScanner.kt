@@ -37,6 +37,7 @@ private val lastScanKey = longPreferencesKey("last_scan")
 private sealed interface Outcome {
     class Song(val row: SongRow, val cover: Cover?) : Outcome
     data object Unreadable : Outcome
+    data object Ignored : Outcome
     data object Failed : Outcome
 }
 
@@ -145,6 +146,11 @@ class LibraryScanner(
                         dao.saveUnreadable(file)
                         read++
                     }
+                    // Spec 014, REQ-2
+                    Outcome.Ignored -> {
+                        Log.i(TAG, "Ignored, its audio is not one Blaster plays: ${file.path}")
+                        dao.loseTrack(file.folder, file.path)
+                    }
                     Outcome.Failed -> if (!folders.isConnected(file.folder)) stop(file.folder, stopped)
                 }
             }
@@ -171,7 +177,8 @@ class LibraryScanner(
             files.open(file)?.use { descriptor ->
                 FileInputStream(descriptor.fileDescriptor).use { stream ->
                     val format = formatOfPath(file.path)
-                    val tags = format.readTags(stream.buffered())
+                    if (format.skips(stream.channel)) return@use Outcome.Ignored
+                    val tags = format.readTags(if (format.readsAhead) stream.buffered() else stream)
                     if (tags == null) {
                         Outcome.Unreadable
                     } else {
