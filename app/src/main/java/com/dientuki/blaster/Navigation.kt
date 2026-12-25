@@ -5,10 +5,11 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.toMutableStateList
 
-enum class Section { Player, Library, Playlists, Settings }
+enum class Section { Home, Library, Playlists, Settings }
 
 // Spec 002, REQ-1
-enum class Route(val section: Section) {
+enum class Route(val section: Section?) {
+    Home(Section.Home),
     Library(Section.Library),
     ArtistAlbums(Section.Library),
     GenreAlbums(Section.Library),
@@ -16,8 +17,8 @@ enum class Route(val section: Section) {
     SongInfo(Section.Library),
     AlbumInfo(Section.Library),
     Folders(Section.Library),
-    NowPlaying(Section.Player),
-    Queue(Section.Player),
+    NowPlaying(null),
+    Queue(null),
     Playlists(Section.Playlists),
     Favorites(Section.Playlists),
     Settings(Section.Settings),
@@ -53,4 +54,4 @@ class BackStack(initial: List<Screen>) {
 // Spec 002, REQ-2
 @Composable
 fun rememberBackStack(): BackStack =
-    rememberSaveable(saver = BackStack.Saver) { BackStack(listOf(Screen(0, Route.Library))) }
+    rememberSaveable(saver = BackStack.Saver) { BackStack(listOf(Screen(0, Route.Home))) }

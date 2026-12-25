@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,7 +54,10 @@ fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, onShowQueue: () -
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextOrShape(song?.title, 210.dp, MaterialTheme.typography.headlineLarge)
                 TextOrShape(song?.let { joinedArtists(it) }, 170.dp, MaterialTheme.typography.bodyLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     if (song == null) {
                         MissingChip(58.dp)
                         MissingChip(88.dp)

@@ -32,10 +32,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +50,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.scale
 import java.io.File
+
+private const val FADE = 0.08f
 
 private val lockBackground = ComposeColor(0xFF0B0910)
 
@@ -117,6 +123,24 @@ private fun Ambilight(cover: File?) {
     )
 }
 
+// Spec 002, REQ-34
+private fun Modifier.fadedEdges(): Modifier =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+        val stops = arrayOf(
+            0f to ComposeColor.Transparent,
+            FADE * 0.35f to ComposeColor.Black.copy(alpha = 0.4f),
+            FADE * 0.65f to ComposeColor.Black.copy(alpha = 0.8f),
+            FADE to ComposeColor.Black,
+            1f - FADE to ComposeColor.Black,
+            1f - FADE * 0.65f to ComposeColor.Black.copy(alpha = 0.8f),
+            1f - FADE * 0.35f to ComposeColor.Black.copy(alpha = 0.4f),
+            1f to ComposeColor.Transparent,
+        )
+        drawContent()
+        drawRect(Brush.horizontalGradient(*stops), blendMode = BlendMode.DstIn)
+        drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
+    }
+
 @Composable
 private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
     val player = rememberController()
@@ -143,7 +167,7 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
             ) {
-                Cover(song.cover, Modifier.weight(1f, fill = false).aspectRatio(1f), radius = 20.dp)
+                Cover(song.cover, Modifier.weight(1f, fill = false).aspectRatio(1f).fadedEdges(), radius = 20.dp)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),

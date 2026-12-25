@@ -11,10 +11,15 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 
 ## Decisions it shows
 
-- Bottom bar: Player, Library, Playlists, Settings, each drawn as a button.
+- Bottom bar: Home, Library, Playlists, Settings, each drawn as a button. Now playing and the queue
+  belong to none of them.
+- The app opens on Home.
+- Home has four rows that scroll sideways: Recently played (songs as tiles in two rows, up to 10, absent with
+  nothing heard), For you (eight mix cards, name and
+  options only, with stand-in pictures), Recently added (up to 7 albums) and Random (up to 5). The mockup has fewer.
 - Mini player (previous, play or pause, next) above the bottom bar, on every screen except Now
   playing. It is absent with nothing playing, and after a minute in pause, which is not drawn.
-- With nothing playing, Player is a still skeleton of itself with its
+- With nothing playing, Now playing is a still skeleton of itself with its
   buttons dimmed, and the widget shows the app's icon (a stand-in here) with its buttons dimmed. The
   playback notices are not drawn.
 - The widget has three layouts, named rows x columns: 2x2 (buttons over the cover), 2x4 (cover,

@@ -117,6 +117,7 @@ fun BlasterApp() {
             Box(Modifier.fillMaxSize().padding(innerPadding)) {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
+                        Route.Home -> HomeScreen()
                         Route.Library -> LibraryScreen(navigate, play, shuffle)
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
                             ArtistAlbumsScreen(artist, back, navigate, play)
@@ -278,19 +279,19 @@ private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> U
 }
 
 private fun sectionRoute(section: Section): Route = when (section) {
-    Section.Player -> Route.NowPlaying
+    Section.Home -> Route.Home
     Section.Library -> Route.Library
     Section.Playlists -> Route.Playlists
     Section.Settings -> Route.Settings
 }
 
 @Composable
-private fun BottomBar(current: Section, onOpen: (Route) -> Unit) {
+private fun BottomBar(current: Section?, onOpen: (Route) -> Unit) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Section.entries.forEach { section ->
             val (icon, label) = when (section) {
-                Section.Player -> R.drawable.ic_player to R.string.nav_player
+                Section.Home -> R.drawable.ic_home to R.string.nav_home
                 Section.Library -> R.drawable.ic_library to R.string.nav_library
                 Section.Playlists -> R.drawable.ic_list to R.string.nav_playlists
                 Section.Settings -> R.drawable.ic_settings to R.string.nav_settings

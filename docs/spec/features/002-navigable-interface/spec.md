@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.25.0
+spec_version: 0.30.0
 created_at: 2026-12-24
 last_updated: 2026-12-25
 status: Approved
@@ -36,10 +36,28 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Navigation**
 
-- [ ] **REQ-1 (Bottom bar)**: Every screen inside the app must show the bottom bar with Player,
+- [ ] **REQ-1 (Bottom bar)**: Every screen inside the app must show the bottom bar with Home,
       Library, Playlists and Settings, with the current section highlighted. Folders and the album
-      screens belong to Library; the queue belongs to Player.
-- [ ] **REQ-2 (Start)**: The app must open on Library, on the Artists tab.
+      screens belong to Library, also when opened from Home; Now playing and the queue belong to no
+      section. Home took Player's place on 2026-12-25, by the user's decision.
+- [ ] **REQ-58 (Home)**: Home must show, under the app's name, four rows that scroll sideways:
+      - **Recently played**: up to 10 songs of History (REQ-32), newest first, each once, as small
+        tiles (cover, title, artist and options button) in two rows that scroll sideways together. Tapping one plays it; its options button opens the sheet of REQ-51 and
+        it offers nothing else. With nothing heard yet, the row is not there.
+      - **For you**: cards of mixes, drawn like those of Random but with the mix's name alone, in up
+        to two lines, and an options button. In order: Because you played a song, Never played, a
+        genre, a decade, Artist of the day, Together (songs by more than one artist), Not heard in a
+        while, and On repeat. Tapping one plays its mix; the button opens a sheet with Play, Play
+        next, Add to queue and Add to playlist. A mix with nothing to hold is not there. What each mix
+        holds, and keeping the history some of them need, belong to a later spec.
+      - **Recently added**: up to 7 albums, those last added to the library, newest first.
+      - **Random**: up to 5 albums picked at random, the same ones until the app is opened again.
+
+      Each album is drawn as in the Albums grid and does what it does there (REQ-25, REQ-53). More
+      rows may come later. Until the specs that bring their data, every row shows made-up songs,
+      albums and mixes: tapping one does nothing, and the options of their sheets do nothing. Added by the user on 2026-12-25.
+- [ ] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
+      user on 2026-12-25; it opened on Library.
 - [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
       the screen the user came from, with its tab and scroll position kept.
 - [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
@@ -47,7 +65,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       Tapping it outside the buttons must open Now playing. It must not be there with no current
       song, nor once playback has been paused or stopped for one minute; the screen takes its space. It
       comes back when something plays. Hiding it changes neither the current song nor the queue:
-      Player still shows them. Changed by the user on 2026-12-24, for spec `010`; with no current song
+      Now playing still shows them. Changed by the user on 2026-12-24, for spec `010`; with no current song
       it was a skeleton, and it never went away.
 
 **Library**
@@ -105,7 +123,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       is kept between runs. REQ-22 and REQ-23 apply to Blaster's. Added by the user on 2026-12-24.
 - [ ] **REQ-34 (Ambilight)**: Blaster's lock screen must have, instead of a plain dark background,
       the colours of the current cover spread over the whole screen, dimmed so the text stays
-      readable. Added by the user on 2026-12-24.
+      readable. Added by the user on 2026-12-24. The cover itself keeps its square shape, and its
+      edges fade into that background over 8% of each side, with no glow around it (chosen by the
+      user on 2026-12-25).
 
 - [ ] **REQ-43 (Unavailable music)**: A song that cannot be played because its file is missing or its
       folder is not connected must be greyed, cover included, in every list, and do nothing when
@@ -225,7 +245,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       it was chosen from becomes the queue; Play starts at the first song.
 - [ ] **REQ-13 (Now playing)**: It must show the current song's cover, title, every artist and
       every genre, the real position and length of what sounds, previous, play/pause, next,
-      and access to the queue.
+      and access to the queue. Genres that do not fit in one row go on in another, none squeezed
+      (added by the user on 2026-12-25).
 - [ ] **REQ-42 (Seeking)**: On Now playing and on Blaster's lock screen, tapping the position bar must
       take the song to that point, and dragging along it must move the bar and the elapsed time with
       the finger and take the song there on release. A paused song stays paused. With no current song,
@@ -241,13 +262,14 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-17 (Initial state)**: Before anything has been played, and again after the playback service
       has stopped, there must be no current song and no queue. Changed by the user on 2026-12-24, for
       spec `010`; it was "Dark Lighthouse", paused.
-- [ ] **REQ-40 (Nothing playing)**: With no current song, Player must be a skeleton
+- [ ] **REQ-40 (Nothing playing)**: With no current song, Now playing must be a skeleton
       of itself: the same layout, with still, plain shapes of the same size and place where the
       cover, title, artists, genres, times and position go, and every button in its place, dimmed and
       doing nothing. When a song is chosen, its data must fill those shapes without anything else
       moving. The mini player is absent (REQ-4). No song is highlighted in any list, and no media
       notification or lock screen of Blaster's is shown. Added by the user on 2026-12-24, for spec
-      `010`.
+      `010`. Since Home took Player's place (REQ-1) nothing leads to it; it is kept, by the user's
+      decision on 2026-12-25.
 - [ ] **REQ-41 (Playback notices)**: While the app is on screen, a song that cannot be played must be
       explained in a notice, over any screen, that goes away by itself. Songs that fail one after
       another share one notice. Asking for a radio with nothing similar (spec `009`, REQ-11) shows a
@@ -392,7 +414,19 @@ and marked as not translatable, so the specs that bring real data can delete the
 
 | Resource name | Text | Shown when |
 | :-- | :-- | :-- |
-| `nav_player` | `Player` | Bottom bar |
+| `nav_home` | `Home` | Bottom bar |
+| `home_recently_played` | `Recently played` | Home, first row |
+| `home_for_you` | `For you` | Home, second row |
+| `mix_because_you_played` | `Because you played %s` | Mix of REQ-58 |
+| `mix_never_played` | `Never played` | Mix of REQ-58 |
+| `mix_genre` | `%s mix` | Mix of REQ-58 |
+| `mix_decade` | `%s mix` | Mix of REQ-58: a decade, such as 90s |
+| `mix_artist_of_the_day` | `Artist of the day` | Mix of REQ-58 |
+| `mix_together` | `Together` | Mix of REQ-58 |
+| `mix_not_heard` | `Not heard in a while` | Mix of REQ-58 |
+| `mix_on_repeat` | `On repeat` | Mix of REQ-58 |
+| `home_recently_added` | `Recently added` | Home, third row |
+| `home_random` | `Random` | Home, fourth row |
 | `nav_library` | `Library` | Bottom bar |
 | `nav_playlists` | `Playlists` | Bottom bar and screen title |
 | `nav_settings` | `Settings` | Bottom bar and screen title |
@@ -510,7 +544,7 @@ None.
 - [x] **AC-1**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest holds
       no permission beyond those of 001 and the three in the Android Surface Delta, apart from any
       app-private one the libraries declare for themselves.
-- [ ] **AC-2**: Given the app just installed, when it opens, then it shows Library on Artists,
+- [ ] **AC-2**: Given the app just installed, when it opens, then it shows Home,
       with no mini player.
 - [ ] **AC-3**: Given the app open, when the user visits each section, each tab, an artist, a
       genre, an album, the queue and Folders, then each matches the mockup's layout and colours,
@@ -593,6 +627,9 @@ None.
 
 - [ ] **AC-32**: Given an artist, when the user taps the options button on it, then the sheet of
       REQ-55 rises with no favorite or information, and Play plays their songs album by album.
+- [ ] **AC-33**: Given any screen with the bottom bar, when the user taps Home, then the rows of
+      REQ-58 are shown, each scrolling sideways, within their limits, and tapping an album opens its
+      detail.
 
 REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
 REQ-48 is checked on the phone with a song whose title is longer than its row.
