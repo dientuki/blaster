@@ -65,6 +65,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
+| `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 track gain: from decibels to a volume, pure Kotlin, and the audio step that applies it |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `FastScroll.kt`, `SongOptions.kt`, `CollectionOptions.kt`, `GridChoice.kt`, `AfterQueue.kt`, `Theme.kt` | The app |

@@ -40,6 +40,7 @@ class BlasterApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        ignoreUnnamedSenders()
         gridChoice.current
         crossfade.current
         showLastQueue()

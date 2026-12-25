@@ -101,6 +101,10 @@ neither the image, nor Gradle, nor a dependency changes.
          nothing else is made up (AC-9, AC-10).
 
       *Done when:* the user confirms each check.
+
+      *Left unchecked (2026-12-25):* the order of Recently added (check 3), which the user could not judge and
+      asked to leave unreviewed. The other checks have no report yet. The phone's log and databases showed the
+      first scan reading 5,941 songs, each dated by its file, and a second one reading none. T011 goes ahead.
 - [ ] **T011** `[phone]` Check the rows, in the same install. → T010
       1. Play three songs, then the first one again: Recently played has them newest first, none twice, and changes
          with Home on screen (AC-1).

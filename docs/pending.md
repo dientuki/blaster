@@ -177,8 +177,12 @@ deleted them; they have to be run with the user's music.
 ## Bugs and loose ends
 
 - [ ] "Previous" cannot get past a song that fails: the skip always goes on to the next one.
-- [ ] One crash on a media button, 2026-12-24 12:29: media3 `packageName should be nonempty` in
-      `onMediaButtonEvent`.
+- [ ] Media3 `packageName should be nonempty` on a media button (2026-12-24 12:29 and 2026-12-25 02:08): Android
+      11 hands over an order with no sender's name, and Media3 throws before the app is asked
+      (<https://github.com/androidx/media/issues/3563>, open). `UnnamedSender.kt` catches that one error, and the
+      order is ignored. Seen working in Soundwave on 2026-12-25 with `bin/adb shell cmd media_session dispatch
+      pause`: before, it closed the app. Left: the watch and headset buttons with it, and Blaster, the release
+      build, which has not been installed with it. Remove it once Media3 handles that sender.
 - [ ] One scan of two folders found no file, 2026-12-24; not explained, and not seen again.
 - [ ] Twelve artists show in Japanese script, as the files carry them. Perceptor's side: its draft
       spec `179`.
