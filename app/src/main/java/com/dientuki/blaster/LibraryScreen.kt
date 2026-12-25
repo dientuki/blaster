@@ -329,7 +329,8 @@ fun ArtistAlbumsScreen(
             ViewToggle(asGrid, toggleGrid)
         }
         Catalog(mapOf(null to artist.albums), asGrid, rememberLazyGridState(), key = { it.id }, name = { it.title }) { album ->
-            val subtitle = listOfNotNull(album.artists.joinToString(separator), album.year?.toString()).joinToString(separator)
+            val songs = pluralStringResource(R.plurals.song_count, album.songs.size, album.songs.size)
+            val subtitle = listOfNotNull(album.year?.toString(), songs).joinToString(separator)
             CoverEntry(
                 cover = album.cover,
                 title = album.title,

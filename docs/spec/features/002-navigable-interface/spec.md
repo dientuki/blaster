@@ -87,7 +87,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       made there, for every artist or genre alike and after the app is closed. Library's tabs share
       one choice. Added by the user on 2026-12-24.
 - [ ] **REQ-10 (Albums of an artist or genre)**: This screen must be headed by the artist's or
-      genre's name and show each album with its album artist and year. An artist's albums include
+      genre's name. A genre's albums show their album artist and year; an artist's show the year and,
+      beside it, the album's song count, with no artist, in grid and in list (changed by the user on 2026-12-25). An artist's albums include
       any album with a song of theirs, compilations too.
 - [ ] **REQ-11 (Album detail)**: It must show cover, title, album artist, year, genres, a Play
       button and the numbered songs with artists and duration, the current song highlighted. The header, with its buttons, stays in place
