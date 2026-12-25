@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.23.0
+spec_version: 0.24.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
 status: Approved
@@ -295,11 +295,22 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-23 (Unlock)**: Swiping on that screen must lead to the phone's own unlock, and unlocking
       by swipe or fingerprint must leave the user where the phone normally would, not on
       Blaster's lock screen.
-- [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget, 2x2 at minimum, with
-      the current song's cover, previous, play/pause and next, all working even when the app is
-      closed. Tapping the cover must open the app. With no current song, the app's icon must take the
-      cover's place and the three buttons be dimmed and do nothing. Changed on 2026-12-24, for spec
-      `010`.
+- [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget with the current
+      song's cover, previous, play/pause and next, all working even when the app is closed. It is
+      2x2 when added and can be resized, with a layout for each shape (rows x columns):
+      - **2x2**: the cover fills the widget, and the three buttons lie over its bottom edge, on a
+        shade that keeps them legible.
+      - **2x4**: the cover, a 2x2 square shown whole (where the launcher's cells are taller than wide,
+        the background shows above and below it), on the left; on its right the song's title above and the
+        three buttons below. A title that does not fit scrolls sideways (marquee).
+      - **1x4**: the cover on the left and the three buttons beside it, with no text.
+
+      Between those shapes the rows decide: one row takes the 1x4 layout, without the cover below
+      three columns; two or more rows take the 2x2 layout below four columns and the 2x4 from four.
+
+      Tapping the cover must open the app. With no current song, the app's icon must take the cover's
+      place, no title is shown, and the three buttons are dimmed and do nothing. Changed on
+      2026-12-24, for spec `010`, and again for spec `011`: the three layouts.
 
 ### Non-Functional & Operational Requirements
 
@@ -309,9 +320,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.
 - [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), under the
       system's memory cap for widgets.
-- [ ] **NFR-4 (Android 11 widget)**: The widget must declare its minimum size as 110dp by 110dp and
-      draw its own rounded corners, since Android 11 offers neither target cells nor automatic
-      corners.
+- [ ] **NFR-4 (Android 11 widget)**: The widget must declare its default size as 110dp by 110dp,
+      let itself be resized down to 40dp of height (one row) and draw its own rounded corners, since
+      Android 11 offers neither target cells nor automatic corners.
 - [ ] **NFR-5 (Dark only)**: The app must always use the mockup's dark colours, whatever the
       system theme.
 - [ ] **NFR-6 (System bars)**: No control or text may be hidden behind the status bar or the

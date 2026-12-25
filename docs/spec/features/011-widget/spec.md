@@ -1,9 +1,9 @@
 ---
 title: Widget Fix and Customization
-spec_version: 0.1.0
+spec_version: 0.3.0
 created_at: 2026-12-24
 last_updated: 2026-12-24
-status: Draft
+status: Approved
 ---
 
 # SPEC: Widget Fix and Customization (`spec.md`)
@@ -31,14 +31,12 @@ decided here are written there first, and in the mockup.
 
 - [ ] **REQ-1 (Loads)**: The widget must draw after the app is installed, updated or has its data
       cleared, with the widget already on the home screen, and after the phone restarts.
-- [ ] **REQ-2 (Text)**: The widget must show text about the current song.
-      [NEEDS CLARIFICATION: title and artist, or also the album? At which sizes?]
-- [ ] **REQ-3 (Sizes)**: The widget must lay itself out differently as it is resized.
-      [NEEDS CLARIFICATION: which shapes are wanted (for example a 4x1 strip, 2x2, 4x2), and what
-      does each show?]
-- [ ] **REQ-4 (Colours and background)**: The look of the widget must change.
-      [NEEDS CLARIFICATION: transparency, a colour taken from the cover, a style chosen in Settings,
-      or a fixed new design?]
+- [ ] **REQ-2 (Text)**: The widget must show the current song's title at 2x4, as spec `002`,
+      REQ-24 says, and no text at the other sizes.
+- [ ] **REQ-3 (Sizes)**: The widget must lay itself out as 2x2, 2x4 or 1x4 as it is resized (spec
+      `002`, REQ-24).
+- [ ] **REQ-4 (Colours and background)**: The widget must keep its dark background and colours. The
+      change in its look is the three layouts of REQ-3. Decided by the user on 2026-12-24.
 
 ### Non-Functional & Operational Requirements
 
@@ -47,12 +45,11 @@ decided here are written there first, and in the mockup.
 
 ## Android Surface Delta
 
-None expected. A choice of style in Settings, or a colour taken from the cover, may change this
-once REQ-4 is decided.
+None expected.
 
 ## User-Facing Text
 
-[NEEDS CLARIFICATION: it depends on REQ-4; a style chosen in Settings would need strings.]
+None added.
 
 ## Data Model Changes
 
@@ -64,8 +61,8 @@ None.
       then the widget draws and its buttons work, with no "Problem loading widget".
 - [ ] **AC-2**: Given the widget on the home screen, when the phone restarts, then it draws.
 - [ ] **AC-3**: Given a song playing, when the widget is resized to each supported shape, then each
-      shows what spec `002` describes for it. [NEEDS CLARIFICATION: the shapes, see REQ-3]
-- [ ] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+      shows what spec `002` describes for it.
+- [x] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

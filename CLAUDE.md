@@ -146,7 +146,9 @@ each one comes where it does.
   skipped with a notice, and a player that holds no song (`nowPlaying` is `null`) until one is chosen.
 - Spec `015` is built and not yet checked on the phone: the heart in the sheets of a song and of an
   album, and the Favorites playlist. Favorites holds document paths, so it outlives a wiped library.
-- Spec `011` (draft) holds the widget: it showed "Problem loading widget" on 2026-12-24.
+- Spec `011` is built, straight from its spec (no plan or tasks), and not yet checked on the phone:
+  the widget's 2x2, 2x4 and 1x4 layouts. Open: the title's marquee, and the "Problem loading widget"
+  seen on 2026-12-24, whose cause is not known.
 - Spec `012` (MP3) is built. On the phone only the upgrade is checked (AC-9); playback, gain,
   Information and the broken file are pending (`docs/pending.md`).
 - Spec `013` (FLAC) is built and was never installed; its checks are in `docs/pending.md`.
