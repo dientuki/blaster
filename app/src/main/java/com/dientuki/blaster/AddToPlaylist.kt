@@ -1,0 +1,160 @@
+package com.dientuki.blaster
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+
+// Spec 002, REQ-61
+// Spec 008, REQ-1 REQ-3 REQ-4 REQ-5
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AddToPlaylistSheet(songs: List<Song>, onDismiss: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val playlists by app.playlists.all.collectAsState()
+    var ticked by remember { mutableStateOf(emptySet<Long>()) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun send(newName: String?) {
+        if (sending) return
+        sending = true
+        scope.launch {
+            app.playlists.send(songs, ticked.toList(), newName).await()
+            onDismiss()
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            Option(R.drawable.ic_add, stringResource(R.string.playlist_new)) { creating = true }
+            LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                items(playlists.orEmpty(), key = { it.id }) { playlist ->
+                    val there = allIn(songs, playlist.paths)
+                    PlaylistChoice(
+                        playlist = playlist,
+                        checked = there || playlist.id in ticked,
+                        there = there,
+                        onChange = { ticked = if (it) ticked + playlist.id else ticked - playlist.id },
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                Button(onClick = { send(newName = null) }, enabled = ticked.isNotEmpty() && !sending) {
+                    Text(stringResource(R.string.playlist_add))
+                }
+            }
+        }
+    }
+
+    if (creating) {
+        NewPlaylistDialog(
+            onCreate = {
+                creating = false
+                send(it)
+            },
+            onDismiss = { creating = false },
+        )
+    }
+}
+
+@Composable
+private fun PlaylistChoice(playlist: Playlist, checked: Boolean, there: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, enabled = !there, role = Role.Checkbox, onValueChange = onChange)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked = checked, onCheckedChange = null, enabled = !there)
+        val count = playlist.paths.size
+        TwoLines(
+            title = playlist.name,
+            subtitle = if (there) {
+                stringResource(R.string.playlist_already_there)
+            } else {
+                pluralStringResource(R.plurals.song_count, count, count)
+            },
+            modifier = Modifier.greyedWhen(there),
+        )
+    }
+}
+
+// Spec 008, REQ-1 REQ-2
+@Composable
+fun NewPlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val playlists by app.playlists.all.collectAsState()
+    var name by rememberSaveable { mutableStateOf("") }
+    val check = checkName(name, playlists.orEmpty().map { it.name }, stringResource(R.string.playlist_favorites))
+    val taken = check == NameCheck.Taken
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.playlist_new)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.playlist_name)) },
+                singleLine = true,
+                isError = taken,
+                supportingText = if (taken) {
+                    { Text(stringResource(R.string.playlist_name_taken)) }
+                } else {
+                    null
+                },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onCreate(name) }, enabled = check == NameCheck.Fine) {
+                Text(stringResource(R.string.playlist_create))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.playlist_cancel)) }
+        },
+    )
+}

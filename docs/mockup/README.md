@@ -33,6 +33,11 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Favorites is the first entry in Playlists, with a heart, and opens a screen headed like an album.
   The heart in a sheet is filled and in the accent colour when marked (the sheet opened from an album
   shows it so). Its empty state and the sheet of a greyed song are not drawn.
+- Under Favorites, the user's playlists by name, with a button in the title bar to create one; with none, it says so.
+- A playlist is headed like an album, with a delete button, and each song has a handle to drag it. A song's sheet there
+  adds "Remove from playlist"; a greyed song's has that entry alone.
+- Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
+  Creating and deleting a playlist ask in a dialog. The notices and the empty playlist are not drawn.
 - Music that cannot be played is greyed, cover included. Library with no folders invites the user to add
   one. The other empty states, the drawn cover of a file with none, the "#" heading and the names given
   to missing data are not drawn.
@@ -40,7 +45,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   shows a bubble with the letter, or with the year or month in an order by date.
 - A song's options button opens a bottom sheet, with favorite and information as icons beside the
   song: Play, Play song radio, Play next, Add to queue, Add to playlist, Go to artist, Go to album (not from that
-  album). Add to playlist does nothing yet. The radio entries, here and in the sheets of an album and an artist,
+  album). The radio entries, here and in the sheets of an album and an artist,
   start a radio (spec `009`); in the mockup they only close the sheet.
 - Albums and artists have an options button in their grid or list, and open the same sheet when
   held. An artist's has Play, Shuffle, Play artist radio, Play next, Add to queue and Add to

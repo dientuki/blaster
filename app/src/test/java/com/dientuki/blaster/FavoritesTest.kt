@@ -44,7 +44,7 @@ class FavoritesTest {
         )
         val unknown = "primary:Music/Band/Not.scanned.opus"
 
-        val songs = favoriteSongs(listOf(gone.path, one.path, removed.path, unknown), library, "Unknown artist")
+        val songs = songsAt(listOf(gone.path, one.path, removed.path, unknown), library, "Unknown artist")
 
         assertEquals(listOf("gone", "one", "removed", "Not.scanned"), songs.map { it.title })
         assertEquals(listOf(false, true, false, false), songs.map { it.available })

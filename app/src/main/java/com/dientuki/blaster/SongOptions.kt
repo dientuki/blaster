@@ -44,8 +44,10 @@ fun SongOptions(
     navigate: (Route, String) -> Unit,
     fromAlbum: Boolean = false,
     openGreyed: Boolean = false,
+    onRemove: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
     val player = LocalPlayer.current
     val radio = LocalRadio.current
     IconAction(
@@ -57,6 +59,23 @@ fun SongOptions(
         if (song.available || openGreyed) open = true
     }
     if (!open) return
+    // Spec 008, REQ-3
+    if (adding) {
+        AddToPlaylistSheet(listOf(song)) {
+            adding = false
+            open = false
+        }
+        return
+    }
+    // Spec 008, REQ-10
+    val removeOption: @Composable () -> Unit = {
+        if (onRemove != null) {
+            Option(R.drawable.ic_remove, stringResource(R.string.playlist_remove_song)) {
+                open = false
+                onRemove()
+            }
+        }
+    }
     // Spec 015, REQ-13
     if (!song.available) {
         OptionsSheet(
@@ -64,8 +83,10 @@ fun SongOptions(
             title = song.title,
             subtitle = joinedArtists(song),
             onDismiss = { open = false },
-            favorite = listOf(song),
-        )
+            favorite = listOf(song).takeIf { onRemove == null },
+        ) {
+            removeOption()
+        }
         return
     }
 
@@ -113,7 +134,9 @@ fun SongOptions(
                     close()
                     player?.addToQueue(listOf(song))
                 }
-                Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist))
+                Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist)) {
+                    adding = true
+                }
                 if (artists.isNotEmpty()) {
                     Option(R.drawable.ic_artist, stringResource(R.string.option_go_to_artist)) {
                         if (artists.size == 1) go(Route.ArtistAlbums, artists.first()) else choosingArtist = true
@@ -124,6 +147,7 @@ fun SongOptions(
                         go(Route.AlbumDetail, song.albumId)
                     }
                 }
+                removeOption()
             }
     }
 }

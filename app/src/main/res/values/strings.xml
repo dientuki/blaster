@@ -18,8 +18,28 @@
     <string name="queue_title">Queue</string>
     <string name="queue_now_playing">Now playing</string>
     <string name="queue_up_next">Up next</string>
-    <string name="playlist_made_here">made in Blaster</string>
     <string name="playlist_favorites">Favorites</string>
+    <string name="playlists_empty">No playlists yet.</string>
+    <string name="playlist_new">New playlist</string>
+    <string name="playlist_name">Name</string>
+    <string name="playlist_create">Create</string>
+    <string name="playlist_cancel">Cancel</string>
+    <string name="playlist_name_taken">You already have a playlist with that name.</string>
+    <string name="playlist_add">Add</string>
+    <string name="playlist_already_there">Already added</string>
+    <string name="playlist_added">Added to %s.</string>
+    <plurals name="playlist_added_several">
+        <item quantity="one">Added to %d playlist.</item>
+        <item quantity="other">Added to %d playlists.</item>
+    </plurals>
+    <string name="playlist_no_songs">This playlist has no songs yet.</string>
+    <string name="playlist_remove_song">Remove from playlist</string>
+    <string name="playlist_move_song">Move %s</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_delete_title">Delete %s?</string>
+    <string name="playlist_delete_text">Your music files are not touched.</string>
+    <string name="playlist_delete_confirm">Delete</string>
+    <string name="playlist_save_failed">The change could not be saved.</string>
     <string name="favorites_empty">No favorites yet. Tap the heart in the options of a song or album.</string>
     <string name="folders_title">Folders</string>
     <string name="folder_connected">Connected</string>
@@ -98,11 +118,6 @@
         <item quantity="one">%,d song</item>
         <item quantity="other">%,d songs</item>
     </plurals>
-    <string name="mock_playlist_recently_added" translatable="false">Recently added</string>
-    <string name="mock_playlist_rock_in_spanish" translatable="false">Rock in Spanish</string>
-    <string name="mock_playlist_road_trip" translatable="false">Road trip</string>
-    <string name="mock_playlist_chill" translatable="false">Chill</string>
-    <string name="mock_playlist_similar" translatable="false">Similar to “Dark Lighthouse”</string>
     <string name="song_unavailable">Not available</string>
     <string name="library_no_songs">No songs in your folders.</string>
     <string name="history_empty">Nothing played yet.</string>

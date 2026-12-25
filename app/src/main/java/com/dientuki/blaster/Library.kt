@@ -51,12 +51,8 @@ data class Group(
         }
 }
 
-data class Playlist(val name: String, val songCount: Int, val madeHere: Boolean = false)
-
 // Spec 002, REQ-6 REQ-10
 class Library(source: List<Album>, removed: List<Song> = emptyList()) {
-    private val collator = Collator.getInstance(Locale.ROOT)
-
     val albums: List<Album> = source.sortedByName { it.title }
     val tracks: List<Song> = source.flatMap { it.songs }.sortedByName { it.title }
 
@@ -104,9 +100,12 @@ class Library(source: List<Album>, removed: List<Song> = emptyList()) {
                 )
             }
             .sortedByName { it.name }
+}
 
-    private fun <T> List<T>.sortedByName(name: (T) -> String): List<T> =
-        sortedWith { first, second -> collator.compare(name(first), name(second)) }
+// Spec 008, REQ-6
+fun <T> List<T>.sortedByName(name: (T) -> String): List<T> {
+    val collator = Collator.getInstance(Locale.ROOT)
+    return sortedWith { first, second -> collator.compare(name(first), name(second)) }
 }
 
 private const val NOT_A_LETTER = "#"

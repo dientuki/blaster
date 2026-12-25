@@ -137,7 +137,23 @@ fun BlasterApp() {
                         Route.Folders -> FoldersScreen(back)
                         Route.NowPlaying -> NowPlayingScreen(nowPlaying, player) { backStack.push(Route.Queue) }
                         Route.Queue -> QueueScreen(nowPlaying, back)
-                        Route.Playlists -> PlaylistsScreen { backStack.push(Route.Favorites) }
+                        Route.Playlists -> PlaylistsScreen(
+                            onOpenFavorites = { backStack.push(Route.Favorites) },
+                            onOpen = { backStack.push(Route.Playlist, it.toString()) },
+                        )
+                        Route.Playlist -> library?.let { music ->
+                            val playlists by app.playlists.all.collectAsState()
+                            Found(playlists, { all -> all.find { it.id == screen.argument.toLong() } }, back) {
+                                UserPlaylistScreen(
+                                    playlist = it,
+                                    library = music,
+                                    onBack = back,
+                                    navigate = navigate,
+                                    play = { songs, from -> playAll(songs, from, fromPlaylist = true) },
+                                    shuffle = { songs -> shuffleAll(songs, fromPlaylist = true) },
+                                )
+                            }
+                        }
                         Route.Favorites -> library?.let {
                             FavoritesScreen(
                                 library = it,
@@ -209,10 +225,11 @@ private fun rememberRadio(app: BlasterApplication, player: Player?, onStarted: (
 }
 
 // Spec 007, REQ-8
+// Spec 008, REQ-12
 @Composable
-private fun <T : Any> Found(library: Library?, find: (Library) -> T?, onMissing: () -> Unit, content: @Composable (T) -> Unit) {
-    if (library == null) return
-    val entry = find(library)
+private fun <S : Any, T : Any> Found(source: S?, find: (S) -> T?, onMissing: () -> Unit, content: @Composable (T) -> Unit) {
+    if (source == null) return
+    val entry = find(source)
     if (entry == null) LaunchedEffect(Unit) { onMissing() } else content(entry)
 }
 
@@ -252,6 +269,14 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
     )
     Notice.FavoritesSaveFailed -> context.getString(R.string.favorites_save_failed)
     Notice.NothingSimilar -> context.getString(R.string.radio_nothing_similar)
+    is Notice.SongsAdded -> notice.playlists.singleOrNull()
+        ?.let { context.getString(R.string.playlist_added, it) }
+        ?: context.resources.getQuantityString(
+            R.plurals.playlist_added_several,
+            notice.playlists.size,
+            notice.playlists.size,
+        )
+    Notice.PlaylistSaveFailed -> context.getString(R.string.playlist_save_failed)
 }
 
 // Spec 002, REQ-4

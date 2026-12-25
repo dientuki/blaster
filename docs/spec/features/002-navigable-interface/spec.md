@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.30.0
+spec_version: 0.31.0
 created_at: 2026-12-24
 last_updated: 2026-12-25
 status: Approved
@@ -129,11 +129,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       user on 2026-12-25).
 
 - [ ] **REQ-43 (Unavailable music)**: A song that cannot be played because its file is missing or its
-      folder is not connected must be greyed, cover included, in every list, and do nothing when
-      tapped. An album, artist or genre whose songs are all so must be greyed too, but still open; in
-      such an album, Play and shuffle must be dimmed and do nothing. The counts include these songs.
-      The music of a folder the user removed is not shown at all. Added by the user on 2026-12-24, for
-      spec `007`.
+      folder is not connected must be greyed, cover included, in every list, and do nothing when tapped.
+      The songs of a folder the user removed stay greyed in Favorites and in playlists. An album, artist
+      or genre whose songs are all so must be greyed too, but still open; in such an album, Play and
+      shuffle must be dimmed and do nothing. The counts include these songs. Elsewhere, the music of a
+      folder the user removed is not shown at all. Added by the user on 2026-12-24, for spec `007`.
 - [ ] **REQ-44 (Library with no songs)**: With no folders, every Library tab must say so and offer Add
       folder, which does what REQ-36 says. With folders and no song yet, it must say that songs are
       being looked for while a scan runs, and otherwise that the folders hold none. Added
@@ -160,19 +160,20 @@ which controls appear. Where it and this spec differ, the spec wins.
       that order is. Added by the user on 2026-12-24.
 
 - [ ] **REQ-51 (Song options)**: A song's options button, in Tracks, a genre's tracks and an album, must
-      open the system's bottom sheet, headed by the song's cover, title and artists and, at their
-      right, two icon-only buttons: favorite and information. Under it: Play, Play song radio, Play next, Add to queue,
-      Add to playlist, Go to artist and Go to album, in that order. Play does what tapping the song
-      does (REQ-12). Play next puts the song right after the current one in the queue, and Add to
+      open the system's bottom sheet, headed by the song's cover, title and artists and, at their right,
+      two icon-only buttons: favorite and information. Under it: Play, Play song radio, Play next, Add
+      to queue, Add to playlist, Go to artist and Go to album, in that order. Play does what tapping the
+      song does (REQ-12). Play next puts the song right after the current one in the queue, and Add to
       queue after the last one, also when shuffle is on; neither stops what sounds nor leaves the
-      screen. With no current song, both play the song. Go to artist is there only when the song has
-      an artist; Go to album only when it has an album and the sheet was not opened from that album's
+      screen. With no current song, both play the song. Go to artist is there only when the song has an
+      artist; Go to album only when it has an album and the sheet was not opened from that album's
       screen. For a song by several artists, Go to artist must first list them in the sheet to choose
       one. Play song radio starts the radio of the song and opens Now playing (spec `009`; when there is
-      nothing similar, the sheet closes, a notice shows and the screen stays). Add to playlist does
-      nothing until its spec; favorite is that of REQ-56; information opens the screen of
-      REQ-52. Swiping the sheet down, tapping outside it or going back closes it. A song that cannot
-      be played (REQ-43) opens no sheet, except in Favorites (REQ-57). Added by the user on 2026-12-24.
+      nothing similar, the sheet closes, a notice shows and the screen stays). Add to playlist opens the
+      sheet of REQ-61; in a playlist, "Remove from playlist" follows these entries (REQ-60); favorite is
+      that of REQ-56; information opens the screen of REQ-52. Swiping the sheet down, tapping outside it
+      or going back closes it. A song that cannot be played (REQ-43) opens no sheet, except in Favorites
+      (REQ-57) and in a playlist (REQ-60). Added by the user on 2026-12-24.
 
 - [ ] **REQ-52 (Song information)**: Information must open a screen like the album detail, with a back
       arrow and, as its header, the song's cover, title, artists, album, year and genres, with no Play
@@ -197,12 +198,13 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-53 (Album options)**: A bottom sheet like that of REQ-51 must open for an album, from an
       options button beside Play and shuffle in its detail and, in any grid or list of albums, from an
-      options button on each album or by holding it. Its header has the cover, title, album artist and the same two icons; under it: Play (not
-      in the detail, which has its own button), Play album radio, Play next, Add to queue and Add to playlist. It has no Go to artist. Play next
-      and Add to queue take all the album's available songs in order, after the current song or last.
-      Play album radio starts the radio of the album, as Play song radio does for a song (spec `009`);
-      Add to playlist does nothing until its spec; favorite is that of REQ-56; an
-      album with no available song opens no sheet. Added by the user on 2026-12-24.
+      options button on each album or by holding it. Its header has the cover, title, album artist and
+      the same two icons; under it: Play (not in the detail, which has its own button), Play album
+      radio, Play next, Add to queue and Add to playlist. It has no Go to artist. Play next and Add to
+      queue take all the album's available songs in order, after the current song or last. Play album
+      radio starts the radio of the album, as Play song radio does for a song (spec `009`); Add to
+      playlist opens the sheet of REQ-61 with the album's available songs; favorite is that of REQ-56;
+      an album with no available song opens no sheet. Added by the user on 2026-12-24.
 
 - [ ] **REQ-54 (Album information)**: Its information button must open a screen headed by the album's
       cover, title, album artist, year and genres, fixed as in REQ-52, over two columns: format and
@@ -215,9 +217,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       options button, and holding it opens the same sheet, with no favorite and no information: Play,
       Shuffle, Play artist radio, Play next, Add to queue and Add to playlist. They take the artist's
       available songs, album by album in the order of the artist's screen. Play artist radio starts the
-      radio of the artist, as Play song radio does for a song (spec `009`); Add to playlist does
-      nothing until its spec; an artist with no available song opens no sheet. Added
-      by the user on 2026-12-24.
+      radio of the artist, as Play song radio does for a song (spec `009`); Add to playlist opens the
+      sheet of REQ-61 with those songs; an artist with no available song opens no sheet. Added by the
+      user on 2026-12-24.
 
 - [ ] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
       filled one in the accent colour. In a song's sheet it is marked when the song is in Favorites, and
@@ -228,12 +230,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Playback**
 
-- [ ] **REQ-29 (Shuffle)**: The album detail must offer a shuffle button next to Play, and Now
-      playing one left of previous. Shuffle plays the queue in a random order that starts at the
-      current song, and the queue shows that order. In Now playing it is enabled only when the queue
-      is an album or a playlist, not for a queue from Tracks or History, nor during a radio (spec `009`),
-      which is already mixed. Added by the user on
-      2026-12-24.
+- [ ] **REQ-29 (Shuffle)**: The album detail must offer a shuffle button next to Play, and Now playing
+      one left of previous. Shuffle plays the queue in a random order that starts at the current song,
+      and the queue shows that order. In Now playing it is enabled only when the queue is an album or a
+      playlist, also after Play next or Add to queue, not for a queue from Tracks or History, nor during
+      a radio (spec `009`), which is already mixed. Added by the user on 2026-12-24.
 - [ ] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
       Continue with the album, Similar songs, Random album and Repeat the queue. The button shows
       the chosen one, Stop at first. Random album is enabled only when shuffle is. Choosing Similar songs
@@ -281,8 +282,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 **Other sections**
 
 - [ ] **REQ-18 (Playlists)**: Playlists must list Favorites first, with a heart in place of the list
-      icon and its song count, and under it the made-up playlists with theirs. Tapping Favorites opens
-      it (REQ-57). Favorites added on 2026-12-24, for spec `015`.
+      icon and its song count, and under it the user's playlists by name, each with its cover and song count.
+      A button in the title bar creates a playlist, with the dialog of REQ-61; with none, the screen says so
+      under Favorites. Tapping Favorites opens it (REQ-57), and tapping a playlist opens it (REQ-60).
+      Favorites added on 2026-12-24, for spec `015`; the user's playlists on 2026-12-25, for spec `008`, in
+      place of the made-up ones.
 - [ ] **REQ-57 (Favorites screen)**: Favorites must open a screen headed like the album detail, fixed: a
       drawn cover with the heart, the name, the song count, and Play and shuffle. Under it, its songs
       with cover, title, artists, duration and options button, in the order spec `015` says. With no
@@ -292,6 +296,22 @@ which controls appear. Where it and this spec differ, the spec wins.
       a sheet with its header and favorite alone. A song the library does not know yet shows its file
       name and "Unknown artist". Nothing deletes, renames or reorders Favorites. It belongs to
       Playlists. Added by the user on 2026-12-24, for spec `015`.
+- [ ] **REQ-60 (A playlist)**: A playlist must open a screen like that of REQ-57, headed by the cover of
+      its first song that has one, its name, song count, Play and shuffle, and a delete button. Each song has,
+      besides its options button, a handle: dragging it moves the song, the list scrolling near its edges, and
+      the order is saved on release. A song's sheet is that of REQ-51 plus "Remove from playlist", which closes
+      it; a greyed song opens it with that entry alone. With no song, the screen says so; with none that can be
+      played, Play and shuffle are dimmed and do nothing. Delete asks for confirmation in a dialog that names
+      the playlist and says that the music files are not touched; then the screen is left, and what sounds goes
+      on. It belongs to Playlists. Added on 2026-12-25, for spec `008`.
+- [ ] **REQ-61 (Add to playlist)**: "Add to playlist" must replace the options sheet with one that lists the
+      playlists, each with a box to tick, "New playlist" first and, always in sight, an Add button, dimmed with
+      nothing ticked. A playlist that holds the song, or all the songs being sent, is ticked, says "Already
+      added" and cannot be changed. "New playlist" asks for a name in a dialog, and confirming it creates the
+      playlist with the songs, adds them to the ticked ones too and closes the sheet. A name that is blank
+      cannot be confirmed; one already taken is explained in the dialog, which keeps what was typed. A notice
+      says where the songs were added, and the sheet closes. When saving fails, the sheet closes and a notice
+      says so. Favorites is not listed. Added on 2026-12-25, for spec `008`.
 - [ ] **REQ-19 (Folders)**: The folders button in Library must open the folders the user added, each
       with its path, where it is (internal storage or SD card), its song count and its state:
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
@@ -300,8 +320,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       "Rescan library", which starts a scan. Under it must be the progress of the scan while one
       runs, and otherwise the time of the last one, that none has finished, or that it failed. When
       some files could not be read, their number must follow. Changed on 2026-12-24 for spec `006`.
-- [ ] **REQ-21 (Inert controls)**: Sort, the rows of the made-up playlists and queue rows
-      must be drawn as in the mockup and do nothing when tapped.
+- [ ] **REQ-21 (Inert controls)**: Sort and queue rows must be drawn as in the mockup and do nothing when
+      tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
       moving placeholder must take its place. A folder that is not connected shows its last known
       count, or none, and never the animation. Added by the user on 2026-12-24, for spec `005`.
@@ -365,7 +385,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 ## Made-up Music
 
-Spec `007` replaces all of this with the user's library, except the playlists, which stay until `008`.
+Spec `007` replaces all of this with the user's library.
 The acceptance criteria below that name made-up music are checked before `007` is built.
 
 | Album | Album artist | Year | Genres | Songs |
@@ -382,11 +402,8 @@ The acceptance criteria below that name made-up music are checked before `007` i
 Songs with no artist in the table are by the album artist, and every song has its album's genres.
 Artists are everyone credited on a song, so "Various artists" is not one. The artist and genre
 counts come from this table, not from the mockup. Every list is alphabetical, except an album's
-songs, the queue, and the playlists below. Durations in lists are made up; only Now
+songs and the queue. Durations in lists are made up; only Now
 playing and the lock screen show the real length of what sounds.
-
-- **Playlists**: Recently added, 40; Rock in Spanish, 126; Road trip, 58; Chill, 33; Similar to
-  “Dark Lighthouse”, 22, made in Blaster.
 
 ## Android Surface Delta
 
@@ -444,8 +461,25 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `queue_title` | `Queue` | Queue title |
 | `queue_now_playing` | `Now playing` | Queue heading |
 | `queue_up_next` | `Up next` | Queue heading |
-| `playlist_made_here` | `made in Blaster` | Playlist made by the app |
 | `playlist_favorites` | `Favorites` | Entry in Playlists and heading of its screen |
+| `playlists_empty` | `No playlists yet.` | Playlists with none |
+| `playlist_new` | `New playlist` | Button in Playlists and in the sheet of REQ-61, and dialog title |
+| `playlist_name` | `Name` | Field of the dialog |
+| `playlist_create` | `Create` | Dialog: confirm |
+| `playlist_cancel` | `Cancel` | Dialogs of creating and deleting |
+| `playlist_name_taken` | `You already have a playlist with that name.` | Failure: repeated name |
+| `playlist_add` | `Add` | Sheet of REQ-61: confirm the ticked playlists |
+| `playlist_already_there` | `Already added` | Sheet of REQ-61: a playlist that holds what is being sent |
+| `playlist_added` | `Added to %s.` | Notice: sent to one playlist |
+| `playlist_added_several` | `Added to %d playlist.` / `Added to %d playlists.` | Notice: sent to several (plural) |
+| `playlist_no_songs` | `This playlist has no songs yet.` | An empty playlist |
+| `playlist_remove_song` | `Remove from playlist` | A song's options in a playlist |
+| `playlist_move_song` | `Move %s` | Spoken: the drag handle |
+| `playlist_delete` | `Delete playlist` | Spoken: delete button |
+| `playlist_delete_title` | `Delete %s?` | Dialog of REQ-60 |
+| `playlist_delete_text` | `Your music files are not touched.` | Dialog of REQ-60 |
+| `playlist_delete_confirm` | `Delete` | Dialog of REQ-60 |
+| `playlist_save_failed` | `The change could not be saved.` | Failure: the phone could not store it, such as with no space left |
 | `favorites_empty` | `No favorites yet. Tap the heart in the options of a song or album.` | Favorites with no songs |
 | `folders_title` | `Folders` | Folders title and button description |
 | `folder_connected` | `Connected` | Folder that can be read |
@@ -534,7 +568,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 
 The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`),
 a song that cannot be played (spec `010`), a folder out of reach (spec `007`), a change to
-Favorites that cannot be saved (spec `015`) and a radio with nothing similar (spec `009`).
+Favorites (spec `015`) or to a playlist (spec `008`) that cannot be saved, a playlist name already taken and a radio with nothing similar (spec `009`).
 
 ## Data Model Changes
 
@@ -560,8 +594,7 @@ None.
       playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app and the notification, the widget shows its cover, and another song starts.
-- [ ] **AC-9**: When the user taps sort, a made-up playlist and a queue row, then
-      nothing changes and the app does not close.
+- [ ] **AC-9**: When the user taps sort and a queue row, then nothing changes and the app does not close.
 - [ ] **AC-10**: Given music playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
 - [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,
@@ -639,10 +672,9 @@ REQ-48 is checked on the phone with a song whose title is longer than its row.
 
 - **Real music.** Tags, folders, scanning and playlists keep their own entries in the roadmap, and
   each replaces its share of the made-up music.
-- **What the inert controls will do.** What sort offers, and what Add to playlist does,
+- **What the inert controls will do.** What sort offers
   belong to the specs that make them work.
-- **Contents of the user's playlists.** Only Favorites has a screen (REQ-57); the playlists spec
-  decides the others.
+- **Renaming a playlist, and Perceptor's playlists.** As spec `008` says.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders and the
   choice of grid or list (REQ-49) are kept. The current song and the queue are forgotten once the
   app and its service stop.

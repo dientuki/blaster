@@ -17,6 +17,30 @@ the radios sounded good. The log holds one song radio, started in 149 ms with 31
 - [ ] T011: nothing similar, and the SD card out (AC-6, AC-7).
 - [ ] T013: tick the criteria and close the feature.
 
+### 008 Playlists
+
+The code and its docs are built (T001 to T009, T014) and `bin/test`, `bin/lint` and `bin/build` pass; installed
+on 2026-12-25. AC-12 and AC-13 were seen holding through `bin/` and are not ticked yet. Once installed, no
+older APK may be installed over it.
+
+On the first run a copy of the phone's database showed version 2, two favorites and two playlists with their
+songs in order and none repeated, and the log showed no crash and no song read again. The user has not yet
+reported what was seen on the screen.
+
+- [ ] T010: daily use. None of these is confirmed:
+  - Favorites is as before and Playlists said there were none, with no made-up name (AC-1).
+  - A new playlist shows its count and cover and plays; the keyboard does not hide Create in landscape (AC-2).
+  - A song sent to two playlists, or to a new one with one ticked, is in both; "Already added" shows (AC-3, AC-4).
+  - " road ", "favorites" and a blank name are refused, keeping what was typed (AC-5).
+  - A playlist's queue follows it, with Shuffle and Random album enabled, and disabled from Tracks (AC-6).
+  - Deleting a playlist while it sounds (AC-8), not done.
+  - Sending an album with a song already in, and an artist to a new playlist (AC-15), not done.
+- [ ] T011: the drag, what is kept, and 1,000 songs (AC-7).
+- [ ] T012: the SD card, a file taken away, a folder removed (AC-9 to AC-11).
+- [ ] T013: a wiped library, which also closes T011 of 015 (AC-14).
+- [ ] T015: tick the criteria and close the feature.
+- T009 and T010 of 015 were meant to be checked before installing; see 015.
+
 ### 014 M4A support
 
 The code is built and `bin/test`, `bin/lint` and `bin/build` pass; it was never installed. AC-1 to AC-4,

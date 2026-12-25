@@ -84,9 +84,9 @@ and the position, instead of skipping through the queue; it goes on only when th
 
 Playlists made in the app: created, filled with songs sent to one or several at once, reordered and
 deleted; the made-up ones go away. Reading Perceptor's `.m3u8` files was taken out by the user on
-2026-12-24 and is under "Perceptor's playlists" below. Shuffle and the "Random album" choice of 002 are enabled
-for albums and playlists only; 002 tells an album queue by all its songs sharing one album, so this
-spec has to tell a playlist queue apart and enable both for it.
+2026-12-24 and is under "Perceptor's playlists" below. Playlists are kept with Favorites (015), in the database
+that outlives the library, and a playlist's queue enables Shuffle and "Random album". Built on 2026-12-25;
+what is left to check is in `docs/pending.md`.
 
 ## 009 — Radio
 
@@ -137,6 +137,7 @@ Added on 2026-12-24. A playlist that comes with the app and cannot be deleted, r
 heart in the options of a song or an album puts songs in it and takes them out. It is built before 008,
 and brings the first screen that shows the songs of a playlist, which 008 reuses. Its songs survive an
 upgrade that wipes the library, and so do the playlists of 008.
+
 
 ## Perceptor's playlists
 

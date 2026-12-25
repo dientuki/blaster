@@ -39,7 +39,8 @@ it (specs `012`, `013` and `014`); `fragmented.m4a` and `lossless.m4a` (ALAC, ig
 `ffmpeg` alone. `app/schemas/`
 holds the exported Room schemas (Article VIII), of both databases. Any change to the database tables raises its version,
 even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
-`PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration.
+`PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. It is at
+version 2 (spec `008`), and no APK built before it may be installed over it.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
 `tags`, which imports nothing from Android (Article V):
@@ -54,8 +55,10 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `InfoRows.kt` | Which tags of a file the Information screen lists, and in which rows, pure Kotlin |
 | `LibraryStore.kt` | The `Library` the screens and playback read, rebuilt as the database and the folders change |
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
+| `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
+| `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
-| `MockMusic.kt` | The made-up playlists, until 008 |
+| `MockHome.kt` | The made-up songs, albums and mixes of Home |
 | `Radio.kt` | Radio: what is similar to a song, album or artist, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
@@ -80,7 +83,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 
 There is no `gradlew`: Gradle is installed in the image, which the wrappers rebuild only when the
 `Dockerfile` changes. The Gradle cache, the debug keystore and the ADB key live in
-`~/.local/share/blaster`; losing it forces an uninstall of the app, which loses Favorites. The `adb` server stays up
+`~/.local/share/blaster`; losing it forces an uninstall of the app, which loses Favorites and the playlists. The `adb` server stays up
 between commands; `docker compose down` stops it.
 
 Testing happens on the real phone, over USB or wireless ADB (`bin/adb pair`, then, if it does not
@@ -135,8 +138,8 @@ each one comes where it does.
 
 - Constitution 1.3.0 (ratified 2026-12-12; last amended 2026-12-24).
 - Spec `001` is built. Its `tasks.md` lists the checks still pending.
-- Spec `002` is built and not yet fully checked on the phone. Its made-up music and the bundled clip
-  are gone; only the `mock_playlist_` strings and `MockMusic.kt` remain, to be deleted by 008.
+- Spec `002` is built and not yet fully checked on the phone. Home is made up (`MockHome.kt` and the `mock_`
+  strings); the made-up playlists are gone.
 - Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back.
 - Spec `006` is built and checked on the phone except AC-6, the SD card ejected during a scan. A song
   is available when its row is `found` and its folder is connected. A first scan of the user's 5,941
@@ -147,6 +150,8 @@ each one comes where it does.
   skipped with a notice, and a player that holds no song (`nowPlaying` is `null`) until one is chosen.
 - Spec `015` is built and not yet checked on the phone: the heart in the sheets of a song and of an
   album, and the Favorites playlist. Favorites holds document paths, so it outlives a wiped library.
+- Spec `008` (Playlists) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass, and it is not yet
+  checked on the phone (`docs/pending.md`).
 - Spec `011` is built, straight from its spec (no plan or tasks), and not yet checked on the phone:
   the widget's 2x2, 2x4 and 1x4 layouts. Open: the title's marquee, and the "Problem loading widget"
   seen on 2026-12-24, whose cause is not known.

@@ -18,21 +18,28 @@ class Favorites(
 
     fun toggle(songs: List<Song>): Deferred<Boolean> = scope.async {
         val saved = paths.value.orEmpty()
-        try {
+        saving(onSaveFailed) {
             if (allIn(songs, saved)) {
                 dao.delete(songs.map { it.path })
             } else {
                 dao.insert(missingFrom(songs, saved).map { FavoriteEntity(it) })
             }
-            true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            onSaveFailed()
-            false
         }
     }
 }
+
+// Spec 015, NFR-2
+// Spec 008, NFR-6
+suspend fun saving(onFailed: () -> Unit, block: suspend () -> Unit): Boolean =
+    try {
+        block()
+        true
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        onFailed()
+        false
+    }
 
 // Spec 015, REQ-2
 fun allIn(songs: List<Song>, saved: Collection<String>): Boolean {
@@ -47,7 +54,8 @@ fun missingFrom(songs: List<Song>, saved: Collection<String>): List<String> {
 }
 
 // Spec 015, REQ-8 REQ-12
-fun favoriteSongs(saved: List<String>, library: Library, unknownArtist: String): List<Song> =
+// Spec 008, REQ-7 REQ-14 REQ-15
+fun songsAt(saved: List<String>, library: Library, unknownArtist: String): List<Song> =
     saved.map { path ->
         library.songAt(path) ?: Song(
             id = path,

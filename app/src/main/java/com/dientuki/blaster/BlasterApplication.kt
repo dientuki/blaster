@@ -14,11 +14,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.launch
 
 sealed interface Notice {
     data object SongFailed : Notice
     data class FolderUnavailable(val folder: FolderPath) : Notice
     data object FavoritesSaveFailed : Notice
+    data class SongsAdded(val playlists: List<String>) : Notice
+    data object PlaylistSaveFailed : Notice
     data object NothingSimilar : Notice
 }
 
@@ -68,7 +71,20 @@ class BlasterApplication : Application() {
     // Spec 015, NFR-4 NFR-5
     private val playlistDatabase by lazy { openPlaylistDatabase(this) }
     val favorites by lazy {
-        Favorites(playlistDatabase.favorites(), scope) { notices.trySend(Notice.FavoritesSaveFailed) }
+        Favorites(playlistDatabase.favorites(), scope) { queue(Notice.FavoritesSaveFailed) }
+    }
+    val playlists by lazy {
+        Playlists(
+            dao = playlistDatabase.playlists(),
+            scope = scope,
+            onAdded = { queue(Notice.SongsAdded(it)) },
+            onSaveFailed = { queue(Notice.PlaylistSaveFailed) },
+        )
+    }
+
+    // Spec 008, NFR-6
+    private fun queue(notice: Notice) {
+        scope.launch { notices.send(notice) }
     }
 
     // Spec 002, REQ-32

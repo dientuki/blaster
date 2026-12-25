@@ -13,6 +13,7 @@ fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, 
     var chosen by remember { mutableStateOf<Album?>(null) }
     val close = { chosen = null }
     val radio = LocalRadio.current
+    val addToPlaylist = rememberAddToPlaylist()
     chosen?.let { album ->
         OptionsSheet(
             cover = album.cover,
@@ -30,7 +31,7 @@ fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, 
                 close()
                 radio.play(RadioOrigin.OfAlbum(album.id))
             }
-            QueueOptions(album.songs, close)
+            QueueOptions(album.songs, close, addToPlaylist)
         }
     }
     return { album -> if (album.available) chosen = album }
@@ -42,6 +43,7 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
     var chosen by remember { mutableStateOf<Group?>(null) }
     val close = { chosen = null }
     val radio = LocalRadio.current
+    val addToPlaylist = rememberAddToPlaylist()
     chosen?.let { artist ->
         val songs = artist.inAlbumOrder
         OptionsSheet(
@@ -59,7 +61,7 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
                 close()
                 radio.play(RadioOrigin.OfArtist(artist.name))
             }
-            QueueOptions(songs, close)
+            QueueOptions(songs, close, addToPlaylist)
         }
     }
     return { artist -> if (artist.available) chosen = artist }
@@ -74,7 +76,7 @@ private fun PlayOption(songs: List<Song>, play: (List<Song>, Song) -> Unit, clos
 }
 
 @Composable
-private fun QueueOptions(songs: List<Song>, close: () -> Unit) {
+private fun QueueOptions(songs: List<Song>, close: () -> Unit, addToPlaylist: (List<Song>) -> Unit) {
     val player = LocalPlayer.current
     Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next)) {
         close()
@@ -84,5 +86,16 @@ private fun QueueOptions(songs: List<Song>, close: () -> Unit) {
         close()
         player?.addToQueue(songs)
     }
-    Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist))
+    Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist)) {
+        close()
+        addToPlaylist(songs)
+    }
+}
+
+// Spec 008, REQ-4
+@Composable
+private fun rememberAddToPlaylist(): (List<Song>) -> Unit {
+    var sending by remember { mutableStateOf<List<Song>?>(null) }
+    sending?.let { songs -> AddToPlaylistSheet(songs) { sending = null } }
+    return { sending = playableOf(it) }
 }
