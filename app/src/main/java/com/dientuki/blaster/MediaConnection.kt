@@ -53,12 +53,17 @@ fun rememberController(): Player? {
 // Spec 002, REQ-12
 // Spec 007, REQ-10
 // Spec 015, REQ-10
-fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false, fromPlaylist: Boolean = false) {
+// Spec 017, REQ-6
+fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false, kind: QueueKind = QueueKind.Ordinary) {
     val playable = playableOf(songs)
     val start = playable.indexOfFirst { it.id == from.id }
     if (start < 0) return
     shuffleModeEnabled = false
-    playlistMetadata = if (fromPlaylist) playlistMark else MediaMetadata.EMPTY
+    playlistMetadata = when (kind) {
+        QueueKind.Playlist -> playlistMark
+        QueueKind.Album -> albumMark(from.albumId)
+        else -> MediaMetadata.EMPTY
+    }
     setMediaItems(playable.map(::itemOf), start, 0)
     shuffleModeEnabled = shuffled
     prepare()
@@ -112,5 +117,14 @@ private fun Player.enqueue(songs: List<Song>, add: Player.(List<MediaItem>) -> U
 }
 
 val playlistMark = MediaMetadata.Builder().setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
+
+// Spec 017, REQ-6
+fun albumMark(albumId: String): MediaMetadata = MediaMetadata.Builder()
+    .setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
+    .setStation(albumId)
+    .build()
+
+val Player.albumPlayed: String?
+    get() = playlistMetadata.takeIf { it.mediaType == MediaMetadata.MEDIA_TYPE_ALBUM }?.station?.toString()
 
 private fun itemOf(song: Song): MediaItem = MediaItem.Builder().setMediaId(song.id).build()

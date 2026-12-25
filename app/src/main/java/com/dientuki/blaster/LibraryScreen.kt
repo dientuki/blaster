@@ -81,6 +81,7 @@ fun LibraryScreen(
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
+    playAlbum: (List<Song>, Song) -> Unit,
 ) {
     val library = LocalLibrary.current
     Browser(
@@ -91,6 +92,7 @@ fun LibraryScreen(
         navigate = navigate,
         play = play,
         shuffle = shuffle,
+        playAlbum = playAlbum,
     )
 }
 
@@ -102,6 +104,7 @@ fun GenreScreen(
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
+    playAlbum: (List<Song>, Song) -> Unit,
 ) {
     Browser(
         title = genre.name,
@@ -111,6 +114,7 @@ fun GenreScreen(
         navigate = navigate,
         play = play,
         shuffle = shuffle,
+        playAlbum = playAlbum,
         onBack = onBack,
     )
 }
@@ -125,6 +129,7 @@ private fun Browser(
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
+    playAlbum: (List<Song>, Song) -> Unit,
     onBack: (() -> Unit)? = null,
 ) {
     val library = LocalLibrary.current
@@ -148,7 +153,7 @@ private fun Browser(
     val genreSections = remember(library) { library.genres.byInitial { it.name } }
     val scroll = Tab.entries.map { rememberLazyGridState() }
     val state = scroll[tab.ordinal]
-    val showAlbumOptions = rememberAlbumOptions(navigate, play)
+    val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum)
     val showArtistOptions = rememberArtistOptions(play, shuffle)
     val headerState = rememberTopAppBarState()
     val header = TopAppBarDefaults.enterAlwaysScrollBehavior(

@@ -322,6 +322,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       "Rescan library", which starts a scan. Under it must be the progress of the scan while one
       runs, and otherwise the time of the last one, that none has finished, or that it failed. When
       some files could not be read, their number must follow. Changed on 2026-12-24 for spec `006`.
+- [ ] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
+      the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
+      Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
+      do, and how they start, is in spec `017`. Added by the user on 2026-12-25.
 - [ ] **REQ-21 (Inert controls)**: Sort and queue rows must be drawn as in the mockup and do nothing when
       tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
@@ -506,6 +510,10 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `lock_style_blaster` | `Blaster` | Choice of REQ-33 |
 | `lock_style_system` | `System` | Choice of REQ-33 |
 | `settings_history` | `History` | Settings row and screen title |
+| `settings_crossfade` | `Crossfade` | Switch of REQ-59 |
+| `settings_crossfade_duration` | `Duration` | Slider of REQ-59 |
+| `crossfade_seconds` | `%d s` | Value of the slider of REQ-59 |
+| `settings_crossfade_albums` | `Off for albums` | Switch of REQ-59 |
 | `settings_rescan` | `Rescan library` | Settings row |
 | `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet. In Library with no songs, during a scan |
 | `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |

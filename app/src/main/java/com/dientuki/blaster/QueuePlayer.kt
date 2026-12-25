@@ -41,6 +41,7 @@ class QueuePlayer(private val player: ExoPlayer, private val onLoaded: (Player) 
             player.setShuffleOrder(DefaultShuffleOrder(queue.order.toIntArray(), System.nanoTime()))
         }
         if (queue.fromPlaylist) player.playlistMetadata = playlistMark
+        queue.album?.let { player.playlistMetadata = albumMark(it) }
         queue.radio?.let { player.markRadio(it) }
         loading = false
         onLoaded(this)

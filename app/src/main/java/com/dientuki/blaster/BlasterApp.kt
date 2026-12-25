@@ -69,18 +69,21 @@ fun BlasterApp() {
     val back: () -> Unit = { screenStates.removeState(backStack.pop().id) }
     val navigate: (Route, String) -> Unit = backStack::push
     // Spec 015, REQ-10
-    fun playFrom(songs: List<Song>, from: Song, shuffled: Boolean, fromPlaylist: Boolean) {
-        player?.playQueue(songs, from, shuffled, fromPlaylist)
+    fun playFrom(songs: List<Song>, from: Song, shuffled: Boolean, kind: QueueKind) {
+        player?.playQueue(songs, from, shuffled, kind)
         backStack.push(Route.NowPlaying)
     }
-    fun playAll(songs: List<Song>, from: Song, fromPlaylist: Boolean) {
-        if (from.available) playFrom(songs, from, shuffled = false, fromPlaylist)
+    fun playAll(songs: List<Song>, from: Song, kind: QueueKind) {
+        if (from.available) playFrom(songs, from, shuffled = false, kind)
     }
-    fun shuffleAll(songs: List<Song>, fromPlaylist: Boolean) {
-        songs.filter { it.available }.randomOrNull()?.let { playFrom(songs, it, shuffled = true, fromPlaylist) }
+    fun shuffleAll(songs: List<Song>, kind: QueueKind) {
+        songs.filter { it.available }.randomOrNull()?.let { playFrom(songs, it, shuffled = true, kind) }
     }
-    val play: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, fromPlaylist = false) }
-    val shuffle: (List<Song>) -> Unit = { songs -> shuffleAll(songs, fromPlaylist = false) }
+    val play: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Ordinary) }
+    val shuffle: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Ordinary) }
+    // Spec 017, REQ-6
+    val playAlbum: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Album) }
+    val shuffleAlbum: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Album) }
     val library by app.library.collectAsStateWithLifecycle()
     BackHandler(enabled = backStack.canGoBack, onBack = back)
     ScanTrigger(app)
@@ -117,15 +120,15 @@ fun BlasterApp() {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
                         Route.Home -> HomeScreen()
-                        Route.Library -> LibraryScreen(navigate, play, shuffle)
+                        Route.Library -> LibraryScreen(navigate, play, shuffle, playAlbum)
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
-                            ArtistAlbumsScreen(artist, back, navigate, play)
+                            ArtistAlbumsScreen(artist, back, navigate, playAlbum)
                         }
                         Route.GenreAlbums -> Found(library, { it.genre(screen.argument) }, back) { genre ->
-                            GenreScreen(genre, back, navigate, play, shuffle)
+                            GenreScreen(genre, back, navigate, play, shuffle, playAlbum)
                         }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
-                            AlbumScreen(album, nowPlaying?.song, back, navigate, play, shuffle)
+                            AlbumScreen(album, nowPlaying?.song, back, navigate, playAlbum, shuffleAlbum)
                         }
                         Route.SongInfo -> Found(library, { it.song(screen.argument) }, back) { song ->
                             SongInfoScreen(song, back)
@@ -148,8 +151,8 @@ fun BlasterApp() {
                                     library = music,
                                     onBack = back,
                                     navigate = navigate,
-                                    play = { songs, from -> playAll(songs, from, fromPlaylist = true) },
-                                    shuffle = { songs -> shuffleAll(songs, fromPlaylist = true) },
+                                    play = { songs, from -> playAll(songs, from, QueueKind.Playlist) },
+                                    shuffle = { songs -> shuffleAll(songs, QueueKind.Playlist) },
                                 )
                             }
                         }
@@ -158,8 +161,8 @@ fun BlasterApp() {
                                 library = it,
                                 onBack = back,
                                 navigate = navigate,
-                                play = { songs, from -> playAll(songs, from, fromPlaylist = true) },
-                                shuffle = { songs -> shuffleAll(songs, fromPlaylist = true) },
+                                play = { songs, from -> playAll(songs, from, QueueKind.Playlist) },
+                                shuffle = { songs -> shuffleAll(songs, QueueKind.Playlist) },
                             )
                         }
                         Route.Settings -> SettingsScreen(navigate)

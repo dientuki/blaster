@@ -62,6 +62,10 @@
     <string name="lock_style_blaster">Blaster</string>
     <string name="lock_style_system">System</string>
     <string name="settings_history">History</string>
+    <string name="settings_crossfade">Crossfade</string>
+    <string name="settings_crossfade_duration">Duration</string>
+    <string name="crossfade_seconds">%d s</string>
+    <string name="settings_crossfade_albums">Off for albums</string>
     <string name="settings_rescan">Rescan library</string>
     <string name="scan_searching">Looking for songs…</string>
     <string name="scan_progress">Reading %1$,d of %2$,d songs</string>

@@ -27,6 +27,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 013 | FLAC support | 012 |
 | 014 | M4A support | 012 |
 | 015 | Favorites | 007 |
+| 017 | Crossfade | 009, 010 |
 | 018 | External controls | 008, 009, 010 |
 
 ## 001 — Skeleton and playback
@@ -139,6 +140,11 @@ heart in the options of a song or an album puts songs in it and takes them out. 
 and brings the first screen that shows the songs of a playlist, which 008 reuses. Its songs survive an
 upgrade that wipes the library, and so do the playlists of 008.
 
+
+## 017 — Crossfade
+
+Added on 2026-12-25 by the user's decision, against the first scope: the end of a song and the start of
+the next one overlap for the seconds chosen in Settings, with a choice to leave albums alone.
 
 ## 018 — External controls
 

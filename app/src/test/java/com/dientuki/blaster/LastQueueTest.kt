@@ -149,6 +149,31 @@ class LastQueueTest {
         assertNull(libraryOf(one).savedOrigin(RadioOrigin.OfSong("99")))
     }
 
+    // Spec 017, AC-13
+    @Test
+    fun `brings back an album queue as that album, plain and shuffled, in a library with other ids`() {
+        val origin = libraryOf(one, two).albumPath("a")
+        val after = libraryOf(track("10", albumId = "z").copy(path = one.path), two.copy(id = "11", albumId = "z"))
+        val plain = saved(listOf(one, two), kind = QueueKind.Album, origin = origin)
+        val shuffled = saved(listOf(one, two), listOf(1, 0), shuffled = true, kind = QueueKind.Album, origin = origin)
+
+        assertEquals("z", restored(plain, sources(after))!!.album)
+        assertEquals("z", restored(shuffled, sources(after))!!.album)
+        assertNull(restored(plain, sources(after))!!.radio)
+    }
+
+    // Spec 017, AC-13
+    @Test
+    fun `gives an ordinary queue when the album is not found, and no album to other queues`() {
+        val gone = saved(listOf(one), kind = QueueKind.Album, origin = two.path)
+        val library = libraryOf(one, two)
+
+        assertNull(restored(gone, sources(libraryOf(one)))!!.album)
+        assertNull(restored(saved(listOf(one)), sources(library))!!.album)
+        assertNull(restored(saved(listOf(one), kind = QueueKind.Playlist), sources(library))!!.album)
+        assertNull(restored(saved(listOf(one), kind = QueueKind.AlbumRadio, origin = one.path), sources(library))!!.album)
+    }
+
     private class FakeQueueDao : QueueDao {
         var state: QueueStateEntity? = null
         var songs = emptyList<QueueSongEntity>()

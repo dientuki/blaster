@@ -22,6 +22,8 @@ In:
   2026-12-24 by spec `013`).
 - Plays M4A too, when its audio is AAC, MP3, Opus or FLAC, with its MP4 tags and `replaygain_*`
   gains; ALAC is left out (added on 2026-12-24 by spec `014`).
+- Crossfade between songs, with a duration chosen by the user and a choice to leave albums alone (out at
+  first for being the hardest part; added on 2026-12-25 by spec `017`).
 - Views by artist, album and genre, each in grid or list. A category view always lists **albums**
   of that category, never loose tracks, except a genre, which also has a Tracks tab (2026-12-24).
 - A Tracks view listing every song, sorting of the views, and a Settings screen (added on
@@ -41,7 +43,6 @@ In:
 
 Out:
 
-- Crossfade (dropped: it was the hardest part, two players plus a custom `Player` for the session).
 - Anything beyond the list above.
 
 ## Target

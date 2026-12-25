@@ -40,7 +40,8 @@ it (specs `012`, `013` and `014`); `fragmented.m4a` and `lossless.m4a` (ALAC, ig
 holds the exported Room schemas (Article VIII), of both databases. Any change to the database tables raises its version,
 even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
 `PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. It is at
-version 3 (spec `018`), and no APK built before it may be installed over it.
+version 3 (spec `018`), and no APK built before it may be installed over it. Nor may one built before spec
+`017`: it cannot read a saved album queue.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
 `tags`, which imports nothing from Android (Article V):
@@ -64,6 +65,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
+| `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 track gain: from decibels to a volume, pure Kotlin, and the audio step that applies it |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `FastScroll.kt`, `SongOptions.kt`, `CollectionOptions.kt`, `GridChoice.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
 | `LockScreen*.kt`, `LockStyle.kt`, `PlayerWidget.kt` | The lock screen, the choice of it, and the home widget |
@@ -171,5 +173,8 @@ each one comes where it does.
   buttons work on the phone; going on with the last queue is not yet checked (`docs/pending.md`). A `<queries>`
   element lets Media3 trust apps with access to notifications. `nowPlaying` holds the last queue, paused, from
   the start of the process.
+- Spec `017` (Crossfade) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass. The crossfade and
+  albums without it work on the phone; interruptions, failures, the SD card, a locked phone and the media
+  notification are not yet checked (`docs/pending.md`).
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

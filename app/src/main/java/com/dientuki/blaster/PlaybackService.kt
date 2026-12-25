@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import android.os.HandlerThread
+import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
@@ -48,6 +51,8 @@ const val PLAYBACK_LOG = "BlasterPlayback"
 
 private const val POSITION_SAVE_MS = 5_000L
 
+private val SILENT_EVENTS = setOf(Player.EVENT_VOLUME_CHANGED, Player.EVENT_AUDIO_ATTRIBUTES_CHANGED)
+
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var lockScreen: LockScreenNotifier? = null
@@ -56,40 +61,15 @@ class PlaybackService : MediaSessionService() {
     private var paths = emptyList<String>()
     private var turns = emptyList<Int>()
     private var restoredFrom: Library? = null
-    private var queuePlayer: QueuePlayer? = null
+    private var crossfader: Crossfader? = null
+    private var playback: HandlerThread? = null
+    private var seed: RadioSeed? = null
+    private val ejected = mutableSetOf<String>()
+    private var adding: Job? = null
     private var ticking: Job? = null
     private val scope = MainScope()
     private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
-
-    // Spec 002, REQ-16
-    private val publisher = object : Player.Listener {
-        @OptIn(UnstableApi::class)
-        override fun onEvents(player: Player, events: Player.Events) {
-            if (player.mediaItemCount == 0) return
-            // Spec 007, NFR-3
-            val reordered = events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)
-            if (reordered || queue.size != player.mediaItemCount) {
-                order = player.playOrder()
-                queue = order.map { songOf(player.getMediaItemAt(it)) }
-                turns = turnsOf(order)
-                paths = turns.map { queue[it].path }
-            }
-            val nowPlaying = NowPlaying(
-                queue = queue,
-                index = order.indexOf(player.currentMediaItemIndex),
-                playing = !Util.shouldShowPlayButton(player),
-                shuffled = player.shuffleModeEnabled,
-                fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST,
-                radio = player.radio != null,
-            )
-            if (player.isPlaying) remember(nowPlaying.song)
-            publish(nowPlaying)
-            lockScreen?.update(nowPlaying)
-            keep(player)
-            if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) keepPosition(player)
-        }
-    }
 
     private val resolver = object : MediaSession.Callback {
         override fun onAddMediaItems(
@@ -127,17 +107,13 @@ class PlaybackService : MediaSessionService() {
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
-        val player = ExoPlayer.Builder(this, renderers(), sources())
-            .setAudioAttributes(audioAttributes, true)
-            .setHandleAudioBecomingNoisy(true)
-            .setWakeMode(C.WAKE_MODE_LOCAL)
-            .build()
+        // Spec 017, REQ-5
+        val thread = HandlerThread("BlasterAudio", Process.THREAD_PRIORITY_AUDIO).apply { start() }
+        playback = thread
         app.lockStyle
         lockScreen = LockScreenNotifier(this)
-        player.addListener(shuffleFromCurrent(player))
-        player.addListener(skipFailed(player))
-        player.addListener(publisher)
-        ejection = releaseBeforeEjection(player)
+        val first = deck(audioAttributes, thread.looper, sounds = true)
+        ejection = releaseBeforeEjection()
         refreshWidget()
 
         val notificationProvider = DefaultMediaNotificationProvider.Builder(this)
@@ -152,15 +128,85 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        val queuePlayer = QueuePlayer(player, ::keep)
-        this.queuePlayer = queuePlayer
-        queuePlayer.addListener(keepRadioGoing(queuePlayer))
-        session = MediaSession.Builder(this, queuePlayer)
+        session = MediaSession.Builder(this, first.player)
             .setCallback(resolver)
             .setSessionActivity(openApp)
             .build()
+        crossfader = Crossfader(
+            first = first,
+            second = { deck(audioAttributes, thread.looper, sounds = false) },
+            attributes = audioAttributes,
+            choices = app.crossfade.current,
+            scope = scope,
+            usable = { volumeOf(it) !in ejected },
+            onSwap = ::show,
+        )
         scope.launch { app.library.collect {} }
-        restore(queuePlayer)
+        restore(first.player)
+    }
+
+    // Spec 017, REQ-9 NFR-7
+    @OptIn(UnstableApi::class)
+    private fun deck(attributes: AudioAttributes, looper: Looper, sounds: Boolean): Deck {
+        val exo = ExoPlayer.Builder(this, renderers(), sources())
+            .setPlaybackLooper(looper)
+            .setAudioAttributes(attributes, sounds)
+            .setHandleAudioBecomingNoisy(true)
+            .setWakeMode(C.WAKE_MODE_LOCAL)
+            .build()
+        val player = QueuePlayer(exo, ::keep)
+        exo.addListener(shuffleFromCurrent(exo))
+        exo.addListener(skipFailed(exo))
+        exo.addListener(publisher(exo))
+        player.addListener(keepRadioGoing(exo))
+        return Deck(exo, player)
+    }
+
+    private fun isActive(exo: ExoPlayer) = crossfader?.active?.exo.let { it == null || it === exo }
+
+    // Spec 002, REQ-16
+    private fun publisher(exo: ExoPlayer) = object : Player.Listener {
+        @OptIn(UnstableApi::class)
+        override fun onEvents(player: Player, events: Player.Events) {
+            // Spec 017, NFR-7
+            val silent = (0 until events.size()).all { events.get(it) in SILENT_EVENTS }
+            if (silent || !isActive(exo)) return
+            // Spec 007, NFR-3
+            val reordered = events.containsAny(Player.EVENT_TIMELINE_CHANGED, Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED)
+            refresh(player, reordered)
+            if (events.contains(Player.EVENT_IS_PLAYING_CHANGED)) keepPosition(player)
+        }
+    }
+
+    private fun refresh(player: Player, reordered: Boolean) {
+        if (player.mediaItemCount == 0) return
+        if (reordered || queue.size != player.mediaItemCount) {
+            order = player.playOrder()
+            queue = order.map { songOf(player.getMediaItemAt(it)) }
+            turns = turnsOf(order)
+            paths = turns.map { queue[it].path }
+        }
+        val nowPlaying = NowPlaying(
+            queue = queue,
+            index = order.indexOf(player.currentMediaItemIndex),
+            playing = !Util.shouldShowPlayButton(player),
+            shuffled = player.shuffleModeEnabled,
+            fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST,
+            radio = player.radio != null,
+        )
+        if (player.isPlaying) remember(nowPlaying.song)
+        publish(nowPlaying)
+        lockScreen?.update(nowPlaying)
+        keep(player)
+    }
+
+    // Spec 017, REQ-8
+    @OptIn(UnstableApi::class)
+    private fun show(deck: Deck) {
+        session?.player = deck.player
+        refresh(deck.player, reordered = true)
+        keepPosition(deck.player)
+        goOnWithRadio(deck.player)
     }
 
     // Spec 018, REQ-5 REQ-6
@@ -177,14 +223,18 @@ class PlaybackService : MediaSessionService() {
     private fun expect(restored: RestoredQueue): List<MediaItem> {
         restoredFrom = restored.library
         val items = restored.songs.map(::mediaItem)
-        queuePlayer?.expect(restored, items)
+        crossfader?.active?.player?.expect(restored, items)
         return items
     }
 
     // Spec 018, REQ-3 NFR-2
     private fun keep(player: Player) {
-        if (player.mediaItemCount == 0 || paths.size != player.mediaItemCount || queuePlayer?.loading == true) return
-        val radio = player.radio?.let { (app.library.value ?: restoredFrom)?.savedOrigin(it) }
+        if (player.mediaItemCount == 0 || paths.size != player.mediaItemCount || crossfader?.active?.player?.loading == true) return
+        val library = app.library.value ?: restoredFrom
+        val radio = player.radio?.let { library?.savedOrigin(it) }
+        // Spec 017, REQ-6
+        val album = player.albumPlayed?.let { library?.albumPath(it) }?.let { QueueKind.Album to it }
+        val origin = radio ?: album
         val fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST
         val queue = SavedQueue(
             paths = paths,
@@ -192,8 +242,8 @@ class PlaybackService : MediaSessionService() {
             place = player.currentMediaItemIndex,
             positionMs = if (player.playbackState == Player.STATE_ENDED) 0 else player.currentPosition,
             shuffled = player.shuffleModeEnabled,
-            kind = radio?.first ?: if (fromPlaylist) QueueKind.Playlist else QueueKind.Ordinary,
-            origin = radio?.second,
+            kind = origin?.first ?: if (fromPlaylist) QueueKind.Playlist else QueueKind.Ordinary,
+            origin = origin?.second,
         )
         app.lastQueue.save(queue, player.isPlaying)
     }
@@ -240,6 +290,7 @@ class PlaybackService : MediaSessionService() {
     // Spec 010, REQ-5 NFR-1 NFR-3
     private fun skipFailed(player: ExoPlayer) = object : Player.Listener {
         override fun onPlayerError(error: PlaybackException) {
+            if (!isActive(player)) return
             val song = player.currentMediaItem?.let(::songOf) ?: return
             Log.w(PLAYBACK_LOG, "${song.title}: ${error.errorCodeName}, ${error.cause}")
             scope.launch {
@@ -264,42 +315,54 @@ class PlaybackService : MediaSessionService() {
         app.notices.trySend(Notice.FolderUnavailable(folder))
     }
 
+    private fun volumeOf(song: Song) = app.libraryFolders.pathOf(song.folder).volume
+
     // Spec 007, REQ-11 NFR-6
-    private fun releaseBeforeEjection(player: ExoPlayer): BroadcastReceiver {
+    // Spec 017, NFR-5
+    private fun releaseBeforeEjection(): BroadcastReceiver {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val volume = intent.data?.lastPathSegment ?: return
+                if (intent.action == Intent.ACTION_MEDIA_MOUNTED) {
+                    ejected -= volume
+                    return
+                }
+                ejected += volume
+                crossfader?.letGo()
+                val player = crossfader?.active?.exo ?: return
                 val song = player.currentMediaItem?.let(::songOf) ?: return
-                if (app.libraryFolders.pathOf(song.folder).volume != volume) return
+                if (volumeOf(song) != volume) return
                 player.stop()
                 pauseOutOfReach(player, song)
             }
         }
         val filter = IntentFilter(Intent.ACTION_MEDIA_EJECT)
+        filter.addAction(Intent.ACTION_MEDIA_MOUNTED)
         filter.addDataScheme("file")
         registerReceiver(receiver, filter)
         return receiver
     }
 
-    // Spec 009, REQ-4 REQ-5 NFR-1 NFR-2 NFR-3
-    private fun keepRadioGoing(player: Player) = object : Player.Listener {
-        private var seed: RadioSeed? = null
-        private var adding: Job? = null
-
-        override fun onEvents(source: Player, events: Player.Events) {
+    private fun keepRadioGoing(exo: ExoPlayer) = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
             if (!events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_PLAYLIST_METADATA_CHANGED)) return
-            adding?.cancel()
-            val origin = player.radio
-            if (origin == null) {
-                seed = null
-                return
-            }
-            val library = app.library.value ?: restoredFrom ?: return
-            val kept = seed?.takeIf { it.origin == origin } ?: library.seedOf(origin, app.unnamedArtists) ?: return
-            seed = kept
-            if (!radioIsDue(player.mediaItemCount, player.currentMediaItemIndex)) return
-            adding = scope.launch { addGroup(player, library, kept) }
+            if (isActive(exo)) crossfader?.let { goOnWithRadio(it.active.player) }
         }
+    }
+
+    // Spec 009, REQ-4 REQ-5 NFR-1 NFR-2 NFR-3
+    private fun goOnWithRadio(player: Player) {
+        adding?.cancel()
+        val origin = player.radio
+        if (origin == null) {
+            seed = null
+            return
+        }
+        val library = app.library.value ?: restoredFrom ?: return
+        val kept = seed?.takeIf { it.origin == origin } ?: library.seedOf(origin, app.unnamedArtists) ?: return
+        seed = kept
+        if (!radioIsDue(player.mediaItemCount, player.currentMediaItemIndex)) return
+        adding = scope.launch { addGroup(player, library, kept) }
     }
 
     private suspend fun addGroup(player: Player, library: Library, seed: RadioSeed) {
@@ -315,8 +378,6 @@ class PlaybackService : MediaSessionService() {
 
     private fun songsOf(player: Player): List<Song> =
         (0 until player.mediaItemCount).map { songOf(player.getMediaItemAt(it)) }
-
-    private fun songOf(item: MediaItem): Song = item.localConfiguration?.tag as Song
 
     // Spec 002, REQ-29
     @OptIn(UnstableApi::class)
@@ -369,11 +430,13 @@ class PlaybackService : MediaSessionService() {
         ejection?.let(::unregisterReceiver)
         session?.run {
             keep(player)
-            player.release()
+            crossfader?.release()
             release()
         }
         session = null
-        queuePlayer = null
+        crossfader = null
+        playback?.quitSafely()
+        playback = null
         lockScreen?.release()
         lockScreen = null
         publish(app.nowPlaying.value?.copy(playing = false))

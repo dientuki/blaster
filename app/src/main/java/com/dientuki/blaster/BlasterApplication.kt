@@ -35,11 +35,13 @@ private const val LINGER_CHECK_MS = 1_000L
 class BlasterApplication : Application() {
     val scope = MainScope()
     val lockStyle by lazy { LockStyleSetting(this, scope) }
+    val crossfade by lazy { CrossfadeSetting(this, scope) }
     val gridChoice by lazy { GridChoice(this, scope) }
 
     override fun onCreate() {
         super.onCreate()
         gridChoice.current
+        crossfade.current
         showLastQueue()
     }
 

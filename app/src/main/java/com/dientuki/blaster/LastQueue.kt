@@ -10,7 +10,7 @@ import kotlinx.coroutines.sync.withLock
 
 private const val NANOS_PER_MS = 1_000_000
 
-enum class QueueKind { Ordinary, Playlist, SongRadio, AlbumRadio, ArtistRadio }
+enum class QueueKind { Ordinary, Playlist, Album, SongRadio, AlbumRadio, ArtistRadio }
 
 // Spec 018, REQ-3
 data class SavedQueue(
@@ -34,6 +34,7 @@ class RestoredQueue(
     val shuffled: Boolean,
     val fromPlaylist: Boolean,
     val radio: RadioOrigin?,
+    val album: String?,
     val left: Int,
     val library: Library,
 ) {
@@ -58,13 +59,18 @@ fun turnsOf(order: List<Int>): List<Int> {
 // Spec 018, REQ-6 NFR-1
 fun Library.savedOrigin(origin: RadioOrigin): Pair<QueueKind, String>? = when (origin) {
     is RadioOrigin.OfSong -> song(origin.id)?.let { QueueKind.SongRadio to it.path }
-    is RadioOrigin.OfAlbum -> album(origin.id)?.songs?.firstOrNull()?.let { QueueKind.AlbumRadio to it.path }
+    is RadioOrigin.OfAlbum -> albumPath(origin.id)?.let { QueueKind.AlbumRadio to it }
     is RadioOrigin.OfArtist -> QueueKind.ArtistRadio to origin.name
 }
 
+// Spec 017, REQ-6
+fun Library.albumPath(albumId: String): String? = album(albumId)?.songs?.firstOrNull()?.path
+
+private fun Library.albumAt(saved: String): String? = songAt(saved)?.albumId?.takeIf { album(it) != null }
+
 private fun Library.radioOrigin(kind: QueueKind, saved: String): RadioOrigin? = when (kind) {
     QueueKind.SongRadio -> songAt(saved)?.takeIf { song(it.id) != null }?.let { RadioOrigin.OfSong(it.id) }
-    QueueKind.AlbumRadio -> songAt(saved)?.takeIf { album(it.albumId) != null }?.let { RadioOrigin.OfAlbum(it.albumId) }
+    QueueKind.AlbumRadio -> albumAt(saved)?.let(RadioOrigin::OfAlbum)
     QueueKind.ArtistRadio -> artist(saved)?.let { RadioOrigin.OfArtist(it.name) }
     else -> null
 }
@@ -88,6 +94,7 @@ fun restored(saved: SavedQueue, sources: QueueSources): RestoredQueue? {
         shuffled = saved.shuffled,
         fromPlaylist = saved.kind == QueueKind.Playlist,
         radio = saved.origin?.let { sources.library.radioOrigin(saved.kind, it) },
+        album = saved.origin?.takeIf { saved.kind == QueueKind.Album }?.let { sources.library.albumAt(it) },
         left = saved.paths.size - kept.size,
         library = sources.library,
     )

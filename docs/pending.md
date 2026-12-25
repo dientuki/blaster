@@ -5,6 +5,22 @@ it is closed there.
 
 ## Checks on the phone
 
+### 017 Crossfade
+
+The code is built and `bin/test`, `bin/lint` and `bin/build` pass. The user saw on 2026-12-25 that two songs
+crossfade and an album does not. The build with T010 (the ejected card) was installed that day. Once installed, no
+older APK may be installed over it.
+
+- [ ] T009, what was left: the media notification stays put during a crossfade, with the app closed.
+- [ ] T011: albums from their detail and options, shuffle, after a restart, the three choices kept (AC-3, AC-4,
+      AC-5, AC-7).
+- [ ] T012: next and previous, pause, a call, headphones, another app, the buttons, the last song (AC-6, AC-8,
+      AC-11).
+- [ ] T013: a damaged next song and the SD card ejected (AC-9, AC-10). Left for later: a damaged next song was
+      skipped on 2026-12-25, but within one album, with no crossfade due. Repeat after a song of another album.
+- [ ] T014: a mixed queue for 20 minutes with the phone locked, and a long radio (AC-12).
+- [ ] T016: tick the criteria and close the feature.
+
 ### 018 External controls
 
 The code is built, `bin/test`, `bin/lint` and `bin/build` pass, and it was installed on 2026-12-25. The watch
