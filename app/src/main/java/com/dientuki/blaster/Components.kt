@@ -85,6 +85,8 @@ val LocalLibrary = compositionLocalOf<Library> { error("No library provided") }
 
 val LocalPlayer = compositionLocalOf<Player?> { null }
 
+val LocalCurrentSong = compositionLocalOf<Song?> { null }
+
 class RadioActions(val play: (RadioOrigin) -> Unit, val similar: () -> Unit)
 
 val LocalRadio = compositionLocalOf<RadioActions> { error("No radio provided") }
@@ -342,28 +344,40 @@ fun ListRow(
     greyed: Boolean = false,
     titleLines: Int = 1,
     onLongClick: (() -> Unit)? = null,
+    sounding: Boolean = false,
     trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable () -> Unit,
 ) {
-    Row(
-        modifier = modifier.fillMaxWidth().heightIn(min = 60.dp).greyedWhen(greyed),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    Box(modifier) {
+        // Spec 002, REQ-63
+        // Spec 028, REQ-2
+        if (sounding) {
+            Visualizer(Modifier.matchParentSize().padding(top = 14.dp).alpha(0.55f), behindText = true)
+        }
         Row(
-            modifier = Modifier
-                .weight(1f)
-                .then(
-                    if (onClick == null) Modifier else Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
-                )
-                .spokenAsUnavailable(greyed),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).greyedWhen(greyed),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            leading()
-            TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines, titleLines)
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (onClick == null) {
+                            Modifier
+                        } else {
+                            Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                        },
+                    )
+                    .spokenAsUnavailable(greyed),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                leading()
+                TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines, titleLines)
+            }
+            trailing()
         }
-        trailing()
     }
 }
 

@@ -108,17 +108,17 @@ Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done
 
 ### Group 5 — the other lists
 
-- [ ] **T007** `[app]` In `Components.kt`, add `LocalCurrentSong`, and `sounding` to `ListRow`, which draws the bars behind
+- [x] **T007** `[app]` In `Components.kt`, add `LocalCurrentSong`, and `sounding` to `ListRow`, which draws the bars behind
       itself in a `Box` that is always there and takes the row's modifier. `BlasterApp.kt` provides the song, looked up
       again by its path. `AlbumScreen.kt` uses both and loses its own `Box` and two parameters (REQ-2). → T006
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `Visualizer(` is called only from `PlayerLayout.kt`
       and `Components.kt`.
-- [ ] **T008** `[app] [P]` In `LibraryScreen.kt`, say which row sounds: the song in Tracks, its album in every list of
+- [x] **T008** `[app] [P]` In `LibraryScreen.kt`, say which row sounds: the song in Tracks, its album in every list of
       albums and each of its artists in every list of artists, also in a genre and in the albums of an artist.
       `CoverEntry` passes it on only as a list; its title keeps its colour (REQ-2). → T007
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `HistoryScreen.kt`, `QueueScreen.kt`,
       `HomeScreen.kt` and `MixCards.kt` have no change.
-- [ ] **T009** `[app] [P]` In `PlaylistScreen.kt`, say which row sounds, by its path, for playlists and Favorites
+- [x] **T009** `[app] [P]` In `PlaylistScreen.kt`, say which row sounds, by its path, for playlists and Favorites
       (REQ-2). → T007
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
 - [ ] **T010** `[phone]` Install once and check the lists. → T008, T009

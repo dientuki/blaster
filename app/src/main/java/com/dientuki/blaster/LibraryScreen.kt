@@ -440,6 +440,7 @@ private fun Browser(
                             asGrid = asGrid,
                             greyed = !group.available,
                             favorite = isFavorite(group.songs),
+                            sounding = LocalCurrentSong.current?.artists?.contains(group.name) == true,
                             onOptions = { showArtistOptions(group) },
                         ) {
                             navigate(Route.ArtistAlbums, group.name)
@@ -465,6 +466,7 @@ private fun Browser(
                         asGrid = asGrid,
                         greyed = !album.available,
                         favorite = isFavorite(album.songs),
+                        sounding = album.id == LocalCurrentSong.current?.albumId,
                         onOptions = { showAlbumOptions(album) },
                     ) {
                             navigate(Route.AlbumDetail, album.id)
@@ -487,7 +489,8 @@ private fun Browser(
                             subtitle = joinedArtists(song),
                             onClick = { play(sortedTracks, song) }.takeIf { song.available },
                             greyed = !song.available,
-                        titleLines = SONG_TITLE_LINES,
+                            titleLines = SONG_TITLE_LINES,
+                            sounding = song.path == LocalCurrentSong.current?.path,
                             trailing = {
                                 FavoriteMark(song)
                                 Duration(song.seconds)
@@ -629,6 +632,7 @@ fun ArtistAlbumsScreen(
                 asGrid = asGrid,
                 greyed = !album.available,
                 favorite = isFavorite(album.songs),
+                sounding = album.id == LocalCurrentSong.current?.albumId,
                 onOptions = { showAlbumOptions(album) },
             ) {
                 navigate(Route.AlbumDetail, album.id)
@@ -738,6 +742,7 @@ fun CoverEntry(
     greyed: Boolean = false,
     titleLines: Int = 1,
     favorite: Boolean = false,
+    sounding: Boolean = false,
     onOptions: (() -> Unit)? = null,
     onClick: (() -> Unit)?,
 ) {
@@ -778,6 +783,7 @@ fun CoverEntry(
             greyed = greyed,
             titleLines = titleLines,
             onLongClick = onOptions,
+            sounding = sounding,
             trailing = { options() },
         ) {
             FavoriteCover(favorite) { Cover(cover, Modifier.size(56.dp), greyed = greyed) }
