@@ -18,6 +18,11 @@ fun openAppIntent(context: Context): Intent =
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Spec 029, REQ-4
+        if (!isTaskRoot && intent.hasCategory(Intent.CATEGORY_LAUNCHER)) {
+            finish()
+            return
+        }
         val bars = if (resources.configuration.isNightModeActive) {
             SystemBarStyle.dark(Color.TRANSPARENT)
         } else {
