@@ -1,0 +1,90 @@
+---
+title: Visualizer
+spec_version: 0.2.0
+created_at: 2026-12-26
+last_updated: 2026-12-26
+status: Draft
+---
+
+# SPEC: Visualizer (`spec.md`)
+
+## Context & Goal
+
+The player has a row of bars above the position bar that follows the sound, each with a cap that
+stays at its highest point for a moment before falling, as Muliber does. Spec `002` (REQ-63) and the
+mockup say where the bars are and what they look like. This spec says where their data comes from, how
+they must behave, and what they must never do to playback or to the battery.
+
+It widens the scope of `docs/discovery.md`, by the user's decision on 2026-12-26.
+
+A first version was written before this spec, with the new player, and is committed. It shows the bars
+on Now playing, on Blaster's lock screen and behind the playing song of an album. It once stopped every
+song from playing, because the step that reads the audio failed on an empty block of sound; that was
+fixed, with a test. This spec asks for what that
+version lacks: the other lists (REQ-2), any other
+failure kept away from playback (NFR-1), and no work while nobody sees the bars (NFR-3).
+
+## Requirements
+
+### Functional Requirements
+
+- [ ] **REQ-1 (Follows the sound)**: The bars must move with what is heard, neither visibly before
+      nor after it.
+- [ ] **REQ-2 (Where, and paused)**: The bars must be where REQ-63 of spec `002` puts them, and fall
+      to nothing in pause as it says. Every visualizer in sight must follow the same sound.
+
+### Non-Functional & Operational Requirements
+
+- [ ] **NFR-1 (Never breaks playback)**: No failure of the visualizer may stop, delay or change
+      what sounds. If it fails, the bars stay still and the music goes on.
+- [ ] **NFR-2 (No permission)**: It must read only what the app itself plays, without asking to
+      record audio.
+- [ ] **NFR-3 (Only while seen)**: While no visualizer is in sight, the sound must be neither analysed
+      nor drawn: with the screen off, the phone locked without Blaster's lock screen in view, another
+      app in front, a screen of Blaster's without bars, or the playing row scrolled out of its list.
+      When one comes back into sight, the bars must follow the sound again by themselves, and the
+      music must not notice either change.
+- [ ] **NFR-4 (Crossfade)**: During a crossfade the bars must follow the incoming song only.
+- [ ] **NFR-5 (Gain)**: The bars must reflect the sound after the track gain of spec `010`.
+
+## Android Surface Delta
+
+None: no permission, component, dependency or call above API 30.
+
+## User-Facing Text
+
+None.
+
+## Data Model Changes
+
+None.
+
+## Acceptance Criteria
+
+- [ ] **AC-1**: Given a song, when it is played, then it is heard and the bars move on Now playing and
+      on Blaster's lock screen.
+- [ ] **AC-2**: Given a song playing, when it is paused, then the bars and their caps fall to nothing;
+      when it goes on, they move again.
+- [ ] **AC-3**: Given a crossfade between two songs, when the change happens, then the music does not
+      stop and the bars follow the incoming song.
+- [ ] **AC-4 (failure)**: `bin/test` passes a test that gives the step that reads the audio an empty
+      block of sound and then a full one, and gets the full one back with the same bytes.
+- [ ] **AC-5 (failure)**: `bin/test` passes a test where the analysis fails on a block of sound, and
+      that block still comes out with the same bytes.
+- [ ] **AC-6**: Given Now playing, when a song is heard, then the bars do not visibly lead or lag it,
+      on the phone's speaker and on Bluetooth.
+- [ ] **AC-7**: `bin/test` passes a test where no visualizer is in sight: the sound comes out with the
+      same bytes and nothing is analysed; once one is in sight, the analysis starts.
+- [ ] **AC-8**: Given a song playing with the bars in sight, when the user turns the screen off for a
+      minute and on again, then the music never stops and the bars move again by themselves.
+- [ ] **AC-9**: Given a song playing, when the user opens Tracks, its album, a playlist with it,
+      Favorites with it, and Albums and Artists as lists, then the bars move behind its row, or that of
+      its album or artists, and the text reads in both themes. In a grid, in the queue and in History
+      there are none.
+
+## Out of Scope
+
+- **A switch to turn it off.** Not for now, by the user's decision on 2026-12-26.
+- **Following both songs of a crossfade.** Only the incoming one (NFR-4).
+- **Other styles of visualizer, or choosing colours.** One design, the one of the mockup.
+- **The widget and the notification.** Android gives them no way to animate at this rate.

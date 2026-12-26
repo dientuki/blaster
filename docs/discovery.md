@@ -46,6 +46,8 @@ In:
   kept on the phone (added on 2026-12-25 by spec `016`).
 - Gapless albums: Opus songs joined with no filler between them, and albums played in order levelled by their
   album gain (added on 2026-12-25 by spec `020`).
+- A visualizer: bars that follow the sound, in the player and behind what plays in the lists (added on
+  2026-12-26 by spec `028`).
 
 Out:
 

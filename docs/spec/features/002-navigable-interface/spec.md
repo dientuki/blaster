@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.39.0
+spec_version: 0.40.0
 created_at: 2026-12-24
 last_updated: 2026-12-26
 status: Approved
@@ -142,10 +142,13 @@ which controls appear. Where it and this spec differ, the spec wins.
       cover fade into the background over 8% of each side. Changed by the user on 2026-12-26.
 - [ ] **REQ-63 (Visualizer)**: Above the position bar of Now playing and of the lock screen, a row of
       bars must follow the sound that plays, growing from the bar, each with a cap that stays at its
-      highest point for a moment before falling. In an album, the row of the song that plays has the same
-      bars, lower and faint, behind it; in the light theme they are fainter still and their caps grey, so the
-      text reads. Paused, they fall to nothing. It asks for no permission: it reads
-      what the app itself plays. Added by the user on 2026-12-26.
+      highest point for a moment before falling. The same bars, lower and faint, must be behind the row of
+      the song that plays in Tracks, in an album, in a playlist and in Favorites, and, shown as a list,
+      behind the row of its album in any list of albums and of each of its artists in any list of artists; a
+      genre's tabs behave the same. A grid, the genres, the queue, History and Home have none. In the light
+      theme they are fainter still and their caps grey, so the text reads. Paused, they fall to nothing. How
+      they follow the sound is in spec `028`. Added by the user on 2026-12-26, and widened from
+      the album to the other lists that day.
 
 - [ ] **REQ-43 (Unavailable music)**: A song that cannot be played because its file is missing or its
       folder is not connected must be greyed, cover included, in every list, and do nothing when tapped.

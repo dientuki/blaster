@@ -30,6 +30,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling
   down at the top shows the refresh animation and starts a scan; a thin bar under the tabs shows its
   progress.
+- The visualizer is in Now playing and on Blaster's lock screen, and lower and faint behind the row of the song
+  that plays in Tracks, an album, a playlist and Favorites, and behind its album and artists shown as a list.
 - Favorites is the first entry in Playlists, with a heart, and opens a screen headed like an album.
   The heart in a sheet is filled and in the accent colour when marked (the sheet opened from an album
   shows it so). Its empty state and the sheet of a greyed song are not drawn.

@@ -8,7 +8,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -30,22 +29,22 @@ private val quietCap = Color(0xFFA3A7B1)
 fun Visualizer(playing: Boolean, modifier: Modifier = Modifier, behindText: Boolean = false) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val feed by app.spectrum.collectAsState()
-    val sounding by rememberUpdatedState(playing)
+    val cursor = remember { SpectrumCursor() }
     val peaks = remember { Peaks() }
     var drawn by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(feed) {
+    LaunchedEffect(feed, playing) {
         var last = 0L
         var owed = 0f
         var heard: FloatArray? = null
-        while (true) {
+        while (playing || !peaks.flat) {
             val now = withFrameNanos { it }
             val seconds = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(SLOWEST_STEP)
             last = now
-            if (sounding) {
+            if (playing) {
                 owed += seconds * SPECTRUM_FRAMES_PER_SECOND
                 val steps = owed.toInt()
                 owed -= steps
-                heard = feed?.next(steps)
+                heard = feed?.next(cursor, steps)
             } else {
                 heard = null
             }

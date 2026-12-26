@@ -169,6 +169,12 @@ Added on 2026-12-25 by the user's decision, against the first scope: an Opus son
 without the filler after it, and an album played in order is levelled by its album gain. That gain needs
 files that carry it, or 004, which measures it.
 
+## 028 — Visualizer
+
+Added on 2026-12-26 by the user's decision, against the first scope: bars that follow the sound in the
+player and behind what plays in the lists. A first version came with the new player; this spec takes it to
+the other lists, keeps its failures away from playback and stops its work while nobody sees it.
+
 ## Perceptor's playlists
 
 Not numbered yet; it takes the next free number when its spec is written. Reads the `.m3u8` files

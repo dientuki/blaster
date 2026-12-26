@@ -76,11 +76,14 @@ private fun transform(real: DoubleArray, imaginary: DoubleArray) {
     }
 }
 
+class SpectrumCursor {
+    var read = 0L
+}
+
 // Spec 002, REQ-63
 class SpectrumFeed {
     private val frames = arrayOfNulls<FloatArray>(KEPT)
     private var written = 0L
-    private var read = 0L
 
     @Synchronized
     fun add(frame: FloatArray) {
@@ -91,15 +94,15 @@ class SpectrumFeed {
     @Synchronized
     fun clear() {
         written = 0
-        read = 0
     }
 
     @Synchronized
-    fun next(steps: Int): FloatArray? {
+    fun next(cursor: SpectrumCursor, steps: Int): FloatArray? {
         if (written == 0L) return null
         val heard = (written - HEARD_AFTER).coerceAtLeast(0)
-        read += steps
+        var read = cursor.read + steps
         if (read > heard + 2 || read < heard - HEARD_AFTER) read = heard
+        cursor.read = read
         return frames[(read.coerceIn(0, written - 1) % KEPT).toInt()]
     }
 }
@@ -113,6 +116,8 @@ class Peaks(val bands: Int = SPECTRUM_BANDS) {
     val bars = FloatArray(bands)
     val caps = FloatArray(bands)
     private val held = FloatArray(bands)
+
+    val flat: Boolean get() = bars.all { it == 0f } && caps.all { it == 0f }
 
     fun step(heard: FloatArray?, seconds: Float) {
         for (band in 0 until bands) {
