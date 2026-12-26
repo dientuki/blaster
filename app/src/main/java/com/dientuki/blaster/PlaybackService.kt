@@ -139,7 +139,7 @@ class PlaybackService : MediaSessionService() {
         val openApp = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java),
+            openAppIntent(this),
             PendingIntent.FLAG_IMMUTABLE,
         )
         session = MediaSession.Builder(this, first.player)

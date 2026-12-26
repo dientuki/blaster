@@ -85,11 +85,21 @@ class BlasterApplication : Application() {
         restores.value++
     }
 
+    private val dismissed = MutableStateFlow(false)
+
+    // Spec 029, REQ-6
+    fun dismissMiniPlayer(): Boolean {
+        val paused = nowPlaying.value?.playing == false
+        if (paused) dismissed.value = true
+        return paused
+    }
+
     // Spec 002, REQ-4
     @OptIn(ExperimentalCoroutinesApi::class)
     val miniPlayerVisible: StateFlow<Boolean> =
         combine(nowPlaying.map { it?.playing }.distinctUntilChanged(), restores) { playing, _ -> playing }
         .transformLatest { playing ->
+            dismissed.value = false
             emit(playing != null)
             if (playing == false) {
                 val hideAt = SystemClock.elapsedRealtime() + MINI_PLAYER_LINGER_MS
@@ -97,6 +107,7 @@ class BlasterApplication : Application() {
                 emit(false)
             }
         }
+        .combine(dismissed) { lingering, away -> lingering && !away }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     // Spec 002, REQ-41

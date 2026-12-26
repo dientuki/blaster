@@ -29,7 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +44,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,16 +72,22 @@ fun BlasterApp() {
     val miniPlayerVisible by app.miniPlayerVisible.collectAsState()
     val player = rememberController()
     val favorites by app.favorites.paths.collectAsState()
-    val backStack = rememberBackStack()
+    // Spec 002, REQ-2
+    var places by rememberSaveable(stateSaver = Places.Saver) { mutableStateOf(Places()) }
     val screenStates = rememberSaveableStateHolder()
-    val screen = backStack.current
+    val screen = places.current
 
-    val back: () -> Unit = { screenStates.removeState(backStack.pop().id) }
-    val navigate: (Route, String) -> Unit = backStack::push
+    fun moveTo(next: Places) {
+        (places.screens - next.screens.toSet()).forEach { screenStates.removeState(it.id) }
+        places = next
+    }
+    val activity = LocalActivity.current
+    // Spec 029, REQ-4
+    val back: () -> Unit = { places.back()?.let(::moveTo) ?: activity?.moveTaskToBack(true) }
+    val navigate: (Route, String) -> Unit = { route, argument -> moveTo(places.open(route, argument)) }
     // Spec 015, REQ-10
     fun playFrom(songs: List<Song>, from: Song, shuffled: Boolean, kind: QueueKind) {
         player?.playQueue(songs, from, shuffled, kind)
-        backStack.push(Route.NowPlaying)
     }
     fun playAll(songs: List<Song>, from: Song, kind: QueueKind) {
         if (from.available) playFrom(songs, from, shuffled = false, kind)
@@ -100,16 +108,15 @@ fun BlasterApp() {
     var mixes by rememberSaveable { mutableStateOf<MixSet?>(null) }
     var mixesSettled by rememberSaveable { mutableStateOf(false) }
     if (screen.route != Route.Home) SideEffect { mixesSettled = false }
-    val activity = LocalActivity.current
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (activity?.isChangingConfigurations != true) mixesSettled = false
     }
-    BackHandler(enabled = backStack.canGoBack, onBack = back)
+    BackHandler(onBack = back)
     ScanTrigger(app)
     val notices = remember { SnackbarHostState() }
     PlaybackNotices(app, notices)
 
-    val radio = rememberRadio(app, player) { backStack.push(Route.NowPlaying) }
+    val radio = rememberRadio(app, player)
 
     CompositionLocalProvider(
         LocalLibrary provides (library ?: noLibrary),
@@ -139,10 +146,12 @@ fun BlasterApp() {
                     // Spec 002, REQ-4
                     if (screen.route != Route.NowPlaying) {
                         AnimatedVisibility(miniPlayerVisible) {
-                            MiniPlayer(nowPlaying, player) { backStack.push(Route.NowPlaying) }
+                            SwipeableMiniPlayer(app, miniPlayerVisible, nowPlaying, player) {
+                                navigate(Route.NowPlaying, "")
+                            }
                         }
                     }
-                    BottomBar(screen.route.section) { backStack.push(it) }
+                    BottomBar(places.highlighted) { moveTo(places.go(it)) }
                 }
             },
         ) { innerPadding ->
@@ -156,7 +165,8 @@ fun BlasterApp() {
                             }
                             HomeScreen(randomAlbums, mixes, navigate, play, playAlbum)
                         }
-                        Route.Library -> LibraryScreen(navigate, play, shuffle, playAlbum)
+                        // Spec 029, NFR-4
+                        Route.Library -> library?.let { LibraryScreen(navigate, play, shuffle, playAlbum) }
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
                             ArtistAlbumsScreen(artist, back, navigate, playAlbum)
                         }
@@ -173,12 +183,17 @@ fun BlasterApp() {
                             AlbumInfoScreen(album, back)
                         }
                         Route.Folders -> FoldersScreen(back)
-                        Route.NowPlaying -> NowPlayingScreen(nowPlaying, player, navigate) { backStack.push(Route.Queue) }
+                        Route.NowPlaying -> NowPlayingScreen(nowPlaying, player, navigate) { navigate(Route.Queue, "") }
                         Route.Queue -> QueueScreen(nowPlaying, back)
-                        Route.Playlists -> PlaylistsScreen(
-                            onOpenFavorites = { backStack.push(Route.Favorites) },
-                            onOpen = { backStack.push(Route.Playlist, it.toString()) },
-                        )
+                        Route.Playlists -> {
+                            val playlists by app.playlists.all.collectAsState()
+                            if (playlists != null && favorites != null) {
+                                PlaylistsScreen(
+                                    onOpenFavorites = { navigate(Route.Favorites, "") },
+                                    onOpen = { navigate(Route.Playlist, it.toString()) },
+                                )
+                            }
+                        }
                         Route.Playlist -> library?.let { music ->
                             val playlists by app.playlists.all.collectAsState()
                             Found(playlists, { all -> all.find { it.id == screen.argument.toLong() } }, back) {
@@ -220,9 +235,8 @@ private val noLibrary = Library(emptyList())
 
 // Spec 009, REQ-1 REQ-2 REQ-6 REQ-11 NFR-1
 @Composable
-private fun rememberRadio(app: BlasterApplication, player: Player?, onStarted: () -> Unit): RadioActions {
+private fun rememberRadio(app: BlasterApplication, player: Player?): RadioActions {
     val scope = rememberCoroutineScope()
-    val started by rememberUpdatedState(onStarted)
     return remember(app, player) {
         suspend fun <T> find(origin: RadioOrigin, choose: Library.(RadioSeed, Set<String>) -> List<T>): List<T> {
             val library = app.library.value ?: return emptyList()
@@ -242,7 +256,6 @@ private fun rememberRadio(app: BlasterApplication, player: Player?, onStarted: (
                     }
                     player.playRadio(songs, origin)
                     app.afterQueue.value = AfterQueue.Stop
-                    started()
                     val took = SystemClock.elapsedRealtime() - tapped
                     Log.i(PLAYBACK_LOG, "Radio ${origin.text}: started with ${songs.size}, $took ms")
                 }
@@ -323,6 +336,33 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
     Notice.PlaylistSaveFailed -> context.getString(R.string.playlist_save_failed)
 }
 
+// Spec 029, REQ-6
+@Composable
+private fun SwipeableMiniPlayer(
+    app: BlasterApplication,
+    shown: Boolean,
+    nowPlaying: NowPlaying?,
+    player: Player?,
+    onOpen: () -> Unit,
+) {
+    val swipe = rememberSwipeToDismissBoxState()
+    val scope = rememberCoroutineScope()
+    val playing = nowPlaying?.playing == true
+    LaunchedEffect(shown, playing) {
+        if (shown) swipe.snapTo(SwipeToDismissBoxValue.Settled)
+    }
+    SwipeToDismissBox(
+        state = swipe,
+        backgroundContent = {},
+        gesturesEnabled = !playing,
+        onDismiss = {
+            if (!app.dismissMiniPlayer()) scope.launch { swipe.snapTo(SwipeToDismissBoxValue.Settled) }
+        },
+    ) {
+        MiniPlayer(nowPlaying, player, onOpen)
+    }
+}
+
 // Spec 002, REQ-4
 @Composable
 private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> Unit) {
@@ -347,15 +387,8 @@ private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> U
     }
 }
 
-private fun sectionRoute(section: Section): Route = when (section) {
-    Section.Home -> Route.Home
-    Section.Library -> Route.Library
-    Section.Playlists -> Route.Playlists
-    Section.Settings -> Route.Settings
-}
-
 @Composable
-private fun BottomBar(current: Section?, onOpen: (Route) -> Unit) {
+private fun BottomBar(current: Section?, onOpen: (Section) -> Unit) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Section.entries.forEach { section ->
@@ -377,7 +410,7 @@ private fun BottomBar(current: Section?, onOpen: (Route) -> Unit) {
                     .clip(shape)
                     .background(if (selected) accent.copy(alpha = 0.12f) else neutral.copy(alpha = 0.04f))
                     .border(1.dp, if (selected) accent.copy(alpha = 0.6f) else neutral.copy(alpha = 0.14f), shape)
-                    .selectable(selected, role = Role.Tab) { onOpen(sectionRoute(section)) },
+                    .selectable(selected, role = Role.Tab) { onOpen(section) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
             ) {
