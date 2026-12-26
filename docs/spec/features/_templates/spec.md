@@ -17,7 +17,7 @@ status: Draft            # Draft | Approved | Implemented | Superseded
 Why this exists. What is missing or awkward today, what the user is trying to do, and what the
 phone does once this ships. Two or three paragraphs of prose, no bullet lists here.
 
-Name the item of `docs/discovery.md` this delivers (its "Scope" and "Proposed spec order"). A
+Name the item of `docs/discovery.md` this delivers (its "Scope"). A
 feature outside that scope says so here, plainly, so the user decides on purpose to widen it.
 
 ## Requirements

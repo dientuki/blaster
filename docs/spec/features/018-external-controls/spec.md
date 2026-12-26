@@ -144,7 +144,7 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
 
 ## Bugs found
 
-- **2026-12-25, AC-4 (REQ-4): play does nothing with Blaster closed.** Found on the phone with a debug build, twice
+- **BUG-1** — **2026-12-25, AC-4 (REQ-4): play does nothing with Blaster closed.** Found on the phone with a debug build, twice
   out of twice.
   - Steps: play a playlist, pause it in its third song, swipe the app away from recents, wait for its service to
     stop, and press play (`bin/adb shell input keyevent MEDIA_PLAY`, not real headphones).
@@ -155,7 +155,7 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
   - Likely cause, not proven: Media3 clears that receiver when it releases the session if the manifest declares no
     `MediaButtonReceiver`. The note under "Android Surface Delta" says that it is not needed; `plan.md` asks to
     amend the spec before adding it.
-- **2026-12-24 12:29 and 2026-12-25 02:08: a media button closed the app** (`packageName should be nonempty`). Worked
+- **BUG-2** — **2026-12-24 12:29 and 2026-12-25 02:08: a media button closed the app** (`packageName should be nonempty`). Worked
   around, not solved. Android 11 hands over an order with no sender's name, and Media3 throws before the app is asked
   (<https://github.com/androidx/media/issues/3563>, open). `UnnamedSender.kt` catches that one error, and the order is
   ignored. Seen working in Soundwave on 2026-12-25 with `bin/adb shell cmd media_session dispatch pause`: before, it

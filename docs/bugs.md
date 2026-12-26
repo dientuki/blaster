@@ -1,0 +1,16 @@
+# Bugs
+
+Every bug known, in one list, so that none is forgotten. The steps, the evidence and the cause are in the `spec.md` of
+its feature, under "Bugs found", with the same number. A new bug is written there first and gets a line here; once
+fixed and seen working, change its status here to Fixed, with the date, and say so in the spec. What is only left to check is in
+[`pending.md`](pending.md).
+
+| Status | Spec | Bug | Breaks | What happens |
+| :-- | :-- | :-- | :-- | :-- |
+| Open | [`006` Library scan](spec/features/006-library-scan/spec.md) | BUG-1 | — | One scan of two folders found no file. Seen once, on 2026-12-24, and not explained |
+| Open | [`010` Player](spec/features/010-player/spec.md) | BUG-1 | REQ-5 | "Previous" cannot get past a song that fails |
+| Open | [`011` Widget](spec/features/011-widget/spec.md) | BUG-1 | — | The widget works badly, as the user reports; what fails is still to be described |
+| Open | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
+| Open | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |
+| Worked around | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-2 | — | A media button closed the app. Worked around in `UnnamedSender.kt`; the real fix is up to Media3 |
+| Open | [`019` Home screen](spec/features/019-home-screen/spec.md) | BUG-1 | REQ-6, AC-12 | An album tagged again moves ahead of those found by the same scan. The two rules disagree: the user has to choose one |

@@ -182,5 +182,5 @@ The time of the last scan is kept too; `/plan-feature` decides where.
 
 ## Bugs found
 
-- **2026-12-24: one scan of two folders found no file.** Not explained, and not seen again, nor in the pass of
+- **BUG-1** — **2026-12-24: one scan of two folders found no file.** Not explained, and not seen again, nor in the pass of
   2026-12-25. Moved from `docs/pending.md` on 2026-12-26.

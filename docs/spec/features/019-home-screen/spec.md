@@ -170,7 +170,7 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
 
 ## Bugs found
 
-- **2026-12-25, AC-12 (REQ-6): an album tagged again moves among those that arrived with it.** Found on the phone.
+- **BUG-1** — **2026-12-25, AC-12 (REQ-6): an album tagged again moves among those that arrived with it.** Found on the phone.
   - Steps: with two albums found by the same scan, the first and second of Recently added, replace the files of the
     second by the same ones with other titles, and rescan.
   - Expected by AC-12: it does not move. Seen: it became the first. It did not pass an album found by a later scan.

@@ -25,7 +25,7 @@ the description. Create `docs/spec/features/NNN-slug/`.
 Read, in this order:
 
 - `docs/constitution.md`
-- `docs/discovery.md`: find the scope item and the "Proposed spec order" entry this delivers, and
+- `docs/discovery.md`: find the scope item this delivers, or its "Later" entry, and
   its "Technical notes per requirement". Those notes are decisions already taken (SAF limits on
   Android 11, `DocumentsContract` instead of `DocumentFile`, the widget's cover size…): carry them
   into the requirements, do not reopen them.

@@ -144,14 +144,15 @@ overruled.
 `/q <question>` answers a closed question about the repo (yes/no, a path, a count) in one line,
 through the read-only `quick` agent (`.claude/agents/quick.md`, Haiku).
 
-The spec order is in `docs/spec/roadmap.md`: the planned features, their dependencies, and why
-each one comes where it does.
+What is left to build shows in each feature's directory: a spec with `status: Draft`, or a `tasks.md` with
+open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/discovery.md`.
 
 ## Current state
 
 - Constitution 1.3.1 (ratified 2026-12-12; last amended 2026-12-26).
 - Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
-  could not check is in `docs/pending.md`; bugs are under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
+  could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
+  under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
 - Spec `001` is built. Left: rebuilding the image from scratch, a wrapper with no phone connected, a call and
   headphones.
 - Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:

@@ -2,7 +2,7 @@
 
 Decisions taken on 2026-12-12, before any spec exists. The project will follow Spec Driven
 Development (constitution → spec → plan → tasks → implement), the same flow as Perceptor.
-Everything here is input for the constitution and the first specs, not a spec itself.
+Everything here is input for the constitution and the specs, not a spec itself.
 
 ## What it is
 
@@ -122,8 +122,8 @@ multi-valued tags. Each view is a query returning albums. Grid/list is `LazyVert
 
 ### Playlists
 
-A Room table. Perceptor's `156` device folder already carries one `.m3u8` per rule, so reading
-those comes first and an editor is optional.
+Made in the app and kept in a Room database of their own, which outlives the library (specs `008` and
+`015`). Reading the `.m3u8` files Perceptor's `156` device folder carries is left for later (below).
 
 ### Home widget (2x2)
 
@@ -149,41 +149,11 @@ those comes first and an editor is optional.
 - Edge cases: unlocking with swipe or fingerprint without fighting the keyguard; never over an
   incoming call.
 
-## Constitution candidates
+## Later: Perceptor's playlists
 
-- The app never writes, moves or deletes music files: read-only SAF permissions only.
-- No network: no internet permission (revisit if own sync, below, is adopted).
-- `minSdk 30`.
-- Every tag the app reads has a test with a real file.
-- Docker-first, like Perceptor: nothing installed on the host. An Android SDK + Gradle container
-  builds the APK (`bin/build`, `bin/test`); `adb install` to the phone over USB or Wi-Fi. Test on
-  the real Android 11 phone; no emulator (it needs KVM). Android Studio optional (Compose previews,
-  debugging).
-
-## Proposed spec order
-
-The order in force is `docs/spec/roadmap.md`; this is the first proposal.
-
-1. Skeleton + playback: Gradle project, `MediaSessionService` playing a fixed `.opus`,
-   notification.
-2. Opus tag reader: `OpusTags`, `METADATA_BLOCK_PICTURE`, multi-value, R128. Pure Kotlin, tested.
-3. a. Library folders: add/list/remove SAF folders, persistable permissions, connected/disconnected
-   state.
-   b. Scan: `DocumentsContract`, incremental, unavailable tracks.
-4. Views: artist/album/genre, grid/list, album detail, queue.
-5. Playlists: read Perceptor's `.m3u8`, optionally create own.
-6. Home widget 2x2 (Glance).
-7. Lock screen Activity (`showWhenLocked` + full-screen intent).
-
-## Effort estimate (part time, assuming Kotlin/Compose known)
-
-| Part | Time |
-| :-- | :-- |
-| MVP (playback, tags, views, playlists) | 2–4 weekends |
-| Widget 2x2 | 2–4 days |
-| Centered cover on lock screen | 2–3 days |
-
-About 5 weeks in total; more while learning Kotlin and Compose.
+No spec yet. Reads the `.m3u8` files Perceptor puts at the root of the device folder, one per playlist,
+and shows them beside the ones made in the app. They are never modified (Article II). It was part of
+spec `008` until the user took it out on 2026-12-24.
 
 ## Later: own sync instead of Syncthing-Fork
 

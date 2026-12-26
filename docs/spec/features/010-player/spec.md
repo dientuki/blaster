@@ -138,6 +138,6 @@ None.
 
 ## Bugs found
 
-- **Previous cannot get past a song that fails (REQ-5).** The skip always goes on to the next song, so previous over a
+- **BUG-1** — **Previous cannot get past a song that fails (REQ-5).** The skip always goes on to the next song, so previous over a
   bad song comes back to where it started. Moved from `docs/pending.md` on 2026-12-26; not seen again in the pass of
   2026-12-25, which did not try it.

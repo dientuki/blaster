@@ -181,6 +181,6 @@ Those on the phone use MP3 files the user puts in a test folder.
 
 ## Bugs found
 
-- **Tag names with no real file behind them (Article IX).** The reader renames some ID3 frames that no fixture holds,
+- **BUG-1** — **Tag names with no real file behind them (Article IX).** The reader renames some ID3 frames that no fixture holds,
   such as `TCOM` and `TPUB`, so no test with a real file covers them. Drop those names, so they show under their ID3
   code, or add a fixture that has them. Moved from `docs/pending.md` on 2026-12-26.

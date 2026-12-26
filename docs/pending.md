@@ -7,8 +7,7 @@ The full pass of 2026-12-25 checked every spec but `011` again on the phone, fro
 (Soundwave), driven over `adb`. What it saw is ticked in each `spec.md`. By the user's decision it never took the SD
 card out, restarted the phone or changed files outside `Music` on the card, so those checks are here.
 
-Bugs are not listed here: each is in the `spec.md` of its feature, under "Bugs found" (`006`, `010`, `011`, `012`,
-`018`, `019`).
+Bugs are not listed here but in [`bugs.md`](bugs.md), with the detail in the `spec.md` of each feature.
 
 ## Checks on the phone
 
@@ -164,4 +163,4 @@ Skipped at the user's request: the widget works badly. See "Bugs found" in its s
 
 ## Features not built
 
-- [ ] 004 Loudness measurement: spec in draft. It comes after 007 (`docs/spec/roadmap.md`).
+- [ ] 004 Loudness measurement: spec in draft. It comes after 007.
