@@ -2,7 +2,7 @@
 title: Crossfade
 spec_version: 0.1.0
 created_at: 2026-12-25
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -65,7 +65,8 @@ seconds chosen in Settings.
       the widget, with its own position and length. It enters History then, and it is the one the
       remembered queue keeps.
 - [x] **REQ-9 (Each song keeps its gain)**: Both songs must be levelled by their own track gain (spec
-      `010`, REQ-1 to REQ-3), during the crossfade and after it.
+      `010`, REQ-1 to REQ-3), during the crossfade and after it. Spec `020` (REQ-4, NFR-2) gives the songs of an
+      album played as an album their album gain instead.
 - [x] **REQ-10 (Short songs)**: A crossfade must never last more than half of either of the two songs. When
       the length of one of them is not known, there is no crossfade between them.
 - [ ] **REQ-11 (Last song)**: The last song of a queue must play to its end at its own level. A queue that
@@ -157,6 +158,6 @@ before this feature is read as before.
 - **Fade on pause, play or stop.** Not asked for.
 - **Fade in of the first song or fade out of the last.** There is nothing to cross with.
 - **Gapless playback.** Joining two songs with no silence and no fade is another feature; with the
-  crossfade off, transitions are as they are today.
+  crossfade off, transitions are as they are today. Spec `020` brings the end of Opus songs.
 - **Trimming silence or finding the beat.** The overlap starts by time alone.
 - **Choosing the shape of the fade, or a duration per album or playlist.** One duration for all.

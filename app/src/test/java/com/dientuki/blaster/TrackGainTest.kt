@@ -1,7 +1,8 @@
 /*
  * Defends against a song played at the wrong level with no error anywhere: a gain applied with its
  * sign changed, decibels taken as a plain factor, a missing gain taken as silence, or a positive
- * gain that raises a song until it distorts.
+ * gain that raises a song until it distorts. Also the album's gain used outside its album played in
+ * order, or the track's inside it.
  */
 package com.dientuki.blaster
 
@@ -42,6 +43,24 @@ class TrackGainTest {
         val tags = javaClass.getResourceAsStream("/second_disc.m4a")!!.use { readM4aTags(it) }!!
 
         assertEquals(0.27f, volumeFor(tags.trackGainDb), 0.01f)
+    }
+
+    // Spec 020, AC-3
+    @Test
+    fun `levels a song by its album gain only in its album played in order`() {
+        val tags = javaClass.getResourceAsStream("/r128.opus")!!.use { readOpusTags(it) }!!
+        val song = Song("1", "Song", listOf("Nina"), albumId = "7", trackGainDb = tags.trackGainDb, albumGainDb = tags.albumGainDb)
+
+        assertEquals(1f, volumeFor(gainOf(song, "7").db), 0f)
+        assertEquals(0.30f, volumeFor(gainOf(song, null).db), 0.005f)
+        assertEquals(0.30f, volumeFor(gainOf(song, "8").db), 0.005f)
+    }
+
+    @Test
+    fun `keeps the track gain in an album without album gain`() {
+        val song = Song("1", "Song", listOf("Nina"), albumId = "7", trackGainDb = -6.0)
+
+        assertEquals(SongGain(-6.0, fromAlbum = false), gainOf(song, "7"))
     }
 
     @Test

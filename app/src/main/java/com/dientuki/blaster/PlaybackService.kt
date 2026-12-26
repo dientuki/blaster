@@ -53,6 +53,11 @@ private const val POSITION_SAVE_MS = 5_000L
 
 private val SILENT_EVENTS = setOf(Player.EVENT_VOLUME_CHANGED, Player.EVENT_AUDIO_ATTRIBUTES_CHANGED)
 
+private class AlbumInOrder {
+    @Volatile
+    var id: String? = null
+}
+
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var lockScreen: LockScreenNotifier? = null
@@ -158,7 +163,8 @@ class PlaybackService : MediaSessionService() {
     @OptIn(UnstableApi::class)
     private fun deck(attributes: AudioAttributes, looper: Looper, sounds: Boolean): Deck {
         val feed = SpectrumFeed()
-        val exo = ExoPlayer.Builder(this, renderers(feed), sources())
+        val album = AlbumInOrder()
+        val exo = ExoPlayer.Builder(this, renderers(feed, album), sources())
             .setPlaybackLooper(looper)
             .setAudioAttributes(attributes, sounds)
             .setHandleAudioBecomingNoisy(true)
@@ -169,8 +175,20 @@ class PlaybackService : MediaSessionService() {
         exo.addListener(skipFailed(exo))
         exo.addListener(publisher(exo))
         exo.addListener(countListens(exo))
+        exo.addListener(followAlbum(exo, album))
         player.addListener(keepRadioGoing(exo))
         return Deck(exo, player, heardBy(exo, feed))
+    }
+
+    // Spec 020, REQ-4 REQ-7 NFR-2
+    private fun followAlbum(exo: ExoPlayer, album: AlbumInOrder) = object : Player.Listener {
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+            album.id = exo.albumInOrder
+        }
+
+        override fun onPlaylistMetadataChanged(mediaMetadata: MediaMetadata) {
+            album.id = exo.albumInOrder
+        }
     }
 
     // Spec 028, REQ-1
@@ -303,7 +321,7 @@ class PlaybackService : MediaSessionService() {
 
     // Spec 010, REQ-1
     @OptIn(UnstableApi::class)
-    private fun renderers(feed: SpectrumFeed) = object : DefaultRenderersFactory(this) {
+    private fun renderers(feed: SpectrumFeed, album: AlbumInOrder) = object : DefaultRenderersFactory(this) {
         override fun buildAudioSink(
             context: Context,
             enableFloatOutput: Boolean,
@@ -312,7 +330,7 @@ class PlaybackService : MediaSessionService() {
             DefaultAudioSink.Builder(context)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                .setAudioProcessors(arrayOf(TrackGainProcessor(), SpectrumProcessor(feed, app.spectrumWatch)))
+                .setAudioProcessors(arrayOf(TrackGainProcessor { album.id }, SpectrumProcessor(feed, app.spectrumWatch)))
                 .build()
     }
 
@@ -321,7 +339,10 @@ class PlaybackService : MediaSessionService() {
     private fun sources() = DefaultMediaSourceFactory(
         this,
         // Spec 014, REQ-10
-        DefaultExtractorsFactory().setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_READ_MFRA_FOR_SEEK_MAP),
+        // Spec 020, REQ-1
+        endingOpusWhereItSays(
+            DefaultExtractorsFactory().setFragmentedMp4ExtractorFlags(FragmentedMp4Extractor.FLAG_READ_MFRA_FOR_SEEK_MAP),
+        ),
     ).setLoadErrorHandlingPolicy(
         object : DefaultLoadErrorHandlingPolicy() {
             override fun getRetryDelayMsFor(loadErrorInfo: LoadErrorHandlingPolicy.LoadErrorInfo) = C.TIME_UNSET

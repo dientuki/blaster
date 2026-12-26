@@ -62,7 +62,11 @@ private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames
 private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Album {
     val key = members.first().source.row.album
     val cover = members.firstNotNullOfOrNull { it.song.cover }
-    val songs = members.map { it.song.copy(cover = it.song.cover ?: cover) }
+    // Spec 020, REQ-4 REQ-5
+    val levelled = key != null && members.all { it.source.row.albumGainDb != null }
+    val songs = members.map {
+        it.song.copy(cover = it.song.cover ?: cover, albumGainDb = it.source.row.albumGainDb.takeIf { levelled })
+    }
     val artists = when {
         key == null -> listOf(songs.first().artists.first())
         key.artists.isNotEmpty() -> key.artists

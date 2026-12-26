@@ -35,7 +35,8 @@ behind it.
 
 - [x] **REQ-1 (Levelling)**: Each song must be played at the volume its track gain asks for, on top of
       the gain in the Opus header, which the phone already applies. The album gain is not used, not
-      even for an album.
+      even for an album. Spec `020`
+      (REQ-4 to REQ-6) levels an album played as an album by its album gain instead.
 - [x] **REQ-2 (No gain)**: A song with no gain must play at its original level.
 - [x] **REQ-3 (Never louder)**: A gain above 0 dB must leave the song at its original level: raising it
       could distort it.
@@ -131,7 +132,8 @@ None.
 - **What the widget does with nothing playing.** The user wants it to look in the history to know what
   to play. That needs a history that survives closing the app, which no spec has yet.
 - **Remembering the song, queue and position between runs.** Added later by spec `018`.
-- **Levelling by album.** The user chose the track gain, for albums too.
+- **Levelling by album.** The user chose the track gain, for albums too. Spec `020` changed this on 2026-12-25 for
+  albums played in order.
 - **Softening the jump between songs with and without a gain.** The user chose the original level for
   songs with no gain, so one with a gain may sound much quieter beside it.
 - **When the queue ends.** The choices of 002's REQ-30 still change nothing.

@@ -101,7 +101,7 @@ class Crossfader(
             tellFailure("the next song is on an ejected card")
             return POLL_MS
         }
-        val album = exo.albumPlayed.takeUnless { exo.shuffleModeEnabled }
+        val album = exo.albumInOrder
         fun planned(nextLength: Long?) = transitionBetween(
             choices = chosen,
             current = Sounding(current.albumId, length),

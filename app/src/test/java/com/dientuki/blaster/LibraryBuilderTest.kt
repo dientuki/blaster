@@ -231,6 +231,27 @@ class LibraryBuilderTest {
         )
     }
 
+    // Spec 020, REQ-5
+    @Test
+    fun `gives an album its album gain only when every song has one`() {
+        val whole = AlbumKey("Orbits", listOf("Nina"))
+        val partial = AlbumKey("Comets", listOf("Nina"))
+        val library = build(
+            listOf(
+                song("One", albumId = 1, album = whole, albumGain = -3.0),
+                song("Two", albumId = 1, album = whole, albumGain = -3.0),
+                song("Three", albumId = 2, album = partial, albumGain = -4.0),
+                song("Gone", albumId = 2, album = partial, found = false),
+                song("Loose", albumGain = -5.0),
+            ),
+        )
+
+        assertEquals(
+            mapOf("Loose" to null, "One" to -3.0, "Three" to null, "Gone" to null, "Two" to -3.0),
+            library.tracks.associate { it.title to it.albumGainDb },
+        )
+    }
+
     private fun build(songs: List<ScannedSong>, folders: Map<String, Boolean> = mapOf(INTERNAL to true)) =
         buildLibrary(songs, folders, names, ::File)
 
@@ -257,8 +278,9 @@ class LibraryBuilderTest {
         found: Boolean = true,
         added: Long = 0,
         modified: Long = 0,
+        albumGain: Double? = null,
     ): ScannedSong {
-        val row = SongRow(title, artists, genres, album, track, disc, year, compilation, null, null, null, coverHash)
+        val row = SongRow(title, artists, genres, album, track, disc, year, compilation, null, null, albumGain, coverHash)
         return ScannedSong(++nextId, row, ScanFile(folder, path, 0, modified), albumId, found, added)
     }
 }

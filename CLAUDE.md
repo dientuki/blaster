@@ -35,7 +35,8 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
-five seconds of two songs as Perceptor filed them, and a copy of one with R128 gains. The `.mp3`, `.flac` and
+five seconds of two songs as Perceptor filed them, a copy of one with R128 gains, and `real_end.opus`, the last
+seconds of a third with the filler its end declares (spec `020`). The `.mp3`, `.flac` and
 `.m4a` ones are those songs converted and, for the most part, tagged by Perceptor's own code, never filed by
 it (specs `012`, `013` and `014`); `fragmented.m4a` and `lossless.m4a` (ALAC, ignored by the scan) come from
 `ffmpeg` alone. `app/schemas/`
@@ -72,7 +73,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
 | `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
-| `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 track gain: from decibels to a volume, pure Kotlin, and the audio step that applies it |
+| `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 gain, the album's in an album played in order and the track's elsewhere: from decibels to a volume, pure Kotlin, and the audio step that applies it |
+| `OpusEndExtractor.kt` | Wraps Media3's Ogg reader so that an Opus song ends where its file says: it reads the last pages first and hands Media3 the filler to drop |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `FastScroll.kt`, `SongOptions.kt`, `CollectionOptions.kt`, `GridChoice.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
 | `LockScreen*.kt`, `LockStyle.kt`, `PlayerWidget.kt` | The lock screen, the choice of it, and the home widget |
 
@@ -200,6 +202,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   disagree, and the user has to choose. Left: the SD card and a restart. On 2026-12-26 REQ-1 changed: a song enters
   History once it is heard and left; that is to be checked.
 - Spec `016` (Mixes) is built. Left: the SD card, and how smoothly Home scrolls on a release build.
+- Spec `020` (Gapless albums) is built and checked over `adb`. About 7% of the user's Opus songs declare filler. No
+  song of the user's library carries an album gain, so that half changes nothing heard until files do or spec `004` is
+  built. Left: the joins and levels by ear, and a cut file with the phone locked.
 - Spec `021` (Sorting) is built and checked on the phone over `adb`. Left: the SD card, a restart and TalkBack.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
