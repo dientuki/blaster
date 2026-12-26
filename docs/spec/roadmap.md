@@ -31,6 +31,7 @@ then 004, 015, 008 and 009. Favorites (015) goes before 008 by the user's decisi
 | 017 | Crossfade | 009, 010 |
 | 018 | External controls | 008, 009, 010 |
 | 019 | Home screen | 002, 006, 007 |
+| 020 | Gapless albums | 003, 010, 017 |
 
 ## 001 — Skeleton and playback
 
@@ -142,7 +143,6 @@ heart in the options of a song or an album puts songs in it and takes them out. 
 and brings the first screen that shows the songs of a playlist, which 008 reuses. Its songs survive an
 upgrade that wipes the library, and so do the playlists of 008.
 
-
 ## 016 — Mixes
 
 Added on 2026-12-25. Fills the "For you" row of Home: eight mixes made from the tags and from what was
@@ -162,6 +162,12 @@ Blaster closed goes on with the last queue, and the app opens with that queue, p
 
 Added on 2026-12-25 by the user's decision: Recently played, Recently added and Random show the user's
 music in place of the made-up one. For you stays made up until the mixes of 016.
+
+## 020 — Gapless albums
+
+Added on 2026-12-25 by the user's decision, against the first scope: an Opus song ends where its file says,
+without the filler after it, and an album played in order is levelled by its album gain. That gain needs
+files that carry it, or 004, which measures it.
 
 ## Perceptor's playlists
 

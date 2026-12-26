@@ -17,6 +17,9 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 ## What you get
 
 - **A library that respects your tags.** Browse by artist, album, genre or track, as a grid or a list.
+- **A Home that is yours.** What you played last, the albums you added last, a few at random, and up to
+  eight mixes made from your own library: a genre, a decade, the artist of the day, what you have on repeat,
+  what you have never played.
 - **Radio without the internet.** Start from a song, an album or an artist, and Blaster keeps adding
   similar songs from your own library. A rare genre in common counts for more than both being "Rock".
 - **Even volume.** Songs that carry loudness information play at a matching level, so you don't reach
@@ -38,14 +41,14 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 ## Status
 
 Blaster is in active development, and I build it for my own phone and a library of about 6,000 songs.
-Signed APKs, once published, are in [Releases](https://github.com/dientuki/blaster/releases); you can also
-[build it yourself](#build-it).
+The first beta is out: **[download the signed APK from Releases](https://github.com/dientuki/blaster/releases)**
+and open it on your phone, or [build it yourself](#build-it).
 
 | | |
 | :-- | :-- |
-| **Built** | Library, playback, playlists, favorites, radio, crossfade, widget, lock screen, watch controls |
-| **Built, still to be tried on a phone** | FLAC and M4A. Several other features have checks left, all listed in [`docs/pending.md`](docs/pending.md) |
-| **Next** | The Home screen, which shows sample music for now; mixes; measuring the volume of songs that don't carry it |
+| **Built** | Library, playback, Home, playlists, favorites, radio, crossfade, widget, lock screen, watch controls |
+| **Built, still to be tried on a phone** | FLAC, M4A and what the mixes play. Several other features have checks left, all listed in [`docs/pending.md`](docs/pending.md) |
+| **Next** | Albums with no gap between songs, sorting, search, exporting playlists, and measuring the volume of songs that don't carry it |
 
 It needs Android 11 or later.
 
@@ -60,7 +63,7 @@ flowchart LR
     Tags --> Library[(Library<br/>Room)]
     Library --> UI[Compose UI]
     Library --> Service[Playback service<br/>Media3]
-    Personal[(Favorites, playlists,<br/>last queue)] --> UI
+    Personal[(Favorites, playlists,<br/>last queue, history)] --> UI
     Personal --> Service
     UI --> Service
     Service --> Outside[Widget, lock screen,<br/>watch]
@@ -71,19 +74,23 @@ The parts I find most interesting:
 - **Tag readers written from scratch.** Four file formats, no tag library and no Android code, so they are
   tested on a plain JVM against real audio files.
   [`tags/`](app/src/main/java/com/dientuki/blaster/tags)
-- **Rules kept apart from Android.** What to scan, what counts as similar and when to crossfade are pure
-  functions: see [`ScanPlan.kt`](app/src/main/java/com/dientuki/blaster/ScanPlan.kt),
-  [`Radio.kt`](app/src/main/java/com/dientuki/blaster/Radio.kt) and
+- **Rules kept apart from Android.** What to scan, what counts as similar, what goes in a mix and when to crossfade
+  are plain Kotlin: see [`ScanPlan.kt`](app/src/main/java/com/dientuki/blaster/ScanPlan.kt),
+  [`Radio.kt`](app/src/main/java/com/dientuki/blaster/Radio.kt),
+  [`Mixes.kt`](app/src/main/java/com/dientuki/blaster/Mixes.kt) and
   [`Crossfade.kt`](app/src/main/java/com/dientuki/blaster/Crossfade.kt).
 - **Scans that skip what they know.** The first scan of my library takes about 8 minutes. Later ones
   read only the files that are new or have changed.
-- **Two databases, on purpose.** The library can always be rebuilt from the files. Favorites and
-  playlists cannot, so they live apart and survive when the library is wiped.
+- **Two databases, on purpose.** The library can always be rebuilt from the files. Favorites,
+  playlists and what you have heard cannot, so they live apart and survive when the library is wiped.
 - **Two players behind one session.** Crossfade alternates between two ExoPlayers, while Android, the
   widget and the watch see a single one.
   [`Crossfader.kt`](app/src/main/java/com/dientuki/blaster/Crossfader.kt)
 - **Promises checked by the build.** `bin/build` fails if the internet or a storage permission reaches
   the release manifest, even through a dependency.
+- **The same scripts everywhere.** GitHub Actions runs the tests, the lint and the build on every pull request
+  through the same `bin/` commands I use, and a version tag builds, signs and publishes the APK.
+  [`docs/releasing.md`](docs/releasing.md)
 
 ### Specs first
 

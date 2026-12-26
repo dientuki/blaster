@@ -44,6 +44,8 @@ In:
   spec `019`).
 - Mixes on Home, made from the tags and from what was heard, and a record of each time a song was heard,
   kept on the phone (added on 2026-12-25 by spec `016`).
+- Gapless albums: Opus songs joined with no filler between them, and albums played in order levelled by their
+  album gain (added on 2026-12-25 by spec `020`).
 
 Out:
 
