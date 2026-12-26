@@ -33,11 +33,11 @@ behind it.
 
 **Volume**
 
-- [ ] **REQ-1 (Levelling)**: Each song must be played at the volume its track gain asks for, on top of
+- [x] **REQ-1 (Levelling)**: Each song must be played at the volume its track gain asks for, on top of
       the gain in the Opus header, which the phone already applies. The album gain is not used, not
       even for an album.
-- [ ] **REQ-2 (No gain)**: A song with no gain must play at its original level.
-- [ ] **REQ-3 (Never louder)**: A gain above 0 dB must leave the song at its original level: raising it
+- [x] **REQ-2 (No gain)**: A song with no gain must play at its original level.
+- [x] **REQ-3 (Never louder)**: A gain above 0 dB must leave the song at its original level: raising it
       could distort it.
 - [ ] **REQ-4 (When it changes)**: The volume must be right from the first sound of each song, and must
       not change in the middle of one. The phone's own volume setting is never touched.
@@ -50,7 +50,7 @@ behind it.
 
 **Nothing to play**
 
-- [ ] **REQ-6 (Empty player)**: Until a song is chosen, and with no queue to remember, the player must
+- [x] **REQ-6 (Empty player)**: Until a song is chosen, and with no queue to remember, the player must
       hold no song and no queue. With one, it is loaded, paused, as spec `018` says. Changed on 2026-12-25
       for spec `018`; before that nothing was loaded in advance.
 
@@ -69,11 +69,11 @@ behind it.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (No loop)**: However many songs of a queue fail, each must be tried only once per pass, and
+- [x] **NFR-1 (No loop)**: However many songs of a queue fail, each must be tried only once per pass, and
       playback must end.
 - [ ] **NFR-2 (001 still holds)**: Playback in the background, interruptions, headphones and the idle
       service must behave as in 001.
-- [ ] **NFR-3 (Followable)**: `bin/logcat` must show, for each song that starts, its gain and the volume
+- [x] **NFR-3 (Followable)**: `bin/logcat` must show, for each song that starts, its gain and the volume
       applied, and for each failure, the song and the reason.
 
 ## Android Surface Delta

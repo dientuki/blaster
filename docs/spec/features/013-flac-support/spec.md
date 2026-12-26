@@ -45,24 +45,24 @@ Answered by the user on 2026-12-24:
 
 **Files and tags**
 
-- [ ] **REQ-1 (Files)**: Every `.flac` file in the connected folders and their subfolders, whatever
+- [x] **REQ-1 (Files)**: Every `.flac` file in the connected folders and their subfolders, whatever
       the case of the extension, must be scanned under the same rules as `.opus` (006).
-- [ ] **REQ-2 (Tags read)**: The app must read, from the Vorbis comments of the file, the same fields
+- [x] **REQ-2 (Tags read)**: The app must read, from the Vorbis comments of the file, the same fields
       it reads from Opus: title, artists, album artists, album, track, disc, year, genres and
       compilation. Every value of a repeated tag is kept, and the rules of 003 (REQ-2 to REQ-7) apply.
-- [ ] **REQ-3 (Cover)**: The cover must be the image in the file's picture blocks, byte for byte, with
+- [x] **REQ-3 (Cover)**: The cover must be the image in the file's picture blocks, byte for byte, with
       its type. Among several pictures the front cover wins, and the first one if none is marked as
       front. A picture that is only a link counts as no cover.
 - [ ] **REQ-4 (Duration)**: The song's length must be the one the file states at its start. A file that
       leaves it unstated joins the library with no length (006, REQ-6).
 - [ ] **REQ-5 (No tags)**: A FLAC with no Vorbis comments must still join the library and play, with
       every tag missing.
-- [ ] **REQ-6 (ID3 in front)**: Some programs put an ID3 tag before the FLAC data. Such a file must be
+- [x] **REQ-6 (ID3 in front)**: Some programs put an ID3 tag before the FLAC data. Such a file must be
       read by its own Vorbis comments, and the ID3 tag ignored.
 
 **Playback**
 
-- [ ] **REQ-7 (Playback)**: A FLAC of 16 or 24 bits, up to 48 kHz, must play, seek and join the queue
+- [x] **REQ-7 (Playback)**: A FLAC of 16 or 24 bits, up to 48 kHz, must play, seek and join the queue
       like an Opus song, mixed with other formats in the same album or queue.
 - [ ] **REQ-8 (Beyond the phone)**: A FLAC the phone cannot decode, such as one of a higher sample
       rate, must be skipped with the notice of 010 (REQ-5). It is still listed in Library.
@@ -72,22 +72,22 @@ Answered by the user on 2026-12-24:
 
 **Interface**
 
-- [ ] **REQ-10 (Interface)**: Before any code, spec `002` must gain `info_format_flac` in its table of
+- [x] **REQ-10 (Interface)**: Before any code, spec `002` must gain `info_format_flac` in its table of
       texts, and the app must then follow it (Article XIV). Its REQ-52 and REQ-54, as 012 leaves
       them, already say the rest: the format is the song's own, and an album of mixed formats lists
       each once. A FLAC's tags appear under their names as written, as those of Opus do.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
-- [ ] **NFR-2 (Only the start)**: Tags, cover and length must be read without reaching the audio.
-- [ ] **NFR-3 (Bad files)**: A file that is empty, is not FLAC, or is cut short before its audio must
+- [x] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
+- [x] **NFR-2 (Only the start)**: Tags, cover and length must be read without reaching the audio.
+- [x] **NFR-3 (Bad files)**: A file that is empty, is not FLAC, or is cut short before its audio must
       count as unreadable (006): never a crash, an endless wait or partial tags passed off as
       complete. A length written in the file must never make the reader reserve more memory than the
       file holds.
-- [ ] **NFR-4 (One bad tag)**: A broken cover, or one tag with invalid text, must not lose the other
+- [x] **NFR-4 (One bad tag)**: A broken cover, or one tag with invalid text, must not lose the other
       tags of the file.
-- [ ] **NFR-5 (Other formats unchanged)**: Songs already scanned must keep their data, with no rescan
+- [x] **NFR-5 (Other formats unchanged)**: Songs already scanned must keep their data, with no rescan
       from scratch.
 
 ## Fixtures

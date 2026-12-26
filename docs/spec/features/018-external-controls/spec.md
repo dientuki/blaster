@@ -55,14 +55,14 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
 - [ ] **REQ-4 (Play with Blaster closed)**: A play that Android delivers to Blaster while it is closed,
       from headphones, a watch or another control, must start the remembered queue at its current song
       and position, without opening the app.
-- [ ] **REQ-5 (Opening the app)**: When the app is opened with nothing loaded, the remembered queue must be
+- [x] **REQ-5 (Opening the app)**: When the app is opened with nothing loaded, the remembered queue must be
       there, paused. It must never start to sound by itself.
 - [ ] **REQ-6 (The same queue)**: A remembered queue must behave as it did before: next and previous follow
       the same order, a shuffled one can be put back in order, and a radio goes on adding songs.
 - [ ] **REQ-7 (Songs that are gone)**: Songs no longer in the library must be left out of the remembered
       queue. If the current one is among them, the next one left takes its place, from its beginning. A
       song whose folder is out of reach stays, and playing it does what spec `007` says (REQ-11).
-- [ ] **REQ-8 (Nothing to remember)**: With no remembered queue, or with none of its songs left, the player
+- [x] **REQ-8 (Nothing to remember)**: With no remembered queue, or with none of its songs left, the player
       must be empty, as in spec `010`, and a play from outside must do nothing.
 
 ### Non-Functional & Operational Requirements
@@ -73,11 +73,11 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
       seconds behind.
 - [ ] **NFR-3 (Quick)**: With the user's library of 5,942 songs, a play with Blaster closed must sound
       within 5 seconds.
-- [ ] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
+- [x] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
       notification behind.
 - [ ] **NFR-5 (001 still holds)**: Playback must not go on by itself after headphones are disconnected or
       connected (001, REQ-11).
-- [ ] **NFR-6 (Followable)**: `bin/logcat` must show when a queue is restored, with its number of songs, how
+- [x] **NFR-6 (Followable)**: `bin/logcat` must show when a queue is restored, with its number of songs, how
       many were left out and how long it took.
 
 ## Android Surface Delta

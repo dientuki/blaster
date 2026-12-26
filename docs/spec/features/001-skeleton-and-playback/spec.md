@@ -29,15 +29,15 @@ codec.
 
 ### Functional Requirements
 
-- [ ] **REQ-1 (Build)**: `bin/build` must produce an installable debug APK from a clean clone, on a
+- [x] **REQ-1 (Build)**: `bin/build` must produce an installable debug APK from a clean clone, on a
       host that has Docker and no JDK, Android SDK or Gradle.
-- [ ] **REQ-2 (Test)**: `bin/test` must run the JVM tests and exit non-zero when one fails.
-- [ ] **REQ-3 (Lint)**: `bin/lint` must run Android lint and exit non-zero on an error. `NewApi`,
+- [x] **REQ-2 (Test)**: `bin/test` must run the JVM tests and exit non-zero when one fails.
+- [x] **REQ-3 (Lint)**: `bin/lint` must run Android lint and exit non-zero on an error. `NewApi`,
       `HardcodedText` and `SetTextI18n` must be errors.
 - [ ] **REQ-4 (Install)**: `bin/install` must install the built APK on the phone, over USB or
       wireless ADB, updating the app in place when it is already there.
-- [ ] **REQ-5 (Logs)**: `bin/logcat` must stream the log of Blaster only, until interrupted.
-- [ ] **REQ-6 (Identity)**: The app must be installed as `com.dientuki.blaster` and appear in the
+- [x] **REQ-5 (Logs)**: `bin/logcat` must stream the log of Blaster only, until interrupted.
+- [x] **REQ-6 (Identity)**: The app must be installed as `com.dientuki.blaster` and appear in the
       launcher as "Blaster".
 - [ ] **REQ-7 (Player screen)**: The app must open on a single screen showing the clip's title and
       one button that plays or pauses it. The button must always reflect the real playback state,
@@ -45,9 +45,9 @@ codec.
 - [ ] **REQ-8 (Bundled clip)**: The app must play one `.opus` clip shipped inside the APK, about a
       minute long and free to redistribute. When it ends, playback stops, and play starts it again
       from the beginning.
-- [ ] **REQ-9 (Background playback)**: Playback must continue when the user leaves the app, turns
+- [x] **REQ-9 (Background playback)**: Playback must continue when the user leaves the app, turns
       the screen off, or swipes the app away from recents while it is playing.
-- [ ] **REQ-10 (Media notification)**: While the clip plays, the system media notification must
+- [x] **REQ-10 (Media notification)**: While the clip plays, the system media notification must
       show its title and a working play/pause control. Tapping it must open the app.
 - [ ] **REQ-11 (Interruptions)**: Playback must pause for a phone call or when another app starts
       playing media, and when headphones are disconnected. It must not resume by itself after
@@ -58,19 +58,19 @@ codec.
 - [ ] **NFR-1 (Stable signature)**: The debug signing key must be generated on first use, kept
       outside the repository, and survive rebuilding the container and its image, so that a new
       build always updates the installed app.
-- [ ] **NFR-2 (Phone authorization)**: The phone's ADB authorization must survive between wrapper
+- [x] **NFR-2 (Phone authorization)**: The phone's ADB authorization must survive between wrapper
       runs: the user accepts or pairs the computer once, not on every install.
 - [ ] **NFR-3 (Clear failure)**: `bin/install` and `bin/logcat` must exit non-zero with a message
       naming the problem when no phone is connected, when it is not authorized, or when several
       are connected.
-- [ ] **NFR-4 (File ownership)**: Files the wrappers write into the repository must belong to the
+- [x] **NFR-4 (File ownership)**: Files the wrappers write into the repository must belong to the
       host user, not to root.
-- [ ] **NFR-5 (Cached builds)**: A second `bin/build` must reuse the dependencies already
+- [x] **NFR-5 (Cached builds)**: A second `bin/build` must reuse the dependencies already
       downloaded.
-- [ ] **NFR-6 (No network)**: The merged release manifest must contain neither `INTERNET` nor
+- [x] **NFR-6 (No network)**: The merged release manifest must contain neither `INTERNET` nor
       `ACCESS_NETWORK_STATE`, including any contributed by a library, and playback must work
       without them.
-- [ ] **NFR-7 (Idle)**: When the app has been swiped away and nothing is playing, the playback
+- [x] **NFR-7 (Idle)**: When the app has been swiped away and nothing is playing, the playback
       service must not stay running.
 
 ## Android Surface Delta

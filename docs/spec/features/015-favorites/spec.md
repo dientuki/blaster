@@ -29,42 +29,42 @@ on 2026-12-24: it brings the first screen that shows the songs of a playlist, wh
 
 **Adding and taking out**
 
-- [ ] **REQ-1 (A song)**: The heart in a song's options must add the song to Favorites, or take it out
+- [x] **REQ-1 (A song)**: The heart in a song's options must add the song to Favorites, or take it out
       if it is there, and always show which of the two is the case.
-- [ ] **REQ-2 (An album)**: The heart in an album's options must show as marked only when all the
+- [x] **REQ-2 (An album)**: The heart in an album's options must show as marked only when all the
       album's songs are in Favorites. Tapping it unmarked must add the ones missing; tapping it marked
       must take them all out, also those that were added one by one. It covers every song of the album,
       the unavailable ones included.
 - [ ] **REQ-3 (Songs, not albums)**: Favorites must hold songs only. Adding an album adds the songs it
       has at that moment; a song that joins the album later is not added by itself.
-- [ ] **REQ-4 (Once each)**: Favorites must hold a song at most once. A song already there keeps its
+- [x] **REQ-4 (Once each)**: Favorites must hold a song at most once. A song already there keeps its
       place when its album is added.
-- [ ] **REQ-5 (Same everywhere)**: A change must be seen at once wherever the song, its album or
+- [x] **REQ-5 (Same everywhere)**: A change must be seen at once wherever the song, its album or
       Favorites is shown.
 
 **The playlist**
 
-- [ ] **REQ-6 (Always there)**: Favorites must exist from the first opening, also when empty, and be the
+- [x] **REQ-6 (Always there)**: Favorites must exist from the first opening, also when empty, and be the
       first entry in Playlists, with its song count. The user must not be able to delete it, rename it
       or change its order.
-- [ ] **REQ-7 (Contents)**: Opening it must show its songs, and say how to add some when it has none.
+- [x] **REQ-7 (Contents)**: Opening it must show its songs, and say how to add some when it has none.
 - [ ] **REQ-8 (Order)**: Its songs must be shown and played last added first. The songs of an album added
       together must stay together, in the album's order. A song taken out and added again counts as new.
       Decided by the user on 2026-12-24.
-- [ ] **REQ-9 (Play)**: Tapping a song must play Favorites from it, and Play from its first song that
+- [x] **REQ-9 (Play)**: Tapping a song must play Favorites from it, and Play from its first song that
       can be played. The queue is Favorites in its order, without its unavailable songs.
 - [ ] **REQ-10 (Shuffle)**: Favorites must be playable shuffled. While the queue comes from it, Shuffle
       and "Random album" must be enabled (002, REQ-29 and REQ-30), whatever albums its songs belong to,
       also after Play next or Add to queue.
-- [ ] **REQ-11 (Queue apart)**: Adding or taking out songs must not change a queue already made from
+- [x] **REQ-11 (Queue apart)**: Adding or taking out songs must not change a queue already made from
       Favorites, nor stop what sounds.
 
 **Missing songs**
 
-- [ ] **REQ-12 (Greyed)**: An unavailable song (007, REQ-7), or one whose folder the user removed from
+- [x] **REQ-12 (Greyed)**: An unavailable song (007, REQ-7), or one whose folder the user removed from
       the list, must stay in Favorites in its place, greyed, and count as one of its songs. It must do
       nothing when tapped, and recover by itself when its file or folder is back.
-- [ ] **REQ-13 (Taking out a missing song)**: The user must be able to take an unavailable song out of
+- [x] **REQ-13 (Taking out a missing song)**: The user must be able to take an unavailable song out of
       Favorites.
 
 ### Non-Functional & Operational Requirements
@@ -72,15 +72,15 @@ on 2026-12-24: it brings the first screen that shows the songs of a playlist, wh
 - [ ] **NFR-1 (Kept)**: Favorites must survive closing the app, its process being killed and restarting
       the phone. A change must be saved as soon as it is made, and an album added or taken out whole or
       not at all.
-- [ ] **NFR-2 (Failure)**: A change that could not be saved must be explained in a notice, and the heart
+- [x] **NFR-2 (Failure)**: A change that could not be saved must be explained in a notice, and the heart
       must go back to showing what is really saved.
-- [ ] **NFR-3 (Scans)**: No scan, whatever it finds or misses, may take a song out of Favorites. A song
+- [x] **NFR-3 (Scans)**: No scan, whatever it finds or misses, may take a song out of Favorites. A song
       whose file changed, such as with corrected tags, stays in it.
-- [ ] **NFR-4 (Upgrades)**: Favorites must survive every upgrade of the app, also one that wipes the
+- [x] **NFR-4 (Upgrades)**: Favorites must survive every upgrade of the app, also one that wipes the
       library while Article VIII is on hold. Each song must come back, in its place, once the scan finds
       the same file in the same folder. Until then, Favorites must not lose it. Decided by the user on
       2026-12-24.
-- [ ] **NFR-5 (Read-only)**: Favorites must live only in Blaster's own storage. Nothing is written in a
+- [x] **NFR-5 (Read-only)**: Favorites must live only in Blaster's own storage. Nothing is written in a
       library folder nor in a file's tags (Article II).
 - [ ] **NFR-6 (Fluid)**: Favorites with 1,000 songs must open and scroll without stutter.
 

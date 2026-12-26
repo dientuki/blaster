@@ -42,26 +42,26 @@ Answered by the user on 2026-12-24:
 
 **Files and tags**
 
-- [ ] **REQ-1 (Files)**: Every `.m4a` file with AAC, MP3, Opus or FLAC audio in the connected folders
+- [x] **REQ-1 (Files)**: Every `.m4a` file with AAC, MP3, Opus or FLAC audio in the connected folders
       and their subfolders, whatever the case of the extension, must be scanned under the same rules
       as `.opus` (006).
-- [ ] **REQ-2 (Other audio)**: An `.m4a` with any other audio, such as ALAC or a copy-protected one,
+- [x] **REQ-2 (Other audio)**: An `.m4a` with any other audio, such as ALAC or a copy-protected one,
       must not join the library. It is not counted as unreadable and no notice is shown; the log says
       it was ignored.
-- [ ] **REQ-3 (Tags read)**: The app must read, from the file itself, the same fields it reads from
+- [x] **REQ-3 (Tags read)**: The app must read, from the file itself, the same fields it reads from
       Opus (003, REQ-1): title, artists, album artists, album, track, disc, year, genres,
       compilation, cover, and track and album gain.
-- [ ] **REQ-4 (Every value)**: A tag that holds several separate values must return every one, in file
+- [x] **REQ-4 (Every value)**: A tag that holds several separate values must return every one, in file
       order. A value is never split on a separator, nor joined with another.
-- [ ] **REQ-5 (Artists)**: The artists must be the values of the `ARTISTS` tag when it is there, and
+- [x] **REQ-5 (Artists)**: The artists must be the values of the `ARTISTS` tag when it is there, and
       those of the standard artist tag otherwise.
 - [ ] **REQ-6 (Same rules)**: Names, numbers, year, compilation, missing tags and the choice of cover
       must behave as in 003 (REQ-4 to REQ-8). Among several covers the first one is used.
-- [ ] **REQ-7 (Numbered genres)**: A genre that the file stores as a number of the standard list must
+- [x] **REQ-7 (Numbered genres)**: A genre that the file stores as a number of the standard list must
       become its name, as in 012 (REQ-6).
 - [ ] **REQ-8 (No tags)**: An M4A with no tags must still join the library and play, with every tag
       missing (006, REQ-6).
-- [ ] **REQ-9 (Duration)**: The song's length must be the real one, also for a file written in
+- [x] **REQ-9 (Duration)**: The song's length must be the real one, also for a file written in
       fragments.
 
 **Playback**
@@ -69,13 +69,13 @@ Answered by the user on 2026-12-24:
 - [ ] **REQ-10 (Playback)**: A listed M4A, whole or in fragments, must play, seek and join the queue
       like an Opus song, mixed with other formats in the same album or queue. One exception: a file in
       fragments that carries no index of them plays, but moving its position bar may not work.
-- [ ] **REQ-11 (Gain)**: The track and album gain must be read from `replaygain_track_gain` and
+- [x] **REQ-11 (Gain)**: The track and album gain must be read from `replaygain_track_gain` and
       `replaygain_album_gain`, whatever the case of the name, matched to R128 by the rule of 012
       (REQ-10), and the song levelled by the rules of 010. A file with no gain plays at its own level.
 
 **Interface**
 
-- [ ] **REQ-12 (Interface)**: Before any code, spec `002` must be changed as follows, and the app must
+- [x] **REQ-12 (Interface)**: Before any code, spec `002` must be changed as follows, and the app must
       then follow it (Article XIV):
       - Its table of texts gains `info_format_m4a`. REQ-52 and REQ-54, as 012 leaves them, already
         say that the format is the song's own and that an album of mixed formats lists each once.
@@ -86,16 +86,16 @@ Answered by the user on 2026-12-24:
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
-- [ ] **NFR-2 (No audio read)**: The scan must not read the audio data to get the codec, tags or
+- [x] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
+- [x] **NFR-2 (No audio read)**: The scan must not read the audio data to get the codec, tags or
       length, wherever in the file they are: an M4A may keep them after the audio.
-- [ ] **NFR-3 (Bad files)**: A file that is empty, is not MP4, or lacks the part that describes its
+- [x] **NFR-3 (Bad files)**: A file that is empty, is not MP4, or lacks the part that describes its
       audio (such as an unfinished download) must count as unreadable (006): never a crash, an
       endless wait or partial tags passed off as complete. A length written in the file must never
       make the reader reserve more memory than the file holds.
-- [ ] **NFR-4 (One bad tag)**: A broken cover, or one tag with invalid text, must not lose the other
+- [x] **NFR-4 (One bad tag)**: A broken cover, or one tag with invalid text, must not lose the other
       tags of the file.
-- [ ] **NFR-5 (Other formats unchanged)**: Songs already scanned must keep their data, with no rescan
+- [x] **NFR-5 (Other formats unchanged)**: Songs already scanned must keep their data, with no rescan
       from scratch.
 
 ## Fixtures

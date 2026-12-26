@@ -29,7 +29,7 @@ REQ-37 and REQ-39, updated for this feature (Article XIV). The requirements here
 
 ### Functional Requirements
 
-- [ ] **REQ-1 (Adding)**: Add folder must open the system's folder picker. The chosen folder must
+- [x] **REQ-1 (Adding)**: Add folder must open the system's folder picker. The chosen folder must
       join the list, with access to it and to everything inside it. Leaving the picker without
       choosing changes nothing.
 - [ ] **REQ-2 (Where)**: Folders on internal storage and on removable storage must be accepted, as
@@ -52,7 +52,7 @@ REQ-37 and REQ-39, updated for this feature (Article XIV). The requirements here
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Read-only)**: Only read access may be requested and kept, and nothing in a folder is
+- [x] **NFR-1 (Read-only)**: Only read access may be requested and kept, and nothing in a folder is
       ever changed, removing it from the list included (Article II).
 - [ ] **NFR-2 (Not looking inside)**: No folder's contents may be listed, counted or opened. Finding
       out the state must take the same time for an empty folder as for one with thousands of files.
@@ -61,7 +61,7 @@ REQ-37 and REQ-39, updated for this feature (Article XIV). The requirements here
       seconds of Android reporting it.
 - [ ] **NFR-4 (Never silent)**: A folder must leave the list only when the user removes it. Losing
       the card, the folder or the access changes its state and nothing else.
-- [ ] **NFR-5 (Database wipes)**: The list must not depend on the database that 006 creates, which
+- [x] **NFR-5 (Database wipes)**: The list must not depend on the database that 006 creates, which
       may be wiped on any upgrade while Article VIII is on hold.
 
 Android 11's picker does not allow choosing the root of internal storage or of a card, `Download`, or

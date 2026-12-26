@@ -31,26 +31,26 @@ ready when the files carry it.
 
 ### Functional Requirements
 
-- [ ] **REQ-1 (Tags read)**: Given an Opus file, the reader must return its title, artists, album
+- [x] **REQ-1 (Tags read)**: Given an Opus file, the reader must return its title, artists, album
       artists, album, track number, disc number, year, genres, whether it belongs to a compilation,
       its cover and its R128 gains.
-- [ ] **REQ-2 (Every value)**: A tag that appears several times must return every value, in file
+- [x] **REQ-2 (Every value)**: A tag that appears several times must return every value, in file
       order. A value is never split on a separator (`,`, `;`, `/`, `&`) nor joined with another.
-- [ ] **REQ-3 (Artists)**: The artists must be the `ARTISTS` values when there is at least one, and
+- [x] **REQ-3 (Artists)**: The artists must be the `ARTISTS` values when there is at least one, and
       the `ARTIST` values otherwise. Perceptor may write a credit such as "Hagi performed by
       Furukawa Nobuo" in `ARTIST` and the two names in `ARTISTS`.
-- [ ] **REQ-4 (Names)**: Tag names must match whatever their case, as the Vorbis comment standard
+- [x] **REQ-4 (Names)**: Tag names must match whatever their case, as the Vorbis comment standard
       says. Values must keep their text exactly, accents and typographic signs included.
-- [ ] **REQ-5 (Numbers)**: Track and disc must be read from `3` and from `3/13`. The year is the
+- [x] **REQ-5 (Numbers)**: Track and disc must be read from `3` and from `3/13`. The year is the
       first four digits of `DATE`, so `2005` and `2005-03-01` give the same. A value that is not a
       number counts as missing.
-- [ ] **REQ-6 (Compilation)**: A song belongs to a compilation only when `COMPILATION` is `1`.
-- [ ] **REQ-7 (Missing tags)**: A missing or empty tag must be reported as missing. The reader never
+- [x] **REQ-6 (Compilation)**: A song belongs to a compilation only when `COMPILATION` is `1`.
+- [x] **REQ-7 (Missing tags)**: A missing or empty tag must be reported as missing. The reader never
       invents a value, such as a title taken from the file name.
-- [ ] **REQ-8 (Cover)**: The cover must be the image embedded in `METADATA_BLOCK_PICTURE`, byte for
+- [x] **REQ-8 (Cover)**: The cover must be the image embedded in `METADATA_BLOCK_PICTURE`, byte for
       byte, with its type (JPEG, PNG…). Among several pictures the front cover wins, and the first
       one if none is marked as front. A picture that is only a link counts as no cover.
-- [ ] **REQ-9 (R128 gains)**: `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` must each be returned in
+- [x] **REQ-9 (R128 gains)**: `R128_TRACK_GAIN` and `R128_ALBUM_GAIN` must each be returned in
       decibels, negative values and fractions included. A value outside what RFC 7845 allows counts
       as missing. Playback does not use them yet.
 - [ ] **REQ-10 (Header gain)**: Playback must apply the output gain in the Opus header. If the phone
@@ -58,16 +58,16 @@ ready when the files carry it.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
-- [ ] **NFR-2 (Only the start)**: The reader must stop at the end of the tags, never reading the
+- [x] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
+- [x] **NFR-2 (Only the start)**: The reader must stop at the end of the tags, never reading the
       audio: files will come through SAF, thousands at a time.
-- [ ] **NFR-3 (Bad files)**: A file that is empty, is not Opus or is cut short inside its tags must
+- [x] **NFR-3 (Bad files)**: A file that is empty, is not Opus or is cut short inside its tags must
       give one explicit "unreadable" result: never a crash, an endless wait, or partial tags passed
       off as complete. A length written in the file must never make the reader reserve more memory
       than the file really holds.
-- [ ] **NFR-4 (One bad tag)**: A broken cover, or one tag with invalid text, must not lose the other
+- [x] **NFR-4 (One bad tag)**: A broken cover, or one tag with invalid text, must not lose the other
       tags of the file.
-- [ ] **NFR-5 (Real fixtures)**: Every tag read must be tested on a real file filed by Perceptor
+- [x] **NFR-5 (Real fixtures)**: Every tag read must be tested on a real file filed by Perceptor
       (Article IX), cut to five seconds of audio with its tags and cover left byte for byte as
       Perceptor wrote them. The library is only read; the copies are cut outside it.
 

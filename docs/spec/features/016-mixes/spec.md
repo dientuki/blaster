@@ -32,61 +32,61 @@ widens the scope on purpose.
 
 **Every mix**
 
-- [ ] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
+- [x] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
       the first and open Now playing. No song is there twice, and only songs that can be played at that moment
       go in (007, REQ-7). It ends with its last song, and "Similar songs" can carry it on. Nothing is
       saved: it is not a playlist. Shuffle stays disabled, as 002, REQ-29 says for any queue that is not an
       album or a playlist.
-- [ ] **REQ-2 (Renewal)**: The mixes must be made again each time the app is opened, in the sense of
+- [x] **REQ-2 (Renewal)**: The mixes must be made again each time the app is opened, in the sense of
       019, REQ-9 (closed from recents and opened, also when music went on playing meanwhile), and every 12 hours
       after that while the app goes on, for whoever listens all day without closing it. Between renewals a mix
       must keep its name, its picture and its songs in their order, and what its card says must be what
       plays. A renewal must change neither the queue nor what sounds, and one that falls due with Home on
       screen must wait until the user leaves it. A mix that is not there may appear between renewals, once it
       reaches its minimum.
-- [ ] **REQ-3 (Size)**: A mix must hold as many songs as its rule gives, up to 50. With fewer than 10 it must
+- [x] **REQ-3 (Size)**: A mix must hold as many songs as its rule gives, up to 50. With fewer than 10 it must
       not be shown, and nothing is said about it. With none to show, the whole row must not be there, title
       included.
 - [ ] **REQ-4 (Picture)**: Each card must show the cover of an album with songs in the mix, one that has a
       cover when there is any.
-- [ ] **REQ-15 (Options)**: Play next, Add to queue and Add to playlist in the sheet of a mix must do with
+- [x] **REQ-15 (Options)**: Play next, Add to queue and Add to playlist in the sheet of a mix must do with
       its songs, in the mix's order, what they do with those of an album (002, REQ-53; 008, REQ-4 and REQ-5).
-- [ ] **REQ-16 (No made-up mixes)**: No made-up mix may remain in the app, nor any `mock_` string.
+- [x] **REQ-16 (No made-up mixes)**: No made-up mix may remain in the app, nor any `mock_` string.
 
 **From the tags**
 
-- [ ] **REQ-5 (Genre)**: Must hold songs of one genre, picked at random and named in the card as the library
+- [x] **REQ-5 (Genre)**: Must hold songs of one genre, picked at random and named in the card as the library
       writes it. Only a genre on the ID3 list the app already uses to name the numbered genres of an MP3 (012,
       REQ-6) can be picked, for songs of any format, so that rarities such as "Electro Indie Rock" never name
       a mix. Capitals, spaces and hyphens do not matter: "Hip Hop" is on the list as "Hip-Hop". It is picked
       among those that reach 10 songs, all with the same chance. A song counts if the genre is any of its own.
-- [ ] **REQ-6 (Decade)**: Must hold songs of one decade, by their album's year, picked at random and named in
+- [x] **REQ-6 (Decade)**: Must hold songs of one decade, by their album's year, picked at random and named in
       the card. The decade is any of those that reach 10 songs, all with the same chance. Songs with no year
       stay out.
-- [ ] **REQ-7 (Artist of the day)**: Must hold songs of one artist and songs similar to them, in the
+- [x] **REQ-7 (Artist of the day)**: Must hold songs of one artist and songs similar to them, in the
       proportions of an artist radio (009, REQ-2 and REQ-10) but ending at 50. The artist must be the same from
       midnight to midnight, also after a renewal or closing the app, while the songs are renewed with the
       other mixes. The next day it must be another one, when there is another. It is picked at random among
       those with 5 songs or more that can be played, and is never "Unknown artist" or "Various artists".
-- [ ] **REQ-8 (Together)**: Must hold songs credited to two artists or more, picked at random. A song in a
+- [x] **REQ-8 (Together)**: Must hold songs credited to two artists or more, picked at random. A song in a
       compilation counts only if it names several artists itself.
 
 **From what was heard**
 
-- [ ] **REQ-9 (What counts as heard)**: A song must count as heard once half of its length has sounded.
+- [x] **REQ-9 (What counts as heard)**: A song must count as heard once half of its length has sounded.
       What is skipped by seeking has not sounded; pauses do not matter. It counts once each time it is
       played, so a song that is repeated counts again. A song whose length is not known counts when it
       reaches its end. The app must keep each time, with its moment, between runs, starting when this ships.
-- [ ] **REQ-10 (Because you played)**: Must open with a song heard lately, named in the card, followed by
+- [x] **REQ-10 (Because you played)**: Must open with a song heard lately, named in the card, followed by
       songs similar to it, as a song radio (009, REQ-1 and REQ-10) but ending at 50 in all. The song is picked at
       random among those heard in the 12 hours before the renewal; with none, among the last 30 different
       songs heard. A song that cannot be played, or with too few similar ones to reach 10, is not picked.
-- [ ] **REQ-11 (Never played)**: Must hold loose songs, picked at random, of albums of which nothing has been
+- [x] **REQ-11 (Never played)**: Must hold loose songs, picked at random, of albums of which nothing has been
       heard, at most 5 of each album. On a new install that is the whole library, and the mix is shown all
       the same.
-- [ ] **REQ-12 (Not heard in a while)**: Must hold songs, picked at random, heard at least twice and not in
+- [x] **REQ-12 (Not heard in a while)**: Must hold songs, picked at random, heard at least twice and not in
       the last 90 days. It follows that the mix cannot appear until 90 days after this is installed.
-- [ ] **REQ-13 (On repeat)**: Must hold the songs heard at least 3 times in the last 30 days, most heard
+- [x] **REQ-13 (On repeat)**: Must hold the songs heard at least 3 times in the last 30 days, most heard
       first; between two heard as often, the one heard last goes first.
 - [ ] **REQ-14 (How long it is kept)**: What was heard must be kept forever, with no way to clear it.
 
@@ -100,11 +100,11 @@ widens the scope on purpose.
       years of songs heard.
 - [ ] **NFR-3 (Missing music)**: With the SD card out or a folder removed, a mix must hold only what can be
       played, and one left with fewer than 10 songs must go away. With the card back, its songs return to it.
-- [ ] **NFR-4 (Offline)**: Everything comes from the library and the record of what was heard, with no
+- [x] **NFR-4 (Offline)**: Everything comes from the library and the record of what was heard, with no
       network (Article III).
 - [ ] **NFR-5 (Heard anywhere)**: A song must count as heard also with the app closed from recents and the
       phone locked, however it was started, and also when it ends or begins in a crossfade (spec `017`).
-- [ ] **NFR-6 (Playback first)**: Failing to save or read what was heard must neither stop the music nor
+- [x] **NFR-6 (Playback first)**: Failing to save or read what was heard must neither stop the music nor
       show an error; it is written to the log. The mixes that need it are then not shown.
 
 ## Android Surface Delta

@@ -34,9 +34,9 @@ the current song at the moment it is chosen. A radio keeps its origin until it e
 
 **Playing**
 
-- [ ] **REQ-1 (Song radio)**: Must play the chosen song from its beginning, followed by songs similar to
+- [x] **REQ-1 (Song radio)**: Must play the chosen song from its beginning, followed by songs similar to
       it.
-- [ ] **REQ-2 (Album and artist radio)**: Must start with a random available song of the album or the
+- [x] **REQ-2 (Album and artist radio)**: Must start with a random available song of the album or the
       artist, followed by songs similar to the album or the artist as a whole. The origin's own
       songs must have more priority than the rest and be spread among them. The first song does not count
       in these figures, decided by the user on 2026-12-25, and is not repeated:
@@ -46,54 +46,54 @@ the current song at the moment it is chosen. A radio keeps its origin until it e
 
       When fewer are left than those figures, all of them must go in: from an artist with 5 songs, the
       other 4 in the first group.
-- [ ] **REQ-3 (A queue)**: A radio must replace the queue, as Play does: its first song, followed by up to
+- [x] **REQ-3 (A queue)**: A radio must replace the queue, as Play does: its first song, followed by up to
       50 similar ones. Nothing is saved: it is not a playlist.
-- [ ] **REQ-4 (Goes on)**: When 5 songs or fewer are left after the current one, up to 50 new songs must be
+- [x] **REQ-4 (Goes on)**: When 5 songs or fewer are left after the current one, up to 50 new songs must be
       added at the end, similar to the origin and not to the song that sounds then. What sounds and the
       order of the songs already in the queue must not change.
-- [ ] **REQ-5 (No repeats)**: A radio must never add a song it has already added, nor one that is in the
+- [x] **REQ-5 (No repeats)**: A radio must never add a song it has already added, nor one that is in the
       queue. When no similar song is left, it adds nothing more and ends with its last song.
 - [ ] **REQ-6 (Similar songs)**: Choosing "Similar songs" must turn what is playing into the radio of the
       current song: the rest of the queue, before and after it, is removed and replaced by up to 50 similar
       songs, and it goes on as REQ-4 and REQ-5 say. The song must go on from where it is, without a cut, or
       stay paused. Example of the user's, on 2026-12-25: with an album playing, choosing it on the second
       song removes the album from the queue and leaves that song and 50 similar ones.
-- [ ] **REQ-7 (The menu during a radio)**: While a radio plays, however it was started, the menu of 002,
+- [x] **REQ-7 (The menu during a radio)**: While a radio plays, however it was started, the menu of 002,
       REQ-30 must show "Similar songs" as chosen. Choosing another entry must make the radio stop adding
       songs, and keep those already in the queue. Playing anything else ends the radio, and the menu goes
       back to "Stop".
 
 **What is similar**
 
-- [ ] **REQ-8 (Likeness)**: Likeness must come mainly from shared genres. A genre counts more the earlier
+- [x] **REQ-8 (Likeness)**: Likeness must come mainly from shared genres. A genre counts more the earlier
       it is in the file, where Perceptor writes the most voted first, and the rarer it is in the library.
       Shared artists and close years raise it; a missing year neither raises nor lowers it. An album or an
       artist counts with the genres of all its songs, the most repeated weighing more.
-- [ ] **REQ-9 (Enough likeness)**: A song that resembles the origin too little must be left out, even if
+- [x] **REQ-9 (Enough likeness)**: A song that resembles the origin too little must be left out, even if
       the radio ends up short. Likeness is measured against what the origin has: from a song with several
       genres, sharing only a common one such as "Rock" is not enough; from a song whose only genre is
       "Rock", it is.
-- [ ] **REQ-10 (Variety)**: Each group of up to 50 must hold at most 5 songs that share an artist,
+- [x] **REQ-10 (Variety)**: Each group of up to 50 must hold at most 5 songs that share an artist,
       and must not put two of them together when it can be avoided. In an album or artist radio, the
       origin's own songs follow REQ-2 instead and do not count towards the 5. Two radios from the same origin must
       not be the same list.
-- [ ] **REQ-11 (Nothing similar)**: With an origin that has no genre, similar songs must be the others by
+- [x] **REQ-11 (Nothing similar)**: With an origin that has no genre, similar songs must be the others by
       its artists; "Unknown artist" and "Various artists" do not count as an artist. When there is no
       similar song, a notice must say so, and what sounds and the queue must stay as they were,
       and so must the choice in the menu.
-- [ ] **REQ-12 (Available only)**: A radio must take only songs that can be played at the moment they are
+- [x] **REQ-12 (Available only)**: A radio must take only songs that can be played at the moment they are
       added (007, REQ-7), from any connected folder and of any format.
 
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (Fast)**: With the user's library, about 6,000 songs, a radio must sound within one second of
       the tap, and adding songs must not interrupt the sound or make the interface stutter.
-- [ ] **NFR-2 (In the background)**: Songs must be added also with the app closed from recents and the
+- [x] **NFR-2 (In the background)**: Songs must be added also with the app closed from recents and the
       phone locked, while playback lasts.
 - [ ] **NFR-3 (Changes meanwhile)**: A scan, a removed folder or an ejected card during a radio must not
       stop it from going on with the songs that remain available. If the current song's folder is out of
       reach, playback pauses as in 007, REQ-11.
-- [ ] **NFR-4 (Offline)**: Likeness must be worked out on the phone, from the library's own data
+- [x] **NFR-4 (Offline)**: Likeness must be worked out on the phone, from the library's own data
       (Articles III and V).
 
 ## Interface

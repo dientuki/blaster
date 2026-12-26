@@ -30,17 +30,17 @@ seconds chosen in Settings.
 
 **Settings** (where and how they are drawn: spec `002`, REQ-59)
 
-- [ ] **REQ-1 (On and off)**: The user must be able to turn the crossfade on and off. It is off at first.
-- [ ] **REQ-2 (Duration)**: The user must be able to choose a duration from 1 to 12 seconds, one by one. It
+- [x] **REQ-1 (On and off)**: The user must be able to turn the crossfade on and off. It is off at first.
+- [x] **REQ-2 (Duration)**: The user must be able to choose a duration from 1 to 12 seconds, one by one. It
       is 6 at first, so turning the crossfade on needs no other choice. Turning it off keeps the duration.
-- [ ] **REQ-3 (Off for albums)**: The user must be able to leave albums without crossfade (REQ-6) while
+- [x] **REQ-3 (Off for albums)**: The user must be able to leave albums without crossfade (REQ-6) while
       the rest has it. Albums are left without it at first.
 - [ ] **REQ-4 (Remembered)**: The three choices must survive closing the app and restarting the phone. A
       change applies from the next transition, without touching what sounds.
 
 **Playing**
 
-- [ ] **REQ-5 (Overlap)**: With the crossfade on, when the current song is the duration away from its end,
+- [x] **REQ-5 (Overlap)**: With the crossfade on, when the current song is the duration away from its end,
       the next one in the queue must start from its beginning while the current one still sounds. The
       outgoing song fades to silence, reached at its end, and the incoming one rises to its own level,
       without an audible dip or jump in loudness halfway. If the user moves the position to a point nearer
@@ -64,18 +64,18 @@ seconds chosen in Settings.
       everywhere: Now playing, the mini player, the queue, the media notification, the lock screen and
       the widget, with its own position and length. It enters History then, and it is the one the
       remembered queue keeps.
-- [ ] **REQ-9 (Each song keeps its gain)**: Both songs must be levelled by their own track gain (spec
+- [x] **REQ-9 (Each song keeps its gain)**: Both songs must be levelled by their own track gain (spec
       `010`, REQ-1 to REQ-3), during the crossfade and after it.
-- [ ] **REQ-10 (Short songs)**: A crossfade must never last more than half of either of the two songs. When
+- [x] **REQ-10 (Short songs)**: A crossfade must never last more than half of either of the two songs. When
       the length of one of them is not known, there is no crossfade between them.
 - [ ] **REQ-11 (Last song)**: The last song of a queue must play to its end at its own level. A queue that
       goes on, as a radio does (spec `009`), crossfades into the songs added.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Off is as before)**: With the crossfade off, and at the transitions left out by REQ-6,
+- [x] **NFR-1 (Off is as before)**: With the crossfade off, and at the transitions left out by REQ-6,
       REQ-10 and REQ-11, playback must behave as it does today.
-- [ ] **NFR-2 (Locked phone)**: Crossfades must happen the same with the app closed from recents, the
+- [x] **NFR-2 (Locked phone)**: Crossfades must happen the same with the app closed from recents, the
       screen off and the phone locked, for a long queue.
 - [ ] **NFR-3 (Interruptions)**: Pausing, a call, headphones unplugged or another app taking the sound
       during a crossfade must silence both songs at once. When playback goes on, only the incoming song
@@ -91,7 +91,7 @@ seconds chosen in Settings.
 - [ ] **NFR-7 (One player)**: The buttons of the notification, the lock screen, the widget, headphones and
       a watch must keep working during and after a crossfade, and Bluetooth and the system must see one
       player. The media notification must not flicker or disappear.
-- [ ] **NFR-8 (Followable)**: `bin/logcat` must show each crossfade, with both songs and how long it lasts,
+- [x] **NFR-8 (Followable)**: `bin/logcat` must show each crossfade, with both songs and how long it lasts,
       and, with the crossfade on, each transition without one and why.
 
 ## Android Surface Delta

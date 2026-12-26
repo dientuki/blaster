@@ -58,15 +58,15 @@ which controls appear. Where it and this spec differ, the spec wins.
       Home shows what REQ-44 says in place of the rows. What the rows hold is in spec `019`, and what
       For you holds in spec `016`. Added by the user on 2026-12-25, and changed that day for specs
       `019` and `016`.
-- [ ] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
+- [x] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
       user on 2026-12-25; it opened on Library.
-- [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
+- [x] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
       the screen the user came from, with its tab and scroll position kept.
 - [ ] **REQ-62 (Title bar)**: Every title bar must have the same height and the same title type, on
       Home as on every other screen. At its left is one place of fixed size: it holds the app's icon,
       and the back arrow instead on a screen that has one, so the title starts at the same point in
       both. Added by the user on 2026-12-25.
-- [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
+- [x] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
       bottom bar, the current song's cover, title and artists, with previous, play/pause and next.
       Tapping it outside the buttons must open Now playing. It must not be there with no current
       song, nor once playback has been paused or stopped for one minute; the screen takes its space. It
@@ -82,15 +82,15 @@ which controls appear. Where it and this spec differ, the spec wins.
       added for albums and Name and Date added for songs; search replaces the title with a field and a
       close button. Neither acts yet (specs `021` and `022`). The queue's handles move a row without
       changing what plays, until its own spec says otherwise. Changed by the user on 2026-12-26.
-- [ ] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
+- [x] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
       albums, never loose tracks; tapping a genre, the screen of REQ-27. An artist's cover must be
       that of their newest album, taking an album of their own before one where they only appear,
       such as a compilation. Changed by the user on 2026-12-24.
-- [ ] **REQ-7 (Albums)**: Albums must show cover, title and album artist. Tapping one must open
+- [x] **REQ-7 (Albums)**: Albums must show cover, title and album artist. Tapping one must open
       its detail.
-- [ ] **REQ-8 (Tracks)**: Tracks must always be a list, with cover, title, artists and duration.
-- [ ] **REQ-9 (Grid or list)**: The toggle must switch Artists, Albums, Genres and the albums of an
+- [x] **REQ-8 (Tracks)**: Tracks must always be a list, with cover, title, artists and duration.
+- [x] **REQ-9 (Grid or list)**: The toggle must switch Artists, Albums, Genres and the albums of an
       artist or genre between grid and list. In list, each entry is a row with the same cover and
       text as in grid. Tracks must not show the toggle.
 - [ ] **REQ-49 (Grid or list is remembered)**: The albums of an artist, like Library and a genre, must
@@ -106,11 +106,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       while the songs scroll under it, and with several discs each disc heading stays right below it. Its title bar names the album's artists, next to the back arrow, as well
       as the header (added by the user on 2026-12-26).
 
-- [ ] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
+- [x] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
       must be drawn by the same component, with the same margins and spacing; the only difference
       is that Artists, Albums and Genres have letter headings (Albums by title). A letter heading must stay at the top while
       its entries scroll under it. Added by the user on 2026-12-24.
-- [ ] **REQ-26 (Collapsing header)**: In Library, the title bar and the tabs must slide away little
+- [x] **REQ-26 (Collapsing header)**: In Library, the title bar and the tabs must slide away little
       by little as the list scrolls down, and come back as soon as it scrolls up. Added by the user
       on 2026-12-24.
 
@@ -118,11 +118,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       a back arrow and the tabs Artists, Albums and Tracks, that behave as Library's do and hold only
       that genre's artists, albums and songs. Changed by the user on 2026-12-26.
 
-- [ ] **REQ-28 (Several discs)**: In an album with more than one disc, the detail must head each
+- [x] **REQ-28 (Several discs)**: In an album with more than one disc, the detail must head each
       disc's songs, numbered from 1, with a heading that stays at the top while they scroll under
       it. An album with one disc has no heading. Added by the user on 2026-12-24.
 
-- [ ] **REQ-31 (Pull to refresh)**: Pulling down at the top of a Library or genre list must show the
+- [x] **REQ-31 (Pull to refresh)**: Pulling down at the top of a Library or genre list must show the
       refresh animation and start a scan, as "Rescan library" does. The animation goes away by
       itself and REQ-38 shows the progress. Added by the user on 2026-12-24; the scan, for spec
       `006`.
@@ -132,7 +132,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       the user on 2026-12-24; it started from made-up songs until spec `007`. A song enters once it has been
       heard and is left, as spec `019`, REQ-1 says; changed by the user on 2026-12-26.
 
-- [ ] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
+- [x] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
       screen, the one at first, and the system's media card, which then shows the cover. The choice
       is kept between runs. REQ-22 and REQ-23 apply to Blaster's. Added by the user on 2026-12-24.
 - [ ] **REQ-34 (Ambilight)**: Now playing and Blaster's lock screen must have, instead of a plain
@@ -164,12 +164,12 @@ which controls appear. Where it and this spec differ, the spec wins.
       folder, which does what REQ-36 says. With folders and no song yet, it must say that songs are
       being looked for while a scan runs, and otherwise that the folders hold none. Added
       on 2026-12-24, for spec `007`.
-- [ ] **REQ-45 (Missing data)**: A song with no title must show its file name without the extension; with no
+- [x] **REQ-45 (Missing data)**: A song with no title must show its file name without the extension; with no
       artist, "Unknown artist", which is an entry in Artists; with no album, it belongs to an "Unknown
       album" of its artist. A compilation with no album artist shows "Various artists". A year, genre or
       duration that is missing is left out, with its separator. Added by the user on 2026-12-24, for
       spec `007`.
-- [ ] **REQ-46 (Letter headings)**: Names that do not start with a letter must share one heading, "#",
+- [x] **REQ-46 (Letter headings)**: Names that do not start with a letter must share one heading, "#",
       before the letters. Added on 2026-12-24, for spec `007`.
 - [ ] **REQ-47 (Covers)**: Covers must be those inside the music files, cropped to a square. Where there
       is none, or while it loads, a drawn cover, the same for all, must take its place without moving
@@ -201,7 +201,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       or going back closes it. A song that cannot be played (REQ-43) opens no sheet, except in Favorites
       (REQ-57) and in a playlist (REQ-60). Added by the user on 2026-12-24.
 
-- [ ] **REQ-52 (Song information)**: Information must open a screen like the album detail, with a back
+- [x] **REQ-52 (Song information)**: Information must open a screen like the album detail, with a back
       arrow and, as its header, the song's cover, title, artists, album, year and genres, with no Play
       and no shuffle. The header stays in place while the rest scrolls. The first row below it must give
       the file's format and average bitrate in two columns (the audio only, without the tags and the
@@ -232,7 +232,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       playlist opens the sheet of REQ-61 with the album's available songs; favorite is that of REQ-56;
       an album with no available song opens no sheet. Added by the user on 2026-12-24.
 
-- [ ] **REQ-54 (Album information)**: Its information button must open a screen headed by the album's
+- [x] **REQ-54 (Album information)**: Its information button must open a screen headed by the album's
       cover, title, album artist, year and genres, fixed as in REQ-52, over two columns: format and
       average bitrate of the audio, number of songs and of discs, total duration and size of the
       files. A figure that cannot be worked out for every song is left empty. Added by the user on
@@ -247,7 +247,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       sheet of REQ-61 with those songs; an artist with no available song opens no sheet. Added by the
       user on 2026-12-24.
 
-- [ ] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
+- [x] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
       filled one, always red. In a song's sheet it is marked when the song is in Favorites, and
       in an album's when all its songs are. Tapping it adds or takes out, as spec `015` says, and leaves
       the sheet open. A change that cannot be saved closes the sheet and shows a notice, and the heart
@@ -261,14 +261,14 @@ which controls appear. Where it and this spec differ, the spec wins.
       and the queue shows that order. In Now playing it is enabled only when the queue is an album or a
       playlist, also after Play next or Add to queue, not for a queue from Tracks or History, nor during
       a radio (spec `009`), which is already mixed. Added by the user on 2026-12-24.
-- [ ] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
+- [x] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
       Continue with the album, Similar songs, Random album and Repeat the queue. The button shows
       the chosen one, Stop at first. Random album is enabled only when shuffle is. Choosing Similar songs
       turns what is playing into the radio of the current song, at once (spec `009`, REQ-6), and it is
       shown as chosen during any radio, however it was started. The other choices change nothing in
       playback yet, except that they stop a radio from adding songs; playing anything else ends the
       radio and the button shows Stop again. Added by the user on 2026-12-24.
-- [ ] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
+- [x] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
       must make it the current song, start it from the beginning and open Now playing. The list
       it was chosen from becomes the queue; Play starts at the first song.
 - [ ] **REQ-13 (Now playing)**: Under a title bar with the app's icon and name, and the access to the
@@ -286,7 +286,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-14 (Previous and next)**: They must move through the queue and start the song from the
       beginning. Previous on the first song restarts it; next on the last song does nothing. When
       a song ends, the next one starts; after the last one, playback stops.
-- [ ] **REQ-15 (Queue)**: It must show the current song and the ones that follow it.
+- [x] **REQ-15 (Queue)**: It must show the current song and the ones that follow it.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause
       state, whichever of them changed it.
@@ -311,7 +311,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Other sections**
 
-- [ ] **REQ-18 (Playlists)**: Playlists must list Favorites first, with a heart in place of the list
+- [x] **REQ-18 (Playlists)**: Playlists must list Favorites first, with a heart in place of the list
       icon and its song count, and under it the user's playlists by name, each with its cover and song count.
       A button in the title bar creates a playlist, with the dialog of REQ-61; with none, the screen says so
       under Favorites. Tapping Favorites opens it (REQ-57), and tapping a playlist opens it (REQ-60).
@@ -334,7 +334,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       played, Play and shuffle are dimmed and do nothing. Delete asks for confirmation in a dialog that names
       the playlist and says that the music files are not touched; then the screen is left, and what sounds goes
       on. It belongs to Playlists. Added on 2026-12-25, for spec `008`.
-- [ ] **REQ-61 (Add to playlist)**: "Add to playlist" must replace the options sheet with one that lists the
+- [x] **REQ-61 (Add to playlist)**: "Add to playlist" must replace the options sheet with one that lists the
       playlists, each with a box to tick, "New playlist" first and, always in sight, an Add button, dimmed with
       nothing ticked. A playlist that holds the song, or all the songs being sent, is ticked, says "Already
       added" and cannot be changed. "New playlist" asks for a name in a dialog, and confirming it creates the
@@ -355,7 +355,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       are and a button; neither acts yet (specs `023` and `024`). Lock screen shows a preview of each
       choice; Crossfade holds the controls of REQ-59. About shows the version, the library's counts,
       the formats, the licence and the source. Changed by the user on 2026-12-26.
-- [ ] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
+- [x] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
       the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
       Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
       do, and how they start, is in spec `017`. Added by the user on 2026-12-25.
@@ -365,10 +365,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       moving placeholder must take its place. A folder that is not connected shows its last known
       count, or none, and never the animation. Added by the user on 2026-12-24, for spec `005`.
       During a scan the count rises as songs are read (spec `006`).
-- [ ] **REQ-36 (Adding a folder)**: Add folder must open the system's folder picker. A folder that
+- [x] **REQ-36 (Adding a folder)**: Add folder must open the system's folder picker. A folder that
       cannot be added must be explained in a notice that goes away by itself. What is accepted is
       in spec `005`. Added on 2026-12-24.
-- [ ] **REQ-37 (Removing a folder)**: Remove must ask for confirmation in a dialog that names the
+- [x] **REQ-37 (Removing a folder)**: Remove must ask for confirmation in a dialog that names the
       folder and says that its files are not touched. Added by the user on 2026-12-24, for spec
       `005`.
 - [ ] **REQ-39 (Restoring access)**: Tapping a folder whose access was lost must open the system's
@@ -407,7 +407,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Only the user's folders)**: The app must not read, list or ask for any folder or file on
+- [x] **NFR-1 (Only the user's folders)**: The app must not read, list or ask for any folder or file on
       the phone beyond the folders of spec `005`. Until spec `007` is built, all music shown is the
       made-up music below, with drawn covers shipped in the APK.
 - [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.

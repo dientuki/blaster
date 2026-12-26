@@ -38,27 +38,27 @@ feature (Article XIV). The requirements here are what lies behind it.
       with "Rescan library" or by pulling down in Library.
 - [ ] **REQ-2 (One at a time)**: Only one scan may run at once. Asking for another meanwhile changes
       nothing, except that a folder added or reconnected during a scan must be scanned too.
-- [ ] **REQ-3 (Leaving the app)**: A scan must go on while Android keeps the app alive, on screen or
+- [x] **REQ-3 (Leaving the app)**: A scan must go on while Android keeps the app alive, on screen or
       not. If Android ends it, the songs already read are kept and the next opening carries on with
       the rest.
 
 **What it reads**
 
-- [ ] **REQ-4 (Files)**: Every `.opus` file in the connected folders and their subfolders must be
+- [x] **REQ-4 (Files)**: Every `.opus` file in the connected folders and their subfolders must be
       found, whatever the case of its extension. Files and folders whose name starts with a dot must
       be ignored: Syncthing keeps unfinished downloads and old versions there.
-- [ ] **REQ-5 (Songs)**: Each song must keep its title, artists, album, album artists, track, disc,
+- [x] **REQ-5 (Songs)**: Each song must keep its title, artists, album, album artists, track, disc,
       year, genres, compilation mark and R128 gains as the 003 reader returns them, and its duration.
       Every artist and genre is kept separately and in order.
 - [ ] **REQ-6 (Missing tags)**: A song without some tag, or whose duration cannot be found, must
       still join the library with that piece missing. No value is invented.
-- [ ] **REQ-7 (Albums)**: Songs with the same album title and the same album artists must be one
+- [x] **REQ-7 (Albums)**: Songs with the same album title and the same album artists must be one
       album, whatever subfolder they are in. Equal titles by different album artists are different
       albums. Without album artists, the first artist of the song takes their place, except in a
       compilation, where the title alone decides. A song without an album title belongs to none.
-- [ ] **REQ-8 (Only changes)**: A file whose size and modification date have not changed must not be
+- [x] **REQ-8 (Only changes)**: A file whose size and modification date have not changed must not be
       opened again. A changed file must be read again and remain the same song.
-- [ ] **REQ-9 (Unreadable files)**: A file the reader cannot read must be left out, counted, and tried
+- [x] **REQ-9 (Unreadable files)**: A file the reader cannot read must be left out, counted, and tried
       again only when it changes. It must not stop the scan.
 
 **What disappears**
@@ -74,19 +74,19 @@ feature (Article XIV). The requirements here are what lies behind it.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (First scan)**: The first scan of the user's library, from the SD card, must take no more
+- [x] **NFR-1 (First scan)**: The first scan of the user's library, from the SD card, must take no more
       than 10 minutes with the app on screen.
-- [ ] **NFR-2 (Later scans)**: With nothing changed, a scan of that library must take no more than 30
+- [x] **NFR-2 (Later scans)**: With nothing changed, a scan of that library must take no more than 30
       seconds.
-- [ ] **NFR-3 (Out of the way)**: The app must stay fluid and the music must not cut while scanning.
+- [x] **NFR-3 (Out of the way)**: The app must stay fluid and the music must not cut while scanning.
 - [ ] **NFR-4 (Interruptions)**: Taking the card out, losing access or closing the app during a scan must
       never crash it, lose songs already read, or leave a song half read.
-- [ ] **NFR-5 (Failed listing)**: Songs may be judged gone only in a subfolder that was listed
+- [x] **NFR-5 (Failed listing)**: Songs may be judged gone only in a subfolder that was listed
       completely. A listing that fails must not make songs of a connected folder unavailable.
-- [ ] **NFR-6 (Read-only)**: Nothing in the folders is ever changed (Article II).
-- [ ] **NFR-7 (Wiped database)**: If the database is wiped by an upgrade (Article VIII on hold), the
+- [x] **NFR-6 (Read-only)**: Nothing in the folders is ever changed (Article II).
+- [x] **NFR-7 (Wiped database)**: If the database is wiped by an upgrade (Article VIII on hold), the
       next opening must rebuild it from the folders, which 005 keeps apart.
-- [ ] **NFR-8 (Followable)**: `bin/logcat` must show each scan's start and end, its duration, how many
+- [x] **NFR-8 (Followable)**: `bin/logcat` must show each scan's start and end, its duration, how many
       files were found, read, skipped as unchanged and unreadable, the name of each unreadable one,
       and the available songs, albums, artists and genres in the library.
 

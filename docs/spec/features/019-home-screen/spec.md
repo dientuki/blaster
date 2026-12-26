@@ -35,7 +35,7 @@ of the app.
       sounded. A skipped song does not enter, and the one playing is not there for this play. Changed by the
       user on 2026-12-26; it entered as soon as it became the current one.
 - [ ] **REQ-2 (Up to date)**: Must change by itself when a song enters History, also with Home on screen.
-- [ ] **REQ-3 (Play)**: Tapping a song must do what tapping it in History does: play the songs of the row, in
+- [x] **REQ-3 (Play)**: Tapping a song must do what tapping it in History does: play the songs of the row, in
       its order, from that one, and open Now playing.
 - [ ] **REQ-4 (History is kept)**: History, and this row with it, must be the same after closing the app,
       ending its process or restarting the phone. Each song is kept once, with the last time it was heard,
@@ -44,7 +44,7 @@ of the app.
 
 **Recently added**
 
-- [ ] **REQ-5 (Its albums)**: Must hold the 7 albums added last, newest first. An album is as new as its
+- [x] **REQ-5 (Its albums)**: Must hold the 7 albums added last, newest first. An album is as new as its
       newest song, so a song added to an old album brings the album back to the front.
 - [ ] **REQ-6 (Date added)**: Each song must have a date added, set once, when a scan first finds it, and kept
       with it. In the first scan of the library it is the date of the song's file; in every later one, that of
@@ -54,25 +54,25 @@ of the app.
       that goes missing and returns, or a folder removed and added back. A file renamed or moved counts as a new
       one. Songs with the same date are ordered by the date of their file, newest first. Decided by the user on
       2026-12-25.
-- [ ] **REQ-7 (After a scan)**: Must show new albums once a scan finds them, without opening the app again.
+- [x] **REQ-7 (After a scan)**: Must show new albums once a scan finds them, without opening the app again.
 
 **Random**
 
-- [ ] **REQ-8 (Its albums)**: Must hold 5 different albums picked at random among those that can be played.
-- [ ] **REQ-9 (Same ones for a while)**: Must keep the same albums, in the same order, while the user moves
+- [x] **REQ-8 (Its albums)**: Must hold 5 different albums picked at random among those that can be played.
+- [x] **REQ-9 (Same ones for a while)**: Must keep the same albums, in the same order, while the user moves
       through the app, turns the phone, or leaves for another app and comes back. Closing the app from
       recents and opening it must pick again, also when music went on playing meanwhile. An album that
       leaves the library leaves the row; the others stay.
 
 **Every row**
 
-- [ ] **REQ-10 (Albums act)**: Tapping an album in Recently added or Random must open its detail. Its options
+- [x] **REQ-10 (Albums act)**: Tapping an album in Recently added or Random must open its detail. Its options
       must be those of an album in Albums (002, REQ-53), all working.
-- [ ] **REQ-11 (Songs act)**: The options of a song in Recently played must be those of a song in Tracks
+- [x] **REQ-11 (Songs act)**: The options of a song in Recently played must be those of a song in Tracks
       (002, REQ-51), all working, with Play as in REQ-3.
-- [ ] **REQ-12 (Fewer than the limit)**: A row must show what there is when it is less than its limit, and
+- [x] **REQ-12 (Fewer than the limit)**: A row must show what there is when it is less than its limit, and
       not be there, title included, when it holds nothing.
-- [ ] **REQ-13 (No music)**: With no songs in the library, Home must show, in place of all its rows, what
+- [x] **REQ-13 (No music)**: With no songs in the library, Home must show, in place of all its rows, what
       Library shows then (002, REQ-44).
 - [ ] **REQ-14 (For you untouched)**: The row must go on showing its made-up mixes, which do nothing, until
       spec `016`. The made-up songs and albums of the other rows must be deleted.
@@ -86,7 +86,7 @@ of the app.
       While the library is being read, neither made-up music nor the message of REQ-13 may show.
 - [ ] **NFR-3 (Updates in place)**: A scan that changes the rows must not move the user's scroll position back
       to the start.
-- [ ] **NFR-4 (Outlives the library)**: What was heard must survive a wiped library and an upgrade, and
+- [x] **NFR-4 (Outlives the library)**: What was heard must survive a wiped library and an upgrade, and
       Favorites, the playlists and the last queue must come through this upgrade untouched. A failure to save
       or read it must not stop the music nor show an error; it is written to the log.
 

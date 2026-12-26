@@ -32,28 +32,28 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
 
 **Creating and filling**
 
-- [ ] **REQ-1 (Create)**: The user must be able to create a playlist by giving it a name, from
+- [x] **REQ-1 (Create)**: The user must be able to create a playlist by giving it a name, from
       Playlists, where it starts empty, and while sending songs, where it starts with them.
-- [ ] **REQ-2 (Name)**: A name must not be blank, nor equal to another playlist's or to "Favorites",
+- [x] **REQ-2 (Name)**: A name must not be blank, nor equal to another playlist's or to "Favorites",
       ignoring case and the spaces around it. A refused name must be explained and what was typed kept.
-- [ ] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
+- [x] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
       several playlists in one go, and to a new one. It goes at the end of each.
-- [ ] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
+- [x] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
       REQ-55), the user must be able to send all their available songs in the same way. They go at the
       end of each playlist, in the album's order, and an artist's album by album. Decided by the user on
       2026-12-24.
-- [ ] **REQ-5 (Once each)**: A playlist must hold a song at most once. When choosing playlists, those
+- [x] **REQ-5 (Once each)**: A playlist must hold a song at most once. When choosing playlists, those
       that already hold the song, or all the songs being sent, must be told apart and not be offered
       again. One that holds only some of them must get the ones missing, and those it had keep their
       place.
 
 **Seeing and playing**
 
-- [ ] **REQ-6 (List)**: Playlists must list the user's playlists by name, each with its cover and song
+- [x] **REQ-6 (List)**: Playlists must list the user's playlists by name, each with its cover and song
       count, under Favorites (015, REQ-6), and say so when there are none. No made-up playlist remains.
-- [ ] **REQ-7 (Contents)**: Opening a playlist must show its songs in the playlist's order. Its cover
+- [x] **REQ-7 (Contents)**: Opening a playlist must show its songs in the playlist's order. Its cover
       must be that of its first song that has one.
-- [ ] **REQ-8 (Play)**: Tapping a song must play the playlist from it, and Play from its first song
+- [x] **REQ-8 (Play)**: Tapping a song must play the playlist from it, and Play from its first song
       that can be played; the playlist, in its order and without its unavailable songs, becomes the
       queue.
 - [ ] **REQ-9 (Shuffle)**: A playlist must be playable shuffled. While the queue comes from a playlist,
@@ -63,13 +63,13 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
 
 **Changing**
 
-- [ ] **REQ-10 (Take out)**: The user must be able to take a song out of a playlist, also an
+- [x] **REQ-10 (Take out)**: The user must be able to take a song out of a playlist, also an
       unavailable one.
-- [ ] **REQ-11 (Reorder)**: The user must be able to move a song to any place in the playlist by
+- [x] **REQ-11 (Reorder)**: The user must be able to move a song to any place in the playlist by
       dragging it. Unavailable songs move too.
-- [ ] **REQ-12 (Delete)**: The user must be able to delete a playlist, after confirming in a dialog that
+- [x] **REQ-12 (Delete)**: The user must be able to delete a playlist, after confirming in a dialog that
       names it and says that the music files are not touched.
-- [ ] **REQ-13 (Queue apart)**: Changing or deleting a playlist must not change a queue already made
+- [x] **REQ-13 (Queue apart)**: Changing or deleting a playlist must not change a queue already made
       from it, nor stop what sounds.
 
 **Missing songs**
@@ -79,7 +79,7 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
       tapped. It must recover by itself. A song the library does not know yet, as after a wipe, shows its
       file name and "Unknown artist", as in Favorites (002, REQ-57). A playlist with no available song must still open, with Play
       and shuffle dimmed.
-- [ ] **REQ-15 (Removed folder)**: The songs of a folder the user removed must also stay greyed in
+- [x] **REQ-15 (Removed folder)**: The songs of a folder the user removed must also stay greyed in
       playlists, although Library no longer shows them (007, REQ-8). Adding the folder again must bring
       them back.
 
@@ -87,15 +87,15 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
 
 - [ ] **NFR-1 (Kept)**: A playlist and every change to it must survive closing the app, its process
       being killed and restarting the phone. A change must be saved as soon as it is made.
-- [ ] **NFR-2 (Scans)**: No scan, whatever it finds or misses, may take a song out of a playlist or
+- [x] **NFR-2 (Scans)**: No scan, whatever it finds or misses, may take a song out of a playlist or
       change its order.
-- [ ] **NFR-3 (Upgrades)**: Playlists must survive every upgrade of the app, also one that wipes the
+- [x] **NFR-3 (Upgrades)**: Playlists must survive every upgrade of the app, also one that wipes the
       library while Article VIII is on hold. Each song must come back, in its place, once the scan finds
       the same file in the same folder. Until then, its playlist must not lose it. Decided by the user on
       2026-12-24, as for Favorites (015, NFR-4).
-- [ ] **NFR-4 (Read-only)**: No operation on a playlist may write in a library folder (Article II).
+- [x] **NFR-4 (Read-only)**: No operation on a playlist may write in a library folder (Article II).
 - [ ] **NFR-5 (Fluid)**: A playlist of 1,000 songs must open, scroll and reorder without stutter.
-- [ ] **NFR-6 (Failure)**: A change that could not be saved must be explained in a notice, and the screen
+- [x] **NFR-6 (Failure)**: A change that could not be saved must be explained in a notice, and the screen
       must go on showing what is really saved, as for Favorites (015, NFR-2). Songs sent in one go must be
       saved in all the chosen playlists or in none.
 

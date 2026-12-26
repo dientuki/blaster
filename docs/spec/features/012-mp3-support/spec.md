@@ -44,39 +44,39 @@ Answered by the user on 2026-12-24:
 
 **Files and tags**
 
-- [ ] **REQ-1 (Files)**: Every `.mp3` file in the connected folders and their subfolders, whatever
+- [x] **REQ-1 (Files)**: Every `.mp3` file in the connected folders and their subfolders, whatever
       the case of the extension, must be scanned under the same rules as `.opus` (006).
-- [ ] **REQ-2 (Tags read)**: The app must read, from the ID3v2.3 or ID3v2.4 tag at the start of the
+- [x] **REQ-2 (Tags read)**: The app must read, from the ID3v2.3 or ID3v2.4 tag at the start of the
       file, the same fields it reads from Opus (003, REQ-1): title, artists, album artists, album,
       track, disc, year, genres, compilation, cover, and track and album gain. Text must be right in
       every encoding ID3 allows.
-- [ ] **REQ-3 (Every value)**: A tag that holds several separate values must return every one, in file
+- [x] **REQ-3 (Every value)**: A tag that holds several separate values must return every one, in file
       order. A value is never split on `/` or any other separator, nor joined with another.
-- [ ] **REQ-4 (Artists)**: The artists must be the value of the `ARTISTS` tag Perceptor adds when it is
+- [x] **REQ-4 (Artists)**: The artists must be the value of the `ARTISTS` tag Perceptor adds when it is
       there, and those of the standard artist tag otherwise.
-- [ ] **REQ-5 (Same rules)**: Names, numbers, compilation, missing tags and the choice of cover must
+- [x] **REQ-5 (Same rules)**: Names, numbers, compilation, missing tags and the choice of cover must
       behave as in 003 (REQ-4 to REQ-8).
-- [ ] **REQ-6 (Numbered genres)**: A genre written as a number of the standard ID3 list, as `(17)` or
+- [x] **REQ-6 (Numbered genres)**: A genre written as a number of the standard ID3 list, as `(17)` or
       `17`, must become its name, `Rock`. `(17)Rock` gives `Rock` once, and `(17)(20)` gives both
       genres in order. A number outside the list keeps its text as written.
 - [ ] **REQ-7 (No tag)**: An MP3 with no tag, or with only an ID3v2.2 or ID3v1 one, must still join the
       library and play, with every tag missing (006, REQ-6).
-- [ ] **REQ-8 (Duration)**: The song's length must be the real one for constant bit rate files and for
+- [x] **REQ-8 (Duration)**: The song's length must be the real one for constant bit rate files and for
       variable ones that state their length, as those Perceptor makes do. A variable one that does
       not state it may show an approximate length.
 
 **Playback**
 
-- [ ] **REQ-9 (Playback)**: An MP3 must play, seek and join the queue like an Opus song, mixed with
+- [x] **REQ-9 (Playback)**: An MP3 must play, seek and join the queue like an Opus song, mixed with
       other formats in the same album or queue.
-- [ ] **REQ-10 (Gain)**: The track and album gain must be read from `REPLAYGAIN_TRACK_GAIN` and
+- [x] **REQ-10 (Gain)**: The track and album gain must be read from `REPLAYGAIN_TRACK_GAIN` and
       `REPLAYGAIN_ALBUM_GAIN`, and the song levelled by the rules of 010. ReplayGain aims at -18 LUFS
       and R128 at -23, so 5 dB are taken off: the same song must sound equally loud as MP3 and as
       Opus. A value that is not a number of decibels counts as missing.
 
 **Interface**
 
-- [ ] **REQ-11 (Interface)**: Before any code, spec `002` must be changed as follows, and the app must
+- [x] **REQ-11 (Interface)**: Before any code, spec `002` must be changed as follows, and the app must
       then follow it (Article XIV):
       - REQ-52: the format shown is the song's own. An MP3's tags appear under the names Opus uses,
         so the track number and its total share a row as `TRACKNUMBER` and `TRACKTOTAL`. A tag that
@@ -87,16 +87,16 @@ Answered by the user on 2026-12-24:
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
-- [ ] **NFR-2 (No full read)**: The scan must not read all the audio of a file to get its tags or
+- [x] **NFR-1 (Pure Kotlin)**: The reader must run on the JVM with nothing from Android (Article V).
+- [x] **NFR-2 (No full read)**: The scan must not read all the audio of a file to get its tags or
       length.
-- [ ] **NFR-3 (Bad files)**: An empty file, one that holds no MP3 audio, or one cut short inside its tag
+- [x] **NFR-3 (Bad files)**: An empty file, one that holds no MP3 audio, or one cut short inside its tag
       must count as unreadable (006): never a crash, an endless wait or partial tags passed off as
       complete. A length written in the file must never make the reader reserve more memory than the
       file holds.
 - [ ] **NFR-4 (One bad tag)**: A broken cover, or one tag with invalid text, must not lose the other
       tags of the file.
-- [ ] **NFR-5 (Opus unchanged)**: Songs already scanned must keep their data, with no rescan from
+- [x] **NFR-5 (Opus unchanged)**: Songs already scanned must keep their data, with no rescan from
       scratch.
 
 ## Fixtures

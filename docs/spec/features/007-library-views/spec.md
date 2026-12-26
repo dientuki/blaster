@@ -32,18 +32,18 @@ What the screens show is in spec `002`, REQ-32 and REQ-43 to REQ-47, updated for
 
 **The library on screen**
 
-- [ ] **REQ-1 (Source)**: Every artist, album, genre and song shown must come from the scanned
+- [x] **REQ-1 (Source)**: Every artist, album, genre and song shown must come from the scanned
       library. An artist or genre must list each album holding a song of theirs once, and a song with
       several artists or genres must count under each of them.
-- [ ] **REQ-2 (Same titles)**: Two albums with the same title and different album artists must be two
+- [x] **REQ-2 (Same titles)**: Two albums with the same title and different album artists must be two
       entries, each opening its own songs.
-- [ ] **REQ-3 (Order in an album)**: Its songs must follow disc, then track number; songs with no track
+- [x] **REQ-3 (Order in an album)**: Its songs must follow disc, then track number; songs with no track
       number go last in their disc, by title. A song with no disc number belongs to disc 1.
-- [ ] **REQ-4 (Album data)**: An album's year must be that of its first song that has one, and its
+- [x] **REQ-4 (Album data)**: An album's year must be that of its first song that has one, and its
       genres those of all its songs, without repeats, in the order they appear.
-- [ ] **REQ-5 (No album)**: The songs with no album must be gathered into one album per artist, the first
+- [x] **REQ-5 (No album)**: The songs with no album must be gathered into one album per artist, the first
       artist of each song. Songs with neither album nor artist make one more.
-- [ ] **REQ-6 (Up to date)**: Library must follow the scan by itself: songs appear as they are read,
+- [x] **REQ-6 (Up to date)**: Library must follow the scan by itself: songs appear as they are read,
       and changed ones are corrected, without reopening the app.
 
 **What cannot be played**
@@ -51,13 +51,13 @@ What the screens show is in spec `002`, REQ-32 and REQ-43 to REQ-47, updated for
 - [ ] **REQ-7 (Unavailable)**: A song must count as unavailable when its file is missing or can no
       longer be read, or when its folder is in the list but is not connected. It stays in Library,
       marked as spec `002` describes, and becomes available by itself.
-- [ ] **REQ-8 (Removed folder)**: The songs of a folder the user removed from the list must disappear from
+- [x] **REQ-8 (Removed folder)**: The songs of a folder the user removed from the list must disappear from
       Library, with the albums, artists and genres left empty. Adding the folder again must bring
       them back.
 
 **Playing**
 
-- [ ] **REQ-9 (Real files)**: A chosen song must play its own file from the library folder, with the
+- [x] **REQ-9 (Real files)**: A chosen song must play its own file from the library folder, with the
       track gain kept by the scan (010, REQ-1 to REQ-4).
 - [ ] **REQ-10 (Queue)**: Unavailable songs must be left out of a queue when it is made. A queue already
       made must not change with a scan or with a folder that comes or goes.
@@ -66,23 +66,23 @@ What the screens show is in spec `002`, REQ-32 and REQ-43 to REQ-47, updated for
       the position, instead of skipping. It must go on only when the user taps play. If the folder is
       still out of reach then, it stays paused and says so again; once it is back, the song goes on
       from where it was.
-- [ ] **REQ-12 (One bad file)**: When the file is missing or damaged but its folder is connected, the
+- [x] **REQ-12 (One bad file)**: When the file is missing or damaged but its folder is connected, the
       player must skip it (010, REQ-5).
 
 **Covers**
 
-- [ ] **REQ-13 (Which cover)**: A song's cover must be the one embedded in its file, and an album's that of
+- [x] **REQ-13 (Which cover)**: A song's cover must be the one embedded in its file, and an album's that of
       its first song that has one. A song with none shows its album's.
 - [ ] **REQ-14 (Kept)**: The scan must keep a copy of every cover it finds in the app's private storage,
       never in the library folders, so covers are seen even when their folder is not connected.
-- [ ] **REQ-15 (Changed)**: When a song's file changes and brings another cover, the new one must
+- [x] **REQ-15 (Changed)**: When a song's file changes and brings another cover, the new one must
       replace the old one.
-- [ ] **REQ-17 (Once each)**: Songs with the same picture must share one copy, whatever their album. A copy that
+- [x] **REQ-17 (Once each)**: Songs with the same picture must share one copy, whatever their album. A copy that
       no song uses any more must be deleted when a scan ends. Asked for by the user on 2026-12-24.
 
 **Leaving the demo behind**
 
-- [ ] **REQ-16 (Deleted)**: The made-up albums, songs and history, their drawn covers, the demo clip and
+- [x] **REQ-16 (Deleted)**: The made-up albums, songs and history, their drawn covers, the demo clip and
       the test songs of 010 must be gone from the app. Only the made-up playlists remain, until 008.
 
 ### Non-Functional & Operational Requirements
@@ -91,14 +91,14 @@ What the screens show is in spec `002`, REQ-32 and REQ-43 to REQ-47, updated for
       seconds of the app being opened from scratch.
 - [ ] **NFR-2 (Fluid)**: Lists must scroll without stutter with that library, covers included, also
       during a scan. A cover not ready yet must not stop or move the list.
-- [ ] **NFR-3 (Long queue)**: Choosing a song in Tracks must start it within 2 seconds, even though
+- [x] **NFR-3 (Long queue)**: Choosing a song in Tracks must start it within 2 seconds, even though
       thousands of songs follow it.
 - [ ] **NFR-4 (No false alarm)**: While the app is still finding out whether a folder is connected, its
       songs must not flash as unavailable.
-- [ ] **NFR-5 (Stay put)**: A scan that changes Library must not lose the user's place in a list.
+- [x] **NFR-5 (Stay put)**: A scan that changes Library must not lose the user's place in a list.
 - [ ] **NFR-6 (Interruptions)**: Taking the SD card out at any moment, on any screen, must never crash the
       app.
-- [ ] **NFR-7 (Read-only and offline)**: Nothing is written in the library folders (Article II) and no
+- [x] **NFR-7 (Read-only and offline)**: Nothing is written in the library folders (Article II) and no
       cover is looked up online (Article III).
 - [ ] **NFR-8 (Followable)**: `bin/logcat` must show when playback pauses because a folder is out of
       reach, and which song and folder; and, when a scan ends, how many covers are kept and how many
