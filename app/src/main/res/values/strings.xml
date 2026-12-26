@@ -159,6 +159,7 @@
     <string name="search_albums">Search albums</string>
     <string name="search_genres">Search genres</string>
     <string name="search_tracks">Search songs</string>
+    <string name="search_nothing">Nothing found for “%s”.</string>
     <string name="sort_name">Name</string>
     <string name="sort_year">Year</string>
     <string name="sort_added">Date added</string>

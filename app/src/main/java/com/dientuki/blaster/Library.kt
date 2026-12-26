@@ -22,7 +22,10 @@ data class Song(
     val available: Boolean = true,
     val added: Long = 0,
     val modified: Long = 0,
-)
+) {
+    // Spec 022, NFR-1
+    val searchName: String = searchable(title)
+}
 
 data class Album(
     val id: String,
@@ -37,6 +40,7 @@ data class Album(
 ) {
     // Spec 007, REQ-7
     val available: Boolean = songs.any { it.available }
+    val searchName: String = searchable(title)
 }
 
 data class Group(
@@ -46,6 +50,7 @@ data class Group(
     val cover: File?,
 ) {
     val available: Boolean = songs.any { it.available }
+    val searchName: String = searchable(name)
     val songCount: Int get() = songs.size
 
     // Spec 002, REQ-55

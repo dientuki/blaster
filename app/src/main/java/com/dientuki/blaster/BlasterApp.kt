@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -76,6 +78,8 @@ fun BlasterApp() {
     var places by rememberSaveable(stateSaver = Places.Saver) { mutableStateOf(Places()) }
     val screenStates = rememberSaveableStateHolder()
     val screen = places.current
+    // Spec 022, REQ-11
+    var visit by rememberSaveable { mutableStateOf(0) }
 
     fun moveTo(next: Places) {
         (places.screens - next.screens.toSet()).forEach { screenStates.removeState(it.id) }
@@ -151,11 +155,16 @@ fun BlasterApp() {
                             }
                         }
                     }
-                    BottomBar(places.highlighted) { moveTo(places.go(it)) }
+                    BottomBar(places.highlighted) {
+                        val next = places.go(it)
+                        if (next != places) visit++
+                        moveTo(next)
+                    }
                 }
             },
         ) { innerPadding ->
-            Box(Modifier.fillMaxSize().padding(innerPadding)) {
+            // Spec 022, NFR-5
+            Box(Modifier.fillMaxSize().padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()) {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
                         Route.Home -> {
@@ -166,12 +175,12 @@ fun BlasterApp() {
                             HomeScreen(randomAlbums, mixes, navigate, play, playAlbum)
                         }
                         // Spec 029, NFR-4
-                        Route.Library -> library?.let { LibraryScreen(navigate, play, shuffle, playAlbum) }
+                        Route.Library -> library?.let { LibraryScreen(visit, navigate, play, shuffle, playAlbum) }
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
                             ArtistAlbumsScreen(artist, back, navigate, playAlbum)
                         }
                         Route.GenreAlbums -> Found(library, { it.genre(screen.argument) }, back) { genre ->
-                            GenreScreen(genre, back, navigate, play, shuffle, playAlbum)
+                            GenreScreen(genre, visit, back, navigate, play, shuffle, playAlbum)
                         }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
                             AlbumScreen(album, nowPlaying?.song, nowPlaying?.playing == true, back, navigate, playAlbum, shuffleAlbum)

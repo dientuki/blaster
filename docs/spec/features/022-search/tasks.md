@@ -1,7 +1,7 @@
 ---
 title: Search — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Search (`tasks.md`)
@@ -32,26 +32,26 @@ Spec `029` must be on `master` before T001: T004 is written over its `Places`.
 
 ### Group 1 — pure Kotlin
 
-- [ ] **T001** `[app]` Write `Search.kt`: `searchable`, `Query`, `queryOf` and `matching` (REQ-2, REQ-5, REQ-6, REQ-7).
+- [x] **T001** `[app]` Write `Search.kt`: `searchable`, `Query`, `queryOf` and `matching` (REQ-2, REQ-5, REQ-6, REQ-7).
       *Done when:* `bin/test` passes `SearchTest`, with every case listed under "Tests" in `plan.md` and the header of
       Article IX. No fixture is owed: no tag is read.
-- [ ] **T002** `[app]` Give `Song`, `Album` and `Group` a `searchName` in `Library.kt`, computed on creation (REQ-3,
+- [x] **T002** `[app]` Give `Song`, `Album` and `Group` a `searchName` in `Library.kt`, computed on creation (REQ-3,
       NFR-1). → T001
       *Done when:* `bin/test` passes `LibraryTest`, where a song, an album, an artist and a genre are each found by their
       own name, and a song is not found by its artist's.
 
 ### Group 2 — the screen
 
-- [ ] **T003** `[app]` In `LibraryScreen.kt`, make the search act: the text saved in `Browser`, the filter of the current tab
+- [x] **T003** `[app]` In `LibraryScreen.kt`, make the search act: the text saved in `Browser`, the filter of the current tab
       before it is ordered, scroll states for the results apart from those of the whole view, the text with no results
       (`search_nothing`, new in `strings.xml`), and the field as step 3 of the plan says. `play` goes on receiving the whole
       list of the tab, never the songs found (REQ-1 to REQ-4, REQ-8 to REQ-10). → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `search_nothing` is the only string added.
-- [ ] **T004** `[app]` Hold the visit to Library in `BlasterApp.kt`, hand it to `LibraryScreen` and `GenreScreen`, and keep the
+- [x] **T004** `[app]` Hold the visit to Library in `BlasterApp.kt`, hand it to `LibraryScreen` and `GenreScreen`, and keep the
       search open only in the visit it was opened in (REQ-11). It grows only when a button of the bottom bar gives
       other `Places`. → T003
       *Done when:* `bin/build` and `bin/lint` exit 0.
-- [ ] **T005** `[app]` Add `android:windowSoftInputMode="adjustResize"` to `MainActivity` in the manifest, and
+- [x] **T005** `[app]` Add `android:windowSoftInputMode="adjustResize"` to `MainActivity` in the manifest, and
       `consumeWindowInsets(innerPadding)` with `imePadding()` to the content in `BlasterApp.kt` (NFR-5). → T004
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `git diff` shows no other change in the manifest and
       none in `gradle/` or `app/schemas/`.

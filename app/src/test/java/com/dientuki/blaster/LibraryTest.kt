@@ -38,6 +38,16 @@ class LibraryTest {
 
     private fun artist(name: String) = library.artists.single { it.name == name }
 
+    // Spec 022, REQ-3
+    @Test
+    fun songsAlbumsArtistsAndGenresAreFoundByTheirOwnName() {
+        assertEquals(listOf("Duet"), library.tracks.matching(queryOf("duet"), { it.title }, { it.searchName }).map { it.title })
+        assertEquals(listOf("Own"), library.albums.matching(queryOf("own"), { it.title }, { it.searchName }).map { it.title })
+        assertEquals(listOf("Águila"), library.artists.matching(queryOf("aguila"), { it.name }, { it.searchName }).map { it.name })
+        assertEquals(listOf("Indie"), library.genres.matching(queryOf("indie"), { it.name }, { it.searchName }).map { it.name })
+        assertEquals(emptyList<Song>(), library.tracks.matching(queryOf("marea"), { it.title }, { it.searchName }))
+    }
+
     @Test
     fun anArtistsAlbumsIncludeCompilationsTheyAreOn() {
         assertEquals(listOf(compilation, ownAlbum), artist("Marea").albums)

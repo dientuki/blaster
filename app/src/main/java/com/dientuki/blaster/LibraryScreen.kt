@@ -7,14 +7,17 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +31,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -67,6 +72,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -75,6 +81,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -170,31 +177,49 @@ private fun directionOf(order: Order): String =
 
 // Spec 021, REQ-11
 @Composable
-private fun rememberScroll(order: Order): LazyGridState =
-    rememberSaveable(order, saver = LazyGridState.Saver) { LazyGridState() }
+private fun rememberScroll(order: Order, query: Query? = null): LazyGridState =
+    rememberSaveable(order, query, saver = LazyGridState.Saver) { LazyGridState() }
 
-// Spec 002, REQ-5
+// Spec 002, REQ-5 REQ-67
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SearchBar(hint: String, onClose: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf("") }
+private fun SearchBar(
+    hint: String,
+    text: String,
+    onText: (String) -> Unit,
+    askForKeyboard: Boolean,
+    onAsked: () -> Unit,
+    onClose: () -> Unit,
+) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val keyboardUp = WindowInsets.isImeVisible
+    LaunchedEffect(Unit) {
+        if (askForKeyboard) {
+            focus.requestFocus()
+            onAsked()
+        }
+    }
     BackHandler(onBack = onClose)
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        IconAction(R.drawable.ic_back, stringResource(R.string.action_back), onClick = onClose)
+        IconAction(R.drawable.ic_back, stringResource(R.string.action_back)) {
+            if (keyboardUp) keyboard?.hide() else onClose()
+        }
         BasicTextField(
             value = text,
-            onValueChange = { text = it },
+            onValueChange = onText,
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focus)
                 .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp))
                 .padding(horizontal = 18.dp, vertical = 12.dp),
             singleLine = true,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             decorationBox = { field ->
@@ -211,6 +236,7 @@ private fun SearchBar(hint: String, onClose: () -> Unit) {
 // Spec 002, REQ-5 REQ-9 REQ-26
 @Composable
 fun LibraryScreen(
+    visit: Int,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
@@ -227,6 +253,7 @@ fun LibraryScreen(
         play = play,
         shuffle = shuffle,
         playAlbum = playAlbum,
+        visit = visit,
     )
 }
 
@@ -234,6 +261,7 @@ fun LibraryScreen(
 @Composable
 fun GenreScreen(
     genre: Group,
+    visit: Int,
     onBack: () -> Unit,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
@@ -251,6 +279,7 @@ fun GenreScreen(
         play = play,
         shuffle = shuffle,
         playAlbum = playAlbum,
+        visit = visit,
         onBack = onBack,
     )
 }
@@ -267,6 +296,7 @@ private fun Browser(
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
+    visit: Int,
     onBack: (() -> Unit)? = null,
 ) {
     val library = LocalLibrary.current
@@ -276,7 +306,12 @@ private fun Browser(
     val notices = remember { SnackbarHostState() }
     val pickFolder = rememberFolderPicker(app, notices)
     var tab by rememberSaveable { mutableStateOf(if (onBack == null) tabs.first() else Tab.Artists) }
-    var searching by rememberSaveable { mutableStateOf(false) }
+    // Spec 022, REQ-10 REQ-11
+    var searchedIn by rememberSaveable { mutableStateOf<Int?>(null) }
+    var typed by rememberSaveable { mutableStateOf("") }
+    var askForKeyboard by remember { mutableStateOf(false) }
+    val searching = searchedIn == visit
+    val query = remember(searching, typed) { if (searching) queryOf(typed) else null }
     val (asGrid, toggleGrid) = rememberGrid(if (onBack == null) GridView.Library else GridView.Genre)
     var refreshing by remember { mutableStateOf(false) }
     val refresh = rememberPullToRefreshState()
@@ -304,7 +339,12 @@ private fun Browser(
         )
     }
     val scroll = Tab.entries.map { key(it) { rememberScroll(sorts[it.ordinal].first) } }
-    val state = scroll[tab.ordinal]
+    val results = if (query == null) {
+        null
+    } else {
+        Tab.entries.map { key(it) { rememberScroll(sorts[it.ordinal].first, query) } }
+    }
+    val state = (results ?: scroll)[tab.ordinal]
     val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum)
     val showArtistOptions = rememberArtistOptions(play, shuffle)
     val headerState = rememberTopAppBarState()
@@ -317,13 +357,27 @@ private fun Browser(
         Column(Modifier.fillMaxSize().nestedScroll(header.nestedScrollConnection)) {
             Column(Modifier.collapsedBy(headerState)) {
                 if (searching) {
-                    SearchBar(stringResource(tab.searchHint), onClose = { searching = false })
+                    SearchBar(
+                        hint = stringResource(tab.searchHint),
+                        text = typed,
+                        onText = { typed = it },
+                        askForKeyboard = askForKeyboard,
+                        onAsked = { askForKeyboard = false },
+                        onClose = {
+                            searchedIn = null
+                            typed = ""
+                        },
+                    )
                 } else {
                     TitleBar(title, onBack) {
                         val (order, sort) = sorts[tab.ordinal]
                         SortButton(placeOf(tab), order, sort)
                         if (tab != Tab.Tracks) ViewToggle(asGrid, toggleGrid)
-                        IconAction(R.drawable.ic_search, stringResource(R.string.action_search)) { searching = true }
+                        IconAction(R.drawable.ic_search, stringResource(R.string.action_search)) {
+                            typed = ""
+                            askForKeyboard = true
+                            searchedIn = visit
+                        }
                     }
                 }
                 Tabs(tabs, tab) { tab = it }
@@ -348,10 +402,31 @@ private fun Browser(
                 },
             ) {
                 val separator = stringResource(R.string.detail_separator)
+                // Spec 022, REQ-3 REQ-8
+                val foundArtists = remember(artistSections, query) {
+                    artistSections.entriesMatching(query, { it.name }, { it.searchName })
+                }
+                val foundAlbums = remember(albumSections, query) {
+                    albumSections.entriesMatching(query, { it.title }, { it.searchName })
+                }
+                val foundGenres = remember(genreSections, query) {
+                    genreSections.entriesMatching(query, { it.name }, { it.searchName })
+                }
+                val foundTracks = remember(sortedTracks, query) {
+                    sortedTracks.matching(query, { it.title }, { it.searchName })
+                }
+                val nothingFound = query != null && when (tab) {
+                    Tab.Artists -> foundArtists.isEmpty()
+                    Tab.Albums -> foundAlbums.isEmpty()
+                    Tab.Genres -> foundGenres.isEmpty()
+                    Tab.Tracks -> foundTracks.isEmpty()
+                }
                 if (empty) {
                     EmptyLibrary(app, onAdd = { pickFolder(null) })
+                } else if (nothingFound) {
+                    NothingFound(typed)
                 } else when (tab) {
-                    Tab.Artists -> Catalog(artistSections, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
+                    Tab.Artists -> Catalog(foundArtists, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
                         CoverEntry(
                             cover = group.cover,
                             title = group.name,
@@ -365,7 +440,7 @@ private fun Browser(
                         }
                     }
                     Tab.Albums -> Catalog(
-                        albumSections,
+                        foundAlbums,
                         asGrid,
                         state,
                         key = { it.id },
@@ -389,13 +464,13 @@ private fun Browser(
                             navigate(Route.AlbumDetail, album.id)
                         }
                     }
-                    Tab.Genres -> Catalog(genreSections, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
+                    Tab.Genres -> Catalog(foundGenres, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
                         CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid, greyed = !group.available) {
                             navigate(Route.GenreAlbums, group.name)
                         }
                     }
                     Tab.Tracks -> Catalog(
-                        listOf(null to sortedTracks),
+                        listOf(null to foundTracks),
                         false,
                         state,
                         key = { it.id },
@@ -452,10 +527,27 @@ fun EmptyLibrary(app: BlasterApplication, onAdd: () -> Unit) {
     }
 }
 
+// Spec 022, REQ-1
+@Composable
+private fun NothingFound(typed: String) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        EmptyText(stringResource(R.string.search_nothing, typed))
+    }
+}
+
 @Composable
 fun EmptyText(message: Int, modifier: Modifier = Modifier) {
+    EmptyText(stringResource(message), modifier)
+}
+
+@Composable
+private fun EmptyText(message: String, modifier: Modifier = Modifier) {
     Text(
-        text = stringResource(message),
+        text = message,
         modifier = modifier,
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
