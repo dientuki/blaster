@@ -19,7 +19,6 @@ Many can be done together: everything that needs the SD card out, everything tha
 - [ ] AC-6: only the update in place was seen; the build image was not rebuilt from scratch.
 - [ ] AC-7: needs the phone unplugged.
 - [ ] AC-12: needs a phone call.
-- [ ] AC-13: needs headphones: disconnecting them pauses the music.
 - [ ] REQ-11: another app starting to play; no other app was used.
 - The bundled clip no longer exists since 007: the criteria that name it were checked with a real song.
 
