@@ -120,8 +120,8 @@ None. The feature adds no dependency, plugin or base image.
 - **A setting, a notice or an animation** on starting music or changing section.
 - **Changing song with the swipe, an undo, or an icon behind the mini player**: the swipe only takes it away.
 - **Stopping playback or emptying the queue on the swipe**: it only hides.
-- **Keeping a search open**: leaving Library by the bottom bar closes it (`022`, REQ-11). If `022` is already built, the number
-  of visits it holds in `BlasterApp.kt` stays, and grows only when a tap on the bar changes the screen in view.
+- **Keeping a search open**: leaving Library by the bottom bar closes it (`022`, REQ-11). It is built after this feature,
+  and does it itself: nothing is owed here.
 
 ## Data Model
 

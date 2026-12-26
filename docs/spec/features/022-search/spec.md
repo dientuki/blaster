@@ -1,6 +1,6 @@
 ---
 title: Search
-spec_version: 0.3.0
+spec_version: 0.4.0
 created_at: 2026-12-25
 last_updated: 2026-12-26
 status: Approved
@@ -22,6 +22,8 @@ out for that reason. The user asked for this spec on 2026-12-25, and took the de
 
 The interface is in spec `002` (Article XIV): REQ-67, which is new, and REQ-5. It is drawn in
 `docs/mockup/index.html`, under "Search".
+
+It is built after spec `029`, whose navigation it relies on: Library remembers its place, and back goes up the section.
 
 ## Requirements
 
@@ -55,9 +57,9 @@ The interface is in spec `002` (Article XIV): REQ-67, which is new, and REQ-5. I
       Decided by the user on 2026-12-26.
 - [ ] **REQ-10 (Coming back)**: Opening a result, or Now playing, and going back must show the search, with the same text,
       tab, results and position, and the keyboard down. So must turning the screen, another app and a locked phone.
-- [ ] **REQ-11 (Leaving Library)**: Leaving by a button of the bottom bar must close the search: Library shows
-      the whole tab when the user returns, by that bar or by going back. Decided by the user on 2026-12-26. It must hold
-      too once spec `029` makes Library remember its place: the place is kept, without the search.
+- [ ] **REQ-11 (Leaving Library)**: Leaving by a button of the bottom bar must close the search: the place that
+      Library remembers (`002`, REQ-65) is kept without it, so the whole tab shows when the user returns. Tapping
+      Library while in Library does nothing, and must not close it. Decided by the user on 2026-12-26.
 
 ### Non-Functional & Operational Requirements
 
@@ -115,7 +117,8 @@ None.
 - [ ] **AC-10**: Given a song found in Tracks, when it is tapped, then it plays, and the queue goes on with the songs that
       follow it in the whole of Tracks.
 - [ ] **AC-11**: Given results, when the user taps Settings and then Library, then the whole tab is shown and there
-      is no search; the same when returning from Settings with the back gesture.
+      is no search; the same when the user goes back from Settings, which leads to Home, and then taps Library. When
+      Library is tapped with the search in view, then nothing changes.
 - [ ] **AC-12**: Given more results than fit, with the keyboard up, in portrait and in landscape, when the list is
       scrolled to its end, then the last result is whole above the keyboard.
 - [ ] **AC-13**: Given the keyboard up, when the back arrow is tapped, or the back gesture made, then only the keyboard

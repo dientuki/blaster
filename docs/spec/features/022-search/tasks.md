@@ -28,6 +28,8 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 task is `[build]`: neither the image, nor Gradle, nor a dependency changes. `bin/install` installs the debug build,
 `com.dientuki.blaster.dev`, and every phone check is about it.
 
+Spec `029` must be on `master` before T001: T004 is written over its `Places`.
+
 ### Group 1 — pure Kotlin
 
 - [ ] **T001** `[app]` Write `Search.kt`: `searchable`, `Query`, `queryOf` and `matching` (REQ-2, REQ-5, REQ-6, REQ-7).
@@ -46,8 +48,8 @@ task is `[build]`: neither the image, nor Gradle, nor a dependency changes. `bin
       list of the tab, never the songs found (REQ-1 to REQ-4, REQ-8 to REQ-10). → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `search_nothing` is the only string added.
 - [ ] **T004** `[app]` Hold the visit to Library in `BlasterApp.kt`, hand it to `LibraryScreen` and `GenreScreen`, and keep the
-      search open only in the visit it was opened in (REQ-11). It grows only when a button of the bottom bar changes the
-      screen in view. → T003
+      search open only in the visit it was opened in (REQ-11). It grows only when a button of the bottom bar gives
+      other `Places`. → T003
       *Done when:* `bin/build` and `bin/lint` exit 0.
 - [ ] **T005** `[app]` Add `android:windowSoftInputMode="adjustResize"` to `MainActivity` in the manifest, and
       `consumeWindowInsets(innerPadding)` with `imePadding()` to the content in `BlasterApp.kt` (NFR-5). → T004
@@ -69,8 +71,8 @@ task is `[build]`: neither the image, nor Gradle, nor a dependency changes. `bin
       1. Tracks: tap a song found and open the queue: the songs after it are those of the whole of Tracks (AC-10).
       2. Albums scrolled, a search, its results scrolled, an album, back; then the close button (AC-6). The same turning the
          screen, and through another app and Now playing (REQ-10).
-      3. Results, Settings, Library; and results, Settings, back (AC-11). Tapping Library with the search open on its first
-         screen does not close it.
+      3. Results, Settings, Library: the whole tab, with no search. Results, Settings, back to Home, Library: the same.
+         Library tapped with the search in view: nothing changes (AC-11).
 
       *Done when:* each is seen as the criterion says.
 - [ ] **T008** `[phone]` Check the keyboard, in the same install. → T005

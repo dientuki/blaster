@@ -1,6 +1,6 @@
 ---
 title: Search — Implementation Plan
-spec_version: 0.1.0
+spec_version: 0.2.0
 last_updated: 2026-12-26
 status: Approved
 ---
@@ -8,6 +8,10 @@ status: Approved
 # PLAN: Search (`plan.md`)
 
 ## Approach
+
+**It is built on spec `029`**, which must be merged first. From it this plan expects `Places` in `Navigation.kt`, held by
+`BlasterApp.kt`: one path per section, a tap on the bar that changes section, or does nothing on the current one, and the
+saved state of a screen of Library kept while the user is in another section.
 
 `Browser`, in `LibraryScreen.kt`, draws both Library and a genre: it receives the artists, albums and songs, orders
 them, cuts them into sections and hands them to `Catalog`. `SearchBar` is there too, but keeps its text to
@@ -31,8 +35,8 @@ screen can do by itself, with no coroutine and no moment showing old results.
 
 **The state** lives in `Browser`, in `rememberSaveable`: the text; and *in which visit to Library* the search was opened,
 or nothing. `BlasterApp` holds that visit, a number that grows when a button of the bottom bar changes the screen. The search
-is open only while both agree. So leaving by the bar closes it (REQ-11), and what goes through back does not (REQ-10),
-whether the screen of Library is a new one, as today, or the remembered one of spec `029`.
+is open only while both agree. So leaving by the bar closes it (REQ-11), though `029` keeps the state of that screen, and
+opening a result or Now playing and going back does not (REQ-10).
 
 **Position.** The whole view keeps its scroll states, untouched, so closing the search shows it as it was. The results have
 their own, one for each tab, made anew when the text or the order changes, with the same `rememberScroll`.
@@ -93,17 +97,15 @@ The mockup already draws all this.
      it. Android already does the first for the back gesture.
    - Autocorrection is off.
    - Closing empties the text.
-4. The visit in `BlasterApp.kt`, and closing the search with it. It grows only when the screen changes: tapping
-   Library on its first screen does nothing today, and must not close the search. **Phone.**
+4. The visit in `BlasterApp.kt`, and closing the search with it. It grows where the bar changes `Places`, and only
+   if the tap gives other places: tapping the current section gives the same ones, and must not close the search. **Phone.**
 5. `adjustResize` in the manifest, and the margin in `BlasterApp.kt`. Provable with `bin/build` and `bin/lint`. **Phone.**
 6. **Phone**: the pass under Verification.
 7. Tick what was seen in specs `022` and `002`; update `CLAUDE.md` and `docs/pending.md`.
 
 Step 2 needs 1; 3 needs 2; 4 needs 3; 5 is independent, but touches the same file as 4.
 
-**With spec `029`**, which has no code yet and rewrites the navigation in `BlasterApp.kt`. This feature does not need it.
-Whichever lands second keeps the rule: the visit grows when a tap on the bar changes the screen in view, and
-not when it does nothing.
+All of them need spec `029` merged.
 
 ## Skills
 
@@ -180,7 +182,8 @@ All exit 0 (AC-14). Then, on the phone, with the user's library:
    and going to another app (REQ-10).
 4. Text with no match, and `%%`, `""` and `**` (AC-7).
 5. Tracks: tap a song found and look at the queue (AC-10). Its options, those of an album and those of an artist (REQ-8).
-6. Results, Settings, Library; and results, Settings, back (AC-11). Results, Now playing from the mini player, back: the
+6. Results, Settings, Library; results, Settings, back to Home, Library; and Library tapped
+   with the search in view (AC-11). Results, Now playing from the mini player, back: the
    search is still there.
 7. Results that do not fit, with the keyboard up, in portrait and landscape, to the end of the list (AC-12). The back arrow,
    the gesture and the close button with the keyboard up (AC-13). The dialog for a new playlist, once.
