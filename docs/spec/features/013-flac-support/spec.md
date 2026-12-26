@@ -2,8 +2,8 @@
 title: FLAC Support
 spec_version: 0.2.0
 created_at: 2026-12-24
-last_updated: 2026-12-24
-status: Approved
+last_updated: 2026-12-26
+status: Implemented
 ---
 
 # SPEC: FLAC Support (`spec.md`)

@@ -16,10 +16,6 @@ phone, and changing files outside `Music` on the SD card.
 - [ ] REQ-11: another app starting to play; no other app was used.
 - The bundled clip no longer exists since 007: the criteria that name it were checked with a real song.
 
-## 003 Opus tag reader
-
-- [ ] AC-10: the header gain is judged by ear, with two temporary builds.
-
 ## 002 Navigable interface
 
 - [ ] AC-3: comparing each screen with the mockup, which was being changed that day. Every screen was opened and no

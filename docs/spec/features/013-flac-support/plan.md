@@ -1,8 +1,8 @@
 ---
 title: FLAC Support — Implementation Plan
 spec_version: 0.2.0
-last_updated: 2026-12-24
-status: Approved
+last_updated: 2026-12-26
+status: Implemented
 ---
 
 # PLAN: FLAC Support (`plan.md`)

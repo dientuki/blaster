@@ -1,8 +1,8 @@
 ---
 title: MP3 Support — Implementation Plan
 spec_version: 0.2.0
-last_updated: 2026-12-24
-status: Approved
+last_updated: 2026-12-26
+status: Implemented
 ---
 
 # PLAN: MP3 Support (`plan.md`)

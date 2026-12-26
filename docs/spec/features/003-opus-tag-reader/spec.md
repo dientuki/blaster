@@ -2,7 +2,7 @@
 title: Opus Tag Reader
 spec_version: 0.1.0
 created_at: 2026-12-24
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 status: Implemented
 ---
 
@@ -124,9 +124,10 @@ None. Room enters with the library scan (006).
       all its other tags, with the cover missing.
 - [x] **AC-9**: `bin/test` passes a test showing that reading `compilation.opus` takes no bytes past
       the Ogg page where its tags end.
-- [ ] **AC-10**: Given two temporary builds whose bundled clips differ only in the header gain, 0 dB
+- [x] **AC-10**: Given two temporary builds whose bundled clips differ only in the header gain, 0 dB
       and -20 dB, when each is played on the phone at the same volume, then the second sounds
       clearly quieter. The temporary clip is not committed.
+      *Checked on the phone on 2026-12-24. Not repeated in the pass of 2026-12-25: it is judged by ear.*
 - [x] **AC-11**: `bin/build` and `bin/lint` exit 0, and the reader's package has no `import android.`.
 
 ## Out of Scope
