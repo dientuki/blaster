@@ -32,7 +32,7 @@ widens the scope on purpose.
 
 **Every mix**
 
-- [ ] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
+- [x] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
       the first and stay on Home (002, REQ-66). No song is there twice, and only songs that can be played at that moment
       go in (007, REQ-7). It ends with its last song, and "Similar songs" can carry it on. Nothing is
       saved: it is not a playlist. Shuffle stays disabled, as 002, REQ-29 says for any queue that is not an

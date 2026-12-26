@@ -115,10 +115,10 @@ changes. No two `[app]` tasks are `[P]`: nearly all touch `BlasterApp.kt`.
 
 ### Group 4 — docs
 
-- [ ] **T011** `[docs]` Update `CLAUDE.md`: the current state gains spec `029`, and says what is left. In `docs/pending.md`,
+- [x] **T011** `[docs]` Update `CLAUDE.md`: the current state gains spec `029`, and says what is left. In `docs/pending.md`,
       what could not be checked. → T008, T009, T010
       *Done when:* both describe the app as built.
-- [ ] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick those seen holding, and with them what this feature
+- [x] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick those seen holding, and with them what this feature
       unticked in `002` (REQ-3, REQ-4, REQ-12, AC-7), `009` (AC-1), `016` (REQ-1) and `019` (REQ-3, AC-2), and REQ-65 and REQ-66 of
       `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T011
       *Done when:* every box is ticked, or its reason is in `docs/pending.md`.

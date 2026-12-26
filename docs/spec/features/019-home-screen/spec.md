@@ -35,7 +35,7 @@ of the app.
       sounded. A skipped song does not enter, and the one playing is not there for this play. Changed by the
       user on 2026-12-26; it entered as soon as it became the current one.
 - [ ] **REQ-2 (Up to date)**: Must change by itself when a song enters History, also with Home on screen.
-- [ ] **REQ-3 (Play)**: Tapping a song must do what tapping it in History does: play the songs of the row, in
+- [x] **REQ-3 (Play)**: Tapping a song must do what tapping it in History does: play the songs of the row, in
       its order, from that one, and stay on Home (002, REQ-66).
 - [ ] **REQ-4 (History is kept)**: History, and this row with it, must be the same after closing the app,
       ending its process or restarting the phone. Each song is kept once, with the last time it was heard,
@@ -126,7 +126,7 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
 
 - [x] **AC-1**: Given three songs heard one after another, when Home opens, then Recently played shows them
       newest first; hearing the oldest again moves it to the front, with no song twice.
-- [ ] **AC-2**: Given Recently played with several songs, when one is tapped, then it plays, Home stays in view
+- [x] **AC-2**: Given Recently played with several songs, when one is tapped, then it plays, Home stays in view
       and the queue holds the songs of the row in order.
 - [x] **AC-3**: Given an album newer than the rest copied to a library folder, when a scan ends with Home on
       screen, then it is the first of Recently added.
