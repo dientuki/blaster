@@ -1,7 +1,7 @@
 ---
 title: Gapless Albums — Implementation Plan
-spec_version: 0.1.0
-last_updated: 2026-12-25
+spec_version: 0.2.0
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -77,10 +77,12 @@ In `app/src/main/java/com/dientuki/blaster/` unless a path is given.
 
 ## Steps
 
-1. **Measure before building. Phone, read-only, and a stop point.** With `bin/adb exec-out`, read the last 128 KB
+1. **Measure before building. Phone, read-only.** With `bin/adb exec-out`, read the last 128 KB
    of a random sample of about 300 `.opus` songs, spread over albums, and count how many declare filler and how
-   much. Nothing is written on the phone. If hardly any does, **stop**: the user decides whether the Opus half
-   (steps 3 to 5) is built now, or left for when the library has such files.
+   much. Nothing is written on the phone. **The number decides, with no question to the
+   user**: if at least 5% of the sample declare filler, both halves are built. If fewer do, the Opus half (steps 3 to 5)
+   is left for when the library has such files, and only the album gain is built; that is not a block, and the
+   feature is merged with that half open and the numbers written in `docs/pending.md`.
 2. Amend specs `010` and `017` (REQ-9). Docs only.
 3. Make `real_end.opus`: the header pages of the chosen song and its last seconds, page by page and byte for byte,
    so its end is the original. The music file is only read (Article II).
@@ -90,8 +92,7 @@ In `app/src/main/java/com/dientuki/blaster/` unless a path is given.
 7. `TrackGainProcessor` and `deck()`. **Phone**: AC-5, AC-6
 8. `CLAUDE.md` and `docs/pending.md`; `bin/test`, `bin/lint`, `bin/build`; the full pass. **Phone**
 
-Spec `016` is being built in the same working tree and touches `PlaybackService.kt` and `CLAUDE.md`: steps 5 to 8
-start once it is committed.
+Specs `016` and `028` have changed `PlaybackService.kt` since this was written; both are on `master`.
 
 ## Skills
 

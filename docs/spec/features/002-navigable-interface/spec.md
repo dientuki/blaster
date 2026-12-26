@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.45.0
+spec_version: 0.46.0
 created_at: 2026-12-24
 last_updated: 2026-12-26
 status: Approved
@@ -91,8 +91,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
       right of its title sort, list or grid (not on Tracks) and search. Sort works as
-      REQ-64 says; search replaces the title with a field and a close button. Search does not act yet
-      (spec `022`). The queue's handles move a row without
+      REQ-64 says, and search as REQ-67. The queue's handles move a row without
       changing what plays, until its own spec says otherwise. Changed by the user on 2026-12-26.
 - [x] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
@@ -118,6 +117,16 @@ which controls appear. Where it and this spec differ, the spec wins.
       to Z and newest first, up for the reverse. Choosing it again reverses it; choosing another starts from A or
       from the newest. Every list starts by name, from A, except the albums of an artist: by year, newest first.
       What the orders are and how they are kept is in spec `021`. Added by the user on 2026-12-26.
+- [ ] **REQ-67 (Search)**: The search button of Library and of a genre must put, in place of the title and the
+      buttons beside it, the back arrow, a text field with the keyboard up, and a close button. The tabs stay. The empty
+      field must say what it searches: artists, albums, genres or songs, by the tab. From the second letter, the view must
+      show only what matches: the same grid or list, order, headings, marks and options, without the entries that do not
+      match nor their headings. Changing tab must keep the text and search the new tab with it. With no match, the view must
+      say so, with the text typed; for now that is only text. The close button must close the search at once, and leave
+      the view as it was before; the back arrow and the back gesture must first hide the keyboard if it is up, and
+      otherwise do the same. The keyboard may cover the mini player and the bottom bar, but never the end of the results.
+      Leaving by a button of the bottom bar closes the search. What is found is in spec `022`. Added by the user on
+      2026-12-26.
 - [ ] **REQ-10 (Albums of an artist or genre)**: This screen must be headed by the artist's or
       genre's name. A genre's albums show their album artist and year; an artist's show the year and,
       beside it, the album's song count, with no artist, in grid and in list (changed by the user on 2026-12-25). An artist's albums include
@@ -617,6 +626,13 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `sort_z_to_a` | `Z to A` | Spoken: as above |
 | `sort_newest_first` | `Newest first` | Spoken: as above |
 | `sort_oldest_first` | `Oldest first` | Spoken: as above |
+| `action_search` | `Search` | Spoken: search button |
+| `action_close_search` | `Close search` | Spoken: the close button of REQ-67 |
+| `search_artists` | `Search artists` | Field of REQ-67 with nothing typed, in Artists |
+| `search_albums` | `Search albums` | The same, in Albums |
+| `search_genres` | `Search genres` | The same, in Genres |
+| `search_tracks` | `Search songs` | The same, in Tracks |
+| `search_nothing` | `Nothing found for “%s”.` | No result of REQ-67, with the text typed |
 | `action_show_grid` | `Show as grid` | Spoken: toggle while in list |
 | `action_show_list` | `Show as list` | Spoken: toggle while in grid |
 | `action_show_queue` | `Show queue` | Spoken: queue button |
@@ -754,6 +770,7 @@ REQ-48 is checked on the phone with a song whose title is longer than its row.
 REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
+REQ-67 is checked by the acceptance criteria of spec `022`.
 
 ## Out of Scope
 
@@ -766,4 +783,4 @@ REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12,
   app and its service stop.
 - **Choosing the theme in Settings.** The app follows the system.
 - **The UI language.** Still not decided; the text is English, as in the mockup.
-- **Search and repeat.** Neither the mockup nor the discovery notes have them.
+- **Repeat.** Neither the mockup nor the discovery notes have it. Search, left out here at first, is REQ-67.

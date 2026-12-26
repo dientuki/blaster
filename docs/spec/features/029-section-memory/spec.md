@@ -136,7 +136,8 @@ None. The place is not kept once the app is closed.
 - **Returning to the first screen by tapping the section again.** By the user's decision, the button of the
   section in place does nothing; back is the way up.
 - **A setting to open Now playing when music starts.** Nobody has asked for it.
-- **A search left open.** Spec `022` (REQ-14) decides whether it is still there on return.
+- **A search left open.** It closes when the user leaves Library by the bottom bar (`022`, REQ-11): the place is kept
+  without it.
 - **Swiping the mini player to change song, or while music plays.** By the user's decision, the swipe only takes it away,
   and only when paused.
 - **Another way to Now playing with the mini player gone.** It is as after the minute: it comes back when something plays.

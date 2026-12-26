@@ -1,6 +1,6 @@
 ---
 title: Gapless Albums — Tasks
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: Draft
 ---
 
@@ -29,29 +29,29 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
 changes. `bin/install` installs the debug build, `com.dientuki.blaster.dev`, and every phone check is about it.
 
 The two halves do not depend on each other: the **end of an Opus song** is T001 and T003 to T005, and the
-**album gain** T006 and T007. If T001 stops the first, the second goes on: T008
+**album gain** T006 and T007. If T001 leaves the first for later, the second goes on: T008
 and T012 then wait only for T007, and T009 is left for later.
 
 ### Group 1 — before any code
 
-- [ ] **T001** `[phone]` Measure how many of the user's Opus songs declare filler. **A stop point.**
-      1. The user connects the phone, with the SD card in.
+- [ ] **T001** `[phone]` Measure how many of the user's Opus songs declare filler. The number decides; nobody is asked.
+      1. The phone is connected, with the SD card in.
       2. Claude reads, with `bin/adb exec-out`, the last 128 KB of about 300 `.opus` songs picked at random over many
          albums. It only reads: nothing is written, moved or deleted on the phone.
       3. Claude reports how many declare filler, the smallest, middle and largest, and which albums they are in.
 
-      *Done when:* the user has seen the numbers and said whether T003 to T005 are built now. On a no, they go to
-      "Blocked", with T009, AC-1, AC-2, AC-4 and AC-7 to AC-9.
+      *Done when:* the numbers are written here. With at least 5% declaring filler, T003 to T005 are built. With fewer,
+      T003 to T005 and T009 stay open, with AC-1, AC-2, AC-4 and AC-7 to AC-9, and go to `docs/pending.md` with the
+      numbers. That is not a block: the album gain is built and merged, and the specs stay `Approved`.
 - [ ] **T002** `[docs]` Point specs `010` (REQ-1 and "Levelling by album") and `017` (REQ-9 and "Gapless playback") to
-      spec `020` (REQ-9). If the user leaves the Opus half for later, "Gapless playback" in `017` stays. → T001
+      spec `020` (REQ-9). If T001 leaves the Opus half for later, "Gapless playback" in `017` stays. → T001
       *Done when:* neither spec says anything `020` contradicts, and their `last_updated` is that day's.
 
 ### Group 2 — pure Kotlin
 
 - [ ] **T003** `[app]` Add the fixture `app/src/test/resources/real_end.opus`: the header pages of a song that declares
-      filler and its last seconds, copied page by page so its end is the original. The song comes from T001. If the
-      library has none, one is converted from a FLAC with Perceptor's own arguments and never filed, only if the
-      user accepts that exception to Article IX. The original is only read. → T001
+      filler and its last seconds, copied page by page so its end is the original. The song comes from T001.
+      The original is only read. → T001
       *Done when:* the file is a few seconds long, `ffmpeg` decodes it, and the filler it declares, counted with
       `ffmpeg` and not with Blaster's code, is written in the commit message.
 - [ ] **T004** `[app]` In `tags/OpusDuration.kt`, write `readOpusFiller`, sharing with the length the search of pages
@@ -69,8 +69,6 @@ and T012 then wait only for T007, and T009 is left for later.
       track gain (AC-3). `CrossfadeTest` passes unchanged.
 
 ### Group 3 — playback
-
-T005 and T007 change `PlaybackService.kt`, which spec `016` is changing too: they start once `016` is committed.
 
 - [ ] **T005** `[app]` Write `OpusEndExtractor.kt`, which reads the end of the file before Media3 does and adds the filler
       to the `Format`, and use it in `sources()` of `PlaybackService.kt`; log what each Opus file declares (REQ-1,
@@ -126,7 +124,6 @@ T005 and T007 change `PlaybackService.kt`, which spec `016` is changing too: the
 
 | Task | What blocked it | Needs |
 | :-- | :-- | :-- |
-| T005, T007 | Spec `016` has uncommitted changes in `PlaybackService.kt` | `016` committed |
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.

@@ -48,6 +48,7 @@ In:
   album gain (added on 2026-12-25 by spec `020`).
 - A visualizer: bars that follow the sound, in the player and behind what plays in the lists (added on
   2026-12-26 by spec `028`).
+- Search by name in Library and in a genre, each tab searching what it lists (added on 2026-12-26 by spec `022`).
 
 Out:
 
