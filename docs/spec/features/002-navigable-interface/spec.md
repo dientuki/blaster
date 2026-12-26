@@ -117,14 +117,15 @@ which controls appear. Where it and this spec differ, the spec wins.
       to Z and newest first, up for the reverse. Choosing it again reverses it; choosing another starts from A or
       from the newest. Every list starts by name, from A, except the albums of an artist: by year, newest first.
       What the orders are and how they are kept is in spec `021`. Added by the user on 2026-12-26.
-- [ ] **REQ-67 (Search)**: The search button of Library and of a genre must put, in place of the title and the
+- [x] **REQ-67 (Search)**: The search button of Library and of a genre must put, in place of the title and the
       buttons beside it, the back arrow, a text field with the keyboard up, and a close button. The tabs stay. The empty
       field must say what it searches: artists, albums, genres or songs, by the tab. From the second letter, the view must
       show only what matches: the same grid or list, order, headings, marks and options, without the entries that do not
       match nor their headings. Changing tab must keep the text and search the new tab with it. With no match, the view must
       say so, with the text typed; for now that is only text. The close button must close the search at once, and leave
       the view as it was before; the back arrow and the back gesture must first hide the keyboard if it is up, and
-      otherwise do the same. The keyboard may cover the mini player and the bottom bar, but never the end of the results.
+      otherwise do the same. The keyboard may cover the mini player and the bottom bar, but in portrait never the end of the results; in
+      landscape they are seen once the keyboard is lowered (changed by the user on 2026-12-26).
       Leaving by a button of the bottom bar closes the search. What is found is in spec `022`. Added by the user on
       2026-12-26.
 - [ ] **REQ-10 (Albums of an artist or genre)**: This screen must be headed by the artist's or

@@ -189,6 +189,16 @@ Checked on Soundwave over Wi-Fi on 2026-12-26. T008, T009 and T010 stay open for
 - [ ] AC-12 and NFR-2: need the SD card out.
 - [ ] NFR-5: by eye, that returning to a section shows no stall.
 
+### 022 Search
+
+Checked on Soundwave over Wi-Fi on 2026-12-26. T006, T009 and T011 stay open for these.
+
+- [ ] REQ-10, **phone locked**: lock and unlock with a search open. Another app, turning the phone and Now playing were
+      seen.
+- [ ] AC-8 and NFR-2: need the SD card out. Songs already missing were found, greyed. That the music of a removed folder
+      is not found was not tried.
+- [ ] AC-9 and NFR-1: by eye, that the letters appear with no delay when a word is typed quickly.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
