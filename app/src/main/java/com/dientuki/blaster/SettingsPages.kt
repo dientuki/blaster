@@ -1,0 +1,305 @@
+package com.dientuki.blaster
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+
+enum class HomeSection(val title: Int) {
+    RecentlyPlayed(R.string.home_recently_played),
+    ForYou(R.string.home_for_you),
+    RecentlyAdded(R.string.home_recently_added),
+    Random(R.string.home_random),
+}
+
+@Composable
+private fun SettingsPage(title: Int, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(stringResource(title), onBack)
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun Note(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(vertical = 8.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+// Spec 002, REQ-20
+@Composable
+fun HomeSettingsScreen(onBack: () -> Unit) {
+    var order by rememberSaveable { mutableStateOf(HomeSection.entries.map { it.name }) }
+    var off by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val list = rememberLazyListState()
+    val reorder = rememberReorder(
+        list = list,
+        indexOf = { order.indexOf(it) },
+        onMove = { key, to -> if (to in order.indices) order = moved(order, key, to) },
+        onDrop = {},
+    )
+
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(stringResource(R.string.settings_home_screen), onBack)
+        LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+            items(order, key = { it }) { name ->
+                val title = stringResource(HomeSection.valueOf(name).title)
+                Row(
+                    modifier = reorderable(reorder, name)
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .background(MaterialTheme.colorScheme.background),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(Modifier.size(40.dp).reorderHandle(reorder, name), contentAlignment = Alignment.Center) {
+                        Icon(
+                            painterResource(R.drawable.ic_drag),
+                            contentDescription = stringResource(R.string.playlist_move_song, title),
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                    Switch(checked = name !in off, onCheckedChange = { on -> off = if (on) off - name else off + name })
+                }
+            }
+            item(key = "hint") { Note(stringResource(R.string.home_drag_hint)) }
+        }
+    }
+}
+
+// Spec 002, REQ-33
+@Composable
+fun LockSettingsScreen(onBack: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val chosen by app.lockStyle.current.collectAsState()
+    val nowPlaying by app.nowPlaying.collectAsState()
+
+    SettingsPage(R.string.settings_lock_screen, onBack) {
+        Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            listOf(LockStyle.System, LockStyle.Blaster).forEach { style ->
+                val selected = style == chosen
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .selectable(selected, role = Role.RadioButton) { app.lockStyle.choose(style) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    val frame = Modifier
+                        .width(160.dp)
+                        .aspectRatio(390f / 844f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .border(
+                            2.dp,
+                            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                            RoundedCornerShape(18.dp),
+                        )
+                    if (style == LockStyle.Blaster) {
+                        BlasterPreview(nowPlaying?.song, frame)
+                    } else {
+                        SystemPreview(nowPlaying?.song, frame)
+                    }
+                    Text(stringResource(style.label), style = MaterialTheme.typography.bodyLarge)
+                    RadioButton(selected = selected, onClick = null)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BlasterPreview(song: Song?, modifier: Modifier) {
+    Box(modifier.background(Color(0xFF12161D))) {
+        Ambilight(song?.cover)
+        Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 30.dp)) {
+            AsyncImage(
+                model = song?.cover,
+                contentDescription = null,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(8.dp)),
+                fallback = painterResource(R.drawable.cover_missing),
+                contentScale = ContentScale.Crop,
+            )
+            Text(song?.title.orEmpty(), Modifier.padding(top = 8.dp), Color(0xFFE2E6EE), fontSize = 11.sp, maxLines = 1)
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFF2B705)))
+            Controls(Color(0xFFE2E6EE))
+        }
+    }
+}
+
+@Composable
+private fun SystemPreview(song: Song?, modifier: Modifier) {
+    Column(
+        modifier = modifier.background(Color(0xFF2B3346)).padding(horizontal = 10.dp, vertical = 30.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(stringResource(R.string.preview_time), color = Color(0xFFE2E6EE), fontSize = 38.sp)
+        Spacer(Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth().background(Color(0xFF12161D), RoundedCornerShape(14.dp)).padding(10.dp)) {
+            Text(song?.title.orEmpty(), color = Color(0xFFE2E6EE), fontSize = 11.sp, maxLines = 1)
+            Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(2.dp).background(Color(0xFFE53935)))
+            Controls(Color(0xFFE2E6EE))
+        }
+    }
+}
+
+@Composable
+private fun Controls(tint: Color) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        listOf(R.drawable.ic_previous, R.drawable.ic_pause, R.drawable.ic_next).forEach {
+            Icon(painterResource(it), contentDescription = null, Modifier.size(16.dp), tint)
+        }
+    }
+}
+
+// Spec 002, REQ-20
+@Composable
+fun ErrorsScreen(onBack: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val files by remember { app.libraryDao.unreadableFiles() }.collectAsStateWithLifecycle(emptyList())
+
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(stringResource(R.string.settings_errors), onBack)
+        LazyColumn(contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+            items(files, key = { it.folder + it.path }) { file ->
+                val path = file.path.substringAfter(':')
+                ListRow(path.substringAfterLast('/'), path.substringBeforeLast('/', ""), subtitleLines = 2) {
+                    Icon(
+                        painterResource(R.drawable.ic_error),
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+// Spec 002, REQ-20
+@Composable
+fun ExportScreen(onBack: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val favorites by app.favorites.paths.collectAsState()
+    val playlists by app.playlists.all.collectAsState()
+    val songs = favorites.orEmpty().size
+
+    SettingsPage(R.string.settings_export, onBack) {
+        Note(stringResource(R.string.export_text))
+        Count(stringResource(R.string.playlist_favorites), songs.toString())
+        Count(stringResource(R.string.nav_playlists), playlists.orEmpty().size.toString())
+        Button(onClick = {}, modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(48.dp)) {
+            Text(stringResource(R.string.settings_export))
+        }
+    }
+}
+
+// Spec 002, REQ-20
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val library = LocalLibrary.current
+    val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
+
+    SettingsPage(R.string.settings_about, onBack) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            AppIcon(96.dp)
+            Text(stringResource(R.string.app_name), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Note(stringResource(R.string.about_version, version))
+        }
+        Heading(R.string.about_your_library)
+        Count(stringResource(R.string.about_songs), "%,d".format(library.tracks.size))
+        Count(stringResource(R.string.tab_albums), "%,d".format(library.albums.size))
+        Count(stringResource(R.string.tab_artists), "%,d".format(library.artists.size))
+        Count(stringResource(R.string.tab_genres), "%,d".format(library.genres.size))
+        Heading(R.string.about_app)
+        Count(stringResource(R.string.about_plays), stringResource(R.string.about_formats))
+        Count(stringResource(R.string.about_license), stringResource(R.string.about_license_name))
+        Count(stringResource(R.string.about_source), stringResource(R.string.about_source_url))
+    }
+}
+
+@Composable
+private fun Heading(title: Int) {
+    Text(
+        text = stringResource(title),
+        modifier = Modifier.padding(top = 10.dp),
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.Bold,
+        color = MaterialTheme.colorScheme.secondary,
+    )
+}
+
+@Composable
+private fun Count(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+        Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}

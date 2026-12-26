@@ -8,17 +8,23 @@ import android.content.IntentFilter
 import android.graphics.Color
 import android.os.Bundle
 import android.os.PowerManager
+import android.text.format.DateFormat
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -37,19 +43,13 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.scale
-import java.io.File
 
 private const val FADE = 0.08f
 
@@ -109,21 +109,6 @@ class LockScreenActivity : ComponentActivity() {
 }
 
 // Spec 002, REQ-34
-@Composable
-private fun Ambilight(cover: File?) {
-    val context = LocalContext.current
-    val glow by produceState<ImageBitmap?>(null, cover) {
-        value = coverBitmap(context, cover, 6).scale(24, 24).scale(96, 96).asImageBitmap()
-    }
-    glow?.let { Image(it, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(lockBackground.copy(alpha = 0.35f), lockBackground.copy(alpha = 0.85f)))),
-    )
-}
-
-// Spec 002, REQ-34
 private fun Modifier.fadedEdges(): Modifier =
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
         val stops = arrayOf(
@@ -141,61 +126,75 @@ private fun Modifier.fadedEdges(): Modifier =
         drawRect(Brush.verticalGradient(*stops), blendMode = BlendMode.DstIn)
     }
 
+// Spec 002, REQ-22
 @Composable
 private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
     val player = rememberController()
     val song = nowPlaying.song
+    val library by app.library.collectAsStateWithLifecycle()
+    val saved by app.favorites.paths.collectAsState()
 
     Surface(color = lockBackground, contentColor = MaterialTheme.colorScheme.onBackground) {
         Ambilight(song.cover)
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .pointerInput(Unit) {
-                    var dragged = 0f
-                    detectVerticalDragGestures(
-                        onDragStart = { dragged = 0f },
-                        onDragEnd = { if (dragged < -80.dp.toPx()) onUnlock() },
-                    ) { _, amount -> dragged += amount }
-                }
-                .safeDrawingPadding()
-                .padding(horizontal = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f).padding(vertical = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterVertically),
-            ) {
-                Cover(song.cover, Modifier.weight(1f, fill = false).aspectRatio(1f).fadedEdges(), radius = 20.dp)
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(song.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-                    Text(
-                        text = joinedArtists(song),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                PositionBar(player, seconds = song.seconds)
-                TransportButtons(player, nowPlaying, large = true)
-            }
-            Text(
-                text = stringResource(R.string.lock_swipe),
-                modifier = Modifier
-                    .semantics {
-                        onClick {
-                            onUnlock()
-                            true
-                        }
+        CompositionLocalProvider(LocalLibrary provides (library ?: Library(emptyList()))) {
+            PlayerLayout(
+                nowPlaying = nowPlaying,
+                player = player,
+                barEnd = { Clock() },
+                songEnd = {
+                    if (allIn(listOf(song), saved.orEmpty())) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_favorite_filled),
+                            contentDescription = stringResource(R.string.playlist_favorites),
+                            modifier = Modifier.padding(12.dp).size(26.dp),
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
                     }
-                    .padding(bottom = 28.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                },
+                modifier = Modifier
+                    .pointerInput(Unit) {
+                        var dragged = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { dragged = 0f },
+                            onDragEnd = { if (dragged < -80.dp.toPx()) onUnlock() },
+                        ) { _, amount -> dragged += amount }
+                    }
+                    .safeDrawingPadding(),
+                coverEdges = Modifier.fadedEdges(),
+            ) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TransportButtons(player, nowPlaying, large = true)
+                }
+                Text(
+                    text = stringResource(R.string.lock_swipe),
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .semantics {
+                            onClick {
+                                onUnlock()
+                                true
+                            }
+                        }
+                        .padding(top = 14.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
+}
+
+// Spec 002, REQ-22
+@Composable
+private fun Clock() {
+    val context = LocalContext.current
+    val time by produceState("") {
+        while (true) {
+            val pattern = if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm"
+            value = DateFormat.format(pattern, System.currentTimeMillis()).toString()
+            delay(1_000)
+        }
+    }
+    Text(time, modifier = Modifier.padding(end = 4.dp), fontSize = 22.sp, fontWeight = FontWeight.Medium)
 }

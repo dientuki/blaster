@@ -215,7 +215,7 @@ fun OptionsSheet(
 
 // Spec 002, REQ-56
 @Composable
-private fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit) {
+fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val saved by app.favorites.paths.collectAsState()
     val marked = allIn(songs, saved.orEmpty())

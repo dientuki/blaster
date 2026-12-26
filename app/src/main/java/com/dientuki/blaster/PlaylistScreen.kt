@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -94,7 +95,7 @@ fun PlaylistScreen(
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
             state = list,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             items(songs, key = { it.path }, contentType = { "song" }) { song ->
@@ -117,6 +118,7 @@ fun PlaylistScreen(
                     greyed = !song.available,
                     titleLines = SONG_TITLE_LINES,
                     trailing = {
+                        FavoriteMark(song)
                         Duration(song.seconds)
                         if (actions != null) {
                             Box(
@@ -161,32 +163,25 @@ private fun PlaylistHeader(
     onDelete: (() -> Unit)?,
 ) {
     var deleting by rememberSaveable { mutableStateOf(false) }
-    Row(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        cover()
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(name, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = pluralStringResource(R.plurals.song_count, songCount, songCount),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PlayButtons(playable, onPlay, onShuffle)
-                if (onDelete != null) {
-                    IconAction(
-                        icon = R.drawable.ic_delete,
-                        description = stringResource(R.string.playlist_delete),
-                        size = 40.dp,
-                        iconSize = 20.dp,
-                    ) { deleting = true }
-                }
+    CollectionHeader(title = name, cover = cover) {
+        Text(
+            text = pluralStringResource(R.plurals.song_count, songCount, songCount),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.weight(1f))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayButtons(playable, onPlay, onShuffle)
+            if (onDelete != null) {
+                IconAction(
+                    icon = R.drawable.ic_delete,
+                    description = stringResource(R.string.playlist_delete),
+                    size = 40.dp,
+                    iconSize = 20.dp,
+                ) { deleting = true }
             }
         }
     }

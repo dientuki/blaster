@@ -49,7 +49,7 @@ fun SongInfoScreen(song: Song, onBack: () -> Unit) {
         SongHeader(song)
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp),
         ) {
             info.audio?.let { item(key = "audio", contentType = "audio") { AudioRow(it) } }
             items(info.rows.shown) { TagRow(it) }
@@ -135,22 +135,14 @@ private fun fileInfoOf(context: Context, song: Song): FileInfo {
 @Composable
 private fun SongHeader(song: Song) {
     val album = LocalLibrary.current.album(song.albumId)
-    Row(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        Cover(song.cover, Modifier.size(132.dp), radius = 10.dp)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(song.title, style = MaterialTheme.typography.headlineSmall)
-            Text(joinedArtists(song), style = MaterialTheme.typography.bodyMedium)
-            if (album != null) Detail(album.title)
-            val details = listOfNotNull(
-                album?.year?.toString(),
-                song.genres.joinToString(stringResource(R.string.genre_separator)).ifEmpty { null },
-            ).joinToString(stringResource(R.string.detail_separator))
-            if (details.isNotEmpty()) Detail(details)
-        }
+    CollectionHeader(title = song.title, cover = { Cover(song.cover, Modifier.size(132.dp), radius = 10.dp) }) {
+        Text(joinedArtists(song), style = MaterialTheme.typography.bodyMedium)
+        if (album != null) Detail(album.title)
+        val details = listOfNotNull(
+            album?.year?.toString(),
+            song.genres.joinToString(stringResource(R.string.genre_separator)).ifEmpty { null },
+        ).joinToString(stringResource(R.string.detail_separator))
+        if (details.isNotEmpty()) Detail(details)
     }
 }
 

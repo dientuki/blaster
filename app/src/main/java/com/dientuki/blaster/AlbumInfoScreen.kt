@@ -60,7 +60,7 @@ fun AlbumInfoScreen(album: Album, onBack: () -> Unit) {
         Header(album)
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp),
         ) {
             items(rows) { TagRow(it) }
         }
@@ -87,23 +87,18 @@ private fun songFileOf(context: Context, song: Song): SongFile? =
 
 @Composable
 private fun Header(album: Album) {
-    Row(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Bottom,
+    CollectionHeader(
+        title = album.title,
+        cover = { Cover(album.cover, Modifier.size(132.dp), radius = 10.dp, greyed = !album.available) },
     ) {
-        Cover(album.cover, Modifier.size(132.dp), radius = 10.dp, greyed = !album.available)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(album.title, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = album.artists.joinToString(stringResource(R.string.detail_separator)),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            val details = listOfNotNull(
-                album.year?.toString(),
-                album.genres.joinToString(stringResource(R.string.genre_separator)).ifEmpty { null },
-            ).joinToString(stringResource(R.string.detail_separator))
-            if (details.isNotEmpty()) Detail(details)
-        }
+        Text(
+            text = album.artists.joinToString(stringResource(R.string.detail_separator)),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        val details = listOfNotNull(
+            album.year?.toString(),
+            album.genres.joinToString(stringResource(R.string.genre_separator)).ifEmpty { null },
+        ).joinToString(stringResource(R.string.detail_separator))
+        if (details.isNotEmpty()) Detail(details)
     }
 }

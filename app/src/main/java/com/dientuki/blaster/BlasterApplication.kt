@@ -66,6 +66,9 @@ class BlasterApplication : Application() {
     private val libraryStore by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles) }
     val library by lazy { libraryStore.library }
 
+    // Spec 002, REQ-63
+    val spectrum = MutableStateFlow<SpectrumFeed?>(null)
+
     // Spec 002, REQ-16 REQ-17
     val nowPlaying = MutableStateFlow<NowPlaying?>(null)
 

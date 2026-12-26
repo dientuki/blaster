@@ -2,7 +2,9 @@ package com.dientuki.blaster
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.OptIn
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -10,10 +12,13 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -41,12 +46,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -57,17 +64,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import coil3.compose.AsyncImage
-import kotlinx.coroutines.delay
 import java.io.File
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 // Spec 002, REQ-48
 const val SONG_TITLE_LINES = 2
@@ -185,31 +194,111 @@ fun PlayButtons(enabled: Boolean, onPlay: () -> Unit, onShuffle: () -> Unit) {
     )
 }
 
+// Spec 002, REQ-62
 @Composable
 fun TitleBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .padding(start = if (onBack == null) 20.dp else 8.dp, end = 8.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) {
-            IconAction(R.drawable.ic_back, stringResource(R.string.action_back), onClick = onBack)
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            if (onBack == null) {
+                AppIcon(40.dp)
+            } else {
+                IconAction(R.drawable.ic_back, stringResource(R.string.action_back), onClick = onBack)
+            }
         }
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            style = if (onBack == null) {
-                MaterialTheme.typography.headlineMedium
-            } else {
-                MaterialTheme.typography.titleLarge
-            },
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         actions()
+    }
+}
+
+@Composable
+fun AppIcon(size: Dp) {
+    Box(Modifier.size(size).clip(CircleShape).background(colorResource(R.color.ic_launcher_background))) {
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().scale(1.5f),
+        )
+    }
+}
+
+val LocalFavorites = compositionLocalOf<Set<String>> { emptySet() }
+
+// Spec 002, REQ-56
+@Composable
+fun isFavorite(songs: List<Song>): Boolean {
+    val saved = LocalFavorites.current
+    return songs.isNotEmpty() && songs.all { it.path in saved }
+}
+
+@Composable
+fun FavoriteMark(song: Song) {
+    if (!isFavorite(listOf(song))) return
+    Icon(
+        painterResource(R.drawable.ic_favorite_filled),
+        contentDescription = stringResource(R.string.playlist_favorites),
+        modifier = Modifier.size(16.dp),
+        tint = MaterialTheme.colorScheme.primary,
+    )
+}
+
+@Composable
+fun FavoriteCover(favorite: Boolean, modifier: Modifier = Modifier, cover: @Composable () -> Unit) {
+    Box(modifier) {
+        cover()
+        if (favorite) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .size(22.dp)
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.75f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_favorite_filled),
+                    contentDescription = stringResource(R.string.playlist_favorites),
+                    modifier = Modifier.size(13.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
+// Spec 002, REQ-11 REQ-57
+@Composable
+fun CollectionHeader(
+    title: String,
+    cover: @Composable () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .height(IntrinsicSize.Min)
+            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        cover()
+        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = title,
+                modifier = Modifier.basicMarquee(),
+                style = MaterialTheme.typography.headlineSmall,
+                maxLines = 1,
+            )
+            content()
+        }
     }
 }
 
@@ -342,7 +431,7 @@ fun TransportButtons(
 
 // Spec 002, REQ-13 REQ-42
 @Composable
-fun PositionBar(player: Player?, empty: Boolean = false, seconds: Int? = null) {
+fun PositionBar(player: Player?, empty: Boolean = false, seconds: Int? = null, onTop: Boolean = false) {
     // Spec 018, REQ-5
     val known by rememberUpdatedState((seconds ?: 0) * 1000L)
     var position by remember { mutableLongStateOf(0L) }
@@ -391,8 +480,8 @@ fun PositionBar(player: Player?, empty: Boolean = false, seconds: Int? = null) {
                     onDragCancel = { dragged = null },
                 ) { change, _ -> dragged = (change.position.x / size.width).coerceIn(0f, 1f) }
             }
-            .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(top = if (onTop) 0.dp else 8.dp, bottom = if (onTop) 0.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (onTop) 4.dp else 8.dp),
     ) {
         Box(
             Modifier

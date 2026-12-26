@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,13 +26,18 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -51,6 +58,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
@@ -60,19 +70,91 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import java.io.File
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
-private enum class Tab(val title: Int) {
-    Artists(R.string.tab_artists),
-    Albums(R.string.tab_albums),
-    Genres(R.string.tab_genres),
-    Tracks(R.string.tab_tracks),
+private enum class Tab(val title: Int, val searchHint: Int, val sorts: List<Int> = emptyList()) {
+    Artists(R.string.tab_artists, R.string.search_artists),
+    Albums(R.string.tab_albums, R.string.search_albums, listOf(R.string.sort_name, R.string.sort_year, R.string.sort_added)),
+    Genres(R.string.tab_genres, R.string.search_genres),
+    Tracks(R.string.tab_tracks, R.string.search_tracks, listOf(R.string.sort_name, R.string.sort_added)),
+}
+
+private object LibraryArtists {
+    // Spec 002, REQ-27
+    fun of(library: Library, genre: Group): List<Group> =
+        library.artists.mapNotNull { artist ->
+            val songs = artist.songs.filter { genre.name in it.genres }
+            if (songs.isEmpty()) return@mapNotNull null
+            val albumIds = songs.mapTo(HashSet()) { it.albumId }
+            Group(artist.name, artist.albums.filter { it.id in albumIds }, songs, artist.cover)
+        }
+}
+
+// Spec 002, REQ-5
+@Composable
+private fun SortButton(tab: Tab) {
+    var open by remember { mutableStateOf(false) }
+    var chosen by rememberSaveable(tab) { mutableStateOf(0) }
+    Box {
+        IconAction(R.drawable.ic_sort, stringResource(R.string.action_sort)) { open = tab.sorts.isNotEmpty() }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            tab.sorts.forEachIndexed { index, label ->
+                val selected = index == chosen
+                val colors = MaterialTheme.colorScheme
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    colors = MenuDefaults.itemColors(textColor = if (selected) colors.primary else colors.onSurface),
+                    modifier = Modifier.width(208.dp).semantics { this.selected = selected },
+                    onClick = {
+                        chosen = index
+                        open = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+// Spec 002, REQ-5
+@Composable
+private fun SearchBar(hint: String, onClose: () -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    BackHandler(onBack = onClose)
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        IconAction(R.drawable.ic_back, stringResource(R.string.action_back), onClick = onClose)
+        BasicTextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier
+                .weight(1f)
+                .focusRequester(focus)
+                .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(24.dp))
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            decorationBox = { field ->
+                if (text.isEmpty()) {
+                    Text(hint, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                field()
+            },
+        )
+        IconAction(R.drawable.ic_close, stringResource(R.string.action_close_search), onClick = onClose)
+    }
 }
 
 // Spec 002, REQ-5 REQ-9 REQ-26
@@ -87,6 +169,7 @@ fun LibraryScreen(
     Browser(
         title = stringResource(R.string.app_name),
         tabs = Tab.entries,
+        artists = library.artists,
         albums = library.albums,
         tracks = library.tracks,
         navigate = navigate,
@@ -106,9 +189,11 @@ fun GenreScreen(
     shuffle: (List<Song>) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
 ) {
+    val library = LocalLibrary.current
     Browser(
         title = genre.name,
-        tabs = listOf(Tab.Albums, Tab.Tracks),
+        tabs = listOf(Tab.Artists, Tab.Albums, Tab.Tracks),
+        artists = remember(genre) { LibraryArtists.of(library, genre) },
         albums = genre.albums,
         tracks = genre.songs,
         navigate = navigate,
@@ -124,6 +209,7 @@ fun GenreScreen(
 private fun Browser(
     title: String,
     tabs: List<Tab>,
+    artists: List<Group>,
     albums: List<Album>,
     tracks: List<Song>,
     navigate: (Route, String) -> Unit,
@@ -138,7 +224,8 @@ private fun Browser(
     val empty = onBack == null && loaded?.tracks?.isEmpty() == true
     val notices = remember { SnackbarHostState() }
     val pickFolder = rememberFolderPicker(app, notices)
-    var tab by rememberSaveable { mutableStateOf(tabs.first()) }
+    var tab by rememberSaveable { mutableStateOf(if (onBack == null) tabs.first() else Tab.Artists) }
+    var searching by rememberSaveable { mutableStateOf(false) }
     val (asGrid, toggleGrid) = rememberGrid(if (onBack == null) GridView.Library else GridView.Genre)
     var refreshing by remember { mutableStateOf(false) }
     val refresh = rememberPullToRefreshState()
@@ -148,7 +235,7 @@ private fun Browser(
             refreshing = false
         }
     }
-    val artistSections = remember(library) { library.artists.byInitial { it.name } }
+    val artistSections = remember(artists) { artists.byInitial { it.name } }
     val albumSections = remember(albums) { albums.byInitial { it.title } }
     val genreSections = remember(library) { library.genres.byInitial { it.name } }
     val scroll = Tab.entries.map { rememberLazyGridState() }
@@ -164,10 +251,14 @@ private fun Browser(
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().nestedScroll(header.nestedScrollConnection)) {
             Column(Modifier.collapsedBy(headerState)) {
-                TitleBar(title, onBack) {
-                    IconAction(R.drawable.ic_sort, stringResource(R.string.action_sort))
-                    if (tab != Tab.Tracks) ViewToggle(asGrid, toggleGrid)
-                    IconAction(R.drawable.ic_folder, stringResource(R.string.folders_title)) { navigate(Route.Folders, "") }
+                if (searching) {
+                    SearchBar(stringResource(tab.searchHint), onClose = { searching = false })
+                } else {
+                    TitleBar(title, onBack) {
+                        SortButton(tab)
+                        if (tab != Tab.Tracks) ViewToggle(asGrid, toggleGrid)
+                        IconAction(R.drawable.ic_search, stringResource(R.string.action_search)) { searching = true }
+                    }
                 }
                 Tabs(tabs, tab) { tab = it }
             }
@@ -201,6 +292,7 @@ private fun Browser(
                             subtitle = albumAndSongCounts(group),
                             asGrid = asGrid,
                             greyed = !group.available,
+                            favorite = isFavorite(group.songs),
                             onOptions = { showArtistOptions(group) },
                         ) {
                             navigate(Route.ArtistAlbums, group.name)
@@ -213,6 +305,7 @@ private fun Browser(
                         subtitle = album.artists.joinToString(separator),
                         asGrid = asGrid,
                         greyed = !album.available,
+                        favorite = isFavorite(album.songs),
                         onOptions = { showAlbumOptions(album) },
                     ) {
                             navigate(Route.AlbumDetail, album.id)
@@ -231,6 +324,7 @@ private fun Browser(
                             greyed = !song.available,
                         titleLines = SONG_TITLE_LINES,
                             trailing = {
+                                FavoriteMark(song)
                                 Duration(song.seconds)
                                 SongOptions(song, onPlay = { play(tracks, song) }, navigate = navigate)
                             },
@@ -342,6 +436,7 @@ fun ArtistAlbumsScreen(
                 subtitle = subtitle,
                 asGrid = asGrid,
                 greyed = !album.available,
+                favorite = isFavorite(album.songs),
                 onOptions = { showAlbumOptions(album) },
             ) {
                 navigate(Route.AlbumDetail, album.id)
@@ -408,7 +503,7 @@ fun <T> Catalog(
             columns = GridCells.Fixed(if (asGrid) 2 else 1),
             modifier = Modifier.fillMaxSize(),
             state = state,
-            contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(if (asGrid) 14.dp else 4.dp),
         ) {
@@ -450,6 +545,7 @@ fun CoverEntry(
     asGrid: Boolean,
     greyed: Boolean = false,
     titleLines: Int = 1,
+    favorite: Boolean = false,
     onOptions: (() -> Unit)? = null,
     onClick: (() -> Unit)?,
 ) {
@@ -474,7 +570,9 @@ fun CoverEntry(
                 .spokenAsUnavailable(greyed),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+            FavoriteCover(favorite) {
+                Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = titleLines)
                 options()
@@ -490,7 +588,7 @@ fun CoverEntry(
             onLongClick = onOptions,
             trailing = { options() },
         ) {
-            Cover(cover, Modifier.size(56.dp), greyed = greyed)
+            FavoriteCover(favorite) { Cover(cover, Modifier.size(56.dp), greyed = greyed) }
         }
     }
 }

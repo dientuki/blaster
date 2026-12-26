@@ -117,6 +117,7 @@ class PlaybackService : MediaSessionService() {
         app.lockStyle
         lockScreen = LockScreenNotifier(this)
         val first = deck(audioAttributes, thread.looper, sounds = true)
+        app.spectrum.value = first.feed
         ejection = releaseBeforeEjection()
         refreshWidget()
 
@@ -152,7 +153,8 @@ class PlaybackService : MediaSessionService() {
     // Spec 017, REQ-9 NFR-7
     @OptIn(UnstableApi::class)
     private fun deck(attributes: AudioAttributes, looper: Looper, sounds: Boolean): Deck {
-        val exo = ExoPlayer.Builder(this, renderers(), sources())
+        val feed = SpectrumFeed()
+        val exo = ExoPlayer.Builder(this, renderers(feed), sources())
             .setPlaybackLooper(looper)
             .setAudioAttributes(attributes, sounds)
             .setHandleAudioBecomingNoisy(true)
@@ -164,7 +166,7 @@ class PlaybackService : MediaSessionService() {
         exo.addListener(publisher(exo))
         exo.addListener(countListens(exo))
         player.addListener(keepRadioGoing(exo))
-        return Deck(exo, player)
+        return Deck(exo, player, feed)
     }
 
     private fun isActive(exo: ExoPlayer) = crossfader?.active?.exo.let { it == null || it === exo }
@@ -230,6 +232,7 @@ class PlaybackService : MediaSessionService() {
     // Spec 017, REQ-8
     @OptIn(UnstableApi::class)
     private fun show(deck: Deck) {
+        (application as BlasterApplication).spectrum.value = deck.feed
         session?.player = deck.player
         listening.start(deck.player.currentMediaItem?.let { songOf(it).path })
         listen(deck.player)
@@ -291,7 +294,7 @@ class PlaybackService : MediaSessionService() {
 
     // Spec 010, REQ-1
     @OptIn(UnstableApi::class)
-    private fun renderers() = object : DefaultRenderersFactory(this) {
+    private fun renderers(feed: SpectrumFeed) = object : DefaultRenderersFactory(this) {
         override fun buildAudioSink(
             context: Context,
             enableFloatOutput: Boolean,
@@ -300,7 +303,7 @@ class PlaybackService : MediaSessionService() {
             DefaultAudioSink.Builder(context)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                .setAudioProcessors(arrayOf(TrackGainProcessor()))
+                .setAudioProcessors(arrayOf(TrackGainProcessor(), SpectrumProcessor(feed)))
                 .build()
     }
 

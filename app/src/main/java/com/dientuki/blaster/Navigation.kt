@@ -16,7 +16,7 @@ enum class Route(val section: Section?) {
     AlbumDetail(Section.Library),
     SongInfo(Section.Library),
     AlbumInfo(Section.Library),
-    Folders(Section.Library),
+    Folders(Section.Settings),
     NowPlaying(null),
     Queue(null),
     Playlists(Section.Playlists),
@@ -24,6 +24,12 @@ enum class Route(val section: Section?) {
     Playlist(Section.Playlists),
     Settings(Section.Settings),
     History(Section.Settings),
+    HomeSettings(Section.Settings),
+    LockSettings(Section.Settings),
+    CrossfadeSettings(Section.Settings),
+    Errors(Section.Settings),
+    Export(Section.Settings),
+    About(Section.Settings),
 }
 
 data class Screen(val id: Int, val route: Route, val argument: String = "")

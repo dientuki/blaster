@@ -86,6 +86,9 @@ interface LibraryDao {
     @Query("SELECT folder, COUNT(*) AS files FROM track WHERE found GROUP BY folder")
     fun songCounts(): Flow<List<FolderCount>>
 
+    @Query("SELECT folder, path, size, modified FROM unreadable_file ORDER BY folder, path")
+    fun unreadableFiles(): Flow<List<ScanFile>>
+
     @Query("SELECT folder, COUNT(*) AS files FROM unreadable_file GROUP BY folder")
     fun unreadableCounts(): Flow<List<FolderCount>>
 

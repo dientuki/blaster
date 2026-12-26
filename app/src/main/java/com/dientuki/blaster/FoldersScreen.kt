@@ -151,8 +151,8 @@ private fun FolderList(
         TitleBar(stringResource(R.string.folders_title), onBack)
         val folders = saved ?: return@Column
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.weight(1f, fill = false),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (folders.isEmpty()) {
@@ -167,13 +167,11 @@ private fun FolderList(
             items(folders, key = { it.uri.toString() }) { folder ->
                 FolderCard(folder, counts[folder.uri.toString()], onRestore = { onRestore(folder) }, onRemove = { onRemove(folder) })
             }
-            item {
-                Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.folder_add))
-                }
-            }
+        }
+        Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).height(48.dp)) {
+            Icon(painterResource(R.drawable.ic_add), contentDescription = null, Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.folder_add))
         }
     }
 }

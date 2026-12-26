@@ -2,9 +2,11 @@ package com.dientuki.blaster
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,7 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 // Spec 002, REQ-11 REQ-12 REQ-28
@@ -26,6 +30,7 @@ import androidx.compose.ui.unit.dp
 fun AlbumScreen(
     album: Album,
     currentSong: Song?,
+    playing: Boolean,
     onBack: () -> Unit,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
@@ -34,7 +39,7 @@ fun AlbumScreen(
     val discs = album.songs.groupBy { it.disc }
     val showOptions = rememberAlbumOptions(navigate)
     Column(Modifier.fillMaxSize()) {
-        TitleBar("", onBack)
+        TitleBar(album.artists.joinToString(stringResource(R.string.detail_separator)), onBack)
         AlbumHeader(
             album = album,
             onPlay = { album.songs.firstOrNull { it.available }?.let { play(album.songs, it) } },
@@ -43,7 +48,7 @@ fun AlbumScreen(
         )
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             discs.forEach { (disc, songs) ->
@@ -51,24 +56,31 @@ fun AlbumScreen(
                     stickyHeader(key = "disc:$disc", contentType = "disc") { DiscHeading(disc) }
                 }
                 itemsIndexed(songs, key = { _, song -> "song:${song.id}" }, contentType = { _, _ -> "song" }) { index, song ->
-                    ListRow(
-                        title = song.title,
-                        subtitle = joinedArtists(song),
-                        highlighted = song.id == currentSong?.id,
-                        onClick = { play(album.songs, song) }.takeIf { song.available },
-                        greyed = !song.available,
-                        titleLines = SONG_TITLE_LINES,
-                        trailing = {
-                            Duration(song.seconds)
-                            SongOptions(song, onPlay = { play(album.songs, song) }, navigate = navigate, fromAlbum = true)
-                        },
-                    ) {
-                        Text(
-                            text = (index + 1).toString(),
-                            modifier = Modifier.width(22.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    Box {
+                        // Spec 002, REQ-63
+                        if (song.id == currentSong?.id) {
+                            Visualizer(playing, Modifier.matchParentSize().padding(top = 14.dp).alpha(0.55f), behindText = true)
+                        }
+                        ListRow(
+                            title = song.title,
+                            subtitle = joinedArtists(song),
+                            highlighted = song.id == currentSong?.id,
+                            onClick = { play(album.songs, song) }.takeIf { song.available },
+                            greyed = !song.available,
+                            titleLines = SONG_TITLE_LINES,
+                            trailing = {
+                                FavoriteMark(song)
+                                    Duration(song.seconds)
+                                SongOptions(song, onPlay = { play(album.songs, song) }, navigate = navigate, fromAlbum = true)
+                            },
+                        ) {
+                            Text(
+                                text = (index + 1).toString(),
+                                modifier = Modifier.width(22.dp),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -90,40 +102,47 @@ private fun DiscHeading(disc: Int) {
 
 @Composable
 private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit, onOptions: () -> Unit) {
-    Row(
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Bottom,
+    CollectionHeader(
+        title = album.title,
+        cover = {
+            FavoriteCover(isFavorite(album.songs)) {
+                Cover(album.cover, Modifier.size(132.dp), radius = 10.dp, greyed = !album.available)
+            }
+        },
     ) {
-        Cover(album.cover, Modifier.size(132.dp), radius = 10.dp, greyed = !album.available)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(album.title, style = MaterialTheme.typography.headlineSmall)
-            Text(album.artists.joinToString(stringResource(R.string.detail_separator)), style = MaterialTheme.typography.bodyMedium)
-            // Spec 002, REQ-45
-            val details = listOfNotNull(
-                album.year?.toString(),
-                album.genres.joinToString(stringResource(R.string.genre_separator)).ifEmpty { null },
-            ).joinToString(stringResource(R.string.detail_separator))
-            if (details.isNotEmpty()) {
-                Text(
-                    text = details,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PlayButtons(album.available, onPlay, onShuffle)
-                IconAction(
-                    icon = R.drawable.ic_options,
-                    description = stringResource(R.string.action_collection_options, album.title),
-                    size = 40.dp,
-                    enabled = album.available,
-                    onClick = onOptions,
-                )
-            }
+        Text(
+            text = album.artists.joinToString(stringResource(R.string.detail_separator)),
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        // Spec 002, REQ-45
+        val details = listOfNotNull(
+            album.year?.toString(),
+            album.genres.joinToString(stringResource(R.string.genre_separator)).ifEmpty { null },
+        ).joinToString(stringResource(R.string.detail_separator))
+        if (details.isNotEmpty()) {
+            Text(
+                text = details,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PlayButtons(album.available, onPlay, onShuffle)
+            IconAction(
+                icon = R.drawable.ic_options,
+                description = stringResource(R.string.action_collection_options, album.title),
+                size = 40.dp,
+                enabled = album.available,
+                onClick = onOptions,
+            )
         }
     }
 }

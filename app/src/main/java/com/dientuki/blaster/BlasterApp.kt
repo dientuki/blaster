@@ -46,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -68,6 +69,7 @@ fun BlasterApp() {
     val nowPlaying by app.nowPlaying.collectAsState()
     val miniPlayerVisible by app.miniPlayerVisible.collectAsState()
     val player = rememberController()
+    val favorites by app.favorites.paths.collectAsState()
     val backStack = rememberBackStack()
     val screenStates = rememberSaveableStateHolder()
     val screen = backStack.current
@@ -113,14 +115,25 @@ fun BlasterApp() {
         LocalLibrary provides (library ?: noLibrary),
         LocalPlayer provides player,
         LocalRadio provides radio,
+        LocalFavorites provides favorites.orEmpty().toSet(),
     ) {
+        val onPlayer = screen.route == Route.NowPlaying
+        val bars = MaterialTheme.colorScheme.surfaceContainer
+        // Spec 002, REQ-34
+        if (onPlayer) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                Ambilight(nowPlaying?.song?.cover)
+            }
+        }
         Scaffold(
+            containerColor = if (onPlayer) Color.Transparent else MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(notices) },
             bottomBar = {
                 Column(
                     Modifier
-                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .background(if (onPlayer) bars.copy(alpha = 0.6f) else bars)
                         .navigationBarsPadding(),
                 ) {
                     // Spec 002, REQ-4
@@ -151,7 +164,7 @@ fun BlasterApp() {
                             GenreScreen(genre, back, navigate, play, shuffle, playAlbum)
                         }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
-                            AlbumScreen(album, nowPlaying?.song, back, navigate, playAlbum, shuffleAlbum)
+                            AlbumScreen(album, nowPlaying?.song, nowPlaying?.playing == true, back, navigate, playAlbum, shuffleAlbum)
                         }
                         Route.SongInfo -> Found(library, { it.song(screen.argument) }, back) { song ->
                             SongInfoScreen(song, back)
@@ -160,7 +173,7 @@ fun BlasterApp() {
                             AlbumInfoScreen(album, back)
                         }
                         Route.Folders -> FoldersScreen(back)
-                        Route.NowPlaying -> NowPlayingScreen(nowPlaying, player) { backStack.push(Route.Queue) }
+                        Route.NowPlaying -> NowPlayingScreen(nowPlaying, player, navigate) { backStack.push(Route.Queue) }
                         Route.Queue -> QueueScreen(nowPlaying, back)
                         Route.Playlists -> PlaylistsScreen(
                             onOpenFavorites = { backStack.push(Route.Favorites) },
@@ -190,6 +203,12 @@ fun BlasterApp() {
                         }
                         Route.Settings -> SettingsScreen(navigate)
                         Route.History -> HistoryScreen(back, play)
+                        Route.HomeSettings -> HomeSettingsScreen(back)
+                        Route.LockSettings -> LockSettingsScreen(back)
+                        Route.CrossfadeSettings -> CrossfadeSettingsScreen(back)
+                        Route.Errors -> ErrorsScreen(back)
+                        Route.Export -> ExportScreen(back)
+                        Route.About -> AboutScreen(back)
                     }
                 }
             }

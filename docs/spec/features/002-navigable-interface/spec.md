@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.36.0
+spec_version: 0.39.0
 created_at: 2026-12-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -77,7 +77,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Library**
 
-- [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks.
+- [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
+      right of its title sort, list or grid (not on Tracks) and search. Sort offers Name, Year and Date
+      added for albums and Name and Date added for songs; search replaces the title with a field and a
+      close button. Neither acts yet (specs `021` and `022`). The queue's handles move a row without
+      changing what plays, until its own spec says otherwise. Changed by the user on 2026-12-26.
 - [ ] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
       albums, never loose tracks; tapping a genre, the screen of REQ-27. An artist's cover must be
@@ -99,7 +103,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       any album with a song of theirs, compilations too.
 - [ ] **REQ-11 (Album detail)**: It must show cover, title, album artist, year, genres, a Play
       button and the numbered songs with artists and duration, the current song highlighted. The header, with its buttons, stays in place
-      while the songs scroll under it, and with several discs each disc heading stays right below it.
+      while the songs scroll under it, and with several discs each disc heading stays right below it. Its title bar names the album's artists, next to the back arrow, as well
+      as the header (added by the user on 2026-12-26).
 
 - [ ] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
       must be drawn by the same component, with the same margins and spacing; the only difference
@@ -110,9 +115,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       on 2026-12-24.
 
 - [ ] **REQ-27 (A genre)**: The screen of a genre must be Library headed by the genre's name, with
-      a back arrow and two tabs, Albums and Tracks, that behave as Library's do and hold only that
-      genre's albums and songs. Added by the user on 2026-12-24; it replaces the list of albums of
-      REQ-10 for genres.
+      a back arrow and the tabs Artists, Albums and Tracks, that behave as Library's do and hold only
+      that genre's artists, albums and songs. Changed by the user on 2026-12-26.
 
 - [ ] **REQ-28 (Several discs)**: In an album with more than one disc, the detail must head each
       disc's songs, numbered from 1, with a heading that stays at the top while they scroll under
@@ -130,11 +134,17 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
       screen, the one at first, and the system's media card, which then shows the cover. The choice
       is kept between runs. REQ-22 and REQ-23 apply to Blaster's. Added by the user on 2026-12-24.
-- [ ] **REQ-34 (Ambilight)**: Blaster's lock screen must have, instead of a plain dark background,
-      the colours of the current cover spread over the whole screen, dimmed so the text stays
-      readable. Added by the user on 2026-12-24. The cover itself keeps its square shape, and its
-      edges fade into that background over 8% of each side, with no glow around it (chosen by the
-      user on 2026-12-25).
+- [ ] **REQ-34 (Ambilight)**: Now playing and Blaster's lock screen must have, instead of a plain
+      background, a halo around the cover, each side with the colours of that edge of the cover, and the
+      same colours spread down to the bottom of the screen, dimmed so the text stays readable. Now
+      playing follows the system theme; the lock screen is dark. On the lock screen the edges of the
+      cover fade into the background over 8% of each side. Changed by the user on 2026-12-26.
+- [ ] **REQ-63 (Visualizer)**: Above the position bar of Now playing and of the lock screen, a row of
+      bars must follow the sound that plays, growing from the bar, each with a cap that stays at its
+      highest point for a moment before falling. In an album, the row of the song that plays has the same
+      bars, lower and faint, behind it; in the light theme they are fainter still and their caps grey, so the
+      text reads. Paused, they fall to nothing. It asks for no permission: it reads
+      what the app itself plays. Added by the user on 2026-12-26.
 
 - [ ] **REQ-43 (Unavailable music)**: A song that cannot be played because its file is missing or its
       folder is not connected must be greyed, cover included, in every list, and do nothing when tapped.
@@ -253,10 +263,13 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
       must make it the current song, start it from the beginning and open Now playing. The list
       it was chosen from becomes the queue; Play starts at the first song.
-- [ ] **REQ-13 (Now playing)**: It must show the current song's cover, title, every artist and
-      every genre, the real position and length of what sounds, previous, play/pause, next,
-      and access to the queue. Genres that do not fit in one row go on in another, none squeezed
-      (added by the user on 2026-12-25).
+- [ ] **REQ-13 (Now playing)**: Under a title bar with the app's icon and name, and the access to the
+      queue at its right, it must show the current song's cover, almost as wide as the screen; its title
+      and every artist, with the favorite button (REQ-56) and the options button (the sheet of REQ-51)
+      at their right; on one row the album and, at the right, its genres; the visualizer (REQ-63), the
+      real position and length of what sounds, and previous, play/pause and next. The album takes the
+      room it needs, cut with an ellipsis when too long, and only the genres that fit whole are shown,
+      at least one. Changed by the user on 2026-12-26.
 - [ ] **REQ-42 (Seeking)**: On Now playing and on Blaster's lock screen, tapping the position bar must
       take the song to that point, and dragging along it must move the bar and the elapsed time with
       the finger and take the song there on release. A paused song stays paused. With no current song,
@@ -321,14 +334,19 @@ which controls appear. Where it and this spec differ, the spec wins.
       cannot be confirmed; one already taken is explained in the dialog, which keeps what was typed. A notice
       says where the songs were added, and the sheet closes. When saving fails, the sheet closes and a notice
       says so. Favorites is not listed. Added on 2026-12-25, for spec `008`.
-- [ ] **REQ-19 (Folders)**: The folders button in Library must open the folders the user added, each
+- [ ] **REQ-19 (Folders)**: Settings must open the folders the user added, each
       with its path, where it is (internal storage or SD card), its song count and its state:
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
       add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
-- [ ] **REQ-20 (Settings)**: Settings must offer History, Folders (the screen of REQ-19) and
-      "Rescan library", which starts a scan. Under it must be the progress of the scan while one
-      runs, and otherwise the time of the last one, that none has finished, or that it failed. When
-      some files could not be read, their number must follow. Changed on 2026-12-24 for spec `006`.
+- [ ] **REQ-20 (Settings)**: Settings must be grouped as Appearance (Home screen, Lock screen),
+      Playback (Crossfade) and Library (Folders, History, Rescan library, Errors, Export, About), with
+      red icons. Rescan library shows under it the progress of the scan while one runs, and otherwise
+      the time of the last one, that none has finished, or that it failed. Errors lists the files that
+      could not be read and is dimmed when there are none. Home screen offers each section of Home
+      with a switch and a handle to order them; Export shows how many Favorites and playlists there
+      are and a button; neither acts yet (specs `023` and `024`). Lock screen shows a preview of each
+      choice; Crossfade holds the controls of REQ-59. About shows the version, the library's counts,
+      the formats, the licence and the source. Changed by the user on 2026-12-26.
 - [ ] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
       the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
       Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
@@ -354,8 +372,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 **Outside the app**
 
 - [ ] **REQ-22 (Lock screen)**: While music plays and the phone is locked, turning the screen on
-      must show Blaster's screen over the lock screen: centered cover, title, artists, position,
-      previous, play/pause and next, all working.
+      must show Blaster's screen over the lock screen. It is laid out as Now playing (REQ-13), with the
+      time, in the phone's 12 or 24 hour format, in place of the queue button; a heart, which does
+      nothing, only when the song is a favorite; and under the position, previous, play/pause and next,
+      all working. It has no options button, shuffle, menu of REQ-30 or bottom bar. Changed by the user
+      on 2026-12-26.
 - [ ] **REQ-23 (Unlock)**: Swiping on that screen must lead to the phone's own unlock, and unlocking
       by swipe or fingerprint must leave the user where the phone normally would, not on
       Blaster's lock screen.
@@ -389,7 +410,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       Android 11 offers neither target cells nor automatic corners.
 - [ ] **NFR-5 (Dark and light)**: The app must follow the system theme, with the dark and light
       palettes of `Theme.kt`. Red marks what is tapped or chosen, and every
-      heart; yellow marks headings, progress, the current song and the icons of Settings. The mockup
+      heart; the icons of Settings are red; yellow marks headings, progress and the current song. The mockup
       draws the dark one. Blaster's lock screen and the widget are always dark. Decided by the user on 2026-12-25.
 - [ ] **NFR-6 (System bars)**: No control or text may be hidden behind the status bar or the
       navigation bar.

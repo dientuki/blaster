@@ -39,7 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-private val EDGE = 20.dp
+private val EDGE = 12.dp
 private val CARD = 150.dp
 private val TILE_HEIGHT = 52.dp
 private val TILE_GAP = 8.dp
@@ -66,7 +66,7 @@ fun HomeScreen(
     Box(Modifier.fillMaxSize()) {
         if (library == null || library.tracks.isEmpty()) {
             Column(Modifier.fillMaxSize()) {
-                AppTitle()
+                TitleBar(stringResource(R.string.app_name))
                 if (library != null) EmptyLibrary(app, onAdd = { pickFolder(null) })
             }
         } else {
@@ -79,7 +79,7 @@ fun HomeScreen(
             val showMixOptions = rememberMixOptions(play)
 
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-                AppTitle()
+                TitleBar(stringResource(R.string.app_name))
                 // Spec 019, REQ-1 REQ-12
                 if (played.isNotEmpty()) {
                     Section(R.string.home_recently_played) { Tiles(played, navigate, play) }
@@ -100,15 +100,6 @@ fun HomeScreen(
         }
         SnackbarHost(notices, Modifier.align(Alignment.BottomCenter))
     }
-}
-
-@Composable
-private fun AppTitle() {
-    Text(
-        stringResource(R.string.app_name),
-        modifier = Modifier.padding(start = EDGE, top = 16.dp, bottom = 8.dp),
-        style = MaterialTheme.typography.headlineSmall,
-    )
 }
 
 @Composable
