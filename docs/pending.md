@@ -8,6 +8,7 @@ The full pass of 2026-12-25 checked every spec but `011` again on the phone, fro
 card out, restarted the phone or changed files outside `Music` on the card, so those checks are here.
 
 Bugs are not listed here but in [`bugs.md`](bugs.md), with the detail in the `spec.md` of each feature.
+What publishing on Google Play needs is in [`play-store.md`](play-store.md).
 
 ## Checks on the phone
 
