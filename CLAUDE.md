@@ -206,5 +206,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   song of the user's library carries an album gain, so that half changes nothing heard until files do or spec `004` is
   built. Left: the joins and levels by ear, and a cut file with the phone locked.
 - Spec `021` (Sorting) is built and checked on the phone over `adb`. Left: the SD card, a restart and TalkBack.
+- Spec `029` (Section memory and playing in place) is built and checked on the phone over `adb`: Library and Playlists
+  keep their place, playing no longer opens Now playing, and a paused mini player can be swiped away. Left: a locked
+  phone, the widget, the SD card, and by eye that returning to a section does not stall.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

@@ -36,13 +36,13 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Navigation**
 
-- [ ] **REQ-1 (Bottom bar)**: Every screen inside the app must show the bottom bar with Home,
+- [x] **REQ-1 (Bottom bar)**: Every screen inside the app must show the bottom bar with Home,
       Library, Playlists and Settings, with the current section highlighted. A screen
       belongs to the section it was opened from: an album opened from Home belongs to Home, and one opened
       from a playlist to Playlists. Now playing, the queue and what is opened from them belong to no
       section, and then none is highlighted. Home took Player's place on 2026-12-25, by the user's decision;
       the albums opened outside Library belonged to it until 2026-12-26, when the user changed it for spec `029`.
-- [ ] **REQ-65 (Where each section was)**: The buttons of Library and Playlists must return to the screen the
+- [x] **REQ-65 (Where each section was)**: The buttons of Library and Playlists must return to the screen the
       user left there, with its tab and scroll position; those of Home and Settings must open their first
       screen. The button of the current section must do nothing. What is opened from another section, or from
       Now playing, must not change the place of Library or Playlists. How long it lasts is in spec `029`.
@@ -67,7 +67,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       `019` and `016`.
 - [x] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
       user on 2026-12-25; it opened on Library.
-- [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both go up the current
+- [x] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both go up the current
       section, to the screen from which the one in view was opened, with its tab and scroll position kept. From
       the first screen of Library, Playlists or Settings, the gesture must go to Home, and from Home leave the app.
       From Now playing, the queue and what is opened from them, both must return to the screen the user came
@@ -76,7 +76,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       Home as on every other screen. At its left is one place of fixed size: it holds the app's icon,
       and the back arrow instead on a screen that has one, so the title starts at the same point in
       both. Added by the user on 2026-12-25.
-- [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
+- [x] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
       bottom bar, the current song's cover, title and artists, with previous, play/pause and next.
       Tapping it outside the buttons must open Now playing. It must not be there with no current
       song, nor once playback has been paused or stopped for one minute; the screen takes its space. It
@@ -301,10 +301,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       shown as chosen during any radio, however it was started. The other choices change nothing in
       playback yet, except that they stop a radio from adding songs; playing anything else ends the
       radio and the button shows Stop again. Added by the user on 2026-12-24.
-- [ ] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
+- [x] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
       must make it the current song and start it from the beginning. The list
       it was chosen from becomes the queue; Play starts at the first song.
-- [ ] **REQ-66 (Playing stays in place)**: Nothing that starts music may leave the screen the user is in: Play,
+- [x] **REQ-66 (Playing stays in place)**: Nothing that starts music may leave the screen the user is in: Play,
       shuffle, a song tapped in any list, a mix or a radio, from a button or from a sheet, which closes. The
       mini player (REQ-4) shows what sounds, and tapping it is the only way to open Now playing. Added by the user on
       2026-12-26, for spec `029`; until then all of them opened Now playing.
@@ -690,7 +690,7 @@ None.
       "Various artists", and the Artists entry says "4 albums / 9 songs".
 - [x] **AC-6**: When the user taps the toggle on Artists, Albums, Genres and an artist's albums,
       then each switches between grid and list; Tracks shows no toggle.
-- [ ] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds and the album stays in view; when the
+- [x] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds and the album stays in view; when the
       mini player is tapped, then Now playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app and the notification, the widget shows its cover, and another song starts.

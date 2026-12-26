@@ -115,7 +115,7 @@ None. Genres in their order, artists and years are already in the database.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given a song with several genres, when Play song radio is tapped in its options, then that
+- [x] **AC-1**: Given a song with several genres, when Play song radio is tapped in its options, then that
       song plays from its beginning with the screen still in place (002, REQ-66), and the queue lists up to 50 songs more, with no
       song twice.
 - [x] **AC-2**: Given an album of 11 songs with similar music in the library, when its radio is played, then

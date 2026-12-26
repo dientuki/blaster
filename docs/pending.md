@@ -177,6 +177,19 @@ Skipped at the user's request: the widget works badly. See "Bugs found" in its s
 - [ ] NFR-2 and NFR-3: that Home scrolls with no stall, and that a scan does not move it.
 - AC-10 is out of date since 016, which replaced the made-up mixes.
 
+### 029 Section memory and playing in place
+
+Checked on Soundwave over Wi-Fi on 2026-12-26. T008, T009 and T010 stay open for these.
+
+- [ ] AC-9 and REQ-4: lock and unlock with an album open in Library (phone locked). Another app, turning the phone and
+      closing from recents were seen.
+- [ ] AC-17: play from the widget after swiping the mini player away, on both sides. No widget was on the home screen;
+      a media key brought the song and the mini player back.
+- [ ] T008, step 8: open Blaster from the widget with an album in view. The notification was seen; the widget's intent
+      was only imitated with `am start`.
+- [ ] AC-12 and NFR-2: need the SD card out.
+- [ ] NFR-5: by eye, that returning to a section shows no stall.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone

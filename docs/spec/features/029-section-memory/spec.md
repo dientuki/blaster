@@ -36,36 +36,36 @@ The mockup does not change, since no drawn screen does.
 
 ### Functional Requirements
 
-- [ ] **REQ-1 (Interface)**: The bottom bar, the highlighted section, the place that Library and Playlists keep,
+- [x] **REQ-1 (Interface)**: The bottom bar, the highlighted section, the place that Library and Playlists keep,
       and back must work as spec `002` says (REQ-1, REQ-3 and REQ-65).
-- [ ] **REQ-2 (What the place is)**: It must be the open screen, every screen above it up to the first of the
+- [x] **REQ-2 (What the place is)**: It must be the open screen, every screen above it up to the first of the
       section, and the tab and scroll position of each. In Library that takes in its tabs, an artist, a genre
       with its tab, an album, and the information of a song or an album; in Playlists, Favorites, a playlist, and
       what is opened from them.
-- [ ] **REQ-3 (Every way out)**: The place must be kept however the user leaves the section: by another button of
+- [x] **REQ-3 (Every way out)**: The place must be kept however the user leaves the section: by another button of
       the bar or by the mini player.
 - [ ] **REQ-4 (How long)**: The place must last while the app is open: through another app, the phone's home
       button, a locked phone and a turned screen. Leaving with the back gesture on Home must keep it too: the app
       opens on Home again, and Library and Playlists return to their places. Only closing the app from recents must
       forget it: the app opens on Home, with every section on its first screen. Decided by the user on 2026-12-26.
-- [ ] **REQ-5 (Playing stays in place)**: Whatever starts music must leave the user on the screen they are in, at the
+- [x] **REQ-5 (Playing stays in place)**: Whatever starts music must leave the user on the screen they are in, at the
       same scroll position, as spec `002` says (REQ-66). What sounds, the queue and shuffle must be the same as
       today. Decided by the user on 2026-12-26.
-- [ ] **REQ-6 (Swiping the mini player away)**: With playback paused or stopped, swiping the mini player to either side
+- [x] **REQ-6 (Swiping the mini player away)**: With playback paused or stopped, swiping the mini player to either side
       must take it away, as spec `002` says (REQ-4). It must have the same effect as the minute without playing: the
       song, its position and the queue stay, and the mini player comes back in the same cases. A swipe let go too soon
       must leave it in its place. While music plays, the swipe must do nothing. Decided by the user on 2026-12-26.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Something is gone)**: If a remembered screen shows something no longer in the library, such as an album
+- [x] **NFR-1 (Something is gone)**: If a remembered screen shows something no longer in the library, such as an album
       whose folder the user removed, the section must open on the nearest screen above it that still exists. It
       must never open empty or on an error.
 - [ ] **NFR-2 (Missing music)**: An album or artist greyed because its SD card is out (`002`, REQ-43) is still there: its
       screen must stay the place.
-- [ ] **NFR-3 (Scans)**: A scan that changes the library while the user is in another section must not lose the
+- [x] **NFR-3 (Scans)**: A scan that changes the library while the user is in another section must not lose the
       place.
-- [ ] **NFR-4 (Ended by Android)**: If Android ends the app in the background to free memory, opening it again
+- [x] **NFR-4 (Ended by Android)**: If Android ends the app in the background to free memory, opening it again
       from recents must bring back the places, also after leaving with back on Home.
 - [ ] **NFR-5 (Quick)**: Returning to a section must be as quick as going back to a screen is today, with the
       user's 5,941 songs.
@@ -84,47 +84,47 @@ None. The place is not kept once the app is closed.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given Library in an album opened from an artist, when the user goes to Settings and taps Library,
+- [x] **AC-1**: Given Library in an album opened from an artist, when the user goes to Settings and taps Library,
       then that album is shown, scrolled as it was; the same after going to Home, to Playlists and to Now playing.
-- [ ] **AC-2**: Given AC-1, when the user goes back three times, then the artist, Artists at its scroll position, and
+- [x] **AC-2**: Given AC-1, when the user goes back three times, then the artist, Artists at its scroll position, and
       Home appear, in that order, and never Settings.
-- [ ] **AC-3**: Given a playlist open and scrolled, when the user goes to Library and taps Playlists, then the playlist is
+- [x] **AC-3**: Given a playlist open and scrolled, when the user goes to Library and taps Playlists, then the playlist is
       at the same place; the same with Favorites.
-- [ ] **AC-4**: Given Library on Albums, scrolled down, when the user goes to Home and taps Library, then Albums is
+- [x] **AC-4**: Given Library on Albums, scrolled down, when the user goes to Home and taps Library, then Albums is
       shown at the same place.
-- [ ] **AC-5**: Given an album open in Library, when the user taps Library, then nothing changes; the same with Home,
+- [x] **AC-5**: Given an album open in Library, when the user taps Library, then nothing changes; the same with Home,
       Playlists and Settings, each with one of its inner screens open.
-- [ ] **AC-6**: Given an artist open in Library, when the user opens an album from Home, then Home stays
+- [x] **AC-6**: Given an artist open in Library, when the user opens an album from Home, then Home stays
       highlighted; when Library is tapped, then the artist is shown, not that album. The same with Go to album from
       a playlist, where Playlists stays highlighted.
-- [ ] **AC-7**: Given an artist open in Library, when the user chooses Go to album in Now playing, then no button is
+- [x] **AC-7**: Given an artist open in Library, when the user chooses Go to album in Now playing, then no button is
       highlighted and back returns to Now playing; when Library is tapped instead, then the artist is shown.
-- [ ] **AC-8**: Given Folders open in Settings, when the user goes to Library and taps Settings, then the first
+- [x] **AC-8**: Given Folders open in Settings, when the user goes to Library and taps Settings, then the first
       screen of Settings is shown.
 - [ ] **AC-9**: Given an album open in Library, when the phone is locked and unlocked, and when another app is used
       for a while, then the album is still there; when Blaster is closed from recents and opened, then it shows Home,
       and Library opens on Artists.
-- [ ] **AC-10**: Given a playlist open and scrolled, when the user taps Home, leaves the app with the back gesture, opens
+- [x] **AC-10**: Given a playlist open and scrolled, when the user taps Home, leaves the app with the back gesture, opens
       it again and taps Playlists, then the app shows Home first and then that playlist, at the same place.
-- [ ] **AC-11 (failure)**: Given an album open in Library, reached from an artist whose only music is in one folder, when
+- [x] **AC-11 (failure)**: Given an album open in Library, reached from an artist whose only music is in one folder, when
       that folder is removed from the list in Folders and Library is tapped, then Artists is shown, with no empty
       screen, and the app does not close.
 - [ ] **AC-12 (failure)**: Given an album of the SD card open in Library, when the user goes to Home, the card is
       taken out and Library is tapped, then the album is shown, greyed.
-- [ ] **AC-13**: Given an album, a playlist and Favorites, when Play is tapped, and then shuffle, then music sounds, the
+- [x] **AC-13**: Given an album, a playlist and Favorites, when Play is tapped, and then shuffle, then music sounds, the
       mini player shows the song and the screen stays; when the mini player is tapped, then Now playing opens, and back
       returns to that screen.
-- [ ] **AC-14**: Given Tracks scrolled down, when a song is tapped, then it plays and the list does not move; the same
+- [x] **AC-14**: Given Tracks scrolled down, when a song is tapped, then it plays and the list does not move; the same
       with a song of an album, of a playlist, of History and of Recently played, with a mix, with Play and Shuffle in the
       sheet of an artist, and with a radio.
-- [ ] **AC-15 (failure)**: Given an album whose first song is damaged, when Play is tapped, then the notice of
+- [x] **AC-15 (failure)**: Given an album whose first song is damaged, when Play is tapped, then the notice of
       `002`, REQ-41 shows over the album, the next song plays and the screen stays.
-- [ ] **AC-16**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of the path of each section, of back from
+- [x] **AC-16**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of the path of each section, of back from
       each kind of screen, of tapping the section in place, and of a screen that is gone.
 - [ ] **AC-17**: Given a song paused halfway, when the mini player is swiped to the left, then it goes and the screen takes
       its space; when play is tapped in the widget, then that song goes on from where it was and the mini player is
       back, whole. The same swiping to the right.
-- [ ] **AC-18 (failure)**: Given music playing, when the mini player is swiped, then it does not move and the music goes on;
+- [x] **AC-18 (failure)**: Given music playing, when the mini player is swiped, then it does not move and the music goes on;
       given it paused, when the swipe is short, then the mini player returns to its place, and its buttons and
       a tap on it work as before.
 

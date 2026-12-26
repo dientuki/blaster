@@ -1,7 +1,7 @@
 ---
 title: Section Memory and Playing in Place — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Section Memory and Playing in Place (`tasks.md`)
@@ -30,7 +30,7 @@ changes. No two `[app]` tasks are `[P]`: nearly all touch `BlasterApp.kt`.
 
 ### Group 1 — the rules, on the JVM
 
-- [ ] **T001** `[app]` In `Navigation.kt`, write `Places` and its saver beside `BackStack`, which stays until T002: one
+- [x] **T001** `[app]` In `Navigation.kt`, write `Places` and its saver beside `BackStack`, which stays until T002: one
       path per section, `over` for Now playing and what is opened from it, and the functions to open a screen, go to a
       section and go back (REQ-1, REQ-2; `002`, REQ-1, REQ-3, REQ-65). With `PlacesTest.kt` and its header.
       *Done when:* `bin/test` passes `PlacesTest` for every case under "Tests" in `plan.md`, and for an album and its
@@ -38,29 +38,29 @@ changes. No two `[app]` tasks are `[P]`: nearly all touch `BlasterApp.kt`.
 
 ### Group 2 — joined to the app
 
-- [ ] **T002** `[app]` In `BlasterApp.kt`, hold `Places` in place of `BackStack`: the bar goes to a section, the
+- [x] **T002** `[app]` In `BlasterApp.kt`, hold `Places` in place of `BackStack`: the bar goes to a section, the
       highlighted button is the current section or none, back follows `Places`, and one function drops the saved state of
       the screens that are gone. `BackStack`, `Route.section` and `sectionRoute` go away (REQ-1 to REQ-3, NFR-1). → T001
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `grep -rnE "BackStack|sectionRoute" app/src`
       returns nothing.
-- [ ] **T003** `[app]` Make back on the first screen of Home send the app to the background with `moveTaskToBack`, in
+- [x] **T003** `[app]` Make back on the first screen of Home send the app to the background with `moveTaskToBack`, in
       `BlasterApp.kt` (REQ-4). → T002
       *Done when:* `bin/build` and `bin/lint` exit 0; with the app on Home, after the back gesture
       `bin/adb shell dumpsys activity activities` still lists its `MainActivity`.
-- [ ] **T004** `[app]` Write in `MainActivity.kt` the intent that opens the app as the launcher does, and use it in
+- [x] **T004** `[app]` Write in `MainActivity.kt` the intent that opens the app as the launcher does, and use it in
       `PlaybackService.kt` and `PlayerWidget.kt`, so that neither puts a second screen over the first (REQ-4). The manifest
       is not touched. → T003
       *Done when:* `bin/build` and `bin/lint` exit 0, and
       `grep -rnE "MainActivity::class|<MainActivity>" app/src/main` finds only that intent. That one screen is
       open is seen in T008.
-- [ ] **T005** `[app]` In `BlasterApp.kt`, draw Library and the list of playlists only once their data has been read, so a
+- [x] **T005** `[app]` In `BlasterApp.kt`, draw Library and the list of playlists only once their data has been read, so a
       restored list is not measured empty (NFR-4). → T004
       *Done when:* `bin/build` and `bin/lint` exit 0. That the scroll comes back is seen in T008.
-- [ ] **T006** `[app]` In `BlasterApp.kt`, make `playFrom` and `rememberRadio` start the music without opening Now playing
+- [x] **T006** `[app]` In `BlasterApp.kt`, make `playFrom` and `rememberRadio` start the music without opening Now playing
       (REQ-5; `002`, REQ-66). → T005
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `Route.NowPlaying` is opened only by the mini
       player.
-- [ ] **T007** `[app]` Let the mini player be swiped away to either side while paused: in `BlasterApplication.kt`, the flag
+- [x] **T007** `[app]` Let the mini player be swiped away to either side while paused: in `BlasterApplication.kt`, the flag
       that ends its minute early, within `miniPlayerVisible`; in `BlasterApp.kt`, the gesture around `MiniPlayer`
       (REQ-6; `002`, REQ-4). → T006
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0. The gesture is seen in T009.
@@ -115,10 +115,10 @@ changes. No two `[app]` tasks are `[P]`: nearly all touch `BlasterApp.kt`.
 
 ### Group 4 — docs
 
-- [ ] **T011** `[docs]` Update `CLAUDE.md`: the current state gains spec `029`, and says what is left. In `docs/pending.md`,
+- [x] **T011** `[docs]` Update `CLAUDE.md`: the current state gains spec `029`, and says what is left. In `docs/pending.md`,
       what could not be checked. → T008, T009, T010
       *Done when:* both describe the app as built.
-- [ ] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick those seen holding, and with them what this feature
+- [x] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick those seen holding, and with them what this feature
       unticked in `002` (REQ-3, REQ-4, REQ-12, AC-7), `009` (AC-1), `016` (REQ-1) and `019` (REQ-3, AC-2), and REQ-65 and REQ-66 of
       `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T011
       *Done when:* every box is ticked, or its reason is in `docs/pending.md`.
