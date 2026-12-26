@@ -120,8 +120,8 @@ changed, moved or removed on copies the user agrees to touch.
       - the folder removed and added again gets its count back with 0 files read (AC-9).
 - [ ] **T014** `[phone]` Failures. → T012
       *Done when:* the user confirms that:
-      - with the card ejected during a scan by `bin/adb shell sm unmount <volume>`, the app stays open
-        and the folder says "Unavailable" with its last count; after `sm mount <volume>`, the scan
+      - with the card ejected during a scan by the user (Article XV), the app stays open
+        and the folder says "Unavailable" with its last count; after the user puts it back, the scan
         carries on by itself (AC-6). The same ejection, with Folders open, settles AC-6 of spec `005`;
       - with an empty `broken.opus` and a text file named `text.opus` in the folder, Settings says that 2
         files could not be read, the log names them, and the next scan does not open them (AC-7).

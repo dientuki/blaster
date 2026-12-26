@@ -81,7 +81,7 @@ show no crash. One install serves both tasks.
       - after swiping the app away and restarting the phone, both folders are listed and connected
         (AC-3);
       - with Folders open, the card's folder changes to "Unavailable" within 5 seconds of
-        `bin/adb shell sm unmount <volume>`, and to "Connected" after `sm mount <volume>`, without
+        the user ejecting it (Article XV), and to "Connected" after the user puts it back, without
         touching the screen (AC-6);
       - after clearing the access in Android's settings for Blaster, the folders say that access was
         lost, and adding one again leaves it listed once and connected (AC-7);
@@ -109,7 +109,7 @@ decision waiting for the user.
 
 | Task | What blocked it | Needs |
 | :-- | :-- | :-- |
-| T006 | Everything else in T006 and AC-12 was seen holding. AC-6 (card ejected and put back) was not checked: the user chose to skip it for now, 2026-12-24 | The user's go-ahead to run `bin/adb shell sm unmount` and `sm mount` with Folders open |
+| T006 | Everything else in T006 and AC-12 was seen holding. AC-6 (card ejected and put back) was not checked: the user chose to skip it for now, 2026-12-24 | The user to eject the card with Folders open and put it back (Article XV) |
 | T008 | AC-6 is unticked, so `spec.md` and `plan.md` stay `Approved` | AC-6 checked on the phone |
 
 A permission, dependency, component or string that the spec does not list always lands here

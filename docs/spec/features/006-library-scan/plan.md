@@ -209,7 +209,7 @@ to touch.
 | AC-3 | **Phone**: close and open; the log says 0 files read and the duration |
 | AC-4 | **Phone**: one song added and another retagged, then rescan; repeat with another pair, pulling down |
 | AC-5 | **Phone**: leave for a minute and return; then `bin/adb shell am force-stop com.dientuki.blaster` halfway, and open |
-| AC-6 | **Phone**: `bin/adb shell sm unmount <volume>` during the scan, then `sm mount <volume>`, as in 005 |
+| AC-6 | **Phone**: the user ejects the card during the scan and puts it back, as in 005 (Article XV) |
 | AC-7 | **Phone**: push an empty `broken.opus` and a text file named `text.opus`; rescan twice; remove both |
 | AC-8 | **Phone**: move a song out and back; the log counts it as gone, then as restored, not as read |
 | AC-9 | **Phone**: remove the folder and add it again; the log says 0 files read |

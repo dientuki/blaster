@@ -160,7 +160,7 @@ own each time an unavailable folder is asked for; it is expected.
 | AC-2, AC-4 | **Phone**: add the Syncthing-Fork folder and one on internal storage; open the picker and go back |
 | AC-3 | **Phone**: swipe the app away, restart the phone, open Folders |
 | AC-5 | **Phone**: with `Music/Perceptor` listed, choose `Music`, a folder inside it, and itself. `FolderPathTest` covers the rule |
-| AC-6 | **Phone**: with Folders open, eject the card with `bin/adb shell sm unmount <volume>` and mount it with `sm mount <volume>` (`sm list-volumes public` names it), so the app is never left |
+| AC-6 | **Phone**: with Folders open, the user ejects the card and puts it back (Article XV) |
 | AC-7 | **Phone**: Android settings, Apps, Blaster, Storage, clear access; return, then add the folder again |
 | AC-12 | **Phone**: after clearing the access, tap each folder and use it |
 | AC-8 | **Phone**: rename the internal folder with `bin/adb shell mv` and back; then rename it with the Files app |
