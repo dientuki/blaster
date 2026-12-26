@@ -1,6 +1,6 @@
 ---
 title: Search — Implementation Plan
-spec_version: 0.2.0
+spec_version: 0.3.0
 last_updated: 2026-12-26
 status: Approved
 ---
@@ -185,7 +185,7 @@ All exit 0 (AC-14). Then, on the phone, with the user's library:
 6. Results, Settings, Library; results, Settings, back to Home, Library; and Library tapped
    with the search in view (AC-11). Results, Now playing from the mini player, back: the
    search is still there.
-7. Results that do not fit, with the keyboard up, in portrait and landscape, to the end of the list (AC-12). The back arrow,
+7. Results that do not fit, with the keyboard up, in portrait, to the end of the list (AC-12). The back arrow,
    the gesture and the close button with the keyboard up (AC-13). The dialog for a new playlist, once.
 8. A word typed quickly in Tracks (AC-9), and a search left open during a rescan (NFR-3).
 9. By the user, in `docs/pending.md`: a song of the SD card, ejected (AC-8).

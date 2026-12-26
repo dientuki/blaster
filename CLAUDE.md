@@ -57,6 +57,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `FolderFiles.kt`, `LibraryScanner.kt` | Lists the folders through `DocumentsContract`, and the scan that fills the database |
 | `Library.kt`, `LibraryBuilder.kt` | The music model and how the scanned rows become it, pure Kotlin |
 | `Sorting.kt`, `SortChoice.kt` | The orders of the lists and their headings, pure Kotlin; and the order chosen in each place, kept in DataStore |
+| `Search.kt` | What a typed text finds: the name as it is compared and the filter of the lists, pure Kotlin |
 | `InfoRows.kt` | Which tags of a file the Information screen lists, and in which rows, pure Kotlin |
 | `LibraryStore.kt` | The `Library` the screens and playback read, rebuilt as the database and the folders change |
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
@@ -209,5 +210,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `029` (Section memory and playing in place) is built and checked on the phone over `adb`: Library and Playlists
   keep their place, playing no longer opens Now playing, and a paused mini player can be swiped away. Left: a locked
   phone, the widget, the SD card, and by eye that returning to a section does not stall.
+- Spec `022` (Search) is built and checked on the phone over `adb`: the search of Library and of a genre filters the
+  tab in view. In landscape the keyboard leaves no room for results, and the user accepted it. Left: a locked phone, the
+  SD card, and by eye that typing does not stall.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

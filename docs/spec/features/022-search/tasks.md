@@ -67,7 +67,7 @@ Spec `029` must be on `master` before T001: T004 is written over its `Places`.
       5. A word typed quickly in Tracks (AC-9), and a search left open during a rescan (NFR-3).
 
       *Done when:* each is seen as the criterion says, and `bin/logcat` shows no crash.
-- [ ] **T007** `[phone]` Check the queue, coming back and leaving, in the same install. → T005
+- [x] **T007** `[phone]` Check the queue, coming back and leaving, in the same install. → T005
       1. Tracks: tap a song found and open the queue: the songs after it are those of the whole of Tracks (AC-10).
       2. Albums scrolled, a search, its results scrolled, an album, back; then the close button (AC-6). The same turning the
          screen, and through another app and Now playing (REQ-10).
@@ -75,9 +75,9 @@ Spec `029` must be on `master` before T001: T004 is written over its `Places`.
          Library tapped with the search in view: nothing changes (AC-11).
 
       *Done when:* each is seen as the criterion says.
-- [ ] **T008** `[phone]` Check the keyboard, in the same install. → T005
-      1. More results than fit, keyboard up, in portrait and in landscape: the last one is whole above the keyboard, with no
-         empty strip (AC-12).
+- [x] **T008** `[phone]` Check the keyboard, in the same install. → T005
+      1. More results than fit, keyboard up, in portrait: the last one is whole above the keyboard, with no empty strip (AC-12,
+         changed by the user on 2026-12-26: in landscape the keyboard is lowered to see results).
       2. The back arrow, the back gesture and the close button with the keyboard up (AC-13).
       3. The dialog for a new playlist opens whole, with its keyboard.
 
@@ -88,7 +88,7 @@ Spec `029` must be on `master` before T001: T004 is written over its `Places`.
 
 ### Group 4 — docs
 
-- [ ] **T010** `[docs]` Update `CLAUDE.md`: `Search.kt` in the table, the state of the feature, and what `LibraryScreen.kt` and
+- [x] **T010** `[docs]` Update `CLAUDE.md`: `Search.kt` in the table, the state of the feature, and what `LibraryScreen.kt` and
       `BlasterApp.kt` now hold if it is named there; add the open checks to `docs/pending.md`. → T005
       *Done when:* both describe the code as it is.
 - [ ] **T011** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-14). Walk the acceptance criteria in `spec.md` and tick
