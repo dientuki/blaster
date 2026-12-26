@@ -1,13 +1,7 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/lib.sh"
 
-MANIFEST=app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
-FORBIDDEN='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL_STORAGE|READ_MEDIA_AUDIO)'
-
 run_gradle :app:assembleDebug :app:processReleaseMainManifest
-
-[ -f "$MANIFEST" ] || die "The merged release manifest is missing: $MANIFEST"
-found="$(grep -oE "android:name=\"$FORBIDDEN\"" "$MANIFEST" || true)"
-[ -z "$found" ] || die "Forbidden permission in the merged release manifest:"$'\n'"$found"
+check_release_manifest
 
 echo "$PWD/app/build/outputs/apk/debug/app-debug.apk"

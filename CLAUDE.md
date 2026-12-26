@@ -30,6 +30,8 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `gradle/libs.versions.toml` | Every dependency and version |
 | `bin/` | The only way to run anything (Article I); `lib.sh` is shared by the wrappers |
 | `Dockerfile`, `compose.yaml` | The image with JDK 17, the Android SDK and Gradle, and its `build` and `adb` services |
+| `.github/` | CI (`ci.yml`) and the signed release of a `v*` tag (`release.yml`); both call `bin/` |
+| `docs/releasing.md` | Branches, versions and the release key |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
@@ -83,9 +85,12 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `bin/build` | Builds the APK in the container |
 | `bin/test` | Runs the JVM tests |
 | `bin/lint` | Runs Android lint |
+| `bin/release <version>` | Builds the R8 release APK, signs it with the release key named in `.env` and leaves it in `apk/`, which git ignores |
+| `bin/release-key` | Creates the release key, once; the user runs it, it asks for a password |
 | `bin/install` | Installs the APK on the phone through `adb` in the container |
 | `bin/logcat` | Streams the app's log from the phone |
 | `bin/adb` | Passes its arguments to the container's `adb`: pairing and connecting over Wi-Fi |
+| `bin/social-preview` | Renders `docs/social-preview.svg` to the PNG that GitHub shows for a shared link; the user uploads it in the repository settings |
 
 There is no `gradlew`: Gradle is installed in the image, which the wrappers rebuild only when the
 `Dockerfile` changes. The Gradle cache, the debug keystore and the ADB key live in
@@ -101,6 +106,8 @@ debugger), never as the build of record.
 - **Language**: chat with the user in Spanish. Everything committed is English: code, comments,
   identifiers, docs, specs, commit messages (Article VI). User-facing text lives only in
   `res/values/strings.xml`; the UI language is not decided yet.
+- **Branches**: only `master` is long-lived; work goes in short branches, and a tag publishes a version
+  (`docs/releasing.md`).
 - **Commits**: `[scope] lowercase message`, scope `[app]`, `[build]` or `[docs]`.
 - **Comments**: none, except an external URL, an Article IX test header, or a
   `// Spec NNN, <ref>[ <ref>…]` locator (Article XI).
@@ -142,7 +149,7 @@ each one comes where it does.
 
 ## Current state
 
-- Constitution 1.3.0 (ratified 2026-12-12; last amended 2026-12-24).
+- Constitution 1.3.1 (ratified 2026-12-12; last amended 2026-12-26).
 - Spec `001` is built. Its `tasks.md` lists the checks still pending.
 - Spec `002` is built and not yet fully checked on the phone. Nothing in it is made up any more.
 - Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back.
