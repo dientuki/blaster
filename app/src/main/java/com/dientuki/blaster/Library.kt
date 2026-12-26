@@ -17,6 +17,7 @@ data class Song(
     val disc: Int = 1,
     val track: Int? = null,
     val trackGainDb: Double? = null,
+    val albumGainDb: Double? = null,
     val cover: File? = null,
     val available: Boolean = true,
     val added: Long = 0,

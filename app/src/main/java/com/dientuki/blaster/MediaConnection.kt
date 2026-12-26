@@ -127,4 +127,9 @@ fun albumMark(albumId: String): MediaMetadata = MediaMetadata.Builder()
 val Player.albumPlayed: String?
     get() = playlistMetadata.takeIf { it.mediaType == MediaMetadata.MEDIA_TYPE_ALBUM }?.station?.toString()
 
+// Spec 017, REQ-6
+// Spec 020, REQ-4 REQ-7
+val Player.albumInOrder: String?
+    get() = albumPlayed.takeUnless { shuffleModeEnabled }
+
 private fun itemOf(song: Song): MediaItem = MediaItem.Builder().setMediaId(song.id).build()

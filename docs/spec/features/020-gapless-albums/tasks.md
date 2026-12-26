@@ -1,7 +1,7 @@
 ---
 title: Gapless Albums — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Gapless Albums (`tasks.md`)
@@ -34,7 +34,7 @@ and T012 then wait only for T007, and T009 is left for later.
 
 ### Group 1 — before any code
 
-- [ ] **T001** `[phone]` Measure how many of the user's Opus songs declare filler. The number decides; nobody is asked.
+- [x] **T001** `[phone]` Measure how many of the user's Opus songs declare filler. The number decides; nobody is asked.
       1. The phone is connected, with the SD card in.
       2. Claude reads, with `bin/adb exec-out`, the last 128 KB of about 300 `.opus` songs picked at random over many
          albums. It only reads: nothing is written, moved or deleted on the phone.
@@ -43,24 +43,29 @@ and T012 then wait only for T007, and T009 is left for later.
       *Done when:* the numbers are written here. With at least 5% declaring filler, T003 to T005 are built. With fewer,
       T003 to T005 and T009 stay open, with AC-1, AC-2, AC-4 and AC-7 to AC-9, and go to `docs/pending.md` with the
       numbers. That is not a block: the album gain is built and merged, and the specs stay `Approved`.
-- [ ] **T002** `[docs]` Point specs `010` (REQ-1 and "Levelling by album") and `017` (REQ-9 and "Gapless playback") to
+
+      Measured on 2026-12-26: 5,945 songs in 440 albums, sample of 300. 21 declare filler (7%), none is unknown, the
+      other 279 declare 0. Smallest 8, middle 648, largest 669 samples (13.9 ms). One each in 21 albums, among them
+      *Yoake no Ashioto* (solua), *Idea* (eufonius), *NOIR blanc dans* (Yuki Kajiura), *Best of the Beast* (Iron Maiden)
+      and seven by The Seatbelts. Both halves are built. The fixture of T003 is from `01 Yoake no Ashioto.opus`.
+- [x] **T002** `[docs]` Point specs `010` (REQ-1 and "Levelling by album") and `017` (REQ-9 and "Gapless playback") to
       spec `020` (REQ-9). If T001 leaves the Opus half for later, "Gapless playback" in `017` stays. → T001
       *Done when:* neither spec says anything `020` contradicts, and their `last_updated` is that day's.
 
 ### Group 2 — pure Kotlin
 
-- [ ] **T003** `[app]` Add the fixture `app/src/test/resources/real_end.opus`: the header pages of a song that declares
+- [x] **T003** `[app]` Add the fixture `app/src/test/resources/real_end.opus`: the header pages of a song that declares
       filler and its last seconds, copied page by page so its end is the original. The song comes from T001.
       The original is only read. → T001
       *Done when:* the file is a few seconds long, `ffmpeg` decodes it, and the filler it declares, counted with
       `ffmpeg` and not with Blaster's code, is written in the commit message.
-- [ ] **T004** `[app]` In `tags/OpusDuration.kt`, write `readOpusFiller`, sharing with the length the search of pages
+- [x] **T004** `[app]` In `tags/OpusDuration.kt`, write `readOpusFiller`, sharing with the length the search of pages
       (REQ-1, REQ-2, REQ-3). → T003
       *Done when:* `bin/test` passes `OpusDurationTest`: `real_end.opus` gives the number of T003; `compilation.opus`,
       `second_disc.opus` and `r128.opus` give 0; a copy cut short, one with no end mark and one whose end would
       remove its whole last page give `null`; one with a packet split between its last two pages is counted right;
       and the lengths tested before are the same (AC-1, AC-2).
-- [ ] **T006** `[app]` Give `Song` an `albumGainDb` in `Library.kt`, filled in `LibraryBuilder.kt` only when every song of
+- [x] **T006** `[app]` Give `Song` an `albumGainDb` in `Library.kt`, filled in `LibraryBuilder.kt` only when every song of
       the album has one; write `gainOf` in `TrackGain.kt`; and take `albumInOrder` out of `Crossfader.kt` into
       `MediaConnection.kt`, used by both (REQ-4, REQ-5, REQ-6, REQ-8). → T002
       *Done when:* `bin/test` passes `LibraryBuilderTest`, where one song without album gain, also an unavailable one,
@@ -70,11 +75,11 @@ and T012 then wait only for T007, and T009 is left for later.
 
 ### Group 3 — playback
 
-- [ ] **T005** `[app]` Write `OpusEndExtractor.kt`, which reads the end of the file before Media3 does and adds the filler
+- [x] **T005** `[app]` Write `OpusEndExtractor.kt`, which reads the end of the file before Media3 does and adds the filler
       to the `Format`, and use it in `sources()` of `PlaybackService.kt`; log what each Opus file declares (REQ-1,
       NFR-4, NFR-6). → T004
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and only Media3's Ogg reader is wrapped.
-- [ ] **T007** `[app]` Make `TrackGainProcessor.kt` level by `gainOf`, keep its choice while the same `periodUid` sounds,
+- [x] **T007** `[app]` Make `TrackGainProcessor.kt` level by `gainOf`, keep its choice while the same `periodUid` sounds,
       and log the gain as "album" or "track"; give each player of `deck()` its own answer to which album is in
       order (REQ-4, REQ-7, NFR-2, NFR-6). → T006
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `git diff` shows no change of this feature in

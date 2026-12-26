@@ -15,8 +15,9 @@ import kotlin.math.roundToInt
 
 // Spec 010, REQ-1 REQ-4
 @OptIn(UnstableApi::class)
-class TrackGainProcessor : BaseAudioProcessor() {
+class TrackGainProcessor(private val albumInOrder: () -> String?) : BaseAudioProcessor() {
     private var volume = 1f
+    private var levelled: Any? = null
 
     override fun onConfigure(inputAudioFormat: AudioFormat): AudioFormat {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) throw UnhandledAudioFormatException(inputAudioFormat)
@@ -24,13 +25,23 @@ class TrackGainProcessor : BaseAudioProcessor() {
     }
 
     // Spec 010, NFR-3
+    // Spec 020, REQ-7 NFR-6
     override fun onFlush(streamMetadata: StreamMetadata) {
+        val period = streamMetadata.periodUid
+        if (period != null && period == levelled) return
+        levelled = period
         val item = startingItem(streamMetadata)
-        val gain = (item?.localConfiguration?.tag as? Song)?.trackGainDb
-        volume = volumeFor(gain)
+        val gain = (item?.localConfiguration?.tag as? Song)?.let { gainOf(it, albumInOrder()) }
+        volume = volumeFor(gain?.db)
         if (item != null) {
-            Log.i(PLAYBACK_LOG, "${item.mediaMetadata.title}: gain ${gain?.let { "$it dB" } ?: "none"}, volume $volume")
+            val applied = gain?.db?.let { "${if (gain.fromAlbum) "album" else "track"} $it dB" } ?: "none"
+            Log.i(PLAYBACK_LOG, "${item.mediaMetadata.title}: gain $applied, volume $volume")
         }
+    }
+
+    override fun onReset() {
+        volume = 1f
+        levelled = null
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
