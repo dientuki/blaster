@@ -87,7 +87,7 @@ and T012 then wait only for T007, and T009 is left for later.
 
 ### Group 4 — the phone, in one install
 
-- [ ] **T008** `[phone]` Prepare the test music and install. Claude makes copies on the computer, outside the repository: an
+- [x] **T008** `[phone]` Prepare the test music and install. Claude makes copies on the computer, outside the repository: an
       album whose files all carry an album gain different from their track gains; the same album, under another name,
       with one file without it; and an Opus file cut short. The user chooses the new folder on the phone for them.
       Then `bin/install`. → T005, T007
@@ -116,7 +116,7 @@ and T012 then wait only for T007, and T009 is left for later.
 
 ### Group 5 — docs
 
-- [ ] **T012** `[docs]` Update `CLAUDE.md`: `OpusEndExtractor.kt` in the table, what `TrackGain.kt` and the fixtures now
+- [x] **T012** `[docs]` Update `CLAUDE.md`: `OpusEndExtractor.kt` in the table, what `TrackGain.kt` and the fixtures now
       hold, and the state of the feature; and add its open checks to `docs/pending.md`. → T005, T007
       *Done when:* both describe the code as it is, and say that the album gain changes nothing heard until files
       carry one or spec `004` is built.
@@ -124,6 +124,18 @@ and T012 then wait only for T007, and T009 is left for later.
       acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on `spec.md` and
       `plan.md` and `status: Done` here, and take the feature out of `docs/pending.md`. → T009, T010, T011, T012
       *Done when:* every box is ticked, or what is left is in "Blocked" and the feature stays open.
+
+## Check of 2026-12-26
+
+Over `adb`, on Wi-Fi. The test files went in `Music/BlasterTest020`, inside the folder Blaster already had, so no folder
+was added; they, and the test playlist, were removed afterwards. Copies stay on the computer, in
+`~/blaster-gapless-test/`.
+
+- **T009**: the position stays within the length (AC-7); MP3, FLAC and M4A play in one queue; the crossfade joins as
+  REQ-6 of spec `017` says. Open: listening to the joins.
+- **T010**: the log shows what AC-5, AC-6 and NFR-2 ask, also after the app was stopped and the album queue came back.
+  Open: hearing the levels.
+- **T011**: with the phone unlocked, the queue played past the cut file. Open: the phone locked.
 
 ## Blocked
 

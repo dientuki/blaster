@@ -35,6 +35,19 @@ Many can be done together: everything that needs the SD card out, everything tha
 - [ ] AC-15: only the widget is left. The app was seen in the light and dark themes on 2026-12-25.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
 
+### 020 Gapless albums
+
+Checked on 2026-12-26 on Soundwave, driven over `adb`. The test music is on the computer, in
+`~/blaster-gapless-test/BlasterTest020` (`gain`: one passage cut in four, with filler and album gains; `partial`,
+`formats`, `cut`). Copy it into `Music` on the SD card, rescan, and delete it afterwards.
+
+- [ ] AC-4, REQ-1, by ear: three joins of `gain`, crossfade off, with no silence or click.
+- [ ] AC-9, by ear: the same with the crossfade on and "Off for albums" on. The log side was seen.
+- [ ] NFR-3, by ear: the joins of `formats`.
+- [ ] AC-5, by ear: the volume of the song does not change when shuffle is turned on and the position moved.
+- [ ] AC-8 and NFR-5, **phone locked**: `cut` played with the app closed from recents and the phone locked; the third
+      song is heard and the log shows no crash.
+
 ### 021 Sorting
 
 Checked on 2026-12-26 on Soundwave, driven over `adb`.
