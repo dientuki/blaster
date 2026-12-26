@@ -121,7 +121,7 @@ class PlaybackService : MediaSessionService() {
         app.lockStyle
         lockScreen = LockScreenNotifier(this)
         val first = deck(audioAttributes, thread.looper, sounds = true)
-        app.spectrum.value = first.feed
+        app.spectrum.value = first.heard
         ejection = releaseBeforeEjection()
         refreshWidget()
 
@@ -170,7 +170,13 @@ class PlaybackService : MediaSessionService() {
         exo.addListener(publisher(exo))
         exo.addListener(countListens(exo))
         player.addListener(keepRadioGoing(exo))
-        return Deck(exo, player, feed)
+        return Deck(exo, player, heardBy(exo, feed))
+    }
+
+    // Spec 028, REQ-1
+    private fun heardBy(exo: ExoPlayer, feed: SpectrumFeed): () -> FloatArray? = {
+        val timeline = exo.currentTimeline
+        if (timeline.isEmpty) null else feed.at(timeline.getUidOfPeriod(exo.currentPeriodIndex), exo.currentPosition * 1_000)
     }
 
     private fun isActive(exo: ExoPlayer) = crossfader?.active?.exo.let { it == null || it === exo }
@@ -235,7 +241,7 @@ class PlaybackService : MediaSessionService() {
     // Spec 017, REQ-8
     @OptIn(UnstableApi::class)
     private fun show(deck: Deck) {
-        (application as BlasterApplication).spectrum.value = deck.feed
+        app.spectrum.value = deck.heard
         session?.player = deck.player
         listening.start(deck.player.currentMediaItem?.let { songOf(it).path })
         listen(deck.player)
@@ -306,7 +312,7 @@ class PlaybackService : MediaSessionService() {
             DefaultAudioSink.Builder(context)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                .setAudioProcessors(arrayOf(TrackGainProcessor(), SpectrumProcessor(feed)))
+                .setAudioProcessors(arrayOf(TrackGainProcessor(), SpectrumProcessor(feed, app.spectrumWatch)))
                 .build()
     }
 
@@ -466,6 +472,7 @@ class PlaybackService : MediaSessionService() {
         }
         session = null
         crossfader = null
+        app.spectrum.value = null
         playback?.quitSafely()
         playback = null
         lockScreen?.release()

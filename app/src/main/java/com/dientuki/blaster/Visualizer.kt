@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -15,8 +16,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 
 private const val SLOWEST_STEP = 0.1f
 private const val BAR_ALPHA = 0.18f
@@ -25,30 +31,27 @@ private const val QUIET_BAR_ALPHA = 0.08f
 private val quietCap = Color(0xFFA3A7B1)
 
 // Spec 002, REQ-63
+// Spec 028, REQ-1 REQ-2 NFR-3
 @Composable
-fun Visualizer(playing: Boolean, modifier: Modifier = Modifier, behindText: Boolean = false) {
+fun Visualizer(modifier: Modifier = Modifier, behindText: Boolean = false) {
     val app = LocalContext.current.applicationContext as BlasterApplication
-    val feed by app.spectrum.collectAsState()
-    val cursor = remember { SpectrumCursor() }
+    val heard by app.spectrum.collectAsState()
+    val nowPlaying by app.nowPlaying.collectAsState()
+    val playing = nowPlaying?.playing == true
+    val lifecycle = LocalLifecycleOwner.current
     val peaks = remember { Peaks() }
+    var inSight by remember { mutableStateOf(false) }
     var drawn by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(feed, playing) {
+    LaunchedEffect(inSight, lifecycle) {
+        if (inSight) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { app.spectrumWatch.count() }
+    }
+    LaunchedEffect(heard, playing, inSight) {
         var last = 0L
-        var owed = 0f
-        var heard: FloatArray? = null
-        while (playing || !peaks.flat) {
+        while (inSight && (playing || !peaks.flat)) {
             val now = withFrameNanos { it }
             val seconds = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(SLOWEST_STEP)
             last = now
-            if (playing) {
-                owed += seconds * SPECTRUM_FRAMES_PER_SECOND
-                val steps = owed.toInt()
-                owed -= steps
-                heard = feed?.next(cursor, steps)
-            } else {
-                heard = null
-            }
-            peaks.step(heard, seconds)
+            peaks.step(if (playing) heard?.invoke() else null, seconds)
             drawn = now
         }
     }
@@ -56,7 +59,7 @@ fun Visualizer(playing: Boolean, modifier: Modifier = Modifier, behindText: Bool
     val quiet = behindText && colors.background.luminance() > 0.5f
     val bar = colors.onSurface.copy(alpha = if (quiet) QUIET_BAR_ALPHA else BAR_ALPHA)
     val cap = if (quiet) quietCap else colors.secondary
-    Canvas(modifier) {
+    Canvas(modifier.onGloballyPositioned { inSight = !it.boundsInWindow().isEmpty }) {
         drawn.hashCode()
         val gap = 3.dp.toPx()
         val width = (size.width - gap * (peaks.bands - 1)) / peaks.bands

@@ -67,7 +67,12 @@ class BlasterApplication : Application() {
     val library by lazy { libraryStore.library }
 
     // Spec 002, REQ-63
-    val spectrum = MutableStateFlow<SpectrumFeed?>(null)
+    val spectrum = MutableStateFlow<(() -> FloatArray?)?>(null)
+
+    // Spec 028, NFR-3
+    val spectrumWatch = SpectrumWatch { watched ->
+        Log.i(PLAYBACK_LOG, if (watched) "Spectrum: analysing" else "Spectrum: not analysing")
+    }
 
     // Spec 002, REQ-16 REQ-17
     val nowPlaying = MutableStateFlow<NowPlaying?>(null)

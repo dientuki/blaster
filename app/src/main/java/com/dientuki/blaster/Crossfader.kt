@@ -24,7 +24,7 @@ private const val SOON_MS = 50L
 private const val POLL_MS = 500L
 private const val FADE_STEP_MS = 40L
 
-class Deck(val exo: ExoPlayer, val player: QueuePlayer, val feed: SpectrumFeed)
+class Deck(val exo: ExoPlayer, val player: QueuePlayer, val heard: () -> FloatArray?)
 
 // Spec 017, REQ-5 REQ-7 REQ-8 NFR-3 NFR-4 NFR-8
 @OptIn(UnstableApi::class)

@@ -1,7 +1,7 @@
 ---
 title: Visualizer — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Visualizer (`tasks.md`)
@@ -30,19 +30,19 @@ neither the image, nor Gradle, nor a dependency changes.
 
 ### Group 1 — the step that reads the sound, on the JVM
 
-- [ ] **T001** `[app]` Move the visualizer's tests out of `PlayerScreenTest.kt` into a new `SpectrumTest.kt`, and
+- [x] **T001** `[app]` Move the visualizer's tests out of `PlayerScreenTest.kt` into a new `SpectrumTest.kt`, and
       give each file the header that fits it. In `SpectrumProcessor.kt`, copy the block to the output first and analyse a read-only view of it
       after; catch a failure of the analysis, log it once and leave the analysis off until the next flush. The
       analysis is a parameter, `spectrumOf` by default (NFR-1).
       *Done when:* `bin/test` passes `SpectrumTest` for an empty block followed by a full one, which comes out with the
       same bytes (AC-4), and for an analysis that throws: that block and the next one come out with the same bytes,
       and it is called again only after a flush (AC-5).
-- [ ] **T002** `[app]` In `Spectrum.kt`, write `SpectrumWatch`, the count of visualizers in sight, which goes down in a
+- [x] **T002** `[app]` In `Spectrum.kt`, write `SpectrumWatch`, the count of visualizers in sight, which goes down in a
       `finally`; make `SpectrumProcessor.kt` only copy the sound while nobody watches. Until T004 the service passes
       it a watch that is always on (NFR-3). → T001
       *Done when:* `bin/test` passes `SpectrumTest` with nobody watching, where the bytes are the same and the analysis is
       never called, and with somebody, where it is (AC-7).
-- [ ] **T003** `[app]` In `Spectrum.kt`, make `SpectrumFeed` keep each block of bands with its song and position, and find
+- [x] **T003** `[app]` In `Spectrum.kt`, make `SpectrumFeed` keep each block of bands with its song and position, and find
       the one at a position; `SpectrumProcessor.kt` takes both from `StreamMetadata`. The old way of reading the feed
       stays until T004, so the app builds (REQ-1). → T002
       *Done when:* `bin/test` passes `SpectrumTest` for: the block at a position; none for another song, before the first
@@ -50,13 +50,13 @@ neither the image, nor Gradle, nor a dependency changes.
 
 ### Group 2 — joined to the player and the screen
 
-- [ ] **T004** `[app]` Make the bars ask by position: `Deck` in `Crossfader.kt` carries the function that gives the bands
+- [x] **T004** `[app]` Make the bars ask by position: `Deck` in `Crossfader.kt` carries the function that gives the bands
       being heard, built in `PlaybackService.kt` from the feed and the player's song and position, and held by
       `spectrum` in `BlasterApplication.kt`, which is emptied when the service ends. `Visualizer.kt` uses it, takes
       `playing` from the container, and stops asking for frames once paused and fallen. `next`, `clear` and
       `HEARD_AFTER` go away (REQ-1, REQ-2, NFR-4, NFR-5). → T003
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `grep -rn "HEARD_AFTER" app/src` returns nothing.
-- [ ] **T005** `[app]` Count a visualizer only while its screen is started and part of it is inside the window, in
+- [x] **T005** `[app]` Count a visualizer only while its screen is started and part of it is inside the window, in
       `Visualizer.kt`; hold the one `SpectrumWatch` in `BlasterApplication.kt`, with a log line when the analysis
       starts and one when it stops, and pass it to the processor of both players (NFR-3). → T004
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.

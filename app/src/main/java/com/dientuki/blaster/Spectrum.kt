@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.log10
@@ -7,6 +8,7 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlinx.coroutines.awaitCancellation
 
 const val SPECTRUM_BANDS = 38
 const val SPECTRUM_WINDOW = 1024
@@ -18,7 +20,6 @@ private const val FLOOR_DB = -60.0
 private const val CEILING_DB = -8.0
 private const val TILT_DB_PER_OCTAVE = 3.0
 private const val TILT_FROM_HZ = 500.0
-private const val HEARD_AFTER = 8
 private const val KEPT = 64
 
 // Spec 002, REQ-63
@@ -76,34 +77,43 @@ private fun transform(real: DoubleArray, imaginary: DoubleArray) {
     }
 }
 
-class SpectrumCursor {
-    var read = 0L
+// Spec 028, NFR-3
+class SpectrumWatch(private val onChange: (Boolean) -> Unit = {}) {
+    private val inSight = AtomicInteger()
+
+    val watched: Boolean get() = inSight.get() > 0
+
+    suspend fun count(): Nothing {
+        if (inSight.getAndIncrement() == 0) onChange(true)
+        try {
+            awaitCancellation()
+        } finally {
+            if (inSight.decrementAndGet() == 0) onChange(false)
+        }
+    }
 }
 
 // Spec 002, REQ-63
+// Spec 028, REQ-1
 class SpectrumFeed {
-    private val frames = arrayOfNulls<FloatArray>(KEPT)
+    private class Block(val song: Any?, val fromUs: Long, val toUs: Long, val bands: FloatArray)
+
+    private val blocks = arrayOfNulls<Block>(KEPT)
     private var written = 0L
 
     @Synchronized
-    fun add(frame: FloatArray) {
-        frames[(written % KEPT).toInt()] = frame
+    fun add(song: Any?, fromUs: Long, toUs: Long, bands: FloatArray) {
+        blocks[(written % KEPT).toInt()] = Block(song, fromUs, toUs, bands)
         written++
     }
 
     @Synchronized
-    fun clear() {
-        written = 0
-    }
-
-    @Synchronized
-    fun next(cursor: SpectrumCursor, steps: Int): FloatArray? {
-        if (written == 0L) return null
-        val heard = (written - HEARD_AFTER).coerceAtLeast(0)
-        var read = cursor.read + steps
-        if (read > heard + 2 || read < heard - HEARD_AFTER) read = heard
-        cursor.read = read
-        return frames[(read.coerceIn(0, written - 1) % KEPT).toInt()]
+    fun at(song: Any?, positionUs: Long): FloatArray? {
+        for (at in written - 1 downTo (written - KEPT).coerceAtLeast(0)) {
+            val block = blocks[(at % KEPT).toInt()] ?: continue
+            if (block.song == song && positionUs >= block.fromUs && positionUs < block.toUs) return block.bands
+        }
+        return null
     }
 }
 

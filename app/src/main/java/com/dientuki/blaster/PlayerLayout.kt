@@ -54,7 +54,7 @@ fun PlayerLayout(
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
             )
             Box(Modifier.weight(1f).fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.BottomCenter) {
-                Visualizer(nowPlaying?.playing == true, Modifier.fillMaxWidth().heightIn(max = 74.dp).fillMaxHeight())
+                Visualizer(Modifier.fillMaxWidth().heightIn(max = 74.dp).fillMaxHeight())
             }
             PositionBar(player, empty = nowPlaying == null, seconds = song?.seconds, onTop = true)
             buttons()

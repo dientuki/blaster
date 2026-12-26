@@ -59,7 +59,7 @@ fun AlbumScreen(
                     Box {
                         // Spec 002, REQ-63
                         if (song.id == currentSong?.id) {
-                            Visualizer(playing, Modifier.matchParentSize().padding(top = 14.dp).alpha(0.55f), behindText = true)
+                            Visualizer(Modifier.matchParentSize().padding(top = 14.dp).alpha(0.55f), behindText = true)
                         }
                         ListRow(
                             title = song.title,
