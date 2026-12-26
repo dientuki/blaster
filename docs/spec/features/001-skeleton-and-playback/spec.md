@@ -2,7 +2,7 @@
 title: Skeleton and Playback
 spec_version: 0.1.0
 created_at: 2026-12-24
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -136,8 +136,9 @@ None.
 - [x] **AC-11**: Given the clip has reached its end, when the user taps Play, then it plays again
       from the beginning.
 - [ ] **AC-12 (failure)**: Given the clip playing, when a phone call comes in, then it pauses.
-- [ ] **AC-13 (failure)** (pending: not tried with headphones): Given the clip playing through headphones, when they are disconnected,
+- [x] **AC-13 (failure)**: Given the clip playing through headphones, when they are disconnected,
       then it pauses and nothing sounds through the speaker.
+      *Seen by the user on 2026-12-26, turning off Bluetooth headphones.*
 - [x] **AC-14**: The merged release manifest contains no `INTERNET`, no `ACCESS_NETWORK_STATE` and
       no storage permission.
 - [x] **AC-15** (pending: not confirmed on the phone): Given the clip paused, when the user swipes the app away from recents, then the

@@ -165,7 +165,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
   under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
 - Spec `001` is built. Left: rebuilding the image from scratch, a wrapper with no phone connected, a call and
-  headphones.
+  another app starting to play.
 - Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:
   they are to be checked again. Left besides: unlocking, a call and the widget.
 - Spec `003` is implemented. The scan of `006` calls the tag reader. The phone applies the Opus header
