@@ -38,7 +38,8 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 ## Status
 
 Blaster is in active development, and I build it for my own phone and a library of about 6,000 songs.
-There is no release to download yet; you can [build it yourself](#build-it).
+Signed APKs, once published, are in [Releases](https://github.com/dientuki/blaster/releases); you can also
+[build it yourself](#build-it).
 
 | | |
 | :-- | :-- |

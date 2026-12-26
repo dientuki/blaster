@@ -1,0 +1,21 @@
+name: Build image
+description: Builds the image the wrappers in bin/ expect, and restores the Gradle cache
+runs:
+  using: composite
+  steps:
+    - id: tag
+      shell: bash
+      run: echo "tag=$(sha256sum Dockerfile | cut -c1-12)" >> "$GITHUB_OUTPUT"
+    - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+    - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      with:
+        context: .
+        load: true
+        tags: blaster-build:${{ steps.tag.outputs.tag }}
+        cache-from: type=gha
+        cache-to: type=gha,mode=max
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.local/share/blaster/.gradle/caches
+        key: gradle-${{ hashFiles('Dockerfile', 'gradle/libs.versions.toml', 'gradle.properties', '*.gradle.kts', 'app/build.gradle.kts') }}
+        restore-keys: gradle-

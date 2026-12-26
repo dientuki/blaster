@@ -43,4 +43,5 @@ One row per piece of the stack. A piece added later gets its row in the change t
 | Docker (build image) | github.com/docker/skills | Vendored above. Left out: Docker Agent and Sandboxes skills, `docker-docs` (its MCP server is remote) |
 | `androidx.activity` | github.com/android/skills | None of its own; covered by the vendored `edge-to-edge` |
 | JUnit | None published (`junit-team`) | — |
+| GitHub Actions (`actions/*`, `docker/*-action`) | None of its own. `github/awesome-copilot` is in GitHub's organization, but it is a community-contributed collection | Left out: not official |
 | Eclipse Temurin (base image) | None published (`adoptium`) | — |

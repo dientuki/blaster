@@ -24,6 +24,15 @@ run_gradle() {
     docker compose run --rm -T build gradle --no-daemon --console=plain "$@"
 }
 
+check_release_manifest() {
+    local manifest=app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
+    local forbidden='android\.permission\.(INTERNET|ACCESS_NETWORK_STATE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL_STORAGE|READ_MEDIA_AUDIO)'
+    local found
+    [ -f "$manifest" ] || die "The merged release manifest is missing: $manifest"
+    found="$(grep -oE "android:name=\"$forbidden\"" "$manifest" || true)"
+    [ -z "$found" ] || die "Forbidden permission in the merged release manifest:"$'\n'"$found"
+}
+
 start_adb() {
     ensure_image
     docker compose up -d --wait adb > /dev/null 2>&1 \
