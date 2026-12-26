@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.40.0
+spec_version: 0.41.0
 created_at: 2026-12-24
 last_updated: 2026-12-26
 status: Approved
@@ -140,15 +140,19 @@ which controls appear. Where it and this spec differ, the spec wins.
       same colours spread down to the bottom of the screen, dimmed so the text stays readable. Now
       playing follows the system theme; the lock screen is dark. On the lock screen the edges of the
       cover fade into the background over 8% of each side. Changed by the user on 2026-12-26.
-- [ ] **REQ-63 (Visualizer)**: Above the position bar of Now playing and of the lock screen, a row of
-      bars must follow the sound that plays, growing from the bar, each with a cap that stays at its
-      highest point for a moment before falling. The same bars, lower and faint, must be behind the row of
-      the song that plays in Tracks, in an album, in a playlist and in Favorites, and, shown as a list,
-      behind the row of its album in any list of albums and of each of its artists in any list of artists; a
-      genre's tabs behave the same. A grid, the genres, the queue, History and Home have none. In the light
-      theme they are fainter still and their caps grey, so the text reads. Paused, they fall to nothing. How
-      they follow the sound is in spec `028`. Added by the user on 2026-12-26, and widened from
-      the album to the other lists that day.
+- [ ] **REQ-63 (Visualizer)**: Above the position bar of Now playing and of Blaster's lock screen, a row
+      of bars must follow the sound that plays, growing from the bar, each with a cap that stays at its
+      highest point for a moment before falling. The same bars, lower and faint, must be behind the row of:
+      - the song that plays, in Tracks, an album, a playlist and Favorites;
+      - its album, in any list of albums, and each of its artists, in any list of artists, while shown as
+        a list and not as a grid.
+
+      A genre's tabs do the same as Library's. The genres, the queue, History and Home have none. In the
+      light theme the bars of a row are fainter still and their caps grey, so the text reads. Paused, they
+      fall to nothing, and with no current song there are none. They do not change the colour of the
+      title: it is yellow in an album (REQ-11), and elsewhere the same as in the other rows. How they
+      follow the sound is in spec `028`.
+      Added by the user on 2026-12-26, and widened from the album to the other lists that day.
 
 - [ ] **REQ-43 (Unavailable music)**: A song that cannot be played because its file is missing or its
       folder is not connected must be greyed, cover included, in every list, and do nothing when tapped.
@@ -414,7 +418,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       Android 11 offers neither target cells nor automatic corners.
 - [ ] **NFR-5 (Dark and light)**: The app must follow the system theme, with the dark and light
       palettes of `Theme.kt`. Red marks what is tapped or chosen, and every
-      heart; the icons of Settings are red; yellow marks headings, progress and the current song. The mockup
+      heart; the icons of Settings are red; yellow marks headings, progress and the current song in
+      an album and in the queue. The mockup
       draws the dark one. Blaster's lock screen and the widget are always dark. Decided by the user on 2026-12-25.
 - [ ] **NFR-6 (System bars)**: No control or text may be hidden behind the status bar or the
       navigation bar.
@@ -711,6 +716,7 @@ None.
 
 REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
 REQ-48 is checked on the phone with a song whose title is longer than its row.
+REQ-63 is checked by the acceptance criteria of spec `028`.
 
 ## Out of Scope
 
