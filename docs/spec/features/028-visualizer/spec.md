@@ -88,3 +88,35 @@ None.
 - **Following both songs of a crossfade.** Only the incoming one (NFR-4).
 - **Other styles of visualizer, or choosing colours.** One design, the one of the mockup.
 - **The widget and the notification.** Android gives them no way to animate at this rate.
+
+## Bugs found
+
+Both were found on 2026-12-26, when the user reported that the bars look slow on the phone, the same in Blaster
+(`v0.2.0-beta.2`) and in Soundwave. The causes come from reading the code and the bytecode of Media3 1.11.2. Nothing was
+measured, because no phone was connected: how much each one weighs, and whether the drawing itself drops frames, is
+still to be seen.
+
+- **BUG-1** — **2026-12-26, REQ-1: the bars move in jumps, because the position they ask for does.** Likely the main cause.
+  - Steps: play a song and look at the bars on Now playing.
+  - Expected: they move smoothly with the sound. Seen by the user: they look slow.
+  - Cause: `heardBy` in `PlaybackService.kt` asks for `currentPosition` on every frame, and gets the same bands until it
+    changes. Media3 1.11.2 has dynamic scheduling on by default (`ExoPlayer.Builder`): once the sound is under way, the
+    player sleeps for half of the audio already queued, up to half of the buffer, and refreshes the position only when it wakes.
+    With its limits of 250 to 750 ms for that buffer, that is an estimated 3 to 8 positions per second. The blocks in between
+    are never shown.
+  - Proposed fix: between two positions, add the time gone by since the last one changed, only while the song sounds and
+    with a limit, starting again at a seek, a pause or a change of song.
+  - Rejected: `setDynamicSchedulingEnabled(false)`. It is one line, but the player would wake about 100 times per second,
+    also with the screen off.
+- **BUG-2** — **2026-12-26, REQ-1: the sound is analysed only 20 times per second, and less than half of it.** With BUG-1 fixed, the
+  bars would still rise in steps on a 60 Hz screen.
+  - Cause: `SPECTRUM_FRAMES_PER_SECOND` is 20, so a block is about 2,200 samples at 44.1 kHz, and `SpectrumProcessor.kt`
+    looks only at the first 1,024. A short beat in the rest never reaches the bars.
+  - Proposed fix: about 60 analyses per second over windows that overlap, so no sound is skipped. `SpectrumFeed` keeps 64
+    blocks, 3.2 seconds today and about one at that rate: it has to keep more, to cover the audio buffer with room to
+    spare. `spectrumOf` works out every sine and cosine again each time: keep them in a table, to make up for part of the
+    extra work on the audio thread. NFR-1 and NFR-3 hold as they are.
+
+They are fixed when the user sees the bars move smoothly in Soundwave, AC-6 holds, and the log shows no audio underrun.
+Measure the positions per second and the dropped frames before and after. How fast the bars fall (`FALL_PER_SECOND`)
+is tuned by eye only after both.
