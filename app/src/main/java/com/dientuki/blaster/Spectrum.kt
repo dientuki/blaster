@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.PI
 import kotlin.math.cos
@@ -12,7 +13,7 @@ import kotlinx.coroutines.awaitCancellation
 
 const val SPECTRUM_BANDS = 38
 const val SPECTRUM_WINDOW = 1024
-const val SPECTRUM_FRAMES_PER_SECOND = 20
+const val SPECTRUM_FRAMES_PER_SECOND = 60
 
 private const val LOWEST_HZ = 40.0
 private const val HIGHEST_HZ = 16_000.0
@@ -20,14 +21,30 @@ private const val FLOOR_DB = -60.0
 private const val CEILING_DB = -8.0
 private const val TILT_DB_PER_OCTAVE = 3.0
 private const val TILT_FROM_HZ = 500.0
-private const val KEPT = 64
+private const val KEPT = 256
+private const val UNASKED_FOR_NS = 100_000_000L
+private const val LONGEST_GUESS_US = 500_000L
+
+private class Tables(size: Int) {
+    val shape = DoubleArray(size) { 0.5 - 0.5 * cos(2 * PI * it / (size - 1)) }
+    val cosines = DoubleArray(size / 2) { cos(-2 * PI * it / size) }
+    val sines = DoubleArray(size / 2) { sin(-2 * PI * it / size) }
+}
+
+private val tables = ConcurrentHashMap<Int, Tables>()
 
 // Spec 002, REQ-63
 fun spectrumOf(samples: FloatArray, sampleRate: Int): FloatArray {
     val size = samples.size
-    val real = DoubleArray(size) { samples[it] * (0.5 - 0.5 * cos(2 * PI * it / (size - 1))) }
+    val table = tables.getOrPut(size) { Tables(size) }
+    val real = DoubleArray(size) { samples[it] * table.shape[it] }
     val imaginary = DoubleArray(size)
-    transform(real, imaginary)
+    transform(real, imaginary, table)
+    return bandsOf(real, imaginary, sampleRate)
+}
+
+internal fun bandsOf(real: DoubleArray, imaginary: DoubleArray, sampleRate: Int): FloatArray {
+    val size = real.size
     val perBin = sampleRate.toDouble() / size
     return FloatArray(SPECTRUM_BANDS) { band ->
         fun edge(at: Int) = LOWEST_HZ * (HIGHEST_HZ / LOWEST_HZ).pow(at.toDouble() / SPECTRUM_BANDS)
@@ -41,7 +58,7 @@ fun spectrumOf(samples: FloatArray, sampleRate: Int): FloatArray {
     }
 }
 
-private fun transform(real: DoubleArray, imaginary: DoubleArray) {
+private fun transform(real: DoubleArray, imaginary: DoubleArray, table: Tables) {
     val size = real.size
     var swapped = 0
     for (at in 1 until size) {
@@ -58,11 +75,11 @@ private fun transform(real: DoubleArray, imaginary: DoubleArray) {
     }
     var length = 2
     while (length <= size) {
-        val angle = -2 * PI / length
+        val stride = size / length
         for (start in 0 until size step length) {
             for (at in 0 until length / 2) {
-                val turnReal = cos(angle * at)
-                val turnImaginary = sin(angle * at)
+                val turnReal = table.cosines[at * stride]
+                val turnImaginary = table.sines[at * stride]
                 val low = start + at
                 val high = low + length / 2
                 val movedReal = real[high] * turnReal - imaginary[high] * turnImaginary
@@ -114,6 +131,25 @@ class SpectrumFeed {
             if (block.song == song && positionUs >= block.fromUs && positionUs < block.toUs) return block.bands
         }
         return null
+    }
+}
+
+// Spec 028, REQ-1
+class HeardClock(private val now: () -> Long = System::nanoTime) {
+    private var song: Any? = null
+    private var given = -1L
+    private var sinceNs = 0L
+    private var askedNs = 0L
+
+    fun at(song: Any?, positionUs: Long, sounding: Boolean): Long {
+        val time = now()
+        if (!sounding || song != this.song || positionUs != given || time - askedNs > UNASKED_FOR_NS) {
+            this.song = song
+            given = positionUs
+            sinceNs = time
+        }
+        askedNs = time
+        return positionUs + ((time - sinceNs) / 1_000).coerceAtMost(LONGEST_GUESS_US)
     }
 }
 

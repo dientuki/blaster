@@ -17,7 +17,10 @@ class SpectrumProcessor(
     private val analyse: (FloatArray, Int) -> FloatArray = ::spectrumOf,
     private val onFailure: (Exception) -> Unit = { Log.w(PLAYBACK_LOG, "Spectrum: off until the next song or seek", it) },
 ) : BaseAudioProcessor() {
-    private val window = FloatArray(SPECTRUM_WINDOW)
+    private var recent = FloatArray(SPECTRUM_WINDOW)
+    private var window = FloatArray(SPECTRUM_WINDOW)
+    private var next = 0
+    private var stale = false
     private var taken = 0
     private var failed = false
     private var song: Any? = null
@@ -28,6 +31,7 @@ class SpectrumProcessor(
 
     override fun onFlush(streamMetadata: StreamMetadata) {
         taken = 0
+        stale = true
         failed = false
         song = streamMetadata.periodUid
         offsetUs = streamMetadata.positionOffsetUs
@@ -42,6 +46,7 @@ class SpectrumProcessor(
         if (!watch.watched) {
             before += taken + sound.remaining() / inputAudioFormat.bytesPerFrame
             taken = 0
+            stale = true
             return
         }
         try {
@@ -54,9 +59,23 @@ class SpectrumProcessor(
 
     private fun positionOf(frames: Long) = offsetUs + frames * 1_000_000 / inputAudioFormat.sampleRate
 
+    private fun empty(hop: Int) {
+        var size = SPECTRUM_WINDOW
+        while (size < hop) size *= 2
+        if (recent.size != size) {
+            recent = FloatArray(size)
+            window = FloatArray(size)
+        } else {
+            recent.fill(0f)
+        }
+        next = 0
+        stale = false
+    }
+
     private fun read(sound: ByteBuffer) {
         val channels = inputAudioFormat.channelCount
-        val hop = maxOf(SPECTRUM_WINDOW, inputAudioFormat.sampleRate / SPECTRUM_FRAMES_PER_SECOND)
+        val hop = inputAudioFormat.sampleRate / SPECTRUM_FRAMES_PER_SECOND
+        if (stale) empty(hop)
         var at = sound.position()
         while (at + channels * Short.SIZE_BYTES <= sound.limit()) {
             var sum = 0f
@@ -64,9 +83,12 @@ class SpectrumProcessor(
                 sum += sound.getShort(at) / 32_768f
                 at += Short.SIZE_BYTES
             }
-            if (taken < SPECTRUM_WINDOW) window[taken] = sum / channels
+            recent[next] = sum / channels
+            next = (next + 1) % recent.size
             taken++
             if (taken >= hop) {
+                recent.copyInto(window, 0, next)
+                recent.copyInto(window, recent.size - next, 0, next)
                 val bands = analyse(window, inputAudioFormat.sampleRate)
                 feed.add(song, positionOf(before), positionOf(before + taken), bands)
                 before += taken

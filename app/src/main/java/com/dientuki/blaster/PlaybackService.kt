@@ -192,9 +192,17 @@ class PlaybackService : MediaSessionService() {
     }
 
     // Spec 028, REQ-1
-    private fun heardBy(exo: ExoPlayer, feed: SpectrumFeed): () -> FloatArray? = {
-        val timeline = exo.currentTimeline
-        if (timeline.isEmpty) null else feed.at(timeline.getUidOfPeriod(exo.currentPeriodIndex), exo.currentPosition * 1_000)
+    private fun heardBy(exo: ExoPlayer, feed: SpectrumFeed): () -> FloatArray? {
+        val clock = HeardClock()
+        return {
+            val timeline = exo.currentTimeline
+            if (timeline.isEmpty) {
+                null
+            } else {
+                val song = timeline.getUidOfPeriod(exo.currentPeriodIndex)
+                feed.at(song, clock.at(song, exo.currentPosition * 1_000, exo.isPlaying))
+            }
+        }
     }
 
     private fun isActive(exo: ExoPlayer) = crossfader?.active?.exo.let { it == null || it === exo }

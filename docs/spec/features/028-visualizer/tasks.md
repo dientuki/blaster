@@ -66,13 +66,13 @@ neither the image, nor Gradle, nor a dependency changes.
 Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done: its figures are in the spec, under
 "Bugs found".
 
-- [ ] **T013** `[app]` In `Spectrum.kt`, write `HeardClock`, pure Kotlin: the last position of a song, plus the time gone by since
+- [x] **T013** `[app]` In `Spectrum.kt`, write `HeardClock`, pure Kotlin: the last position of a song, plus the time gone by since
       it arrived. It adds nothing while nothing sounds, never more than 500 ms, and starts again at a new position,
       at another song and after 100 ms with nobody asking. In `PlaybackService.kt`, `heardBy` asks the feed through
       one clock per player (BUG-1, REQ-1). → T005
       *Done when:* `bin/test` passes `SpectrumTest` for each of those rules, with a new position forwards and backwards;
       and `bin/build` and `bin/lint` exit 0.
-- [ ] **T014** `[app]` In `SpectrumProcessor.kt`, keep the last samples in a window that slides and analyse it 60 times per
+- [x] **T014** `[app]` In `SpectrumProcessor.kt`, keep the last samples in a window that slides and analyse it 60 times per
       second; the window is 1,024 samples, doubled until it covers the step, and starts empty after a flush and when
       somebody looks again. In `Spectrum.kt`, work out the sines, the cosines and the window shape once per size, and
       keep 256 blocks in `SpectrumFeed` (BUG-2, REQ-1, NFR-1, NFR-3). → T013
