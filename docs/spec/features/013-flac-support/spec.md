@@ -128,37 +128,37 @@ None. The gains are kept already matched to R128 (REQ-9), in the columns that ex
 Those on the phone use a test folder with FLACs Perceptor filed, such as the four by Daft Punk in
 `Music-dev`, which are of 24 bits.
 
-- [ ] **AC-1**: `bin/test` passes a test that loads `compilation.flac` and reads title "Prelude"; the
+- [x] **AC-1**: `bin/test` passes a test that loads `compilation.flac` and reads title "Prelude"; the
       artists "Hagi" and "Furukawa Nobuo", apart, in that order and once each; album artist "Various
       Artists"; album "Hagi plays J.S.Bach"; track 1; disc 1; year 2006; genre "Classical";
       compilation yes; both gains missing; and a cover identical, byte for byte, to that of
       `compilation.opus`.
-- [ ] **AC-2**: `bin/test` passes a test that loads `second_disc.flac` and reads title
+- [x] **AC-2**: `bin/test` passes a test that loads `second_disc.flac` and reads title
       "2285 Entr’acte"; artist "Dream Theater"; track 1; disc 2; year 2016; genres "Progressive
       metal", "Progressive rock", "Rock", "Rock opera", in that order; compilation no; a track gain of
       -11.52 dB and an album gain of -12.10 dB.
-- [ ] **AC-3**: `bin/test` passes a test that reads the length of `second_disc.flac` within 0.1 s of
+- [x] **AC-3**: `bin/test` passes a test that reads the length of `second_disc.flac` within 0.1 s of
       what `ffprobe` gives, and one showing that neither tags nor length take a byte of its audio.
-- [ ] **AC-4**: Given a folder with 24-bit FLAC and Opus songs, when it is scanned, then both appear in
+- [x] **AC-4**: Given a folder with 24-bit FLAC and Opus songs, when it is scanned, then both appear in
       Library with cover and length, a FLAC plays and seeks, and a queue goes from one format to the
       other.
-- [ ] **AC-5**: Given a FLAC with a `REPLAYGAIN_TRACK_GAIN`, when it plays, then `bin/logcat` shows that
+- [x] **AC-5**: Given a FLAC with a `REPLAYGAIN_TRACK_GAIN`, when it plays, then `bin/logcat` shows that
       gain less 5 dB.
-- [ ] **AC-6**: Given a FLAC, when its information is opened, then the format says "FLAC" and its other
+- [x] **AC-6**: Given a FLAC, when its information is opened, then the format says "FLAC" and its other
       tags are listed under their own names; the information of an album with both formats says "FLAC,
       Opus".
-- [ ] **AC-7**: Given a library already scanned, when the new version is installed over it and scans,
+- [x] **AC-7**: Given a library already scanned, when the new version is installed over it and scans,
       then the log counts the unchanged files as skipped, not read.
-- [ ] **AC-8 (failure)**: Given a copy of a FLAC cut inside its tags in a test folder, when it is
+- [x] **AC-8 (failure)**: Given a copy of a FLAC cut inside its tags in a test folder, when it is
       scanned, then it counts as unreadable and the rest of the scan finishes.
-- [ ] **AC-9 (failure)**: Given a 96 kHz FLAC between two other songs of a queue, when its turn comes,
+- [x] **AC-9 (failure)**: Given a 96 kHz FLAC between two other songs of a queue, when its turn comes,
       then it either plays or is skipped with "A song could not be played.", and the queue goes on.
-- [ ] **AC-10 (failure)**: `bin/test` passes tests where an empty file, a text file, a copy of
+- [x] **AC-10 (failure)**: `bin/test` passes tests where an empty file, a text file, a copy of
       `compilation.flac` cut inside its tags, and a block that declares a length larger than the file
       each give "unreadable"; where a broken cover loses only the cover; where a FLAC with no Vorbis
       comments is read with every tag missing; and where one with an ID3 tag in front gives its
       Vorbis comments.
-- [ ] **AC-11**: `bin/test`, `bin/build` and `bin/lint` exit 0, and the reader's package has no
+- [x] **AC-11**: `bin/test`, `bin/build` and `bin/lint` exit 0, and the reader's package has no
       `import android.`.
 
 ## Out of Scope

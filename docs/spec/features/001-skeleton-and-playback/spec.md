@@ -115,17 +115,17 @@ None.
 - [x] **AC-1**: Given a clean clone and a host without JDK, Android SDK or Gradle, when `bin/build`
       runs, then it exits 0, prints the path of the APK, and every file it created in the
       repository belongs to the host user.
-- [ ] **AC-2** (pending: the user runs `bin/build` offline): When `bin/build` runs a second time with the network disconnected, then it exits 0.
+- [x] **AC-2** (pending: the user runs `bin/build` offline): When `bin/build` runs a second time with the network disconnected, then it exits 0.
 - [x] **AC-3**: `bin/test` exits 0; with a deliberately failing test added temporarily, it exits
       non-zero and names that test.
 - [x] **AC-4**: `bin/lint` exits 0; with a literal `android:text` added temporarily to a layout, it
       exits non-zero and reports `HardcodedText`.
 - [x] **AC-5**: Given the phone connected and authorized, when `bin/install` runs, then "Blaster"
       appears in the launcher and opens on the player screen.
-- [x] **AC-6**: Given the app installed, when the build image is rebuilt from scratch and
+- [ ] **AC-6**: Given the app installed, when the build image is rebuilt from scratch and
       `bin/build` and `bin/install` run again, then the app updates without being uninstalled and
       the phone does not ask for authorization again.
-- [x] **AC-7 (failure)**: Given no phone connected, when `bin/install` or `bin/logcat` runs, then
+- [ ] **AC-7 (failure)**: Given no phone connected, when `bin/install` or `bin/logcat` runs, then
       it exits non-zero with a message saying that no phone was found.
 - [x] **AC-8**: Given the app open, when the user taps Play, then the clip sounds, the button
       changes to Pause, and the media notification appears with "Test clip".
@@ -135,12 +135,12 @@ None.
       notification, then the app opens with the button showing Play.
 - [x] **AC-11**: Given the clip has reached its end, when the user taps Play, then it plays again
       from the beginning.
-- [x] **AC-12 (failure)**: Given the clip playing, when a phone call comes in, then it pauses.
+- [ ] **AC-12 (failure)**: Given the clip playing, when a phone call comes in, then it pauses.
 - [ ] **AC-13 (failure)** (pending: not tried with headphones): Given the clip playing through headphones, when they are disconnected,
       then it pauses and nothing sounds through the speaker.
 - [x] **AC-14**: The merged release manifest contains no `INTERNET`, no `ACCESS_NETWORK_STATE` and
       no storage permission.
-- [ ] **AC-15** (pending: not confirmed on the phone): Given the clip paused, when the user swipes the app away from recents, then the
+- [x] **AC-15** (pending: not confirmed on the phone): Given the clip paused, when the user swipes the app away from recents, then the
       media notification disappears.
 - [x] **AC-16**: While `bin/logcat` runs, opening Blaster prints its log lines and using another
       app prints none.

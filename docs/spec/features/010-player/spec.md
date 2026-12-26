@@ -95,28 +95,28 @@ None.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given "Dark Lighthouse" playing, when next is tapped, then "Pier 3" sounds clearly
+- [x] **AC-1**: Given "Dark Lighthouse" playing, when next is tapped, then "Pier 3" sounds clearly
       quieter and the log shows -10.5 dB; when it is tapped again, then "Southeaster" sounds as loud
       as "Dark Lighthouse".
 - [x] **AC-2**: `bin/test` passes a test that reads `r128.opus` (003) and turns its track gain, -10.5 dB,
       into a volume of about 0.30 of the original; no gain, and a gain of +2 dB, both give 1.
-- [ ] **AC-3 (failure)**: Given "Southeaster" playing, when next is tapped, then one notice says that a
+- [x] **AC-3 (failure)**: Given "Southeaster" playing, when next is tapped, then one notice says that a
       song could not be played, "Last Ferry" sounds, and the log names the two songs skipped with
       their reasons.
-- [ ] **AC-4 (failure)**: Given "Blue Bicycle" playing from its album, when it ends, then the notice
+- [x] **AC-4 (failure)**: Given "Blue Bicycle" playing from its album, when it ends, then the notice
       appears, playback stops and the app does not crash.
-- [ ] **AC-5 (failure)**: Given "Southeaster" playing with the phone locked, when it ends, then "Last
+- [x] **AC-5 (failure)**: Given "Southeaster" playing with the phone locked, when it ends, then "Last
       Ferry" starts by itself.
 - [ ] **AC-6**: Given the app just installed, when it opens, then there is no mini player, Player
       shows its skeleton, and its buttons and the widget's are dimmed and do nothing. When a song is
       tapped, its data takes the place of the shapes and nothing else on Player moves.
-- [ ] **AC-7**: Given a paused song, when the app is swiped away and opened again, then that song is
+- [x] **AC-7**: Given a paused song, when the app is swiped away and opened again, then that song is
       there, paused, and nothing sounds (spec `018`). Changed on 2026-12-25.
-- [x] **AC-8 (failure)**: Given a song playing, when a call comes in, then it pauses.
-- [ ] **AC-10**: Given a song paused with Library on screen, when one minute passes, then the mini
+- [ ] **AC-8 (failure)**: Given a song playing, when a call comes in, then it pauses.
+- [x] **AC-10**: Given a song paused with Library on screen, when one minute passes, then the mini
       player goes away and Player still shows the song; when play is tapped there, then the mini
       player is back in Library. The same holds if the phone was locked during that minute.
-- [ ] **AC-11**: Given a song playing in Player, when the position bar is tapped or dragged and
+- [x] **AC-11**: Given a song playing in Player, when the position bar is tapped or dragged and
       released, then the song goes on from that point; given it paused, then it moves and stays
       paused. The same works on Blaster's lock screen, where swiping up still unlocks.
 - [x] **AC-9**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no

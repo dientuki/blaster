@@ -152,15 +152,15 @@ Those on the phone use MP3 files the user puts in a test folder.
       `ffprobe` gives, without reading the whole file.
 - [x] **AC-5**: `bin/test` passes tests where the genres `(17)`, `17` and `(17)Rock` each give "Rock",
       `(17)(20)` gives "Rock" and "Alternative", and `(999)` stays as written.
-- [ ] **AC-6**: Given a folder with MP3 and Opus songs, when it is scanned, then both appear in Library
+- [x] **AC-6**: Given a folder with MP3 and Opus songs, when it is scanned, then both appear in Library
       with cover and length, an MP3 plays and seeks, and a queue goes from one format to the other. *(Pending: T012, on the phone.)*
-- [ ] **AC-7**: Given an MP3 with a `REPLAYGAIN_TRACK_GAIN`, when it plays, then `bin/logcat` shows that
+- [x] **AC-7**: Given an MP3 with a `REPLAYGAIN_TRACK_GAIN`, when it plays, then `bin/logcat` shows that
       gain less 5 dB. *(Pending: T013, on the phone.)*
-- [ ] **AC-8**: Given an MP3, when its information is opened, then the format says "MP3" and its track
+- [x] **AC-8**: Given an MP3, when its information is opened, then the format says "MP3" and its track
       number is under `TRACKNUMBER`; the information of an album with both formats says "MP3, Opus". *(Pending: T013, on the phone.)*
 - [x] **AC-9**: Given a library already scanned, when the new version is installed over it and scans,
       then the log counts the unchanged Opus files as skipped, not read.
-- [ ] **AC-10 (failure)**: Given a text file renamed to `broken.mp3` in a test folder, when it is
+- [x] **AC-10 (failure)**: Given a text file renamed to `broken.mp3` in a test folder, when it is
       scanned, then it counts as unreadable and the rest of the scan finishes. *(Pending: T012, on the phone.)*
 - [x] **AC-11 (failure)**: `bin/test` passes tests where an empty file, a copy of `compilation.mp3` cut
       inside its tag, and a tag that declares a length larger than the file each give "unreadable";

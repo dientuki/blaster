@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.34.0
+spec_version: 0.36.0
 created_at: 2026-12-24
 last_updated: 2026-12-25
 status: Approved
@@ -62,6 +62,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       user on 2026-12-25; it opened on Library.
 - [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
       the screen the user came from, with its tab and scroll position kept.
+- [ ] **REQ-62 (Title bar)**: Every title bar must have the same height and the same title type, on
+      Home as on every other screen. At its left is one place of fixed size: it holds the app's icon,
+      and the back arrow instead on a screen that has one, so the title starts at the same point in
+      both. Added by the user on 2026-12-25.
 - [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
       bottom bar, the current song's cover, title and artists, with previous, play/pause and next.
       Tapping it outside the buttons must open Now playing. It must not be there with no current
@@ -329,9 +333,6 @@ which controls appear. Where it and this spec differ, the spec wins.
       the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
       Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
       do, and how they start, is in spec `017`. Added by the user on 2026-12-25.
-- [ ] **REQ-62 (Export log)**: In Soundwave, the development build, Settings must end with the row "Export
-      log", which opens Android's share sheet with the log of spec `020`. If it cannot, a notice says so.
-      Blaster has no such row. Added by the user on 2026-12-25.
 - [ ] **REQ-21 (Inert controls)**: Sort and queue rows must be drawn as in the mockup and do nothing when
       tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
@@ -521,8 +522,6 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `crossfade_seconds` | `%d s` | Value of the slider of REQ-59 |
 | `settings_crossfade_albums` | `Off for albums` | Switch of REQ-59 |
 | `settings_rescan` | `Rescan library` | Settings row |
-| `settings_export_log` | `Export log` | Settings row of REQ-62, only in Soundwave |
-| `export_log_failed` | `The log could not be exported.` | Notice of REQ-62 |
 | `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet. In Library with no songs, during a scan |
 | `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |
 | `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
@@ -599,23 +598,23 @@ None.
 - [x] **AC-1**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest holds
       no permission beyond those of 001 and the three in the Android Surface Delta, apart from any
       app-private one the libraries declare for themselves.
-- [ ] **AC-2**: Given the app just installed, when it opens, then it shows Home,
+- [x] **AC-2**: Given the app just installed, when it opens, then it shows Home,
       with no mini player.
 - [ ] **AC-3**: Given the app open, when the user visits each section, each tab, an artist, a
       genre, an album, the queue and Folders, then each matches the mockup's layout and colours,
       and no control sits behind the system bars.
-- [ ] **AC-4**: Given Artists scrolled down, when the user opens an artist, then an album, and goes
+- [x] **AC-4**: Given Artists scrolled down, when the user opens an artist, then an album, and goes
       back twice, then Artists appears at the same scroll position.
 - [ ] **AC-5**: When the user opens Marea Baja, then four albums appear, including "Summer of 98" by
       "Various artists", and the Artists entry says "4 albums / 9 songs".
-- [ ] **AC-6**: When the user taps the toggle on Artists, Albums, Genres and an artist's albums,
+- [x] **AC-6**: When the user taps the toggle on Artists, Albums, Genres and an artist's albums,
       then each switches between grid and list; Tracks shows no toggle.
-- [ ] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds, Now
+- [x] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds, Now
       playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app and the notification, the widget shows its cover, and another song starts.
-- [ ] **AC-9**: When the user taps sort and a queue row, then nothing changes and the app does not close.
-- [ ] **AC-10**: Given music playing and the phone locked, when the screen is turned on, then the
+- [x] **AC-9**: When the user taps sort and a queue row, then nothing changes and the app does not close.
+- [x] **AC-10**: Given music playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
 - [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,
       then the phone unlocks normally and Blaster's lock screen is gone.
@@ -629,63 +628,61 @@ None.
 - [ ] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
       palette, and its lock screen and widget stay dark.
 
-- [ ] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
+- [x] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
       cover size and letter headings; when either is scrolled, then the current letter stays at the
       top.
-- [ ] **AC-17**: Given a Library list longer than the screen, when the user scrolls down, then the
+- [x] **AC-17**: Given a Library list longer than the screen, when the user scrolls down, then the
       title bar and tabs slide away with the finger; when scrolling up, then they come back.
 
-- [ ] **AC-18**: Given Genres, then each entry says its albums and songs; when Funk is opened, then
+- [x] **AC-18**: Given Genres, then each entry says its albums and songs; when Funk is opened, then
       it is headed "Funk" with the tabs Albums and Tracks, which list only Funk.
 
-- [ ] **AC-19**: Given "Orbits" open, when the list is scrolled, then "Disc 1" stays at the top until
+- [x] **AC-19**: Given "Orbits" open, when the list is scrolled, then "Disc 1" stays at the top until
       "Disc 2" takes its place, and each disc is numbered from 1.
 
-- [ ] **AC-20**: When the user taps shuffle on an album, then music sounds, the shuffle button of
+- [x] **AC-20**: When the user taps shuffle on an album, then music sounds, the shuffle button of
       Now playing is lit and the queue lists the other songs in a random order.
-- [ ] **AC-21**: When the user pulls down at the top of Library, then the refresh animation shows and
+- [x] **AC-21**: When the user pulls down at the top of Library, then the refresh animation shows and
       goes away.
-- [ ] **AC-22**: Given Settings, then History, Folders and Rescan library are offered; History lists the
+- [x] **AC-22**: Given Settings, then History, Folders and Rescan library are offered; History lists the
       song just played first, and switches between list and grid.
 
-- [ ] **AC-23**: Given a queue started from Tracks, then shuffle and Random album are disabled; given
+- [x] **AC-23**: Given a queue started from Tracks, then shuffle and Random album are disabled; given
       an album, then both are enabled, and the chosen menu option shows on the button.
 
-- [ ] **AC-24**: When the user chooses System in Settings, locks the phone while music plays and
+- [x] **AC-24**: When the user chooses System in Settings, locks the phone while music plays and
       turns the screen on, then only the system's media card shows, with the cover; the choice holds
       after the app is closed and opened again.
-- [ ] **AC-25**: Given Blaster's lock screen, then its background takes the colours of the current
+- [x] **AC-25**: Given Blaster's lock screen, then its background takes the colours of the current
       cover, and they change with the song.
-- [ ] **AC-26**: Given a scan reading files, then Library shows the bar under its tabs and Settings the
+- [x] **AC-26**: Given a scan reading files, then Library shows the bar under its tabs and Settings the
       number of songs read; when it ends, then the bar is gone and Settings shows the time.
 
 - [x] **AC-27**: Given Tracks longer than the screen, when the user scrolls, then the handle shows;
       when it is dragged to the bottom, then the bubble goes through the letters and the list ends at
       its last song; when left alone, then the handle goes away.
 
-- [ ] **AC-28**: Given Tracks, when the user taps the options of a song with two artists, then a sheet
+- [x] **AC-28**: Given Tracks, when the user taps the options of a song with two artists, then a sheet
       rises with favorite and information in its header and the seven entries; Go to artist lists both, and choosing one shows their albums. From
       an album's screen the sheet has no Go to album. Back closes the sheet and leaves the screen.
 
-- [ ] **AC-29**: Given the options of a song, when the user taps information, then its screen shows the
+- [x] **AC-29**: Given the options of a song, when the user taps information, then its screen shows the
       header with no Play or shuffle, the format and bitrate first, the numbers, and Info for geeks; tapping it takes its place with the file's other tags, none of them repeating the header, with every value of a repeated one (the
       `MUSICBRAINZ_ARTISTID` of `compilation.opus`); back returns to the list.
 
-- [ ] **AC-30**: Given a song of an album playing, shuffled or not, when the user chooses Play next on
+- [x] **AC-30**: Given a song of an album playing, shuffled or not, when the user chooses Play next on
       another song, then the queue lists it first under "Up next"; Add to queue lists it last. The
       same song added twice is listed twice.
 
-- [ ] **AC-31**: Given an album, when the user holds it in Albums or taps the options button of its
+- [x] **AC-31**: Given an album, when the user holds it in Albums or taps the options button of its
       detail, then the sheet of REQ-53 rises with no Go to artist, and with no Play in the detail; Add to queue lists its songs last,
       in order, and information shows its songs, discs, duration, format, bitrate and size.
 
-- [ ] **AC-32**: Given an artist, when the user taps the options button on it, then the sheet of
+- [x] **AC-32**: Given an artist, when the user taps the options button on it, then the sheet of
       REQ-55 rises with no favorite or information, and Play plays their songs album by album.
-- [ ] **AC-33**: Given any screen with the bottom bar, when the user taps Home, then the rows of
+- [x] **AC-33**: Given any screen with the bottom bar, when the user taps Home, then the rows of
       REQ-58 are shown, each scrolling sideways, within their limits, and tapping an album opens its
       detail.
-- [ ] **AC-34**: Given Soundwave, then the last row of Settings is Export log and tapping it opens the share
-      sheet; given Blaster, then the row is not there.
 
 REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
 REQ-48 is checked on the phone with a song whose title is longer than its row.

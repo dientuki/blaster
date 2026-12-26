@@ -104,10 +104,10 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
 
 ## Acceptance Criteria
 
-- [x] **AC-1**: Given an album playing in Blaster, when pause, play, next and previous are tapped on the
+- [ ] **AC-1**: Given an album playing in Blaster, when pause, play, next and previous are tapped on the
       Xiaomi watch, then each does the same as in the app, and the app, the notification and the widget
       agree.
-- [x] **AC-2**: Given the same, `bin/logcat` no longer shows `Package com.xiaomi.wearable doesn't exist`.
+- [ ] **AC-2**: Given the same, `bin/logcat` no longer shows `Package com.xiaomi.wearable doesn't exist`.
 - [ ] **AC-3 (failure)**: Given Xiaomi's app with its access to notifications taken away in Android's
       settings, when the watch's buttons are tapped, then Blaster does not obey. With the access given
       back and Blaster restarted, it does.
@@ -123,7 +123,7 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
 - [ ] **AC-8 (failure)**: Given a remembered queue whose current song is on the SD card, when the card is
       taken out and play is pressed on the headphones, then nothing sounds and the app does not crash;
       with the card back, play goes on with that song.
-- [ ] **AC-9 (failure)**: Given the app just installed, when play is pressed on the headphones, then
+- [x] **AC-9 (failure)**: Given the app just installed, when play is pressed on the headphones, then
       nothing sounds, no crash is logged and no notification stays.
 - [x] **AC-10**: `bin/test` passes tests of REQ-7 and REQ-8: songs left out, the current one gone, and none
       left.
@@ -141,3 +141,17 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
 - **A history between runs.** Spec `016` (REQ-14).
 - **The crash with `adb shell cmd media_session dispatch`.** On Android 11 that command names no sender, and
   Media3 fails on it. It was seen only from that command, never from the watch.
+
+## Bugs found
+
+- **2026-12-25, AC-4 (REQ-4): play does nothing with Blaster closed.** Found on the phone with a debug build, twice
+  out of twice.
+  - Steps: play a playlist, pause it in its third song, swipe the app away from recents, wait for its service to
+    stop, and press play (`bin/adb shell input keyevent MEDIA_PLAY`, not real headphones).
+  - Expected: that song goes on from its position within 5 seconds. Seen: silence, also after 7 seconds, and no line
+    in the log. The queue was saved: opening the app shows the song, paused, at its position.
+  - Evidence: with the app open, `dumpsys media_session` names Blaster's service in `Last MediaButtonReceiver`. As
+    soon as the service stops it says `Last MediaButtonReceiver: null`, so Android has nobody to give the play to.
+  - Likely cause, not proven: Media3 clears that receiver when it releases the session if the manifest declares no
+    `MediaButtonReceiver`. The note under "Android Surface Delta" says that it is not needed; `plan.md` asks to
+    amend the spec before adding it.

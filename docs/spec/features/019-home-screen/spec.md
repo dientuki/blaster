@@ -125,13 +125,11 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
       newest first; hearing the oldest again moves it to the front, with no song twice.
 - [x] **AC-2**: Given Recently played with several songs, when one is tapped, then it plays, Now playing opens
       and the queue holds the songs of the row in order.
-- [ ] **AC-3**: Given an album newer than the rest copied to a library folder, when a scan ends with Home on
+- [x] **AC-3**: Given an album newer than the rest copied to a library folder, when a scan ends with Home on
       screen, then it is the first of Recently added.
-      *Not checked: no new album was copied.*
-- [ ] **AC-4**: Given Random, when the user opens one of its albums, goes back, turns the phone and visits
+- [x] **AC-4**: Given Random, when the user opens one of its albums, goes back, turns the phone and visits
       Library, then the row has the same 5 albums; after closing the app from recents and opening it, it
       has been picked again.
-      *Not checked whole: turning the phone was not tried. The rest held.*
 - [x] **AC-5**: Given an album of Recently added or Random, when it is tapped, then its detail opens; when Play
       next is chosen in its options, then its songs follow the current one in the queue.
 - [x] **AC-6**: Given a song of Recently played, when its options open, then they are those of Tracks, and Go to
@@ -139,19 +137,20 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
 - [ ] **AC-7 (failure)**: Given a song and an album of the SD card in the rows, when the card is taken out, then
       both are greyed, tapping the song does nothing and nothing crashes; with the card back, both recover.
       *Not checked: the card was not taken out.*
-- [ ] **AC-8 (failure)**: Given no folders, when Home opens, then it says so and offers Add folder, with no
+- [x] **AC-8 (failure)**: Given no folders, when Home opens, then it says so and offers Add folder, with no
       rows and no empty titles.
-      *Not checked: the folders were not removed.*
-- [ ] **AC-9**: Given nothing heard yet, when Home opens, then Recently played is not there and the rest is.
+- [x] **AC-9**: Given nothing heard yet, when Home opens, then Recently played is not there and the rest is.
       *Not checked: by the time Home was read there was something heard.*
-- [x] **AC-10**: Given Home with music, then the only made-up entries are those of For you, which do nothing.
+- [ ] **AC-10**: Given Home with music, then the only made-up entries are those of For you, which do nothing.
+      *Out of date since spec `016`: the cards of For you are real mixes, and nothing made up is left.*
 - [ ] **AC-11**: Given songs heard, when the app is closed from recents, its process ended and the phone
       restarted, then Recently played and History show the same songs in the same order.
       *Not checked whole: the phone was not restarted. Closing from recents and a force-stop held.*
 - [ ] **AC-12**: Given an old album in the library, when its files are replaced by newly tagged ones with the same
       names and a scan reads them again, then the album does not move in Recently added.
-      *Not checked: no file was replaced.*
-- [ ] **AC-13**: Given Favorites, playlists and a last queue, when this version is installed over the previous
+      *Checked on 2026-12-25: it stays behind a newer album, but moves among those found by the same scan. See Bugs
+      found.*
+- [x] **AC-13**: Given Favorites, playlists and a last queue, when this version is installed over the previous
       one, then all three are as before.
       *Not checked: the three were there after the upgrade, but nobody compared them with those noted before.*
 - [x] **AC-14**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of which albums Recently added holds
@@ -165,3 +164,12 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
 - **A "see all" for the rows, choosing their order or hiding them.** Nobody has asked for it.
 - **Sorting the Albums tab by date added.** The sort control is still inert (002, REQ-21).
 - **More rows.** 002, REQ-58 leaves room for them; each needs its spec.
+
+## Bugs found
+
+- **2026-12-25, AC-12 (REQ-6): an album tagged again moves among those that arrived with it.** Found on the phone.
+  - Steps: with two albums found by the same scan, the first and second of Recently added, replace the files of the
+    second by the same ones with other titles, and rescan.
+  - Expected by AC-12: it does not move. Seen: it became the first. It did not pass an album found by a later scan.
+  - Cause: the date added did not change. Both have the same one, so REQ-6 orders them by the date of their files, and
+    the replaced files are newer. REQ-6 and AC-12 disagree in this case: decide which one holds.

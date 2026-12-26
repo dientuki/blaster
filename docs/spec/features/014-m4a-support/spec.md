@@ -135,37 +135,37 @@ None. The gains are kept already matched to R128 (REQ-11), in the columns that e
 
 Those on the phone use a test folder with M4A files the user downloaded from YouTube videos.
 
-- [ ] **AC-1**: `bin/test` passes a test that loads `compilation.m4a` and reads title "Prelude"; the
+- [x] **AC-1**: `bin/test` passes a test that loads `compilation.m4a` and reads title "Prelude"; the
       artists "Hagi" and "Furukawa Nobuo", apart, in that order and once each; album artist "Various
       Artists"; album "Hagi plays J.S.Bach"; track 1; disc 1; year 2006; genre "Classical";
       compilation yes; both gains missing; and a cover identical, byte for byte, to that of
       `compilation.opus`.
-- [ ] **AC-2**: `bin/test` passes a test that loads `second_disc.m4a` and reads title
+- [x] **AC-2**: `bin/test` passes a test that loads `second_disc.m4a` and reads title
       "2285 Entr’acte"; artist "Dream Theater"; track 1; disc 2; year 2016; genres "Progressive
       metal", "Progressive rock", "Rock", "Rock opera", in that order; compilation no; a track gain of
       -11.52 dB and an album gain of -12.10 dB.
-- [ ] **AC-3**: `bin/test` passes a test that loads `fragmented.m4a` and reads its title and artist,
+- [x] **AC-3**: `bin/test` passes a test that loads `fragmented.m4a` and reads its title and artist,
       no cover, and a length within 0.1 s of what `ffprobe` gives.
-- [ ] **AC-4**: `bin/test` passes a test showing that codec, tags and length take no byte of the audio
+- [x] **AC-4**: `bin/test` passes a test showing that codec, tags and length take no byte of the audio
       data.
 - [ ] **AC-5**: Given a folder with downloaded M4A and Opus songs, when it is scanned, then both appear
       in Library with length, an M4A plays and seeks, and a queue goes from one format to the other.
-- [ ] **AC-6**: Given an M4A, when its information is opened, then the format says "M4A" and its tags
+- [x] **AC-6**: Given an M4A, when its information is opened, then the format says "M4A" and its tags
       are listed under the names of REQ-12.
-- [ ] **AC-7**: Given a library already scanned, when the new version is installed over it and scans,
+- [x] **AC-7**: Given a library already scanned, when the new version is installed over it and scans,
       then the log counts the unchanged files as skipped, not read.
-- [ ] **AC-8 (failure)**: Given a copy of `lossless.m4a` in a test folder, when it is scanned, then it is not in
+- [x] **AC-8 (failure)**: Given a copy of `lossless.m4a` in a test folder, when it is scanned, then it is not in
       Library, no unreadable file is counted, `bin/logcat` says it was ignored, and the rest of the
       scan finishes.
-- [ ] **AC-9 (failure)**: Given a text file renamed to `broken.m4a` in a test folder, when it is
+- [x] **AC-9 (failure)**: Given a text file renamed to `broken.m4a` in a test folder, when it is
       scanned, then it counts as unreadable and the rest of the scan finishes.
-- [ ] **AC-10 (failure)**: `bin/test` passes tests where an empty file, a text file, a copy of
+- [x] **AC-10 (failure)**: `bin/test` passes tests where an empty file, a text file, a copy of
       `compilation.m4a` cut inside its description of the audio, and a box that declares a length
       larger than the file each give "unreadable"; where a broken cover loses only the cover; and
       where an M4A with no tags is read with every tag missing.
-- [ ] **AC-11**: `bin/test`, `bin/build` and `bin/lint` exit 0, and the reader's package has no
+- [x] **AC-11**: `bin/test`, `bin/build` and `bin/lint` exit 0, and the reader's package has no
       `import android.`.
-- [ ] **AC-12**: Given `.m4a` files that hold MP3, Opus and FLAC, when they are scanned, then they
+- [x] **AC-12**: Given `.m4a` files that hold MP3, Opus and FLAC, when they are scanned, then they
       appear in Library with length, and each plays and seeks.
 
 ## Out of Scope

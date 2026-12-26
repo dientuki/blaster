@@ -161,7 +161,7 @@ The time of the last scan is kept too; `/plan-feature` decides where.
 - [x] **AC-11**: `bin/test` passes tests of the album rule: two "Greatest Hits" by different album
       artists are two albums; a compilation with a different artist per song is one, with and
       without album artists.
-- [x] **AC-12**: Given music playing, when a scan runs, then no cut is heard and the lists scroll
+- [ ] **AC-12**: Given music playing, when a scan runs, then no cut is heard and the lists scroll
       smoothly.
 - [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged release manifest gains no
       permission, and the Checks of Articles II and V return nothing.

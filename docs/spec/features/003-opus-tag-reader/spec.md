@@ -124,7 +124,7 @@ None. Room enters with the library scan (006).
       all its other tags, with the cover missing.
 - [x] **AC-9**: `bin/test` passes a test showing that reading `compilation.opus` takes no bytes past
       the Ogg page where its tags end.
-- [x] **AC-10**: Given two temporary builds whose bundled clips differ only in the header gain, 0 dB
+- [ ] **AC-10**: Given two temporary builds whose bundled clips differ only in the header gain, 0 dB
       and -20 dB, when each is played on the phone at the same volume, then the second sounds
       clearly quieter. The temporary clip is not committed.
 - [x] **AC-11**: `bin/build` and `bin/lint` exit 0, and the reader's package has no `import android.`.

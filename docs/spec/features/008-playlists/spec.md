@@ -130,42 +130,42 @@ Article VIII is on hold.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given the app just upgraded, when Playlists opens, then it shows Favorites as it was, says
+- [x] **AC-1**: Given the app just upgraded, when Playlists opens, then it shows Favorites as it was, says
       there are no playlists yet, and no made-up name appears.
-- [ ] **AC-2**: When the user creates "Road" from Playlists and sends a song to it from Tracks, then
+- [x] **AC-2**: When the user creates "Road" from Playlists and sends a song to it from Tracks, then
       "Road" shows 1 song, with that song's cover, and playing it sounds that song.
-- [ ] **AC-3**: Given two playlists, when a song is sent to both in one go, then it is last in each;
+- [x] **AC-3**: Given two playlists, when a song is sent to both in one go, then it is last in each;
       when its options are opened again, then both appear as already holding it.
-- [ ] **AC-4**: When a song is sent to a new playlist, then the playlist exists with that song in it.
-- [ ] **AC-5 (failure)**: Given "Road", when the user tries to create " road ", then the app says the
+- [x] **AC-4**: When a song is sent to a new playlist, then the playlist exists with that song in it.
+- [x] **AC-5 (failure)**: Given "Road", when the user tries to create " road ", then the app says the
       name is taken, keeps what was typed and creates nothing; with a blank name it cannot be confirmed.
       "favorites" is refused as a taken name too.
-- [ ] **AC-6**: Given a playlist with songs of several albums, when its third song is tapped, then it
+- [x] **AC-6**: Given a playlist with songs of several albums, when its third song is tapped, then it
       sounds, the queue follows the playlist's order, and Shuffle and Random album are enabled; given a
       queue from Tracks, then both are disabled.
-- [ ] **AC-7**: When a song is dragged from last to first and another is taken out, and the app is
+- [x] **AC-7**: When a song is dragged from last to first and another is taken out, and the app is
       closed from recents and opened, then the playlist is as it was left.
-- [ ] **AC-8**: Given a playlist sounding, when it is deleted and confirmed, then it leaves the list,
+- [x] **AC-8**: Given a playlist sounding, when it is deleted and confirmed, then it leaves the list,
       the music goes on with the same queue, and its songs are still in Library.
 - [ ] **AC-9 (failure)**: Given a playlist with songs on the SD card and in internal storage, when the
       card is ejected, then its songs are greyed in their place and do nothing when tapped, Play sounds
       the others, and the count does not change; with the card back, they recover by themselves.
-- [ ] **AC-10 (failure)**: Given a test song in a playlist, when its file is taken away and a scan ends,
+- [x] **AC-10 (failure)**: Given a test song in a playlist, when its file is taken away and a scan ends,
       then it is still there, greyed, and can be taken out; when the file is put back unchanged and
       scanned, then it can be played.
-- [ ] **AC-11**: When a folder with songs in a playlist is removed from Folders, then they are greyed in
+- [x] **AC-11**: When a folder with songs in a playlist is removed from Folders, then they are greyed in
       the playlist; when it is added again and scanned, then they recover.
-- [ ] **AC-12**: `bin/test` passes tests of REQ-2, REQ-5, REQ-8, REQ-11 and REQ-14: repeated names and
+- [x] **AC-12**: `bin/test` passes tests of REQ-2, REQ-5, REQ-8, REQ-11 and REQ-14: repeated names and
       songs are refused, a song moved lands where it should with the rest in order, and an unavailable
       song keeps its place but is left out of the queue. Another passes in which saving fails: the notice
       is raised and the playlists stay as they were (NFR-6).
-- [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged release manifest gains no
+- [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged release manifest gains no
       permission, the Check of Article II holds, and `MockMusic.kt` and every `mock_playlist_` string are gone.
       Home's made-up data (002, REQ-58) stays. Amended by the user on 2026-12-25.
-- [ ] **AC-14**: Given a playlist with songs, when a version of the app that wipes the library is installed
+- [x] **AC-14**: Given a playlist with songs, when a version of the app that wipes the library is installed
       over this one and its scan ends, then the playlist holds the same songs in the same order, and they
       play.
-- [ ] **AC-15**: Given a playlist that holds one song of an album, when the album is sent to it, then the
+- [x] **AC-15**: Given a playlist that holds one song of an album, when the album is sent to it, then the
       missing songs are last, in the album's order, and the one it had is there once, in its place; when
       the album's options are used again, then the playlist appears as already holding it. When an artist
       is sent to a new playlist, then it holds their available songs, album by album.

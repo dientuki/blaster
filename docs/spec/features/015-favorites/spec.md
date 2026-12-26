@@ -120,18 +120,18 @@ version on.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given the app just installed, when Playlists opens, then Favorites is first with 0 songs;
+- [x] **AC-1**: Given the app just installed, when Playlists opens, then Favorites is first with 0 songs;
       opening it shows how to add some, with Play and shuffle dimmed, and nothing offers to delete,
       rename or reorder it.
-- [ ] **AC-2**: When the heart of a song is tapped in Tracks, then it fills; the options of the same song
+- [x] **AC-2**: When the heart of a song is tapped in Tracks, then it fills; the options of the same song
       in its album show it filled too, and Favorites holds the song. When it is tapped again, then
       Favorites no longer holds it.
-- [ ] **AC-3**: Given an album with one song in Favorites, then the album's heart is unmarked; when it is
+- [x] **AC-3**: Given an album with one song in Favorites, then the album's heart is unmarked; when it is
       tapped, then it is marked and Favorites holds each of the album's songs once; when it is tapped
       again, then Favorites holds none of them.
-- [ ] **AC-4**: Given an album whose songs are all in Favorites, when one is taken out, then the album's
+- [x] **AC-4**: Given an album whose songs are all in Favorites, when one is taken out, then the album's
       heart is unmarked.
-- [ ] **AC-5**: Given Favorites with songs of several albums, when its third song is tapped, then it
+- [x] **AC-5**: Given Favorites with songs of several albums, when its third song is tapped, then it
       sounds, the queue follows the order of Favorites, and Shuffle and Random album are enabled; when the
       song that sounds is taken out, then it goes on and the queue does not change.
 - [ ] **AC-6**: Given songs in Favorites, when the app is closed from recents and opened, and when the
@@ -139,21 +139,21 @@ version on.
 - [ ] **AC-7 (failure)**: Given Favorites with songs on the SD card and in internal storage, when the card
       is ejected, then its songs are greyed in their place and do nothing when tapped, Play sounds the
       others, and the count does not change; with the card back, they recover by themselves.
-- [ ] **AC-8 (failure)**: Given a test song in Favorites, when its file is taken away and a scan ends, then
+- [x] **AC-8 (failure)**: Given a test song in Favorites, when its file is taken away and a scan ends, then
       it is still there, greyed, and its options let it be taken out. Given it was not taken out, when the
       file is put back and scanned, then it can be played.
-- [ ] **AC-9**: When a folder with songs in Favorites is removed from Folders, then they are greyed there;
+- [x] **AC-9**: When a folder with songs in Favorites is removed from Folders, then they are greyed there;
       when it is added again and scanned, then they recover.
-- [ ] **AC-10**: `bin/test` passes tests of REQ-2, REQ-4, REQ-9 and REQ-12: the album's heart is marked only
+- [x] **AC-10**: `bin/test` passes tests of REQ-2, REQ-4, REQ-9 and REQ-12: the album's heart is marked only
       with all its songs in, no song is added twice, and an unavailable song keeps its place but is left
       out of the queue.
-- [ ] **AC-11 (failure)**: `bin/test` passes a test in which saving fails: the notice is raised and the
+- [x] **AC-11 (failure)**: `bin/test` passes a test in which saving fails: the notice is raised and the
       heart shows what is saved.
-- [ ] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged release manifest gains no
+- [x] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged release manifest gains no
       permission, and the Check of Article II holds.
-- [ ] **AC-13**: Given Favorites with songs, when another song is added and then an album of several, then
+- [x] **AC-13**: Given Favorites with songs, when another song is added and then an album of several, then
       the album's songs are at the top in the album's order, followed by that song and the ones before.
-- [ ] **AC-14**: Given Favorites with songs, when a version of the app that wipes the library is installed
+- [x] **AC-14**: Given Favorites with songs, when a version of the app that wipes the library is installed
       over this one and its scan ends, then Favorites holds the same songs in the same order, and they play.
 
 The test song of AC-8 goes in a folder made for the test, and only it is removed afterwards

@@ -68,3 +68,8 @@ None.
 
 - **Real covers.** 007 brings them to the widget.
 - **The lock screen and the media notification.** Not part of the widget.
+
+## Bugs found
+
+- **2026-12-25**: the user reports that the widget works badly and asked to skip its checks. What fails was not
+  described and was not reproduced: no check of this spec was run on the phone in that pass.

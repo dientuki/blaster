@@ -145,7 +145,7 @@ minutes. The folders are kept apart (006, NFR-7) and stay.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given the user's library scanned, when the app opens, then Artists, Albums, Genres and
+- [x] **AC-1**: Given the user's library scanned, when the app opens, then Artists, Albums, Genres and
       Tracks show that music and nothing made up, and the number of albums, artists and genres agrees
       with the totals in `bin/logcat`, plus the entries for songs without an album or artist.
 - [x] **AC-2**: `bin/test` passes a test that takes `compilation.opus` and `second_disc.opus` through to
@@ -159,7 +159,7 @@ minutes. The folders are kept apart (006, NFR-7) and stay.
       the lock screen and, once `011` has fixed it, the widget show its title and real cover.
 - [x] **AC-5**: When an album is played to the end of a song, then the next one follows in the order of
       the disc; the log shows the gain of each.
-- [x] **AC-6**: Given Tracks with the whole library, when it is scrolled end to end and a song in the
+- [ ] **AC-6**: Given Tracks with the whole library, when it is scrolled end to end and a song in the
       middle is tapped, then it scrolls smoothly and the song sounds within 2 seconds.
 - [ ] **AC-7 (failure)**: Given a song of the SD card playing with the app on screen, when the card is
       ejected, then playback pauses with a notice, and Player keeps the song, the queue and the
@@ -168,20 +168,20 @@ minutes. The folders are kept apart (006, NFR-7) and stay.
 - [ ] **AC-8 (failure)**: Given the card ejected, then its songs, and the albums, artists and genres that
       only have songs there, are greyed with their covers, and tapping a grey song does nothing; with
       the card back, they recover by themselves.
-- [ ] **AC-9 (failure)**: Given a test song copied to a library folder and scanned, when it is chosen
+- [x] **AC-9 (failure)**: Given a test song copied to a library folder and scanned, when it is chosen
       right after its file is taken away, and before another scan, then the notice says that it could
       not be played and the next song sounds; after a scan it is grey.
-- [ ] **AC-10**: When a folder is removed from Folders, then its music disappears from Library; when it is
+- [x] **AC-10**: When a folder is removed from Folders, then its music disappears from Library; when it is
       added again, then it is back.
-- [ ] **AC-11**: Given the first opening after this version is installed, then the user's songs appear while
+- [x] **AC-11**: Given the first opening after this version is installed, then the user's songs appear while
       the scan is still running, scrolling meanwhile does not jump, and the scan ends within 10 minutes.
       Given no folder in the list, then Library invites the user to add one.
-- [ ] **AC-12**: Given a test song with no title, artist, album, genre or cover, then it is seen by its file
+- [x] **AC-12**: Given a test song with no title, artist, album, genre or cover, then it is seen by its file
       name under "Unknown artist" and "Unknown album", with the drawn cover, and it plays.
 - [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged release manifest gains no
       permission, the Checks of Articles II, III and V hold, and the APK holds neither the demo clip
       nor any `mock_` string beyond the playlists.
-- [ ] **AC-14**: `bin/test` passes a test that gives `compilation.opus` the hash of its cover, the same hash to
+- [x] **AC-14**: `bin/test` passes a test that gives `compilation.opus` the hash of its cover, the same hash to
       another song with the same picture, and none to `r128.opus`. On the phone, the log of the scan
       counts far fewer covers than songs; when the cover of a test song is changed on the computer and
       scanned, then the new one is seen and the log counts one deleted.

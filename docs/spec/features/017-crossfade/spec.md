@@ -118,35 +118,35 @@ before this feature is read as before.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given the app without these choices ever touched, when the user opens Settings, then
+- [x] **AC-1**: Given the app without these choices ever touched, when the user opens Settings, then
       Crossfade is off, its duration is 6 s and "Off for albums" is on; and when a song ends, the next one
       starts after it, as before.
 - [ ] **AC-2**: Given the crossfade on at 8 seconds and two songs of different albums in the queue, when the
       first is 8 seconds from its end, then the second starts, both are heard, the first fades out, and
       Now playing, the notification and the widget show the second.
-- [ ] **AC-3**: Given the crossfade on and "Off for albums" on, when the user taps Play on an album, then
+- [x] **AC-3**: Given the crossfade on and "Off for albums" on, when the user taps Play on an album, then
       its songs follow each other with no overlap; with shuffle turned on, or with "Off for albums" off,
       they overlap.
 - [ ] **AC-4**: Given an album playing as in AC-3, when the app is closed, the phone restarted and playback
       resumed, then its songs still follow each other with no overlap.
-- [ ] **AC-5**: Given "Off for albums" on and two songs of one album next to each other in Favorites,
+- [x] **AC-5**: Given "Off for albums" on and two songs of one album next to each other in Favorites,
       when the first ends, then they crossfade.
-- [ ] **AC-6**: Given the crossfade on, when the user taps next in the middle of a song, and again during a
+- [x] **AC-6**: Given the crossfade on, when the user taps next in the middle of a song, and again during a
       crossfade, then what sounds stops at once and the next one starts at its own level.
 - [ ] **AC-7**: Given the three choices changed, when the phone is restarted, then Settings shows them as
       they were left; and turning the crossfade off and on keeps the duration.
 - [ ] **AC-8**: Given a crossfade sounding, when the user pauses, or a call comes in, then both songs stop;
       when playback goes on, only the incoming one sounds, at its own level.
-- [ ] **AC-9**: Given a damaged file as the next song, when the current one reaches its end, then it is
+- [x] **AC-9**: Given a damaged file as the next song, when the current one reaches its end, then it is
       heard whole, the notice appears and the song after the damaged one plays.
 - [ ] **AC-10**: Given a crossfade sounding between a song on the SD card and one on internal storage, when
       the card is ejected, then the app does not crash and does what NFR-5 says.
-- [ ] **AC-11**: Given the crossfade on and the last song of a queue, when it ends, then it is heard to the
+- [x] **AC-11**: Given the crossfade on and the last song of a queue, when it ends, then it is heard to the
       end at its level and playback stops.
-- [ ] **AC-12**: Given the crossfade on, the phone locked and a mixed queue of Opus, MP3, FLAC and M4A
+- [x] **AC-12**: Given the crossfade on, the phone locked and a mixed queue of Opus, MP3, FLAC and M4A
       songs, when it plays for 20 minutes, then the music never stops and `bin/logcat` shows a crossfade at
       every transition, with the gain of each song.
-- [ ] **AC-13**: `bin/test` passes tests of when a transition crossfades and for how long: the crossfade
+- [x] **AC-13**: `bin/test` passes tests of when a transition crossfades and for how long: the crossfade
       off, a mixed queue, an album in order, an album shuffled, two songs of one album in a playlist, a
       song of another album added to an album's queue, a song shorter than twice the duration, one with no
       known length, a position moved near the end and the last song of the queue; and that a remembered

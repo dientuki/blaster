@@ -132,26 +132,26 @@ installed, no older APK may be installed over it.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given a library with several genres, when the user taps the genre mix, then between 10 and 50
+- [x] **AC-1**: Given a library with several genres, when the user taps the genre mix, then between 10 and 50
       songs play, all of the genre in the card's name, with no song twice, and playback stops after the last.
-- [ ] **AC-2**: Given a song played past its half, when the app is closed from recents, its process ends and it
+- [x] **AC-2**: Given a song played past its half, when the app is closed from recents, its process ends and it
       is opened again, then "Because you played" is there, names a song heard before, and opens with it.
-- [ ] **AC-3**: Given nothing heard yet, when Home opens, then Because you played, Not heard in a while and
+- [x] **AC-3**: Given nothing heard yet, when Home opens, then Because you played, Not heard in a while and
       On repeat are not shown, and Never played is.
 - [ ] **AC-4 (failure)**: Given songs on the SD card in a mix, when the card is taken out, then the mix
       holds none of them, and playing it shows no error.
-- [ ] **AC-5 (failure)**: Given songs with no year, when the decade mix is played, then none of them is
+- [x] **AC-5 (failure)**: Given songs with no year, when the decade mix is played, then none of them is
       in the queue.
-- [ ] **AC-6 (failure)**: Given no library folder, when Home opens, then the For you row is not there and
+- [x] **AC-6 (failure)**: Given no library folder, when Home opens, then the For you row is not there and
       the app does not crash.
-- [ ] **AC-7**: Given a mix, when Play next, Add to queue and Add to playlist are chosen in its sheet, then
+- [x] **AC-7**: Given a mix, when Play next, Add to queue and Add to playlist are chosen in its sheet, then
       its songs go where each says, in the mix's order.
-- [ ] **AC-8**: Given a mix on screen, when it is played, then the queue matches the card, and going back to
+- [x] **AC-8**: Given a mix on screen, when it is played, then the queue matches the card, and going back to
       Home, turning the phone or coming back from another app shows the same cards.
-- [ ] **AC-9**: Given a mix playing, when the app is closed from recents and opened again, then the mixes are
+- [x] **AC-9**: Given a mix playing, when the app is closed from recents and opened again, then the mixes are
       others, Artist of the day still holds mostly the same artist, and the queue and the song that sounds have
       not changed.
-- [ ] **AC-10**: Given Favorites, playlists, a last queue and History, when this version is installed over the
+- [x] **AC-10**: Given Favorites, playlists, a last queue and History, when this version is installed over the
       previous one, then all four are intact.
 - [ ] **AC-11**: Given the user's library, when the app opens, then Home shows and scrolls at once, with the
       mixes there or arriving after.

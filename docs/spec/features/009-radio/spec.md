@@ -115,41 +115,41 @@ None. Genres in their order, artists and years are already in the database.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given a song with several genres, when Play song radio is tapped in its options, then Now
+- [x] **AC-1**: Given a song with several genres, when Play song radio is tapped in its options, then Now
       playing opens with that song from its beginning, and the queue lists up to 50 songs more, with no
       song twice.
-- [ ] **AC-2**: Given an album of 11 songs with similar music in the library, when its radio is played, then
+- [x] **AC-2**: Given an album of 11 songs with similar music in the library, when its radio is played, then
       the first song is one of its own and the 50 added hold 6 others of the album, spread. Given an artist
       with more than 26 songs, then 20 to 25 of the 50 are theirs; given one with 5 songs, then the other 4
       are in. Played again, the queue is a different one.
-- [ ] **AC-3**: Given a radio with more similar songs available, when the user taps next until 5 songs are
+- [x] **AC-3**: Given a radio with more similar songs available, when the user taps next until 5 songs are
       left, then the queue grows by up to 50, the song that sounds goes on without a cut, and none of the
       new songs was in the radio before.
-- [ ] **AC-4**: Given the same radio with the phone locked and the app closed from recents, when 5 songs are
+- [x] **AC-4**: Given the same radio with the phone locked and the app closed from recents, when 5 songs are
       left, then the music goes on beyond the first 50.
-- [ ] **AC-5**: Given an album playing on its second song, when "Similar songs" is chosen, then the song goes on
+- [x] **AC-5**: Given an album playing on its second song, when "Similar songs" is chosen, then the song goes on
       without a cut and the queue holds it and up to 50 similar songs in place of the album; the same from a
       queue of Tracks. When 5 are left, then the new ones are similar to that second song.
-- [ ] **AC-6 (failure)**: Given music playing and a test song with no genre whose artist has no other song,
+- [x] **AC-6 (failure)**: Given music playing and a test song with no genre whose artist has no other song,
       when its radio is asked for, then the notice shows, and the song that sounds and the queue do not
       change.
 - [ ] **AC-7 (failure)**: Given songs on the SD card and in internal storage, when the card is out and a
       radio is played, then no song of the card is in the queue and the radio sounds.
-- [ ] **AC-8**: `bin/test` passes tests of REQ-8 and REQ-9 with a library where "Rock" is common: from a song
+- [x] **AC-8**: `bin/test` passes tests of REQ-8 and REQ-9 with a library where "Rock" is common: from a song
       with "Rock en español", "Punk rock" and "Rock", one that shares only "Rock" is left out and one that
       shares "Rock en español" is in; from a song whose only genre is "Rock", the other "Rock" songs are in.
-- [ ] **AC-9**: `bin/test` passes tests of REQ-2, REQ-3, REQ-4, REQ-5, REQ-10, REQ-11 and REQ-12: never more than 50 at
+- [x] **AC-9**: `bin/test` passes tests of REQ-2, REQ-3, REQ-4, REQ-5, REQ-10, REQ-11 and REQ-12: never more than 50 at
       once, nothing added with 6 left, later groups similar to
       the origin, no repeats over several groups until the similar songs run out, the
       limit per artist, the figures of REQ-2 for
       albums of 1, 11 and 100 songs and artists of 5 and 120, an origin with no genre, and no unavailable song.
-- [ ] **AC-10**: Given a radio started from a song's options, then the menu shows "Similar songs", and Shuffle
+- [x] **AC-10**: Given a radio started from a song's options, then the menu shows "Similar songs", and Shuffle
       and Random album are disabled; when "Stop" is chosen with more than 5 songs left, then none is
       added and the music ends with the queue. When an album is played instead,
       then Shuffle is enabled, the menu shows "Stop" and the queue holds only that album.
-- [ ] **AC-11**: Given the user's library, when a radio is played from Tracks, then it sounds within one
+- [x] **AC-11**: Given the user's library, when a radio is played from Tracks, then it sounds within one
       second.
-- [ ] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
+- [x] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
       permission.
 
 This feature reads no new tag, so it owes no new fixture (Article IX). The test song of AC-6 goes in a

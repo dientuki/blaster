@@ -102,7 +102,7 @@ None. Room arrives with 006.
 - [x] **AC-2**: When the user adds the folder Syncthing-Fork fills on the SD card, and another on
       internal storage, then both are listed with their path, where they are, the animation in place
       of the song count, and "Connected".
-- [x] **AC-3**: Given those two folders, when the app is swiped away and the phone restarted, then
+- [ ] **AC-3**: Given those two folders, when the app is swiped away and the phone restarted, then
       both are still listed and connected.
 - [x] **AC-4**: When the user opens the picker and goes back without choosing, then the list is
       unchanged.
@@ -113,12 +113,12 @@ None. Room arrives with 006.
 - [ ] **AC-6 (failure)**: Given Folders open, when the SD card is ejected, then its folder changes to
       "Unavailable" within 5 seconds without disappearing; with the card back, it returns to
       "Connected" by itself.
-- [x] **AC-7 (failure)**: Given a folder in the list, when its access is cleared in Android's settings
+- [ ] **AC-7 (failure)**: Given a folder in the list, when its access is cleared in Android's settings
       for Blaster, then it is still listed, saying that access was lost; when the user adds it
       again, then it is listed once, as "Connected".
-- [x] **AC-12**: Given a folder whose access was lost, when the user taps it, then the picker opens
+- [ ] **AC-12**: Given a folder whose access was lost, when the user taps it, then the picker opens
       at that folder; when they use it, then it is "Connected", with no notice.
-- [x] **AC-8 (failure)**: Given a folder in the list, when it is renamed with `bin/adb shell mv`, then it
+- [ ] **AC-8 (failure)**: Given a folder in the list, when it is renamed with `bin/adb shell mv`, then it
       shows as "Unavailable"; with its name back, as "Connected". When it is renamed with Android's
       own Files app, which also withdraws every app's access to it, then it shows that access was
       lost.
