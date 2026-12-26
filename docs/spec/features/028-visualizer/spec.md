@@ -1,9 +1,9 @@
 ---
 title: Visualizer
-spec_version: 0.2.0
+spec_version: 0.2.1
 created_at: 2026-12-26
 last_updated: 2026-12-26
-status: Draft
+status: Approved
 ---
 
 # SPEC: Visualizer (`spec.md`)
@@ -79,8 +79,8 @@ None.
       minute and on again, then the music never stops and the bars move again by themselves.
 - [ ] **AC-9**: Given a song playing, when the user opens Tracks, its album, a playlist with it,
       Favorites with it, and Albums and Artists as lists, then the bars move behind its row, or that of
-      its album or artists, and the text reads in both themes. In a grid, in the queue and in History
-      there are none.
+      its album or artists, and the text reads in both themes, with the colour of the title as REQ-63
+      says. In a grid, in the queue and in History there are none.
 
 ## Out of Scope
 
