@@ -46,7 +46,13 @@ class LibraryTest {
     // Spec 002, REQ-55
     @Test
     fun anArtistPlaysTheirOwnSongsAlbumByAlbum() {
-        assertEquals(listOf("3", "1", "2"), artist("Marea").inAlbumOrder.map { it.id })
+        assertEquals(listOf("3", "1", "2"), artist("Marea").inAlbumOrder(Order(SortBy.Year)).map { it.id })
+    }
+
+    // Spec 021, AC-11
+    @Test
+    fun anArtistPlaysTheOldestAlbumFirstWhenTheirScreenShowsItFirst() {
+        assertEquals(listOf("1", "2", "3"), artist("Marea").inAlbumOrder(Order(SortBy.Year, true)).map { it.id })
     }
 
     @Test
@@ -129,11 +135,11 @@ class LibraryTest {
 
     // Spec 002, REQ-50
     @Test
-    fun initialAtFollowsHeadingsAndEntries() {
-        val headed = listOf("2 Times", "Abba", "Beck").byInitial { it }
-        assertEquals(listOf("#", "#", "A", "A", "B", "B"), (0..5).map { item -> headed.initialAt(item) { it } })
+    fun theLabelFollowsHeadingsAndEntries() {
+        val headed = listOf("2 Times", "Abba", "Beck").byInitial { it }.toList()
+        assertEquals(listOf("#", "#", "A", "A", "B", "B"), (0..5).map { item -> headed.labelAt(item) { it } })
 
-        val flat = mapOf(null to listOf("Abba", "Beck"))
-        assertEquals(listOf("A", "A", "B"), (0..2).map { item -> flat.initialAt(item) { it } })
+        val flat = listOf(null to listOf("Abba", "Beck"))
+        assertEquals(listOf("A", "A", "B"), (0..2).map { item -> flat.labelAt(item) { initialOf(it) } })
     }
 }

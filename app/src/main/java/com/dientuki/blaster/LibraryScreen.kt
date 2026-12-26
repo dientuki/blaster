@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -23,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
@@ -72,6 +74,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -79,11 +82,11 @@ import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-private enum class Tab(val title: Int, val searchHint: Int, val sorts: List<Int> = emptyList()) {
-    Artists(R.string.tab_artists, R.string.search_artists),
-    Albums(R.string.tab_albums, R.string.search_albums, listOf(R.string.sort_name, R.string.sort_year, R.string.sort_added)),
-    Genres(R.string.tab_genres, R.string.search_genres),
-    Tracks(R.string.tab_tracks, R.string.search_tracks, listOf(R.string.sort_name, R.string.sort_added)),
+private enum class Tab(val title: Int, val searchHint: Int, val inLibrary: SortPlace, val inGenre: SortPlace) {
+    Artists(R.string.tab_artists, R.string.search_artists, SortPlace.Artists, SortPlace.GenreArtists),
+    Albums(R.string.tab_albums, R.string.search_albums, SortPlace.Albums, SortPlace.GenreAlbums),
+    Genres(R.string.tab_genres, R.string.search_genres, SortPlace.Genres, SortPlace.Genres),
+    Tracks(R.string.tab_tracks, R.string.search_tracks, SortPlace.Tracks, SortPlace.GenreTracks),
 }
 
 private object LibraryArtists {
@@ -97,23 +100,48 @@ private object LibraryArtists {
         }
 }
 
-// Spec 002, REQ-5
+// Spec 002, REQ-64
 @Composable
-private fun SortButton(tab: Tab) {
+private fun SortButton(place: SortPlace, order: Order, onSort: (SortBy) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    var chosen by rememberSaveable(tab) { mutableStateOf(0) }
+    val single = place.offers.singleOrNull()
+    val icon = when {
+        single == null -> R.drawable.ic_sort
+        single == SortBy.Year && order.reversed -> R.drawable.ic_sort_year_reversed
+        single == SortBy.Year -> R.drawable.ic_sort_year
+        order.reversed -> R.drawable.ic_sort_name_reversed
+        else -> R.drawable.ic_sort_name
+    }
+    val spoken = directionOf(order)
     Box {
-        IconAction(R.drawable.ic_sort, stringResource(R.string.action_sort)) { open = tab.sorts.isNotEmpty() }
+        IconAction(icon, stringResource(R.string.action_sort), Modifier.semantics { stateDescription = spoken }) {
+            if (single == null) open = true else onSort(single)
+        }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            tab.sorts.forEachIndexed { index, label ->
-                val selected = index == chosen
+            place.offers.forEach { by ->
+                val selected = by == order.by
                 val colors = MaterialTheme.colorScheme
+                val color = if (selected) colors.primary else colors.onSurface
                 DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
-                    colors = MenuDefaults.itemColors(textColor = if (selected) colors.primary else colors.onSurface),
-                    modifier = Modifier.width(208.dp).semantics { this.selected = selected },
+                    text = { Text(stringResource(labelOf(by))) },
+                    colors = MenuDefaults.itemColors(textColor = color, trailingIconColor = color),
+                    modifier = Modifier.width(208.dp).semantics {
+                        this.selected = selected
+                        if (selected) stateDescription = spoken
+                    },
+                    trailingIcon = if (!selected) {
+                        null
+                    } else {
+                        {
+                            Icon(
+                                painterResource(R.drawable.ic_arrow_down),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp).rotate(if (order.reversed) 180f else 0f),
+                            )
+                        }
+                    },
                     onClick = {
-                        chosen = index
+                        onSort(by)
                         open = false
                     },
                 )
@@ -121,6 +149,29 @@ private fun SortButton(tab: Tab) {
         }
     }
 }
+
+private fun labelOf(by: SortBy): Int =
+    when (by) {
+        SortBy.Name -> R.string.sort_name
+        SortBy.Year -> R.string.sort_year
+        SortBy.Added -> R.string.sort_added
+    }
+
+@Composable
+private fun directionOf(order: Order): String =
+    stringResource(
+        when {
+            order.by == SortBy.Name && order.reversed -> R.string.sort_z_to_a
+            order.by == SortBy.Name -> R.string.sort_a_to_z
+            order.reversed -> R.string.sort_oldest_first
+            else -> R.string.sort_newest_first
+        },
+    )
+
+// Spec 021, REQ-11
+@Composable
+private fun rememberScroll(order: Order): LazyGridState =
+    rememberSaveable(order, saver = LazyGridState.Saver) { LazyGridState() }
 
 // Spec 002, REQ-5
 @Composable
@@ -235,10 +286,24 @@ private fun Browser(
             refreshing = false
         }
     }
-    val artistSections = remember(artists) { artists.byInitial { it.name } }
-    val albumSections = remember(albums) { albums.byInitial { it.title } }
-    val genreSections = remember(library) { library.genres.byInitial { it.name } }
-    val scroll = Tab.entries.map { rememberLazyGridState() }
+    fun placeOf(shown: Tab) = if (onBack == null) shown.inLibrary else shown.inGenre
+    val sorts = Tab.entries.map { rememberSort(placeOf(it)) }
+    val (artistsOrder, albumsOrder, genresOrder, tracksOrder) = sorts.map { it.first }
+    val noYear = stringResource(R.string.sort_no_year)
+    val artistSections = remember(artists, artistsOrder) { artists.nameSections(artistsOrder) { it.name } }
+    val albumSections = remember(albums, albumsOrder, noYear) { albums.albumSections(albumsOrder, noYear) }
+    val genreSections = remember(library, genresOrder) { library.genres.nameSections(genresOrder) { it.name } }
+    val sortedTracks = remember(tracks, tracksOrder) { tracks.songsIn(tracksOrder) }
+    val context = LocalContext.current
+    val monthOf = { millis: Long ->
+        DateUtils.formatDateTime(
+            context,
+            millis,
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_MONTH_DAY or
+                DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
+        )
+    }
+    val scroll = Tab.entries.map { key(it) { rememberScroll(sorts[it.ordinal].first) } }
     val state = scroll[tab.ordinal]
     val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum)
     val showArtistOptions = rememberArtistOptions(play, shuffle)
@@ -255,7 +320,8 @@ private fun Browser(
                     SearchBar(stringResource(tab.searchHint), onClose = { searching = false })
                 } else {
                     TitleBar(title, onBack) {
-                        SortButton(tab)
+                        val (order, sort) = sorts[tab.ordinal]
+                        SortButton(placeOf(tab), order, sort)
                         if (tab != Tab.Tracks) ViewToggle(asGrid, toggleGrid)
                         IconAction(R.drawable.ic_search, stringResource(R.string.action_search)) { searching = true }
                     }
@@ -285,7 +351,7 @@ private fun Browser(
                 if (empty) {
                     EmptyLibrary(app, onAdd = { pickFolder(null) })
                 } else when (tab) {
-                    Tab.Artists -> Catalog(artistSections, asGrid, state, key = { it.name }, name = { it.name }) { group ->
+                    Tab.Artists -> Catalog(artistSections, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
                         CoverEntry(
                             cover = group.cover,
                             title = group.name,
@@ -298,7 +364,19 @@ private fun Browser(
                             navigate(Route.ArtistAlbums, group.name)
                         }
                     }
-                    Tab.Albums -> Catalog(albumSections, asGrid, state, key = { it.id }, name = { it.title }) { album ->
+                    Tab.Albums -> Catalog(
+                        albumSections,
+                        asGrid,
+                        state,
+                        key = { it.id },
+                        label = {
+                            when (albumsOrder.by) {
+                                SortBy.Name -> initialOf(it.title)
+                                SortBy.Year -> it.year?.toString() ?: noYear
+                                SortBy.Added -> monthOf(it.added)
+                            }
+                        },
+                    ) { album ->
                         CoverEntry(
                         cover = album.cover,
                         title = album.title,
@@ -311,22 +389,28 @@ private fun Browser(
                             navigate(Route.AlbumDetail, album.id)
                         }
                     }
-                    Tab.Genres -> Catalog(genreSections, asGrid, state, key = { it.name }, name = { it.name }) { group ->
+                    Tab.Genres -> Catalog(genreSections, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
                         CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid, greyed = !group.available) {
                             navigate(Route.GenreAlbums, group.name)
                         }
                     }
-                    Tab.Tracks -> Catalog(mapOf(null to tracks), false, state, key = { it.id }, name = { it.title }) { song ->
+                    Tab.Tracks -> Catalog(
+                        listOf(null to sortedTracks),
+                        false,
+                        state,
+                        key = { it.id },
+                        label = { if (tracksOrder.by == SortBy.Added) monthOf(it.added) else initialOf(it.title) },
+                    ) { song ->
                         ListRow(
                             title = song.title,
                             subtitle = joinedArtists(song),
-                            onClick = { play(tracks, song) }.takeIf { song.available },
+                            onClick = { play(sortedTracks, song) }.takeIf { song.available },
                             greyed = !song.available,
                         titleLines = SONG_TITLE_LINES,
                             trailing = {
                                 FavoriteMark(song)
                                 Duration(song.seconds)
-                                SongOptions(song, onPlay = { play(tracks, song) }, navigate = navigate)
+                                SongOptions(song, onPlay = { play(sortedTracks, song) }, navigate = navigate)
                             },
                         ) {
                             Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
@@ -422,12 +506,22 @@ fun ArtistAlbumsScreen(
     val showAlbumOptions = rememberAlbumOptions(navigate, play)
     val (asGrid, toggleGrid) = rememberGrid(GridView.Artist)
     val separator = stringResource(R.string.detail_separator)
+    val (order, sort) = rememberSort(SortPlace.ArtistAlbums)
+    val albums = remember(artist, order) { artist.albums.albumsIn(order) }
+    val noYear = stringResource(R.string.sort_no_year)
 
     Column(Modifier.fillMaxSize()) {
         TitleBar(artist.name, onBack) {
+            SortButton(SortPlace.ArtistAlbums, order, sort)
             ViewToggle(asGrid, toggleGrid)
         }
-        Catalog(mapOf(null to artist.albums), asGrid, rememberLazyGridState(), key = { it.id }, name = { it.title }) { album ->
+        Catalog(
+            listOf(null to albums),
+            asGrid,
+            rememberScroll(order),
+            key = { it.id },
+            label = { it.year?.toString() ?: noYear },
+        ) { album ->
             val songs = pluralStringResource(R.plurals.song_count, album.songs.size, album.songs.size)
             val subtitle = listOfNotNull(album.year?.toString(), songs).joinToString(separator)
             CoverEntry(
@@ -491,11 +585,11 @@ private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
 // Spec 002, REQ-6 REQ-25
 @Composable
 fun <T> Catalog(
-    sections: Map<out String?, List<T>>,
+    sections: Sections<T>,
     asGrid: Boolean,
     state: LazyGridState,
     key: (T) -> String,
-    name: ((T) -> String)? = null,
+    label: ((T) -> String)? = null,
     entry: @Composable (T) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -517,7 +611,7 @@ fun <T> Catalog(
             }
         }
         // Spec 002, REQ-50
-        if (name != null) FastScroll(state) { sections.initialAt(it, name) }
+        if (label != null) FastScroll(state) { sections.labelAt(it, label) }
     }
 }
 

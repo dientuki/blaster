@@ -54,6 +54,8 @@ private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames
         trackGainDb = row.trackGainDb,
         cover = row.coverHash?.let(coverFile),
         available = available,
+        added = scanned.added,
+        modified = scanned.file.modified,
     )
 }
 

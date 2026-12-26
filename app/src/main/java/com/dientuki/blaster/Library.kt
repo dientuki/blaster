@@ -19,6 +19,8 @@ data class Song(
     val trackGainDb: Double? = null,
     val cover: File? = null,
     val available: Boolean = true,
+    val added: Long = 0,
+    val modified: Long = 0,
 )
 
 data class Album(
@@ -46,11 +48,11 @@ data class Group(
     val songCount: Int get() = songs.size
 
     // Spec 002, REQ-55
-    val inAlbumOrder: List<Song>
-        get() {
-            val own = songs.mapTo(HashSet()) { it.id }
-            return albums.flatMap { it.songs }.filter { it.id in own }
-        }
+    // Spec 021, REQ-13
+    fun inAlbumOrder(order: Order): List<Song> {
+        val own = songs.mapTo(HashSet()) { it.id }
+        return albums.albumsIn(order).flatMap { it.songs }.filter { it.id in own }
+    }
 }
 
 // Spec 002, REQ-6 REQ-10
@@ -119,18 +121,18 @@ fun <T> List<T>.byInitial(name: (T) -> String): Map<String, List<T>> {
 }
 
 // Spec 002, REQ-50
-fun <T> Map<out String?, List<T>>.initialAt(item: Int, name: (T) -> String): String {
+fun <T> Sections<T>.labelAt(item: Int, label: (T) -> String): String {
     var left = item
     for ((heading, entries) in this) {
         if (left <= entries.size) {
-            return heading ?: entries.getOrNull((left - 1).coerceAtLeast(0))?.let { initialOf(name(it)) }.orEmpty()
+            return heading ?: entries.getOrNull((left - 1).coerceAtLeast(0))?.let(label).orEmpty()
         }
         left -= entries.size + 1
     }
     return ""
 }
 
-private fun initialOf(name: String): String {
+fun initialOf(name: String): String {
     val first = Normalizer.normalize(name, Normalizer.Form.NFD).firstOrNull()
     return if (first?.isLetter() == true) first.toString().uppercase(Locale.ROOT) else NOT_A_LETTER
 }

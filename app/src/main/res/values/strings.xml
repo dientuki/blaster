@@ -162,6 +162,11 @@
     <string name="sort_name">Name</string>
     <string name="sort_year">Year</string>
     <string name="sort_added">Date added</string>
+    <string name="sort_no_year">No year</string>
+    <string name="sort_a_to_z">A to Z</string>
+    <string name="sort_z_to_a">Z to A</string>
+    <string name="sort_newest_first">Newest first</string>
+    <string name="sort_oldest_first">Oldest first</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_playback">Playback</string>
     <string name="settings_home_screen">Home screen</string>

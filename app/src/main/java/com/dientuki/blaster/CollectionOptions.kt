@@ -44,8 +44,9 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
     val close = { chosen = null }
     val radio = LocalRadio.current
     val addToPlaylist = rememberAddToPlaylist()
+    val (order) = rememberSort(SortPlace.ArtistAlbums)
     chosen?.let { artist ->
-        val songs = artist.inAlbumOrder
+        val songs = artist.inAlbumOrder(order)
         OptionsSheet(
             cover = artist.cover,
             title = artist.name,

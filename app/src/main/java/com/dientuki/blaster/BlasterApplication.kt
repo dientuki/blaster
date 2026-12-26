@@ -37,11 +37,13 @@ class BlasterApplication : Application() {
     val lockStyle by lazy { LockStyleSetting(this, scope) }
     val crossfade by lazy { CrossfadeSetting(this, scope) }
     val gridChoice by lazy { GridChoice(this, scope) }
+    val sortChoice by lazy { SortChoice(this, scope) }
 
     override fun onCreate() {
         super.onCreate()
         ignoreUnnamedSenders()
         gridChoice.current
+        sortChoice.current
         crossfade.current
         showLastQueue()
     }

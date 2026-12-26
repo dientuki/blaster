@@ -214,6 +214,23 @@ class LibraryBuilderTest {
         assertEquals(200, library.albums.single().modified)
     }
 
+    // Spec 021, REQ-7
+    @Test
+    fun `gives each song its own dates, not those of its album`() {
+        val album = AlbumKey("Orbits", listOf("Nina"))
+        val library = build(
+            listOf(
+                song("Old", albumId = 1, album = album, added = 10, modified = 900),
+                song("Late", albumId = 1, album = album, added = 20, modified = 100),
+            ),
+        )
+
+        assertEquals(
+            listOf("Late" to (20L to 100L), "Old" to (10L to 900L)),
+            library.tracks.map { it.title to (it.added to it.modified) },
+        )
+    }
+
     private fun build(songs: List<ScannedSong>, folders: Map<String, Boolean> = mapOf(INTERNAL to true)) =
         buildLibrary(songs, folders, names, ::File)
 

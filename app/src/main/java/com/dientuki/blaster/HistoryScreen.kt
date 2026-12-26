@@ -36,7 +36,7 @@ fun HistoryScreen(onBack: () -> Unit, play: (List<Song>, Song) -> Unit) {
             }
             return@Column
         }
-        Catalog(mapOf(null to songs), asGrid, rememberLazyGridState(), key = { it.id }) { song ->
+        Catalog(listOf(null to songs), asGrid, rememberLazyGridState(), key = { it.id }) { song ->
             val cover = song.cover
             val greyed = !song.available
             val open = { play(songs, song) }.takeIf { song.available }

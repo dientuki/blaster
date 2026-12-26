@@ -24,7 +24,7 @@ Many can be done together: everything that needs the SD card out, everything tha
 
 ### 002 Navigable interface
 
-- [ ] The screens changed on 2026-12-26, after the pass: go through them again. AC-9 (sort and the rows of the queue),
+- [ ] The screens changed on 2026-12-26, after the pass: go through them again. AC-9 (the rows of the queue),
       AC-18 (the tabs of a genre) and AC-22 (History) are ticked for the app as it was, and their text is out of date.
 - [ ] AC-3: comparing each screen with the mockup, which was being changed that day. Every screen was opened and no
       control sat behind the system bars.
@@ -33,6 +33,15 @@ Many can be done together: everything that needs the SD card out, everything tha
 - [ ] AC-12: needs a phone call.
 - [ ] AC-15: only the widget is left. The app was seen in the light and dark themes on 2026-12-25.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
+
+### 021 Sorting
+
+Checked on 2026-12-26 on Soundwave, driven over `adb`.
+
+- [ ] AC-6 and NFR-3: Albums by year with the SD card taken out and put back. Songs already missing were seen greyed in
+      their place.
+- [ ] REQ-12: the order after a restart of the phone. Closing the app from recents was seen.
+- [ ] What TalkBack says on the sort button and in its menu.
 
 ### 005 Library folders
 

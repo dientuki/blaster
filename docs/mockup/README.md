@@ -76,5 +76,4 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 
 ## Open
 
-- What the sort button offers.
 - What the choices of "When the queue ends" do.

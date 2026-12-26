@@ -91,8 +91,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
       right of its title sort, list or grid (not on Tracks) and search. Sort works as
-      REQ-64 says; search replaces the title with a field and a close button. Neither acts yet (specs `021`
-      and `022`). The queue's handles move a row without
+      REQ-64 says; search replaces the title with a field and a close button. Search does not act yet
+      (spec `022`). The queue's handles move a row without
       changing what plays, until its own spec says otherwise. Changed by the user on 2026-12-26.
 - [x] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
@@ -387,8 +387,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
       Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
       do, and how they start, is in spec `017`. Added by the user on 2026-12-25.
-- [ ] **REQ-21 (Inert controls)**: Queue rows must be drawn as in the mockup and do nothing when tapped. So
-      must sort, until spec `021` is built.
+- [ ] **REQ-21 (Inert controls)**: Queue rows must be drawn as in the mockup and do nothing when tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
       moving placeholder must take its place. A folder that is not connected shows its last known
       count, or none, and never the animation. Added by the user on 2026-12-24, for spec `005`.
@@ -679,7 +678,7 @@ None.
       mini player is tapped, then Now playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app and the notification, the widget shows its cover, and another song starts.
-- [x] **AC-9**: When the user taps sort and a queue row, then nothing changes and the app does not close.
+- [x] **AC-9**: When the user taps a queue row, then nothing changes and the app does not close.
 - [x] **AC-10**: Given music playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
 - [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,

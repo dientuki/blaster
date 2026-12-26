@@ -55,6 +55,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `LibraryDatabase.kt` | The Room database: songs, albums, artists, genres, their links and the unreadable files |
 | `FolderFiles.kt`, `LibraryScanner.kt` | Lists the folders through `DocumentsContract`, and the scan that fills the database |
 | `Library.kt`, `LibraryBuilder.kt` | The music model and how the scanned rows become it, pure Kotlin |
+| `Sorting.kt`, `SortChoice.kt` | The orders of the lists and their headings, pure Kotlin; and the order chosen in each place, kept in DataStore |
 | `InfoRows.kt` | Which tags of a file the Information screen lists, and in which rows, pure Kotlin |
 | `LibraryStore.kt` | The `Library` the screens and playback read, rebuilt as the database and the folders change |
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
@@ -191,5 +192,6 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   disagree, and the user has to choose. Left: the SD card and a restart. On 2026-12-26 REQ-1 changed: a song enters
   History once it is heard and left; that is to be checked.
 - Spec `016` (Mixes) is built. Left: the SD card, and how smoothly Home scrolls on a release build.
+- Spec `021` (Sorting) is built and checked on the phone over `adb`. Left: the SD card, a restart and TalkBack.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

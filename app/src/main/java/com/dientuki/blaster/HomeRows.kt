@@ -15,9 +15,7 @@ fun Library.recentlyPlayed(paths: List<String>): List<Song> = heardSongs(paths).
 
 // Spec 019, REQ-5 REQ-6 REQ-12
 fun Library.recentlyAdded(): List<Album> =
-    albums
-        .sortedWith(compareByDescending<Album> { it.added }.thenByDescending { it.modified })
-        .take(RECENTLY_ADDED)
+    albums.albumsIn(Order(SortBy.Added)).take(RECENTLY_ADDED)
 
 // Spec 019, REQ-8 REQ-9 REQ-12
 fun Library.randomAlbums(kept: List<String>, random: Random = Random): List<String> {
