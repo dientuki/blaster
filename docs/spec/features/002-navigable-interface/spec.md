@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.46.0
+spec_version: 0.47.0
 created_at: 2026-12-24
 last_updated: 2026-12-26
 status: Approved
@@ -62,7 +62,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 
       Each album is drawn as in the Albums grid and does what it does there (REQ-25, REQ-53). More
       rows may come later. A row that holds nothing is not there, and with no songs in the library
-      Home shows what REQ-44 says in place of the rows. What the rows hold is in spec `019`, and what
+      Home shows what REQ-44 says in place of the rows. The rows come in the order chosen in Settings, and
+      those turned off there are not shown (REQ-20); the one above is the order at first. What the rows hold is in spec `019`, and what
       For you holds in spec `016`. Added by the user on 2026-12-25, and changed that day for specs
       `019` and `016`.
 - [x] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
@@ -188,6 +189,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       follow the sound is in spec `028`.
       Added by the user on 2026-12-26, and widened from the album to the other lists that day.
 
+- [ ] **REQ-68 (Cover fade)**: When the current song changes to one with another cover, the cover of Now playing,
+      of Blaster's lock screen and of the mini player must fade from one to the other, and so must the halo and the
+      colours of REQ-34. How long it takes, and when it does not happen, is in spec `025`. Added by the user on 2026-12-26.
 - [ ] **REQ-43 (Unavailable music)**: A song that cannot be played because its file is missing or its
       folder is not connected must be greyed, cover included, in every list, and do nothing when tapped.
       The songs of a folder the user removed stay greyed in Favorites and in playlists. An album, artist
@@ -388,9 +392,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       Playback (Crossfade) and Library (Folders, History, Rescan library, Errors, Export, About), with
       red icons. Rescan library shows under it the progress of the scan while one runs, and otherwise
       the time of the last one, that none has finished, or that it failed. Errors lists the files that
-      could not be read and is dimmed when there are none. Home screen offers each section of Home
-      with a switch and a handle to order them; Export shows how many Favorites and playlists there
-      are and a button; neither acts yet (specs `023` and `024`). Lock screen shows a preview of each
+      could not be read, in connected folders, and is dimmed when there are none. Home screen offers each section of Home
+      with a switch and a handle to order them, and under its row says how many are shown (spec `023`). Export says how
+      many songs Favorites has and how many playlists there are, and its button opens Android's share sheet with
+      the copy; with no favorites and no playlists the button is dimmed (spec `024`). Lock screen shows a preview of each
       choice; Crossfade holds the controls of REQ-59. About shows the version, the library's counts,
       the formats, the licence and the source. Changed by the user on 2026-12-26.
 - [x] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
@@ -589,6 +594,15 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `crossfade_seconds` | `%d s` | Value of the slider of REQ-59 |
 | `settings_crossfade_albums` | `Off for albums` | Switch of REQ-59 |
 | `settings_rescan` | `Rescan library` | Settings row |
+| `settings_home_screen` | `Home screen` | Settings row and screen title |
+| `home_sections_shown` | `%d section shown` / `%d sections shown` | Under the Home screen row (plural) |
+| `home_drag_hint` | `Drag a section to change its order on Home.` | Home screen |
+| `settings_errors` | `Errors` | Settings row and screen title |
+| `errors_none` | `No errors` | Under the Errors row |
+| `settings_export` | `Export` | Settings row, screen title and button |
+| `export_summary` | `Playlists and Favorites` | Under the Export row |
+| `export_text` | `Save a copy of your Favorites and playlists outside Blaster. Your music is not included.` | Export |
+| `export_failed` | `The copy could not be made.` | Failure: the phone could not write the copy |
 | `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet. In Library with no songs, during a scan |
 | `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |
 | `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
@@ -669,7 +683,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 
 The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`),
 a song that cannot be played (spec `010`), a folder out of reach (spec `007`), a change to
-Favorites (spec `015`) or to a playlist (spec `008`) that cannot be saved, a playlist name already taken and a radio with nothing similar (spec `009`).
+Favorites (spec `015`) or to a playlist (spec `008`) that cannot be saved, a copy that cannot be made (spec `024`), a playlist name already taken and a radio with nothing similar (spec `009`).
 
 ## Data Model Changes
 
@@ -772,6 +786,8 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
+REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Export by those of
+specs `023` and `024`.
 
 ## Out of Scope
 
@@ -780,7 +796,7 @@ REQ-67 is checked by the acceptance criteria of spec `022`.
 - **What the inert controls will do.** It belongs to the specs that make them work.
 - **Renaming a playlist, and Perceptor's playlists.** As spec `008` says.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders, the
-  choice of grid or list (REQ-49) and History (REQ-32) are kept. The current song and the queue are forgotten once the
+  choice of grid or list (REQ-49), the sections of Home (REQ-20) and History (REQ-32) are kept. The current song and the queue are forgotten once the
   app and its service stop.
 - **Choosing the theme in Settings.** The app follows the system.
 - **The UI language.** Still not decided; the text is English, as in the mockup.

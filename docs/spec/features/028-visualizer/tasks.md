@@ -61,9 +61,37 @@ neither the image, nor Gradle, nor a dependency changes.
       starts and one when it stops, and pass it to the processor of both players (NFR-3). → T004
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
 
-### Group 3 — first install, and the stop point
+### Group 3 — the bars that look slow (BUG-1 and BUG-2)
 
-- [ ] **T006** `[phone]` Install with `bin/install` and check, with `bin/logcat` running, that the base holds. → T005
+Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done: its figures are in the spec, under
+"Bugs found".
+
+- [ ] **T013** `[app]` In `Spectrum.kt`, write `HeardClock`, pure Kotlin: the last position of a song, plus the time gone by since
+      it arrived. It adds nothing while nothing sounds, never more than 500 ms, and starts again at a new position,
+      at another song and after 100 ms with nobody asking. In `PlaybackService.kt`, `heardBy` asks the feed through
+      one clock per player (BUG-1, REQ-1). → T005
+      *Done when:* `bin/test` passes `SpectrumTest` for each of those rules, with a new position forwards and backwards;
+      and `bin/build` and `bin/lint` exit 0.
+- [ ] **T014** `[app]` In `SpectrumProcessor.kt`, keep the last samples in a window that slides and analyse it 60 times per
+      second; the window is 1,024 samples, doubled until it covers the step, and starts empty after a flush and when
+      somebody looks again. In `Spectrum.kt`, work out the sines, the cosines and the window shape once per size, and
+      keep 256 blocks in `SpectrumFeed` (BUG-2, REQ-1, NFR-1, NFR-3). → T013
+      *Done when:* `bin/test` passes `SpectrumTest` for: a short beat that raises the bars wherever it falls, at 44,100,
+      48,000 and 96,000 Hz; 60 blocks in one second, each beginning where the one before ends; nothing of the sound
+      before a flush analysed after it; and the tables, which give the bands of the direct calculation for 1,024 and
+      2,048 samples. The tests of T001 to T003 still pass, with only the figures that depend on the rate of
+      analysis changed, and `bin/build` and `bin/lint` exit 0.
+- [ ] **T015** `[phone]` Measure again in Soundwave as before: one song on Now playing for 20 seconds, with a temporary line
+      in the log, never committed, and `dumpsys gfxinfo`. Claude measures over `adb`; then the user looks at the bars in
+      Soundwave, installed again without that line, beside Blaster. → T014
+      *Done when:* there are at least 50 different blocks per second (6 before), no more late frames than before (2 of
+      1,203) and no audio underrun; the figures are in the spec, under "Bugs found"; and the user says that the bars
+      move smoothly. That last part, and tuning `FALL_PER_SECOND` if the fall looks wrong, are for the user's eye: under
+      `/implement-batch` they go to `docs/pending.md`, both bugs stay Open until then, and T006 goes on.
+
+### Group 4 — first install, and the stop point
+
+- [ ] **T006** `[phone]` Install with `bin/install` and check, with `bin/logcat` running, that the base holds. → T015
       1. Play a song: it is heard, and the bars move on Now playing. Lock the phone and turn the screen on: they
          move on Blaster's lock screen (AC-1).
       2. Pause: bars and caps fall to nothing. Play, and move the position: they move again (AC-2).
@@ -78,7 +106,7 @@ neither the image, nor Gradle, nor a dependency changes.
       time in 5, with no audio underrun. **If 3 fails, stop and record it under Blocked**: it goes back to the
       plan, and it is not patched with a fixed delay.
 
-### Group 4 — the other lists
+### Group 5 — the other lists
 
 - [ ] **T007** `[app]` In `Components.kt`, add `LocalCurrentSong`, and `sounding` to `ListRow`, which draws the bars behind
       itself in a `Box` that is always there and takes the row's modifier. `BlasterApp.kt` provides the song, looked up
@@ -106,13 +134,14 @@ neither the image, nor Gradle, nor a dependency changes.
 
       *Done when:* the user confirms each check, and Claude finds in the log that the analysis stops and starts in 4.
 
-### Group 5 — closing
+### Group 6 — closing
 
 - [ ] **T011** `[docs]` Update `CLAUDE.md`: `Spectrum.kt`, `SpectrumProcessor.kt` and `Visualizer.kt`, missing from the table
       of files, and the current state. Add to `docs/pending.md` what is left open here. → T010
       *Done when:* both describe the code as it is.
 - [ ] **T012** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on
-      `spec.md` and `plan.md` and `status: Done` here. Tick REQ-63 in spec `002`. → T006, T010, T011
+      `spec.md` and `plan.md` and `status: Done` here. Tick REQ-63 in spec `002`. Mark BUG-1 and
+      BUG-2 as Fixed, with the date, in `docs/bugs.md` and in the spec. → T006, T010, T011
       *Done when:* every box is ticked, with a last run of `bin/build`, `bin/test` and `bin/lint` for AC-4, AC-5 and
       AC-7, and `git status` shows no change in the manifest, `gradle/libs.versions.toml`, `strings.xml` or
       `app/schemas/`.

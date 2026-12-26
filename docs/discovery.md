@@ -49,6 +49,10 @@ In:
 - A visualizer: bars that follow the sound, in the player and behind what plays in the lists (added on
   2026-12-26 by spec `028`).
 - Search by name in Library and in a genre, each tab searching what it lists (added on 2026-12-26 by spec `022`).
+- The sections of Home shown, and their order, chosen in Settings (added on 2026-12-26 by spec `023`).
+- A copy of Favorites and the playlists, in one file sent through Android's share sheet; bringing it back is left out
+  (added on 2026-12-26 by spec `024`).
+- Covers that fade from one song to the next (added on 2026-12-26 by spec `025`).
 
 Out:
 
