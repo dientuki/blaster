@@ -129,7 +129,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-32 (History)**: History must show the last songs heard, newest first, in list or grid,
       starting empty, which the screen must say; tapping one plays it. It is kept between runs, as spec
       `019` says; changed by the user on 2026-12-25, it was forgotten when the app's process ended. Added by
-      the user on 2026-12-24; it started from made-up songs until spec `007`.
+      the user on 2026-12-24; it started from made-up songs until spec `007`. A song enters once it has been
+      heard and is left, as spec `019`, REQ-1 says; changed by the user on 2026-12-26.
 
 - [ ] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
       screen, the one at first, and the system's media card, which then shows the cover. The choice

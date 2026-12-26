@@ -17,7 +17,8 @@ private const val LENGTH = 200_000L
 class ListeningTest {
     private var time = 0L
     private val heard = mutableListOf<String>()
-    private val listening = Listening({ time }, heard::add)
+    private val left = mutableListOf<String>()
+    private val listening = Listening({ time }, heard::add, left::add)
 
     private fun play(path: String, length: Long? = LENGTH) {
         listening.start(path)
@@ -121,6 +122,33 @@ class ListeningTest {
         listening.start(null)
 
         assertEquals(listOf("finished", "last"), heard)
+    }
+
+    // Spec 019, AC-1
+    @Test
+    fun `hands a song to History when it is left, if half of it sounded`() {
+        play("skipped")
+        sound(99_000)
+        play("heard")
+        sound(150_000)
+        assertEquals(emptyList<String>(), left)
+
+        listening.start(null)
+        listening.end()
+
+        assertEquals(listOf("heard"), left)
+    }
+
+    // Spec 019, AC-1
+    @Test
+    fun `hands the last song of a queue to History once, when it ends`() {
+        play("last")
+        sound(LENGTH)
+
+        listening.end()
+        listening.start(null)
+
+        assertEquals(listOf("last"), left)
     }
 
     // Spec 016, NFR-6

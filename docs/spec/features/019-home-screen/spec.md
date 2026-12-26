@@ -30,8 +30,11 @@ of the app.
 **Recently played**
 
 - [ ] **REQ-1 (Its songs)**: Must hold the last 10 songs of History (002, REQ-32), newest first, each once.
-      A song enters as it enters History today: as soon as it becomes the current one.
-- [ ] **REQ-2 (Up to date)**: Must change by itself when another song starts, also with Home on screen.
+      A song enters History, and with it this row, once it has been heard and is left: when it ends, another
+      song takes its place or playback is stopped. Heard is what spec `016`, REQ-9 says: half of it has
+      sounded. A skipped song does not enter, and the one playing is not there for this play. Changed by the
+      user on 2026-12-26; it entered as soon as it became the current one.
+- [ ] **REQ-2 (Up to date)**: Must change by itself when a song enters History, also with Home on screen.
 - [ ] **REQ-3 (Play)**: Tapping a song must do what tapping it in History does: play the songs of the row, in
       its order, from that one, and open Now playing.
 - [ ] **REQ-4 (History is kept)**: History, and this row with it, must be the same after closing the app,

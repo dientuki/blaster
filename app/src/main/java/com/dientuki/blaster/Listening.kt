@@ -11,20 +11,27 @@ import kotlinx.coroutines.launch
 private const val RECENT_MS = 30L * 24 * 60 * 60 * 1_000
 
 // Spec 016, REQ-9 NFR-5
-class Listening(private val now: () -> Long, private val onHeard: (String) -> Unit) {
+// Spec 019, REQ-1
+class Listening(
+    private val now: () -> Long,
+    private val onHeard: (String) -> Unit,
+    private val onLeft: (String) -> Unit = {},
+) {
     private var path: String? = null
     private var lengthMs: Long? = null
     private var soundingSince: Long? = null
     private var soundedMs = 0L
     private var counted = 0
+    private var left = 0
 
     fun start(next: String?, leftAtItsEnd: Boolean = false) {
-        if (leftAtItsEnd) end() else settle()
+        if (leftAtItsEnd) end() else leave()
         path = next
         lengthMs = null
         soundingSince = null
         soundedMs = 0
         counted = 0
+        left = 0
     }
 
     fun update(sounding: Boolean, length: Long?) {
@@ -39,8 +46,18 @@ class Listening(private val now: () -> Long, private val onHeard: (String) -> Un
         if (lengthMs == null && soundedMs > 0) {
             soundedMs = 0
             soundingSince = null
+            counted++
             onHeard(ended)
         }
+        leave()
+    }
+
+    private fun leave() {
+        settle()
+        val current = path ?: return
+        if (counted == left) return
+        left = counted
+        onLeft(current)
     }
 
     private fun settle() {

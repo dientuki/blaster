@@ -25,7 +25,7 @@ widens the scope on purpose.
 
 ## Requirements
 
-"Heard" always means what REQ-9 says, which is not what enters History. "Similar" is what spec `009` says
+"Heard" always means what REQ-9 says. History takes a heard song once it is left (019, REQ-1). "Similar" is what spec `009` says
 (REQ-8 and REQ-9). "Renewal" is what REQ-2 says. The rules of each mix were chosen by the user on 2026-12-25.
 
 ### Functional Requirements
@@ -170,8 +170,8 @@ This feature reads no new tag, so it owes no new fixture (Article IX).
 
 ## Out of Scope
 
-- **The other rows of Home and the History screen.** Spec `019`. They go on showing what started, not what was
-  heard past its half.
+- **The other rows of Home and the History screen.** Spec `019`. They show what History holds: since 2026-12-26,
+  what was heard past its half and then left (019, REQ-1).
 - **Counting what History already holds.** It has neither how many times nor whether a song was skipped, so
   the mixes start from nothing: an album in History can still be in Never played.
 - **How Home looks.** Spec `002`.

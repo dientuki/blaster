@@ -33,6 +33,8 @@ AC-10). Once installed, no older APK may be installed over it.
 - [ ] T012: a new album and a re-tagged one, in a test folder (AC-3, AC-12, NFR-3).
 - [ ] T013: the SD card ejected, and Home with no folders (AC-7, AC-8).
 - [ ] T014: history after a wiped library (NFR-4).
+- [ ] REQ-1 as changed on 2026-12-26: the song playing is not in Recently played; it enters when it ends or is
+      left past its half; a skipped one does not (AC-1).
 - [ ] T016: tick the criteria left and close the feature.
 
 ### 017 Crossfade

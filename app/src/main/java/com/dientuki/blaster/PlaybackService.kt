@@ -70,10 +70,14 @@ class PlaybackService : MediaSessionService() {
     private val scope = MainScope()
     private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
-    private val listening = Listening(SystemClock::elapsedRealtime) { path ->
-        app.listens.add(path)
-        Log.i(PLAYBACK_LOG, "Heard: $path")
-    }
+    private val listening = Listening(
+        now = SystemClock::elapsedRealtime,
+        onHeard = { path ->
+            app.listens.add(path)
+            Log.i(PLAYBACK_LOG, "Heard: $path")
+        },
+        onLeft = { path -> app.history.add(path) },
+    )
 
     private val resolver = object : MediaSession.Callback {
         override fun onAddMediaItems(
@@ -223,7 +227,6 @@ class PlaybackService : MediaSessionService() {
             fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST,
             radio = player.radio != null,
         )
-        if (player.isPlaying) app.history.add(nowPlaying.song.path)
         publish(nowPlaying)
         lockScreen?.update(nowPlaying)
         keep(player)
@@ -453,6 +456,7 @@ class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
+        listening.start(null)
         scope.cancel()
         ejection?.let(::unregisterReceiver)
         session?.run {
