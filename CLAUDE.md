@@ -150,45 +150,45 @@ each one comes where it does.
 ## Current state
 
 - Constitution 1.3.1 (ratified 2026-12-12; last amended 2026-12-26).
-- Spec `001` is built. Its `tasks.md` lists the checks still pending.
-- Spec `002` is built and not yet fully checked on the phone. Nothing in it is made up any more.
-- Spec `005` is built and checked on the phone except AC-6, the SD card ejected and put back.
-- Spec `006` is built and checked on the phone except AC-6, the SD card ejected during a scan. A song
+- Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
+  could not check is in `docs/pending.md`; bugs are under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
+- Spec `001` is built. Left: rebuilding the image from scratch, a wrapper with no phone connected, a call and
+  headphones.
+- Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:
+  they are to be checked again. Left besides: unlocking, a call and the widget.
+- Spec `003` is implemented. The scan of `006` calls the tag reader. The phone applies the Opus header
+  output gain by itself (checked 2026-12-24), so no code does it.
+- Spec `005` is built. Left: the SD card, a restart, and access lost or a folder renamed in Android's Files app.
+- Spec `006` is built. Left: the SD card, and by ear that a scan cuts no music. A song
   is available when its row is `found` and its folder is connected. A first scan of the user's 5,941
-  songs takes about 8 minutes, and Android may end it if the app is left; the next opening carries on.
-- Spec `007` is built: Library shows and plays the user's music. It stays open: the SD card checks
-  and part of the final pass on the phone are pending (`docs/pending.md`).
-- Spec `010` is built and not yet fully checked on the phone: the volume of each song, failed songs
-  skipped with a notice, and a player that holds no song (`nowPlaying` is `null`) until one is chosen.
-- Spec `015` is built and not yet checked on the phone: the heart in the sheets of a song and of an
-  album, and the Favorites playlist. Favorites holds document paths, so it outlives a wiped library.
-- Spec `008` (Playlists) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass, and it is not yet
-  checked on the phone (`docs/pending.md`).
-- Spec `011` is built, straight from its spec (no plan or tasks), and not yet checked on the phone:
-  the widget's 2x2, 2x4 and 1x4 layouts. Open: the title's marquee, and the "Problem loading widget"
-  seen on 2026-12-24, whose cause is not known.
-- Spec `012` (MP3) is built. On the phone only the upgrade is checked (AC-9); playback, gain,
-  Information and the broken file are pending (`docs/pending.md`).
-- Spec `013` (FLAC) is built and was never installed; its checks are in `docs/pending.md`.
-- Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built; `bin/test`, `bin/lint` and `bin/build` pass,
-  and it was never installed.
-- Spec `009` (Radio) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass, and it is not yet
-  fully checked on the phone (`docs/pending.md`).
+  songs takes 6 to 8 minutes, and Android may end it if the app is left; the next opening carries on.
+- Spec `007` is built: Library shows and plays the user's music. Left: the SD card, and how smoothly Tracks scrolls
+  on a release build.
+- Spec `010` is built: the volume of each song, failed songs skipped with a notice, and a player that holds no song
+  (`nowPlaying` is `null`) until one is chosen or a last queue is brought back (`018`). Left: a call, and AC-6,
+  which needs an update.
+- Spec `015` is built: the heart in the sheets of a song and of an album, and the Favorites playlist. Favorites
+  holds document paths, so it outlives a wiped library (checked). Left: the SD card and a restart.
+- Spec `008` (Playlists) is built. Left: the SD card.
+- Spec `011` is built, straight from its spec (no plan or tasks), and not checked on the phone:
+  the widget's 2x2, 2x4 and 1x4 layouts. The user reports that it works badly. Open: the title's marquee, and the
+  "Problem loading widget" seen on 2026-12-24, whose cause is not known.
+- Spec `012` (MP3) is implemented and checked on the phone.
+- Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
+  are left.
+- Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built. Left: M4A files really downloaded from YouTube.
+- Spec `009` (Radio) is built. Left: the SD card.
   A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
   mark is there. "Similar songs" is the only choice of `AfterQueue.kt` that acts.
-- Spec `003` is built. The scan of `006` calls the tag reader. The phone applies the Opus header
-  output gain by itself (checked 2026-12-24), so no code does it.
-- Spec `018` (External controls) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass. The watch
-  buttons work on the phone; going on with the last queue is not yet checked (`docs/pending.md`). A `<queries>`
-  element lets Media3 trust apps with access to notifications. `nowPlaying` holds the last queue, paused, from
-  the start of the process.
-- Spec `017` (Crossfade) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass. The crossfade and
-  albums without it work on the phone; interruptions, failures, the SD card, a locked phone and the media
-  notification are not yet checked (`docs/pending.md`).
-- Spec `019` (Home screen) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass. The rows, their
-  taps and options and Random work on the phone; turning and restarting it, new and re-tagged music, the SD card,
-  no folders and a wiped library are not yet checked (`docs/pending.md`).
-- Spec `016` (Mixes) is built and installed: `bin/test`, `bin/lint` and `bin/build` pass, and nothing is checked
-  on the phone (`docs/pending.md`).
+- Spec `018` (External controls) is built, with a bug: play does nothing with Blaster closed (AC-4). Opened by the
+  user, the app does bring the last queue back. Left: the watch, the SD card, a restart, and real headphones with the
+  phone locked. A `<queries>` element lets Media3 trust apps with access to notifications. `nowPlaying` holds the last
+  queue, paused, from the start of the process.
+- Spec `017` (Crossfade) is built; it held for 20 minutes with the phone locked, across every format. Left: a call, a
+  restart, the SD card, and by ear that the first song fades out.
+- Spec `019` (Home screen) is built. An album tagged again moves among those found by the same scan: REQ-6 and AC-12
+  disagree, and the user has to choose. Left: the SD card and a restart. On 2026-12-26 REQ-1 changed: a song enters
+  History once it is heard and left; that is to be checked.
+- Spec `016` (Mixes) is built. Left: the SD card, and how smoothly Home scrolls on a release build.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

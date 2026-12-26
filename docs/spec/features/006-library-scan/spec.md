@@ -2,7 +2,7 @@
 title: Library Scan
 spec_version: 0.1.0
 created_at: 2026-12-24
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -179,3 +179,8 @@ The time of the last scan is kept too; `/plan-feature` decides where.
 - **Forgetting unavailable songs.** They stay in the database; no spec cleans it yet.
 - **A list of the unreadable files on screen.** The user chose the count alone; the names are in the log.
 - **Other formats.** Blaster plays Opus only.
+
+## Bugs found
+
+- **2026-12-24: one scan of two folders found no file.** Not explained, and not seen again, nor in the pass of
+  2026-12-25. Moved from `docs/pending.md` on 2026-12-26.

@@ -2,7 +2,7 @@
 title: Player
 spec_version: 0.5.0
 created_at: 2026-12-24
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -135,3 +135,9 @@ None.
 - **Softening the jump between songs with and without a gain.** The user chose the original level for
   songs with no gain, so one with a gain may sound much quieter beside it.
 - **When the queue ends.** The choices of 002's REQ-30 still change nothing.
+
+## Bugs found
+
+- **Previous cannot get past a song that fails (REQ-5).** The skip always goes on to the next song, so previous over a
+  bad song comes back to where it started. Moved from `docs/pending.md` on 2026-12-26; not seen again in the pass of
+  2026-12-25, which did not try it.

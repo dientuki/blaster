@@ -1,6 +1,6 @@
 ---
 title: FLAC Support — Tasks
-last_updated: 2026-12-24
+last_updated: 2026-12-26
 status: In Progress
 ---
 
@@ -72,7 +72,7 @@ The database schema is not touched, so installing T008 keeps the scanned library
       *Done when:* `bin/test` passes `SongFormatTest`, where `.flac` and `.FLAC` give the format, and
       `InfoRowsTest`, where `compilation.flac` lists its tags under their own names and a mixed album
       gives FLAC and then Opus; and `bin/build` exits 0.
-- [ ] **T008** `[build]` Run the whole check and install over the app on the phone. → T007
+- [x] **T008** `[build]` Run the whole check and install over the app on the phone. → T007
       *Done when:* `bin/test`, `bin/lint`, `bin/build` and `bin/install` exit 0, and
       `grep -rn "import android" app/src/main/java/com/dientuki/blaster/tags` returns nothing (AC-11).
 
@@ -80,7 +80,7 @@ The database schema is not touched, so installing T008 keeps the scanned library
 
 One install covers every check here. The fixtures are not used.
 
-- [ ] **T009** `[phone] [P]` Prepare the test files outside the repository, as step 6 of the plan says, from
+- [x] **T009** `[phone] [P]` Prepare the test files outside the repository, as step 6 of the plan says, from
       copies of the four Daft Punk FLACs of `Music-dev`: the four, `gain.flac`, `cut.flac` and
       `96khz.flac`. With them go some Opus songs, one of them a Daft Punk song converted to Opus, so
       that its album has both formats. The user copies them to a new folder on the phone and does not
@@ -88,7 +88,7 @@ One install covers every check here. The fixtures are not used.
       *Done when:* `ffprobe` shows 24 bits and `REPLAYGAIN_TRACK_GAIN=-6.52 dB` in `gain.flac` and
       96,000 Hz in `96khz.flac`; the originals keep their size and date; and the user confirms the
       folder is on the phone.
-- [ ] **T010** `[phone]` Open the updated app with `bin/logcat` running, before adding the test folder.
+- [x] **T010** `[phone]` Open the updated app with `bin/logcat` running, before adding the test folder.
       Covers AC-7. → T008
       *Done when:* the library is still there and the log counts the known files as unchanged, not read.
 - [ ] **T011** `[phone]` Add the test folder and let it scan; then play. Covers AC-4 and AC-8. → T009, T010
@@ -96,12 +96,14 @@ One install covers every check here. The fixtures are not used.
       FLAC sounds clean and dragging the position bar lands where it should; an Opus and a FLAC follow
       each other in the queue; and Folders counts one unreadable file, which the log names as
       `cut.flac`.
+      *Seen on 2026-12-25, all but the sound: that a FLAC sounds clean is left for the user to hear.*
 - [ ] **T012** `[phone]` Play `gain.flac` and the same song without gain; open the information of a FLAC and
       of the mixed album; and queue `96khz.flac` between two songs. Covers AC-5, AC-6 and AC-9. → T011
       *Done when:* the log shows -11.52 dB for `gain.flac` and the user hears it quieter than the other;
       the song says "FLAC", with its tags under their names, and the album "FLAC, Opus"; and
       `96khz.flac` either sounds or gives "A song could not be played.", with the next song sounding
       after it. Which of the two is written down for T013.
+      *Seen on 2026-12-25: `96khz.flac` plays. Left for the user to hear: that `gain.flac` is quieter.*
 - [ ] **T013** `[docs]` Update `CLAUDE.md` (the files of `tags`, the fixtures, the current state, that FLAC
       is read) and `docs/pending.md`, with what the phone does with 96 kHz. → T012
       *Done when:* neither says that FLAC is still to be added, and any check still open is in

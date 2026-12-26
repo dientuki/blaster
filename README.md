@@ -46,8 +46,9 @@ and open it on your phone, or [build it yourself](#build-it).
 
 | | |
 | :-- | :-- |
-| **Built** | Library, playback, Home, playlists, favorites, radio, crossfade, widget, lock screen, watch controls |
-| **Built, still to be tried on a phone** | FLAC, M4A and what the mixes play. Several other features have checks left, all listed in [`docs/pending.md`](docs/pending.md) |
+| **Built and tried on a phone** | Library, the four formats, playback, Home and its mixes, playlists, favorites, radio, crossfade, lock screen |
+| **Built, with known problems** | The widget works badly, and pressing play on your headphones does not bring Blaster back once it is closed |
+| **Still to be checked** | Taking the SD card out, restarting the phone, calls and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
 | **Next** | Albums with no gap between songs, sorting, search, exporting playlists, and measuring the volume of songs that don't carry it |
 
 It needs Android 11 or later.
@@ -79,7 +80,7 @@ The parts I find most interesting:
   [`Radio.kt`](app/src/main/java/com/dientuki/blaster/Radio.kt),
   [`Mixes.kt`](app/src/main/java/com/dientuki/blaster/Mixes.kt) and
   [`Crossfade.kt`](app/src/main/java/com/dientuki/blaster/Crossfade.kt).
-- **Scans that skip what they know.** The first scan of my library takes about 8 minutes. Later ones
+- **Scans that skip what they know.** The first scan of my library takes 6 to 8 minutes. Later ones
   read only the files that are new or have changed.
 - **Two databases, on purpose.** The library can always be rebuilt from the files. Favorites,
   playlists and what you have heard cannot, so they live apart and survive when the library is wiped.

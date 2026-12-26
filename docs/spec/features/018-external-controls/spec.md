@@ -2,7 +2,7 @@
 title: External Controls
 spec_version: 0.1.0
 created_at: 2026-12-25
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -155,3 +155,9 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
   - Likely cause, not proven: Media3 clears that receiver when it releases the session if the manifest declares no
     `MediaButtonReceiver`. The note under "Android Surface Delta" says that it is not needed; `plan.md` asks to
     amend the spec before adding it.
+- **2026-12-24 12:29 and 2026-12-25 02:08: a media button closed the app** (`packageName should be nonempty`). Worked
+  around, not solved. Android 11 hands over an order with no sender's name, and Media3 throws before the app is asked
+  (<https://github.com/androidx/media/issues/3563>, open). `UnnamedSender.kt` catches that one error, and the order is
+  ignored. Seen working in Soundwave on 2026-12-25 with `bin/adb shell cmd media_session dispatch pause`: before, it
+  closed the app. Remove it once Media3 handles that sender. What is left to check is in `docs/pending.md`, where this
+  was until 2026-12-26.

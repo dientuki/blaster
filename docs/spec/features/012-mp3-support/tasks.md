@@ -1,7 +1,7 @@
 ---
 title: MP3 Support — Tasks
-last_updated: 2026-12-24
-status: In Progress
+last_updated: 2026-12-26
+status: Done
 ---
 
 # TASKS: MP3 Support (`tasks.md`)
@@ -89,18 +89,18 @@ both MP3 and Opus songs; and `broken.mp3`, a text file renamed. The fixtures are
 - [x] **T011** `[phone]` Open the updated app with `bin/logcat` running, before adding the test folder.
       Covers AC-9. → T010
       *Done when:* the library is still there and the log counts the Opus files as unchanged, not read.
-- [ ] **T012** `[phone]` Add the test folder and let it scan. Covers AC-6 and AC-10. → T011
+- [x] **T012** `[phone]` Add the test folder and let it scan. Covers AC-6 and AC-10. → T011
       *Done when:* the user sees its MP3 and Opus songs in Library with cover and length; an MP3 plays and
       dragging the position bar lands where it should; an Opus and an MP3 follow each other in the
       queue; and Folders counts one unreadable file, which the log names as `broken.mp3`.
-- [ ] **T013** `[phone]` Play the MP3 with ReplayGain, and open the information of an MP3 and of the mixed
+- [x] **T013** `[phone]` Play the MP3 with ReplayGain, and open the information of an MP3 and of the mixed
       album. Covers AC-7 and AC-8. → T012
       *Done when:* the log shows the gain that Information lists, less 5 dB; the song says "MP3" with its
       number under `TRACKNUMBER`; and the album says "MP3, Opus".
 - [x] **T014** `[docs]` Update `CLAUDE.md` (the files of `tags`, the fixtures, the current state, that MP3 is
       read) and `docs/pending.md`. → T010
       *Done when:* neither says that only Opus is read, and any check still open is in `docs/pending.md`.
-- [ ] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, and set
+- [x] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, and set
       `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T011, T012, T013, T014
       *Done when:* the twelve criteria are ticked, or the ones left are named with what they lack.
 
