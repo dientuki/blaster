@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.41.0
+spec_version: 0.45.0
 created_at: 2026-12-24
 last_updated: 2026-12-26
 status: Approved
@@ -37,9 +37,16 @@ which controls appear. Where it and this spec differ, the spec wins.
 **Navigation**
 
 - [ ] **REQ-1 (Bottom bar)**: Every screen inside the app must show the bottom bar with Home,
-      Library, Playlists and Settings, with the current section highlighted. Folders and the album
-      screens belong to Library, also when opened from Home; Now playing and the queue belong to no
-      section. Home took Player's place on 2026-12-25, by the user's decision.
+      Library, Playlists and Settings, with the current section highlighted. A screen
+      belongs to the section it was opened from: an album opened from Home belongs to Home, and one opened
+      from a playlist to Playlists. Now playing, the queue and what is opened from them belong to no
+      section, and then none is highlighted. Home took Player's place on 2026-12-25, by the user's decision;
+      the albums opened outside Library belonged to it until 2026-12-26, when the user changed it for spec `029`.
+- [ ] **REQ-65 (Where each section was)**: The buttons of Library and Playlists must return to the screen the
+      user left there, with its tab and scroll position; those of Home and Settings must open their first
+      screen. The button of the current section must do nothing. What is opened from another section, or from
+      Now playing, must not change the place of Library or Playlists. How long it lasts is in spec `029`.
+      Added by the user on 2026-12-26.
 - [ ] **REQ-58 (Home)**: Home must show, under the app's name, four rows that scroll sideways:
       - **Recently played**: up to 10 songs of History (REQ-32), newest first, each once, as small
         tiles (cover, title, artist and options button) in two rows that scroll sideways together. Tapping one plays it; its options button opens the sheet of REQ-51 and
@@ -60,27 +67,32 @@ which controls appear. Where it and this spec differ, the spec wins.
       `019` and `016`.
 - [x] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
       user on 2026-12-25; it opened on Library.
-- [x] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both return to
-      the screen the user came from, with its tab and scroll position kept.
+- [ ] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both go up the current
+      section, to the screen from which the one in view was opened, with its tab and scroll position kept. From
+      the first screen of Library, Playlists or Settings, the gesture must go to Home, and from Home leave the app.
+      From Now playing, the queue and what is opened from them, both must return to the screen the user came
+      from. Changed by the user on 2026-12-26, for spec `029`; back went through every screen visited.
 - [ ] **REQ-62 (Title bar)**: Every title bar must have the same height and the same title type, on
       Home as on every other screen. At its left is one place of fixed size: it holds the app's icon,
       and the back arrow instead on a screen that has one, so the title starts at the same point in
       both. Added by the user on 2026-12-25.
-- [x] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
+- [ ] **REQ-4 (Mini player)**: Every screen inside the app except Now playing must show, above the
       bottom bar, the current song's cover, title and artists, with previous, play/pause and next.
       Tapping it outside the buttons must open Now playing. It must not be there with no current
       song, nor once playback has been paused or stopped for one minute; the screen takes its space. It
       comes back when something plays. Hiding it changes neither the current song nor the queue:
       Now playing still shows them. Changed by the user on 2026-12-24, for spec `010`; with no current song
       it was a skeleton, and it never went away. It is also there, paused, for that minute when the app opens
-      with a remembered queue (spec `018`); changed on 2026-12-25.
+      with a remembered queue (spec `018`); changed on 2026-12-25. With playback paused or stopped, swiping it to
+      either side must take it away at once, as if that minute had passed; while music plays, the swipe does nothing.
+      Added by the user on 2026-12-26, for spec `029`.
 
 **Library**
 
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
-      right of its title sort, list or grid (not on Tracks) and search. Sort offers Name, Year and Date
-      added for albums and Name and Date added for songs; search replaces the title with a field and a
-      close button. Neither acts yet (specs `021` and `022`). The queue's handles move a row without
+      right of its title sort, list or grid (not on Tracks) and search. Sort works as
+      REQ-64 says; search replaces the title with a field and a close button. Neither acts yet (specs `021`
+      and `022`). The queue's handles move a row without
       changing what plays, until its own spec says otherwise. Changed by the user on 2026-12-26.
 - [x] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
@@ -97,10 +109,20 @@ which controls appear. Where it and this spec differ, the spec wins.
       be a grid at first, and History a list. Each of these four must keep the choice the user last
       made there, for every artist or genre alike and after the app is closed. Library's tabs share
       one choice. Added by the user on 2026-12-24.
+- [ ] **REQ-64 (Sort)**: In Artists and Genres, and in the albums of an artist, the sort button must open no
+      menu: each tap reverses the list at once, by name in the first two and by year in the third. Its icon must
+      say the order in place, and only its arrow changes: beside A over Z, down for A to Z and up for Z to A;
+      by year, beside a calendar, down for newest first and up for oldest first. In Albums and Tracks the icon is always the
+      same, an arrow beside lines, and opens a small menu under it, like that of REQ-30: Name, Year and Date
+      added for albums, Name and Date added for songs. The chosen one is highlighted, with an arrow: down for A
+      to Z and newest first, up for the reverse. Choosing it again reverses it; choosing another starts from A or
+      from the newest. Every list starts by name, from A, except the albums of an artist: by year, newest first.
+      What the orders are and how they are kept is in spec `021`. Added by the user on 2026-12-26.
 - [ ] **REQ-10 (Albums of an artist or genre)**: This screen must be headed by the artist's or
       genre's name. A genre's albums show their album artist and year; an artist's show the year and,
       beside it, the album's song count, with no artist, in grid and in list (changed by the user on 2026-12-25). An artist's albums include
-      any album with a song of theirs, compilations too.
+      any album with a song of theirs, compilations too. At the right of an artist's title are sort (REQ-64) and
+      grid or list.
 - [ ] **REQ-11 (Album detail)**: It must show cover, title, album artist, year, genres, a Play
       button and the numbered songs with artists and duration, the current song highlighted. The header, with its buttons, stays in place
       while the songs scroll under it, and with several discs each disc heading stays right below it. Its title bar names the album's artists, next to the back arrow, as well
@@ -108,7 +130,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [x] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
       must be drawn by the same component, with the same margins and spacing; the only difference
-      is that Artists, Albums and Genres have letter headings (Albums by title). A letter heading must stay at the top while
+      is that Artists, Albums and Genres have letter headings (Albums by title). Albums has instead a heading per
+      year when sorted by year, with "No year" at the end, and none by date added (changed by the user on
+      2026-12-26, for spec `021`). A heading must stay at the top while
       its entries scroll under it. Added by the user on 2026-12-24.
 - [x] **REQ-26 (Collapsing header)**: In Library, the title bar and the tabs must slide away little
       by little as the list scrolls down, and come back as soon as it scrolls up. Added by the user
@@ -170,7 +194,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       duration that is missing is left out, with its separator. Added by the user on 2026-12-24, for
       spec `007`.
 - [x] **REQ-46 (Letter headings)**: Names that do not start with a letter must share one heading, "#",
-      before the letters. Added on 2026-12-24, for spec `007`.
+      before the letters; from Z to A, after them. Added on 2026-12-24, for spec `007`.
 - [ ] **REQ-47 (Covers)**: Covers must be those inside the music files, cropped to a square. Where there
       is none, or while it loads, a drawn cover, the same for all, must take its place without moving
       anything; the system's media card shows no picture then. Added on 2026-12-24, for spec `007`.
@@ -181,9 +205,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-50 (Fast scroll)**: While a list of REQ-25 that is longer than the screen is scrolled, a
       handle must show at its right edge, and go away by itself shortly after. Dragging it must move
       through the whole list, with a bubble beside it that says where the list is: the letter of the
-      entry at the top, "#" as in REQ-46, while the order is by name. When sort offers an order by
-      date, the bubble must say the year of release, or the month and year a song was added, whichever
-      that order is. Added by the user on 2026-12-24.
+      entry at the top, "#" as in REQ-46, while the order is by name. In an order by
+      date, the bubble must say the year of release, or "No year", or the month and year an album or a song was
+      added, whichever that order is. Added by the user on 2026-12-24.
 
 - [ ] **REQ-51 (Song options)**: A song's options button, in Tracks, a genre's tracks and an album, must
       open the system's bottom sheet, headed by the song's cover, title and artists and, at their right,
@@ -194,7 +218,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       screen. With no current song, both play the song. Go to artist is there only when the song has an
       artist; Go to album only when it has an album and the sheet was not opened from that album's
       screen. For a song by several artists, Go to artist must first list them in the sheet to choose
-      one. Play song radio starts the radio of the song and opens Now playing (spec `009`; when there is
+      one. Play song radio starts the radio of the song (spec `009`; when there is
       nothing similar, the sheet closes, a notice shows and the screen stays). Add to playlist opens the
       sheet of REQ-61; in a playlist, "Remove from playlist" follows these entries (REQ-60); favorite is
       that of REQ-56; information opens the screen of REQ-52. Swiping the sheet down, tapping outside it
@@ -268,9 +292,13 @@ which controls appear. Where it and this spec differ, the spec wins.
       shown as chosen during any radio, however it was started. The other choices change nothing in
       playback yet, except that they stop a radio from adding songs; playing anything else ends the
       radio and the button shows Stop again. Added by the user on 2026-12-24.
-- [x] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
-      must make it the current song, start it from the beginning and open Now playing. The list
+- [ ] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
+      must make it the current song and start it from the beginning. The list
       it was chosen from becomes the queue; Play starts at the first song.
+- [ ] **REQ-66 (Playing stays in place)**: Nothing that starts music may leave the screen the user is in: Play,
+      shuffle, a song tapped in any list, a mix or a radio, from a button or from a sheet, which closes. The
+      mini player (REQ-4) shows what sounds, and tapping it is the only way to open Now playing. Added by the user on
+      2026-12-26, for spec `029`; until then all of them opened Now playing.
 - [ ] **REQ-13 (Now playing)**: Under a title bar with the app's icon and name, and the access to the
       queue at its right, it must show the current song's cover, almost as wide as the screen; its title
       and every artist, with the favorite button (REQ-56) and the options button (the sheet of REQ-51)
@@ -359,8 +387,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
       Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
       do, and how they start, is in spec `017`. Added by the user on 2026-12-25.
-- [ ] **REQ-21 (Inert controls)**: Sort and queue rows must be drawn as in the mockup and do nothing when
-      tapped.
+- [ ] **REQ-21 (Inert controls)**: Queue rows must be drawn as in the mockup and do nothing when tapped. So
+      must sort, until spec `021` is built.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
       moving placeholder must take its place. A folder that is not connected shows its last known
       count, or none, and never the animation. Added by the user on 2026-12-24, for spec `005`.
@@ -582,6 +610,14 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `action_next` | `Next` | Spoken: next button |
 | `action_back` | `Back` | Spoken: back arrow |
 | `action_sort` | `Sort` | Spoken: sort button |
+| `sort_name` | `Name` | Menu of REQ-64, for albums and songs |
+| `sort_year` | `Year` | Menu of REQ-64, for albums |
+| `sort_added` | `Date added` | Menu of REQ-64, for albums and songs |
+| `sort_no_year` | `No year` | Heading and bubble of the albums with no year, by year |
+| `sort_a_to_z` | `A to Z` | Spoken: the order in place, on the button and in the menu |
+| `sort_z_to_a` | `Z to A` | Spoken: as above |
+| `sort_newest_first` | `Newest first` | Spoken: as above |
+| `sort_oldest_first` | `Oldest first` | Spoken: as above |
 | `action_show_grid` | `Show as grid` | Spoken: toggle while in list |
 | `action_show_list` | `Show as list` | Spoken: toggle while in grid |
 | `action_show_queue` | `Show queue` | Spoken: queue button |
@@ -639,8 +675,8 @@ None.
       "Various artists", and the Artists entry says "4 albums / 9 songs".
 - [x] **AC-6**: When the user taps the toggle on Artists, Albums, Genres and an artist's albums,
       then each switches between grid and list; Tracks shows no toggle.
-- [x] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds, Now
-      playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
+- [ ] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds and the album stays in view; when the
+      mini player is tapped, then Now playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app and the notification, the widget shows its cover, and another song starts.
 - [x] **AC-9**: When the user taps sort and a queue row, then nothing changes and the app does not close.
@@ -716,14 +752,15 @@ None.
 
 REQ-43 to REQ-47 are checked by the acceptance criteria of spec `007`.
 REQ-48 is checked on the phone with a song whose title is longer than its row.
+REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
+REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 
 ## Out of Scope
 
 - **Real music.** Tags, folders, scanning and playlists keep their own entries in the roadmap, and
   each replaces its share of the made-up music.
-- **What the inert controls will do.** What sort offers
-  belong to the specs that make them work.
+- **What the inert controls will do.** It belongs to the specs that make them work.
 - **Renaming a playlist, and Perceptor's playlists.** As spec `008` says.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders, the
   choice of grid or list (REQ-49) and History (REQ-32) are kept. The current song and the queue are forgotten once the

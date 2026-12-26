@@ -1,8 +1,8 @@
 ---
 title: Mixes
-spec_version: 0.3.0
+spec_version: 0.3.1
 created_at: 2026-12-25
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -32,8 +32,8 @@ widens the scope on purpose.
 
 **Every mix**
 
-- [x] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
-      the first and open Now playing. No song is there twice, and only songs that can be played at that moment
+- [ ] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
+      the first and stay on Home (002, REQ-66). No song is there twice, and only songs that can be played at that moment
       go in (007, REQ-7). It ends with its last song, and "Similar songs" can carry it on. Nothing is
       saved: it is not a playlist. Shuffle stays disabled, as 002, REQ-29 says for any queue that is not an
       album or a playlist.

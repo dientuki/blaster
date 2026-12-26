@@ -1,8 +1,8 @@
 ---
 title: Radio
-spec_version: 0.4.0
+spec_version: 0.4.1
 created_at: 2026-12-25
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -115,8 +115,8 @@ None. Genres in their order, artists and years are already in the database.
 
 ## Acceptance Criteria
 
-- [x] **AC-1**: Given a song with several genres, when Play song radio is tapped in its options, then Now
-      playing opens with that song from its beginning, and the queue lists up to 50 songs more, with no
+- [ ] **AC-1**: Given a song with several genres, when Play song radio is tapped in its options, then that
+      song plays from its beginning with the screen still in place (002, REQ-66), and the queue lists up to 50 songs more, with no
       song twice.
 - [x] **AC-2**: Given an album of 11 songs with similar music in the library, when its radio is played, then
       the first song is one of its own and the 50 added hold 6 others of the album, spread. Given an artist
