@@ -47,12 +47,11 @@ Checked on 2026-12-26 on Soundwave, driven over `adb`.
 ### 005 Library folders
 
 - [ ] AC-3: the restart. Closing and opening the app was seen.
-- [ ] AC-6: with Folders open, unmount the SD card (`bin/adb shell sm unmount <volume>`; the name comes from
-      `bin/adb shell sm list-volumes public`), only when the user asks for it. Its folder shows "Unavailable" within 5
-      seconds; after `sm mount <volume>` it returns to "Connected" by itself.
+- [ ] AC-6: with Folders open, the user ejects the SD card (Article XV). Its folder shows "Unavailable" within 5 seconds;
+      with the card back, it returns to "Connected" by itself.
 - [ ] AC-7 and AC-12: clearing the access from Android's settings.
 - [ ] AC-8: renaming with Android's Files app. Renaming with `bin/adb shell mv`, and back, was seen.
-- [ ] Clean up: remove the empty test folder from Blaster and delete `Music/BlasterTest` from the phone's internal
+- [ ] Clean up, by the user (Article XV): remove the empty test folder from Blaster and delete `Music/BlasterTest` from the phone's internal
       storage.
 
 ### 006 Library scan

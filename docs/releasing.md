@@ -10,7 +10,8 @@ here with builds and tags.
 | Stable | Tag `vX.Y.Z` | Signed APK in a GitHub release |
 
 Work goes in short branches (`feature/020-gapless-albums`, `fix/…`) merged into `master` by pull request; CI runs
-the tests, the lint and the build on each one. A `release/X.Y` branch is created from a tag only when an old
+the tests, the lint and the build on each one. `/implement-batch` merges its branches locally instead, once `bin/test`,
+`bin/lint` and `bin/build` pass and the feature was checked on the phone; CI then runs on the push to `master`. A `release/X.Y` branch is created from a tag only when an old
 version needs a fix that cannot wait for `master`.
 
 CI signs its debug APK with a key of its own, different on every run: it does not install over the one from

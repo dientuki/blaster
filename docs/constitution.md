@@ -1,6 +1,6 @@
 ---
 title: Blaster Constitution
-version: 1.3.1
+version: 1.4.0
 ratified_at: 2026-12-12
 last_amended: 2026-12-26
 ---
@@ -246,6 +246,41 @@ same change. Where the two differ, the spec wins and the mockup is the bug.
 `docs/mockup/index.html` when a drawn screen changes; no later spec states an interface requirement
 of its own.
 
+## Article XV — The phone is the user's
+
+The phone of record is the phone the user lives with, not a test device. Whoever works on Blaster, an agent above all,
+does on it only what this article allows, always through `bin/adb` or `bin/install`. Anything it does not name is asked
+first.
+
+**Allowed, without asking:**
+
+- everything on Soundwave, the debug build (`com.dientuki.blaster.dev`): install, use, force-stop, clear its data,
+  uninstall. Its data is test data;
+- to read the screen and the logs: screenshots, `uiautomator dump`, `bin/logcat`;
+- to rotate the screen and change the volume, leaving the rotation as it was;
+- to lock the phone, only when it is connected by USB;
+- to put test files in `Music` on the SD card, and to change or delete those same files. Syncthing may carry them to the
+  user's computer, so they are removed when the check ends.
+
+**Never:**
+
+- unmount, eject or format the SD card, by any means;
+- restart the phone or turn it off;
+- lock the phone when it is connected over Wi-Fi: it loses the connection. `bin/adb devices` tells: over Wi-Fi the name
+  holds `_adb-tls-connect` or an IP address;
+- create, change or delete a file outside `Music` on the SD card;
+- change or delete a file it did not put there itself (Article II);
+- touch Blaster, the release build (`com.dientuki.blaster`), or its data;
+- enter the PIN, the pattern or a password;
+- change any other setting of the phone, or use another app's data.
+
+A check that needs something from the second list is not run: it goes to `docs/pending.md`, for the user to do by hand.
+So does what `adb` cannot observe: how something sounds, headphones, a call.
+
+**Check** — no command in a spec, plan, task or agent report runs through `bin/adb` an `sm unmount`, `sm format`,
+`sm partition`, `reboot` or `svc power`; none writes or deletes outside `Music` on the SD card; and every `uninstall` or
+`pm clear` names `com.dientuki.blaster.dev`.
+
 ---
 
 ## Changelog
@@ -258,3 +293,4 @@ of its own.
 | 1.2.0 | 2026-12-24 | Article XIV added, by the user's decision: spec `002` is the only source of truth for the interface, and the mockup is always kept up to date with it. |
 | 1.3.0 | 2026-12-24 | Article II extended, by the user's decision: a folder the user added and everything in it are never deleted, by the app or by anyone working on it. |
 | 1.3.1 | 2026-12-26 | Article XII: `bin/release`, not `bin/build`, reads the release keystore, from `.env` or from the environment, so that GitHub Actions signs with the same script. The rule is unchanged. |
+| 1.4.0 | 2026-12-26 | Article XV added, by the user's decision: what may and may not be done on the phone, from the rules the user gave on 2026-12-25 for the full pass. |

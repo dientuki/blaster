@@ -98,6 +98,7 @@ There is no `gradlew`: Gradle is installed in the image, which the wrappers rebu
 `~/.local/share/blaster`; losing it forces an uninstall of the app, which loses Favorites and the playlists. The `adb` server stays up
 between commands; `docker compose down` stops it.
 
+Article XV of the constitution says what may be done on the phone and what never: read it before using `bin/adb`.
 Testing happens on the real phone, over USB or wireless ADB (`bin/adb pair`, then, if it does not
 connect by itself, `bin/adb connect` with the other port). There is no emulator. Android Studio may be used as an editor (Compose previews,
 debugger), never as the build of record.
@@ -133,6 +134,13 @@ a doc correction does not need one. The flow:
 | `/tasks NNN` | `tasks.md`: tasks tagged `[build]`, `[app]`, `[phone]` (a check only the user can do on the phone) or `[docs]`, each with a *Done when* and its dependencies |
 | `/implement NNN` | The code, task by task, verified through `bin/`; pauses at each `[phone]` task for the user to check on the phone; ticks the acceptance criteria only when seen holding |
 
+The features of the next APK go through those same steps together, with two commands, each in its own session:
+
+- `/sdd-batch NNN NNN …`, on Opus: every spec, plan and task list, approved together and committed on `master`.
+- `/implement-batch NNN NNN …`, on Sonnet: a queue with one session per feature, never two at once: a branch, the code, the
+  check on the phone, the fixes, the close and the merge into `master`. It asks nothing once it starts. The user publishes
+  the APK with a tag.
+
 `docs/spec/features/_templates/` holds the templates.
 
 `.claude/skills/` holds official skills vendored from Google (Android) and Docker; `VENDORED.md`
@@ -150,7 +158,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 
 ## Current state
 
-- Constitution 1.3.1 (ratified 2026-12-12; last amended 2026-12-26).
+- Constitution 1.4.0 (ratified 2026-12-12; last amended 2026-12-26).
 - Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
   could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
   under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
