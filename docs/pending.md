@@ -159,7 +159,8 @@ Skipped at the user's request: the widget works badly. See "Bugs found" in its s
 - [ ] AC-7: the restart. After its process ended and it was opened, a shuffled album kept its order.
 - [ ] AC-8: needs the SD card out.
 - [ ] NFR-2: end the process while playing: the position is at most 10 seconds behind.
-- [ ] NFR-5: reconnecting the headphones does not make it play.
+- [ ] NFR-5: with the music paused, reconnecting the headphones does not make it play. Seen by the user on 2026-12-26:
+      connecting Bluetooth headphones while a song plays moves the sound to them and does not stop it.
 - [ ] `UnnamedSender.kt`: the watch and headset buttons with it, and Blaster, the release build, which has not been
       installed with it.
 - [ ] Not a criterion: press next and pause on real headphones, wired and Bluetooth, with the phone locked and its
