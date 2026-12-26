@@ -1,8 +1,8 @@
 ---
 title: Blaster Constitution
-version: 1.3.0
+version: 1.3.1
 ratified_at: 2026-12-12
-last_amended: 2026-12-24
+last_amended: 2026-12-26
 ---
 
 # Blaster Constitution
@@ -202,7 +202,8 @@ locator.
 ## Article XII — No secret in the repository
 
 The release keystore, its passwords and any signing configuration that names them stay out of git.
-`bin/build` reads them from a path outside the repository given in `.env`, which is ignored;
+`bin/release` takes the keystore's path, outside the repository, and its password from `.env`, which is
+ignored, or from the environment, which GitHub Actions fills from the repository's secrets;
 `.env.example` documents the variables with empty values.
 
 **Check** — `git ls-files | grep -E "\.(jks|keystore|p12)$|^\.env$"` returns nothing, and no
@@ -256,3 +257,4 @@ of its own.
 | 1.1.1 | 2026-12-24 | Article III's Check: the merged manifest path gains the `processReleaseMainManifest/` folder the Android Gradle Plugin writes. The rule is unchanged. |
 | 1.2.0 | 2026-12-24 | Article XIV added, by the user's decision: spec `002` is the only source of truth for the interface, and the mockup is always kept up to date with it. |
 | 1.3.0 | 2026-12-24 | Article II extended, by the user's decision: a folder the user added and everything in it are never deleted, by the app or by anyone working on it. |
+| 1.3.1 | 2026-12-26 | Article XII: `bin/release`, not `bin/build`, reads the release keystore, from `.env` or from the environment, so that GitHub Actions signs with the same script. The rule is unchanged. |
