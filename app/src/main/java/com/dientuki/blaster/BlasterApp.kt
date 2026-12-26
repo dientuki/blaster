@@ -354,7 +354,8 @@ private fun SwipeableMiniPlayer(
     SwipeToDismissBox(
         state = swipe,
         backgroundContent = {},
-        gesturesEnabled = !playing,
+        enableDismissFromStartToEnd = !playing,
+        enableDismissFromEndToStart = !playing,
         onDismiss = {
             if (!app.dismissMiniPlayer()) scope.launch { swipe.snapTo(SwipeToDismissBoxValue.Settled) }
         },
