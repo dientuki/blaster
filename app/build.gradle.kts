@@ -37,6 +37,16 @@ android {
         compose = true
     }
 
+    sourceSets {
+        getByName("debug") {
+            assets.directories.add("schemas")
+        }
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     lint {
         error += listOf("NewApi", "HardcodedText", "SetTextI18n")
     }
@@ -64,4 +74,6 @@ dependencies {
     implementation(libs.media3.session)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.room.testing)
 }

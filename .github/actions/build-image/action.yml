@@ -16,6 +16,8 @@ runs:
         cache-to: type=gha,mode=max
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.local/share/blaster/.gradle/caches
+        path: |
+          ~/.local/share/blaster/.gradle/caches
+          ~/.local/share/blaster/.m2
         key: gradle-${{ hashFiles('Dockerfile', 'gradle/libs.versions.toml', 'gradle.properties', '*.gradle.kts', 'app/build.gradle.kts') }}
         restore-keys: gradle-
