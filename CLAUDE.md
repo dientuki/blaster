@@ -66,6 +66,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
 | `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
+| `CoverFade.kt` | The fade of the cover when the song changes: the pile of pictures, how much of each is seen and how long it takes, pure Kotlin; and the composables that draw it |
 | `HomeSections.kt` | Which sections Home shows and in which order: the rules, pure Kotlin, and the choice kept in DataStore |
 | `History.kt`, `HomeRows.kt`, `HomeScreen.kt` | What was heard, kept in `playlists`; the rules of Recently played, Recently added and Random, pure Kotlin; and Home |
 | `Listening.kt` | How long a song has sounded and when it counts as heard, pure Kotlin; and the record of it in `playlists` |
@@ -223,5 +224,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   sees them. Left: by eye and ear, Bluetooth, the dark theme and a locked phone.
 - Spec `024` (Export) is built and checked on the phone over `adb`: Export makes a JSON copy of Favorites and the
   playlists and opens the share sheet. Nothing was sent to another app. Left: sending it to a real app, and the SD card.
+- Spec `025` (Cover fade) is built and checked on the phone over `adb` from screen recordings: Now playing and the mini
+  player fade covers, halo and background, as long as the crossfade or 400 ms. Left: the lock screen, Android's
+  animations off, and by eye.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

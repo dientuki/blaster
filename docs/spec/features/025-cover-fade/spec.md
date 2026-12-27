@@ -64,22 +64,24 @@ None.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given Now playing, the crossfade off and two songs with different covers, when next is tapped, then one cover
+- [x] **AC-1**: Given Now playing, the crossfade off and two songs with different covers, when next is tapped, then one cover
       fades into the other, with the halo and the background, in under half a second.
-- [ ] **AC-2**: Given the crossfade at 6 s and two songs of different albums, when one ends on Now playing, then half way
+- [x] **AC-2**: Given the crossfade at 6 s and two songs of different albums, when one ends on Now playing, then half way
       through the crossfade both covers are seen mixed, and at its end only the second.
 - [ ] **AC-3**: The same as AC-2 on Blaster's lock screen, and with the mini player in sight on another screen.
-- [ ] **AC-4**: Given two songs of one album, when the second starts, then the cover does not move or blink.
-- [ ] **AC-5 (failure)**: Given a song with no cover between two that have one, when they play in turn, then
+      *Waiting on the lock screen (phone locked); the mini player was seen.*
+- [x] **AC-4**: Given two songs of one album, when the second starts, then the cover does not move or blink.
+- [x] **AC-5 (failure)**: Given a song with no cover between two that have one, when they play in turn, then
       each change fades, with the missing picture in the middle, and nothing crashes.
-- [ ] **AC-6 (failure)**: Given next tapped five times quickly, then the cover shown is that of the song that
+- [x] **AC-6 (failure)**: Given next tapped five times quickly, then the cover shown is that of the song that
       sounds, within a second of the last tap.
-- [ ] **AC-7 (failure)**: Given a crossfade of 6 s just begun, when the user pauses, then the cover of the incoming song is whole within a second.
+- [x] **AC-7 (failure)**: Given a crossfade of 6 s just begun, when the user pauses, then the cover of the incoming song is whole within a second.
 - [ ] **AC-8**: Given Android's animations off, when the song changes, then the cover changes at once.
-- [ ] **AC-9**: Given a crossfade under way, when Now playing is opened, then it shows the second song's cover, whole.
-- [ ] **AC-10**: `bin/test` passes tests of the mix of covers: its parts always add up to one, and a change during a fade leaves
+      *Waiting on the user: it is a setting of the phone.*
+- [x] **AC-9**: Given a crossfade under way, when Now playing is opened, then it shows the second song's cover, whole.
+- [x] **AC-10**: `bin/test` passes tests of the mix of covers: its parts always add up to one, and a change during a fade leaves
       what was on screen as it was.
-- [ ] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

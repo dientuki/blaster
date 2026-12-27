@@ -74,6 +74,9 @@ class BlasterApplication : Application() {
     // Spec 002, REQ-63
     val spectrum = MutableStateFlow<(() -> FloatArray?)?>(null)
 
+    // Spec 025, REQ-3
+    val crossfading = MutableStateFlow<Crossfading?>(null)
+
     // Spec 028, NFR-3
     val spectrumWatch = SpectrumWatch { watched ->
         Log.i(PLAYBACK_LOG, if (watched) "Spectrum: analysing" else "Spectrum: not analysing")

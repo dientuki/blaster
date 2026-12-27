@@ -35,7 +35,8 @@ class Crossfader(
     private val choices: StateFlow<CrossfadeChoices>,
     private val scope: CoroutineScope,
     private val usable: (Song) -> Boolean,
-    private val onSwap: (Deck) -> Unit,
+    private val onSwap: (Deck, Long) -> Unit,
+    private val onEnd: () -> Unit,
 ) {
     var active = first
         private set
@@ -174,13 +175,14 @@ class Crossfader(
             }
             end()
         }
-        onSwap(to)
+        onSwap(to, ms)
     }
 
     private fun end() {
         val job = fading ?: return
         fading = null
         job.cancel()
+        onEnd()
         active.exo.volume = 1f
         resting?.let { rest(it.exo) }
         wake()
