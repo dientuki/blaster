@@ -258,8 +258,9 @@ The user changes the phone's language (Article XV).
 
 - [ ] AC-1 to AC-7 and AC-9 to AC-10 (tasks T010 to T012), and AC-8's two counts, in Folders and About.
 - [ ] AC-11, **phone locked**: "Deslizá para desbloquear".
-- [ ] Before them, add Soundwave's widget. The rest is ready on Soundwave: the playlist "Favoritos" with two songs,
-      two Favorites, and a paused queue whose song with no tags is `zz-030-untagged.mp3`, in `Music` on the SD card.
+- [ ] Before them, add Soundwave's widget, and put `zz-030-untagged.mp3`, a song with no tags, back in `Music` on the
+      SD card (deleted on 2026-12-27) with a paused queue that holds it. Left on Soundwave: the playlist "Favoritos"
+      with two songs and two Favorites.
 - [ ] After them, delete that file and the playlist "Favoritos" (tasks T012).
 
 ## Loose ends
