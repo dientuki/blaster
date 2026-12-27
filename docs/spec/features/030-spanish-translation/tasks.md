@@ -77,6 +77,7 @@ user's alone (Article XV), so those checks are together in one sitting, T010 to 
       ready what T010 needs: a playlist "Favoritos" with two songs, some Favorites, a song with no artist or album (in `Music` on the SD
       card) in a queue that plays, and Soundwave's widget, which the user adds. → T002, T007, T008
       *Done when:* every text is as before, a screenshot of Artists is kept to compare, `bin/logcat` shows no crash, and the four things are there.
+      On 2026-12-27 all of it was done but the widget, which the user adds (`docs/pending.md`).
 - [ ] **T010** `[phone]` The user changes the phone to Spanish of Argentina with that queue playing. → T009
       1. The music goes on; the app and the widget are in Spanish, and Android's settings list "Reproducción" and "Pantalla de bloqueo"
          (AC-4). The launcher's list of widgets says "Reproductor".
@@ -105,12 +106,12 @@ user's alone (Article XV), so those checks are together in one sitting, T010 to 
 - [x] **T013** `[docs]` Amend Article VI through `/constitution`, with the user's yes: the interface is in English and Spanish, and a translation lives in
       `res/values-es/`. A PATCH, with its line in the Changelog. → T008
       *Done when:* the article no longer says that the language is not decided, and `version` and `last_amended` are changed.
-- [ ] **T014** `[docs]` Take "not decided yet" out of specs `002` and `023`, the spec template, `docs/mockup/README.md` and `CLAUDE.md`, and add the two languages to
+- [x] **T014** `[docs]` Take "not decided yet" out of specs `002` and `023`, the spec template, `docs/mockup/README.md` and `CLAUDE.md`, and add the two languages to
       the "Scope" of `docs/discovery.md`. In `CLAUDE.md`, also `Language.kt`, where the translation lives and the current state. Add to
       `docs/pending.md` what is left open. → T012, T013
       *Done when:* `grep -rni "not decided" docs CLAUDE.md` finds nothing about the language but this feature's own files, and
       both describe the code as it is.
-- [ ] **T015** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-13). Walk the acceptance criteria in `spec.md` and tick each box seen holding.
+- [x] **T015** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-13). Walk the acceptance criteria in `spec.md` and tick each box seen holding.
       With all of them ticked, set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T014
       *Done when:* every box is ticked, or what is left is in `docs/pending.md` and the spec stays `Approved`.
 
@@ -122,9 +123,6 @@ decision waiting for the user.
 | Task | What blocked it | Needs |
 | :-- | :-- | :-- |
 | — | — | — |
-
-T009 is half done: in English on Soundwave on 2026-12-27, Home, Library, Settings, playing, next and Now playing read as before,
-the channels are "Playback" and "Lock screen", and no crash. What T010 needs was not left ready: see `docs/pending.md`.
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.

@@ -242,7 +242,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `026` (Playback tests) is built: `bin/test` runs the crossfade, failures, the queue and what is heard on a
   simulated player. It fixed `010`, BUG-1: previous goes back over songs that fail. Checked on the phone over `adb`.
   Left: by ear.
-- Spec `030` (Spanish) is built but not merged: its check on the phone is not finished. The user accepted that on
-  Android 11 a million songs reads without "de".
+- Spec `030` (Spanish) is built and checked in English on the phone over `adb`. On Android 11 a million songs reads
+  without "de", and the user accepted it. Left: everything with the phone in Spanish, and the widget.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

@@ -323,7 +323,7 @@ Changing the phone's language is a setting of the user's phone: only the user do
       para desbloquear".
 - [x] **AC-12 (failure)**: When one Spanish text is taken out, `bin/lint` fails and names it; when a `%s` is taken out of
       one, it fails too. Both are put back.
-- [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 
