@@ -11,7 +11,7 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Fixed, 2026-12-27 | [`010` Player](spec/features/010-player/spec.md) | BUG-1 | REQ-5 | "Previous" cannot get past a song that fails |
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-1 | — | The widget works badly, as the user reports; what fails is still to be described |
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-2 | REQ-3 | A title that does not fit cannot scroll: it waits for a focus that the launcher does not give |
-| Open | [`011` Widget](spec/features/011-widget/spec.md) | BUG-3 | `002` REQ-24 | Added from the launcher's list, the widget takes 2x3 cells, not 2x2: 110dp of height needs three rows there. REQ-24 and NFR-4 disagree: the user has to choose |
+| Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-3 | `002` REQ-24 | Added from the launcher's list, the widget took 2x3 cells; the user chose 4x1 |
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-4 | `002` REQ-24 | At 2x1, nearly square on the phone, the widget has no cover |
 | Open | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
 | Fixed, 2026-12-27 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |

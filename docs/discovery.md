@@ -37,7 +37,7 @@ In:
   locked and charging (added on 2026-12-24 by spec `004`).
 - The interface in English and Latin American Spanish, following the phone's language (added on 2026-12-27 by spec
   `030`).
-- A home-screen widget, minimum 2x2: cover, previous, play/stop, next.
+- A home-screen widget, 4x1 when added: cover, previous, play/stop, next.
 - On the lock screen: the cover centered, with the controls.
 - Library folders chosen by the user, on internal storage or an SD card.
 - Controls from a smartwatch and other apps allowed to read notifications, and going on with the last
@@ -132,7 +132,7 @@ multi-valued tags. Each view is a query returning albums. Grid/list is `LazyVert
 Made in the app and kept in a Room database of their own, which outlives the library (specs `008` and
 `015`). Reading the `.m3u8` files Perceptor's `156` device folder carries is left for later (below).
 
-### Home widget (resizable, 2x2 declared)
+### Home widget (resizable, 4x1 declared)
 
 - Glance (Compose for widgets). On Android 11 `targetCellWidth`/`targetCellHeight` do not exist
   (Android 12+): use `minWidth="110dp"` / `minHeight="110dp"`. Rounded corners are not automatic
