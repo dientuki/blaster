@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.48.0
+spec_version: 0.49.0
 created_at: 2026-12-24
 last_updated: 2026-12-27
 status: Approved
@@ -173,8 +173,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-34 (Ambilight)**: Now playing and Blaster's lock screen must have, instead of a plain
       background, a halo around the cover, each side with the colours of that edge of the cover, and the
       same colours spread down to the bottom of the screen, dimmed so the text stays readable. Now
-      playing follows the system theme; the lock screen is dark. On the lock screen the edges of the
-      cover fade into the background over 8% of each side. Changed by the user on 2026-12-26.
+      playing and the lock screen follow the system theme. On the lock screen the edges of the cover fade
+      into the background over 8% of each side. Changed by the user on 2026-12-26 and on 2026-12-27.
 - [ ] **REQ-63 (Visualizer)**: Above the position bar of Now playing and of Blaster's lock screen, a row
       of bars must follow the sound that plays, growing from the bar, each with a cap that stays at its
       highest point for a moment before falling. The same bars, lower and faint, must be behind the row of:
@@ -432,22 +432,34 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-23 (Unlock)**: Swiping on that screen must lead to the phone's own unlock, and unlocking
       by swipe or fingerprint must leave the user where the phone normally would, not on
       Blaster's lock screen.
-- [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget with the current
-      song's cover, previous, play/pause and next, all working even when the app is closed. It is
-      2x2 when added and can be resized, with a layout for each shape (rows x columns):
-      - **2x2**: the cover fills the widget, and the three buttons lie over its bottom edge, on a
-        shade that keeps them legible.
-      - **2x4**: the cover, a 2x2 square shown whole (where the launcher's cells are taller than wide,
-        the background shows above and below it), on the left; on its right the song's title above and the
-        three buttons below. A title that does not fit scrolls sideways (marquee).
-      - **1x4**: the cover on the left and the three buttons beside it, with no text.
+- [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget, named Player, with the
+      current song's cover, previous, play/pause and next, all working even when the app is closed. It
+      is 2x2 when added and can be resized, with a layout for each shape (columns x rows). The cover is
+      always shown whole.
+      - **One row**: the cover on the left, as high as the widget, its right edge fading into an
+        ambilight made of the colours of that edge, which fills the rest. From four columns, over the
+        ambilight: the song's title, its artist below it, and the three buttons, smaller than in the
+        other layouts. With three columns, the three buttons and no text; with fewer, the three buttons
+        alone, with no cover.
+      - **Two columns, two or more rows**: the cover as large as the widget allows, centered, and what is
+        left filled with an ambilight of its edges. Over its bottom, "title - artist" on one line and the
+        three buttons below it.
+      - **Three or more columns, two or more rows**: the cover centered, at 95% of the widget's shorter
+        side, so it does not touch the edges, over one blurred copy of itself that fills the widget, its
+        four edges fading into it. Over its bottom, the same line and buttons.
 
-      Between those shapes the rows decide: one row takes the 1x4 layout, without the cover below
-      three columns; two or more rows take the 2x2 layout below four columns and the 2x4 from four.
+      A title, or a "title - artist" line, that does not fit scrolls sideways (marquee). There is no
+      shade behind the text or the buttons and no shadow on them: the user accepts that they read badly
+      over some covers.
 
-      Tapping the cover must open the app. With no current song, the app's icon must take the cover's
-      place, no title is shown, and the three buttons are dimmed and do nothing. Changed on
-      2026-12-24, for spec `010`, and again for spec `011`: the three layouts.
+      With a current song the widget is dark whatever the system theme: its background, ambilight, text
+      and buttons are those of the dark theme. With none, it follows the system theme.
+
+      Tapping the cover must open the app. With no current song, the app's icon (Blaster's, or
+      Soundwave's in the debug build) takes the cover's place, on a plain square of the theme's
+      background sized as the cover, centered in the space above the buttons; no text is shown, and the
+      three buttons are dimmed and do nothing. Changed on 2026-12-24, for specs `010` and `011`, and
+      again by the user on 2026-12-27: one widget, its layouts, and the light theme only with no song.
 
 ### Non-Functional & Operational Requirements
 
@@ -455,16 +467,17 @@ which controls appear. Where it and this spec differ, the spec wins.
       the phone beyond the folders of spec `005`. Until spec `007` is built, all music shown is the
       made-up music below, with drawn covers shipped in the APK.
 - [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.
-- [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), under the
-      system's memory cap for widgets.
+- [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), and the
+      pictures of the ambilight with them, under the system's memory cap for widgets.
 - [ ] **NFR-4 (Android 11 widget)**: The widget must declare its default size as 110dp by 110dp,
       let itself be resized down to 40dp of height (one row) and draw its own rounded corners, since
       Android 11 offers neither target cells nor automatic corners.
 - [ ] **NFR-5 (Dark and light)**: The app must follow the system theme, with the dark and light
       palettes of `Theme.kt`. Red marks what is tapped or chosen, and every
       heart; the icons of Settings are red; yellow marks headings, progress and the current song in
-      an album and in the queue. The mockup
-      draws the dark one. Blaster's lock screen and the widget are always dark. Decided by the user on 2026-12-25.
+      an album and in the queue. Blaster's lock
+      screen follows it too, and the widget only with no current song (REQ-24). Decided by the user on 2026-12-25; until 2026-12-27 the lock
+      screen and the widget were always dark.
 - [ ] **NFR-6 (System bars)**: No control or text may be hidden behind the status bar or the
       navigation bar.
 - [ ] **NFR-7 (Accessibility)**: Every button with only an icon must have a spoken description.
@@ -630,6 +643,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `action_after_queue` | `When the queue ends` | Spoken: the button of REQ-30 |
 | `lock_swipe` | `Swipe to unlock` | Lock screen |
 | `lock_channel_name` | `Lock screen` | Notification channel in system settings |
+| `widget_name` | `Player` | Widget picker |
 | `widget_description` | `Cover and playback controls` | Widget picker |
 | `action_previous` | `Previous` | Spoken: previous button |
 | `action_next` | `Next` | Spoken: next button |
@@ -724,7 +738,8 @@ None.
       looks at the widget, then it shows the app's icon and its buttons dimmed; tapping them does
       nothing, and tapping the icon opens the app.
 - [ ] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
-      palette, and its lock screen and widget stay dark.
+      palette, and so do its lock screen and a widget with no current song; a widget with a song stays
+      dark.
 
 - [x] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
       cover size and letter headings; when either is scrolled, then the current letter stays at the

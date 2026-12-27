@@ -103,7 +103,7 @@ Checked on 2026-12-26 on Soundwave, driven over `adb`.
 Skipped at the user's request: the widget works badly. See "Bugs found" in its spec.
 
 - [ ] AC-1, AC-2 (needs a restart) and AC-3.
-- [ ] 002: AC-8 (the widget's cover), AC-13 and AC-14; and that the widget stays dark (AC-15).
+- [ ] 002: AC-8 (the widget's cover), AC-13 and AC-14; and that the widget with no song follows the system theme (AC-15).
 
 ### 012 MP3 support
 

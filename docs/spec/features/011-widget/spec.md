@@ -1,9 +1,9 @@
 ---
 title: Widget Fix and Customization
-spec_version: 0.3.0
+spec_version: 0.4.0
 created_at: 2026-12-24
-last_updated: 2026-12-24
-status: Approved
+last_updated: 2026-12-27
+status: Draft
 ---
 
 # SPEC: Widget Fix and Customization (`spec.md`)
@@ -20,6 +20,10 @@ after the app had been reinstalled and its data cleared with the widget already 
 Blaster logged no crash, and Glance's work finished with success at 10:11:44. The cause is not
 known, and neither is whether Room, added by `006`, has a part in it.
 
+On 2026-12-27 the user redesigned it, on the mockup, after seeing on the phone that the one-row widget
+made little of its height: on that launcher (5 x 5 cells) four columns by one row are about 262 x 104 dp,
+and two by two about 123 x 224 dp.
+
 It delivers the home-screen widget of the "Scope" of `docs/discovery.md`.
 
 ## Requirements
@@ -31,12 +35,13 @@ decided here are written there first, and in the mockup.
 
 - [ ] **REQ-1 (Loads)**: The widget must draw after the app is installed, updated or has its data
       cleared, with the widget already on the home screen, and after the phone restarts.
-- [ ] **REQ-2 (Text)**: The widget must show the current song's title at 2x4, as spec `002`,
-      REQ-24 says, and no text at the other sizes.
-- [ ] **REQ-3 (Sizes)**: The widget must lay itself out as 2x2, 2x4 or 1x4 as it is resized (spec
-      `002`, REQ-24).
-- [ ] **REQ-4 (Colours and background)**: The widget must keep its dark background and colours. The
-      change in its look is the three layouts of REQ-3. Decided by the user on 2026-12-24.
+- [ ] **REQ-2 (Name)**: The widget list must show one widget, named Player (spec `002`, REQ-24).
+- [ ] **REQ-3 (Layouts)**: The widget must lay itself out for each size as it is resized, with the
+      text, cover and ambilight of spec `002`, REQ-24.
+- [ ] **REQ-4 (Theme)**: With no current song the widget must follow the system theme, and with one
+      it stays dark (spec `002`, REQ-24), also when the
+      theme changes with the widget already on the home screen. Replaces "keeps its dark colours",
+      decided on 2026-12-24.
 
 ### Non-Functional & Operational Requirements
 
@@ -45,11 +50,13 @@ decided here are written there first, and in the mockup.
 
 ## Android Surface Delta
 
-None expected.
+| What | Change | Article |
+| :-- | :-- | :-- |
+| Component | The widget receiver gets the label Player | VII |
 
 ## User-Facing Text
 
-None added.
+`widget_name` (spec `002`, "User-Facing Text").
 
 ## Data Model Changes
 
@@ -60,8 +67,13 @@ None.
 - [ ] **AC-1 (failure)**: Given the widget on the home screen, when the app is installed over itself,
       then the widget draws and its buttons work, with no "Problem loading widget".
 - [ ] **AC-2**: Given the widget on the home screen, when the phone restarts, then it draws.
-- [ ] **AC-3**: Given a song playing, when the widget is resized to each supported shape, then each
-      shows what spec `002` describes for it.
+- [ ] **AC-3**: Given a song playing, when the widget is resized to 2x2, 4x1, 4x2, 5x2, 3x3 and 4x3
+      (columns x rows), then each shows what spec `002`, REQ-24, describes for it.
+- [ ] **AC-5**: Given the widget list, when it is opened, then Blaster offers one widget, named Player.
+- [ ] **AC-6**: Given the widget on the home screen with no current song, when the system theme changes, then the widget
+      changes with it.
+- [ ] **AC-7**: Given no current song, when the widget is looked at, then it shows the app's icon and
+      dimmed buttons, as spec `002`, REQ-24, says.
 - [x] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
