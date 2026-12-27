@@ -68,7 +68,7 @@ class Made(
     val name: String,
     val seconds: Int? = 30,
     val album: String? = null,
-    val artist: String = "Artist $name",
+    val artist: String? = "Artist $name",
     val genre: String = "Genre",
     val volume: String = BENCH_PHONE,
 ) {
@@ -209,10 +209,11 @@ private class MadeSources : MediaSource.Factory {
             .build()
         val format = Format.Builder().setId(path).setSampleMimeType(MimeTypes.AUDIO_AAC).build()
         val timeline = FakeTimeline(window)
-        return when {
+        val source = when {
             seconds == null -> Endless(timeline, format)
             else -> Loaded(path, timeline, format)
         }
+        return source.apply { setCanUpdateMediaItems(true) }
     }
 
     override fun getSupportedTypes() = intArrayOf(C.CONTENT_TYPE_OTHER)
@@ -297,9 +298,9 @@ abstract class PlaybackBench {
             songs.forEachIndexed { index, made ->
                 val row = SongRow(
                     title = made.name,
-                    artists = listOf(made.artist),
+                    artists = listOfNotNull(made.artist),
                     genres = listOf(made.genre),
-                    album = made.album?.let { AlbumKey(it, listOf(made.artist)) },
+                    album = made.album?.let { AlbumKey(it, listOfNotNull(made.artist)) },
                     track = index + 1,
                     disc = 1,
                     year = 2000,

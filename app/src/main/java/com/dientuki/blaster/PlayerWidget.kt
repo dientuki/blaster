@@ -6,6 +6,7 @@ import androidx.annotation.OptIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpSize
@@ -80,6 +81,8 @@ class PlayerWidget : GlanceAppWidget() {
         }.orEmpty()
         provideContent {
             val nowPlaying by app.nowPlaying.collectAsState()
+            // Spec 030, REQ-5
+            val language by app.languages.collectAsState()
             val size = LocalSize.current
             val current = nowPlaying?.song
             val painted by produceState(first[size], current, size) {
@@ -88,10 +91,12 @@ class PlayerWidget : GlanceAppWidget() {
                 }
             }
             val drawn = painted
-            if (nowPlaying == null || drawn == null) {
-                EmptyWidget(layoutOf(size))
-            } else {
-                SongWidget(drawn, nowPlaying?.playing == true)
+            key(language) {
+                if (nowPlaying == null || drawn == null) {
+                    EmptyWidget(layoutOf(size))
+                } else {
+                    SongWidget(drawn, nowPlaying?.playing == true)
+                }
             }
         }
     }

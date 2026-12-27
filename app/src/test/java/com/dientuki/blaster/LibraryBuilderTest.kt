@@ -252,6 +252,34 @@ class LibraryBuilderTest {
         )
     }
 
+    // Spec 030, NFR-2
+    @Test
+    fun `keeps the id of the album of a song with no album when the unknown artist is named otherwise`() {
+        val songs = listOf(song(artists = emptyList()), song("Other", artists = emptyList()))
+        val spanish = UnknownNames("Artista desconocido", "Álbum desconocido", "Varios artistas")
+
+        val english = build(songs).albums.map { it.id }
+
+        assertEquals(english, buildLibrary(songs, mapOf(INTERNAL to true), spanish, ::File).albums.map { it.id })
+    }
+
+    // Spec 030, NFR-2
+    @Test
+    fun `finds the unknown artist by its name in either language`() {
+        val spanish = UnknownNames(
+            "Artista desconocido",
+            "Álbum desconocido",
+            "Varios artistas",
+            setOf("Unknown artist", "Artista desconocido"),
+        )
+
+        val library = buildLibrary(listOf(song(artists = emptyList())), mapOf(INTERNAL to true), spanish, ::File)
+
+        assertEquals("Artista desconocido", library.artist("Unknown artist")?.name)
+        assertEquals("Artista desconocido", library.artist("Artista desconocido")?.name)
+        assertNull(library.artist("Nina"))
+    }
+
     private fun build(songs: List<ScannedSong>, folders: Map<String, Boolean> = mapOf(INTERNAL to true)) =
         buildLibrary(songs, folders, names, ::File)
 

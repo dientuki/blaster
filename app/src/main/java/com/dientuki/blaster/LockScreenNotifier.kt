@@ -1,7 +1,6 @@
 package com.dientuki.blaster
 
 import android.Manifest
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -13,7 +12,6 @@ import android.os.Build
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 
-private const val LOCK_CHANNEL = "lock_screen"
 private const val LOCK_NOTIFICATION = 2
 
 // Spec 002, REQ-22 NFR-2
@@ -29,14 +27,6 @@ class LockScreenNotifier(private val context: Context) {
     }
 
     init {
-        val channel = NotificationChannel(
-            LOCK_CHANNEL,
-            context.getString(R.string.lock_channel_name),
-            NotificationManager.IMPORTANCE_HIGH,
-        )
-        channel.setSound(null, null)
-        channel.enableVibration(false)
-        notifications.createNotificationChannel(channel)
         context.registerReceiver(screenOff, IntentFilter(Intent.ACTION_SCREEN_OFF))
     }
 

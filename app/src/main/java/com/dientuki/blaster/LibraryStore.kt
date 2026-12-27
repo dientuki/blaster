@@ -1,6 +1,7 @@
 package com.dientuki.blaster
 
 import android.content.Context
+import android.os.LocaleList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -25,9 +26,11 @@ class LibraryStore(
     private val database: LibraryDatabase,
     private val folders: LibraryFolders,
     private val covers: CoverFiles,
+    languages: StateFlow<LocaleList>,
+    private val unknownArtists: Set<String>,
 ) {
     val library: StateFlow<Library?> =
-        combine(database.invalidationTracker.createFlow(*tables), folders.folders) { _, listed -> listed }
+        combine(database.invalidationTracker.createFlow(*tables), folders.folders, languages) { _, listed, _ -> listed }
             .conflate()
             .transform { listed ->
                 emit(build(listed))
@@ -51,6 +54,7 @@ class LibraryStore(
                 artist = context.getString(R.string.unknown_artist),
                 album = context.getString(R.string.unknown_album),
                 variousArtists = context.getString(R.string.various_artists),
+                unknownArtists = unknownArtists,
             ),
             coverFile = covers::file,
         )

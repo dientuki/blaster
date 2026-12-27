@@ -320,7 +320,7 @@ Changing the phone's language is a setting of the user's phone: only the user do
       Now playing are in Spanish.
 - [ ] **AC-11**: Given the phone in Spanish, locked, with music playing and Lock screen set to Blaster, then it says "Deslizá
       para desbloquear".
-- [ ] **AC-12 (failure)**: When one Spanish text is taken out, `bin/lint` fails and names it; when a `%s` is taken out of
+- [x] **AC-12 (failure)**: When one Spanish text is taken out, `bin/lint` fails and names it; when a `%s` is taken out of
       one, it fails too. Both are put back.
 - [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 

@@ -164,7 +164,8 @@ open class PlaybackService : MediaSessionService() {
             },
             onEnd = { app.crossfading.value = null },
         )
-        scope.launch { app.library.collect {} }
+        // Spec 030, REQ-5 NFR-1
+        scope.launch { app.library.collect { renameUnnamed() } }
         restore(first.player)
     }
 
@@ -489,8 +490,18 @@ open class PlaybackService : MediaSessionService() {
         context.scope.launch { PlayerWidget().updateAll(context) }
     }
 
-    private fun mediaItem(song: Song): MediaItem =
-        MediaItem.Builder()
+    // Spec 030, REQ-5 NFR-2
+    @OptIn(UnstableApi::class)
+    private fun renameUnnamed() {
+        val player = crossfader?.active?.player ?: return
+        val songs = songsOf(player)
+        if (songs.all { app.named(it) === it }) return
+        player.replaceMediaItems(0, songs.size, songs.map(::mediaItem))
+    }
+
+    private fun mediaItem(original: Song): MediaItem {
+        val song = app.named(original)
+        return MediaItem.Builder()
             .setMediaId(song.id)
             .setUri(addressOf(song.folder, song.path))
             .setTag(song)
@@ -502,6 +513,7 @@ open class PlaybackService : MediaSessionService() {
                     .build(),
             )
             .build()
+    }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 

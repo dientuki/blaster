@@ -110,7 +110,8 @@ fun SongSheet(
     }
 
     var choosingArtist by remember { mutableStateOf(false) }
-    val artists = song.artists - stringResource(R.string.unknown_artist)
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val artists = song.artists - app.unknownArtists
     val hasAlbum = !song.albumId.startsWith(NO_ALBUM_PREFIX)
     val go = { route: Route, argument: String ->
         onDismiss()

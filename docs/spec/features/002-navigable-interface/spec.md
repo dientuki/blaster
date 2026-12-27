@@ -825,5 +825,5 @@ specs `023` and `024`.
   choice of grid or list (REQ-49), the sections of Home (REQ-20) and History (REQ-32) are kept. The current song and the queue are forgotten once the
   app and its service stop.
 - **Choosing the theme in Settings.** The app follows the system.
-- **The UI language.** Still not decided; the text is English, as in the mockup.
+- **The UI language.** English and Spanish (spec `030`); this spec and the mockup use the English text.
 - **Repeat.** Neither the mockup nor the discovery notes have it. Search, left out here at first, is REQ-67.

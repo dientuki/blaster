@@ -58,8 +58,8 @@ that touches storage or the network is not a row here: it is a constitution amen
 ## User-Facing Text
 
 Every string the user sees: screen text, notifications, the widget, error messages. Each one
-becomes a resource in `res/values/strings.xml` (Article VI). The UI language is not decided yet,
-so write the text in English.
+becomes a resource in `res/values/strings.xml`, with its Spanish in `res/values-es/strings.xml`
+(Article VI).
 
 | Resource name | Text | Shown when |
 | :-- | :-- | :-- |
