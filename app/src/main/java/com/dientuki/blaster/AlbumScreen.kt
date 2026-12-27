@@ -2,7 +2,6 @@ package com.dientuki.blaster
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -29,8 +27,6 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AlbumScreen(
     album: Album,
-    currentSong: Song?,
-    playing: Boolean,
     onBack: () -> Unit,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
@@ -56,31 +52,27 @@ fun AlbumScreen(
                     stickyHeader(key = "disc:$disc", contentType = "disc") { DiscHeading(disc) }
                 }
                 itemsIndexed(songs, key = { _, song -> "song:${song.id}" }, contentType = { _, _ -> "song" }) { index, song ->
-                    Box {
-                        // Spec 002, REQ-63
-                        if (song.id == currentSong?.id) {
-                            Visualizer(Modifier.matchParentSize().padding(top = 14.dp).alpha(0.55f), behindText = true)
-                        }
-                        ListRow(
-                            title = song.title,
-                            subtitle = joinedArtists(song),
-                            highlighted = song.id == currentSong?.id,
-                            onClick = { play(album.songs, song) }.takeIf { song.available },
-                            greyed = !song.available,
-                            titleLines = SONG_TITLE_LINES,
-                            trailing = {
-                                FavoriteMark(song)
-                                    Duration(song.seconds)
-                                SongOptions(song, onPlay = { play(album.songs, song) }, navigate = navigate, fromAlbum = true)
-                            },
-                        ) {
-                            Text(
-                                text = (index + 1).toString(),
-                                modifier = Modifier.width(22.dp),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                    val sounding = song.path == LocalCurrentSong.current?.path
+                    ListRow(
+                        title = song.title,
+                        subtitle = joinedArtists(song),
+                        highlighted = sounding,
+                        onClick = { play(album.songs, song) }.takeIf { song.available },
+                        greyed = !song.available,
+                        titleLines = SONG_TITLE_LINES,
+                        sounding = sounding,
+                        trailing = {
+                            FavoriteMark(song)
+                            Duration(song.seconds)
+                            SongOptions(song, onPlay = { play(album.songs, song) }, navigate = navigate, fromAlbum = true)
+                        },
+                    ) {
+                        Text(
+                            text = (index + 1).toString(),
+                            modifier = Modifier.width(22.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }

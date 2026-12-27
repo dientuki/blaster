@@ -66,13 +66,13 @@ neither the image, nor Gradle, nor a dependency changes.
 Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done: its figures are in the spec, under
 "Bugs found".
 
-- [ ] **T013** `[app]` In `Spectrum.kt`, write `HeardClock`, pure Kotlin: the last position of a song, plus the time gone by since
+- [x] **T013** `[app]` In `Spectrum.kt`, write `HeardClock`, pure Kotlin: the last position of a song, plus the time gone by since
       it arrived. It adds nothing while nothing sounds, never more than 500 ms, and starts again at a new position,
       at another song and after 100 ms with nobody asking. In `PlaybackService.kt`, `heardBy` asks the feed through
       one clock per player (BUG-1, REQ-1). → T005
       *Done when:* `bin/test` passes `SpectrumTest` for each of those rules, with a new position forwards and backwards;
       and `bin/build` and `bin/lint` exit 0.
-- [ ] **T014** `[app]` In `SpectrumProcessor.kt`, keep the last samples in a window that slides and analyse it 60 times per
+- [x] **T014** `[app]` In `SpectrumProcessor.kt`, keep the last samples in a window that slides and analyse it 60 times per
       second; the window is 1,024 samples, doubled until it covers the step, and starts empty after a flush and when
       somebody looks again. In `Spectrum.kt`, work out the sines, the cosines and the window shape once per size, and
       keep 256 blocks in `SpectrumFeed` (BUG-2, REQ-1, NFR-1, NFR-3). → T013
@@ -108,17 +108,17 @@ Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done
 
 ### Group 5 — the other lists
 
-- [ ] **T007** `[app]` In `Components.kt`, add `LocalCurrentSong`, and `sounding` to `ListRow`, which draws the bars behind
+- [x] **T007** `[app]` In `Components.kt`, add `LocalCurrentSong`, and `sounding` to `ListRow`, which draws the bars behind
       itself in a `Box` that is always there and takes the row's modifier. `BlasterApp.kt` provides the song, looked up
       again by its path. `AlbumScreen.kt` uses both and loses its own `Box` and two parameters (REQ-2). → T006
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `Visualizer(` is called only from `PlayerLayout.kt`
       and `Components.kt`.
-- [ ] **T008** `[app] [P]` In `LibraryScreen.kt`, say which row sounds: the song in Tracks, its album in every list of
+- [x] **T008** `[app] [P]` In `LibraryScreen.kt`, say which row sounds: the song in Tracks, its album in every list of
       albums and each of its artists in every list of artists, also in a genre and in the albums of an artist.
       `CoverEntry` passes it on only as a list; its title keeps its colour (REQ-2). → T007
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `HistoryScreen.kt`, `QueueScreen.kt`,
       `HomeScreen.kt` and `MixCards.kt` have no change.
-- [ ] **T009** `[app] [P]` In `PlaylistScreen.kt`, say which row sounds, by its path, for playlists and Favorites
+- [x] **T009** `[app] [P]` In `PlaylistScreen.kt`, say which row sounds, by its path, for playlists and Favorites
       (REQ-2). → T007
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
 - [ ] **T010** `[phone]` Install once and check the lists. → T008, T009
@@ -136,7 +136,7 @@ Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done
 
 ### Group 6 — closing
 
-- [ ] **T011** `[docs]` Update `CLAUDE.md`: `Spectrum.kt`, `SpectrumProcessor.kt` and `Visualizer.kt`, missing from the table
+- [x] **T011** `[docs]` Update `CLAUDE.md`: `Spectrum.kt`, `SpectrumProcessor.kt` and `Visualizer.kt`, missing from the table
       of files, and the current state. Add to `docs/pending.md` what is left open here. → T010
       *Done when:* both describe the code as it is.
 - [ ] **T012** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on
@@ -145,6 +145,18 @@ Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done
       *Done when:* every box is ticked, with a last run of `bin/build`, `bin/test` and `bin/lint` for AC-4, AC-5 and
       AC-7, and `git status` shows no change in the manifest, `gradle/libs.versions.toml`, `strings.xml` or
       `app/schemas/`.
+
+## Check of 2026-12-26
+
+On Soundwave, over Wi-Fi. T006, T010, T012 and T015 stay open for what is in `docs/pending.md`.
+
+- T015: the figures are in the spec, under "Bugs found". What is left is the user's eye.
+- T006: steps 2 and 4 hold, step 1 on Now playing and step 5 for Settings and another app. Left: the lock screen,
+  Bluetooth and the screen off.
+- T010: holds in the light theme, the dark one is left. A song by two artists showed bars behind both; dragging the
+  playing row and the sheet kept across a change of song hold.
+- Scrolling the playing row out of Tracks stopped the analysis in 12 of 12 measured tries. Twice before, the log showed no
+  stop, once after closing the song's sheet; it could not be reproduced.
 
 ## Blocked
 

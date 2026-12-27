@@ -121,10 +121,13 @@ fun BlasterApp() {
     PlaybackNotices(app, notices)
 
     val radio = rememberRadio(app, player)
+    // Spec 028, REQ-2
+    val currentSong = nowPlaying?.song?.let { library?.songAt(it.path) ?: it }
 
     CompositionLocalProvider(
         LocalLibrary provides (library ?: noLibrary),
         LocalPlayer provides player,
+        LocalCurrentSong provides currentSong,
         LocalRadio provides radio,
         LocalFavorites provides favorites.orEmpty().toSet(),
     ) {
@@ -183,7 +186,7 @@ fun BlasterApp() {
                             GenreScreen(genre, visit, back, navigate, play, shuffle, playAlbum)
                         }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
-                            AlbumScreen(album, nowPlaying?.song, nowPlaying?.playing == true, back, navigate, playAlbum, shuffleAlbum)
+                            AlbumScreen(album, back, navigate, playAlbum, shuffleAlbum)
                         }
                         Route.SongInfo -> Found(library, { it.song(screen.argument) }, back) { song ->
                             SongInfoScreen(song, back)

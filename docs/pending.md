@@ -177,6 +177,20 @@ Skipped at the user's request: the widget works badly. See "Bugs found" in its s
 - [ ] NFR-2 and NFR-3: that Home scrolls with no stall, and that a scan does not move it.
 - AC-10 is out of date since 016, which replaced the made-up mixes.
 
+### 028 Visualizer
+
+Checked on 2026-12-26 on Soundwave over Wi-Fi. T006, T010, T012 and T015 stay open for these; BUG-1 and BUG-2 stay Open.
+
+- [ ] BUG-1 and BUG-2, by eye: in Soundwave the bars move smoothly, beside Blaster; and whether their fall looks right
+      (`FALL_PER_SECOND`).
+- [ ] AC-6, by ear and eye: a song with clear beats, on the speaker and then on Bluetooth, the bars neither lead nor lag.
+- [ ] AC-1, **phone locked**: with Settings, Lock screen set to Blaster, the bars move there.
+- [ ] AC-8, **phone locked**: screen off for a minute and on again; the music never stops, the bars come back, and the log
+      shows the analysis stopping and starting once each.
+- [ ] AC-9: in the dark theme the text of a row with bars reads. The light theme was seen.
+- [ ] Not a criterion: if the battery matters, `bin/logcat` shows "Spectrum: not analysing" after scrolling the playing row
+      out of sight. Twice it did not show, and 12 later tries did.
+
 ### 029 Section memory and playing in place
 
 Checked on Soundwave over Wi-Fi on 2026-12-26. T008, T009 and T010 stay open for these.

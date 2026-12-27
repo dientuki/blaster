@@ -117,6 +117,7 @@ fun PlaylistScreen(
                     onClick = { play(songs, song) }.takeIf { song.available },
                     greyed = !song.available,
                     titleLines = SONG_TITLE_LINES,
+                    sounding = song.path == LocalCurrentSong.current?.path,
                     trailing = {
                         FavoriteMark(song)
                         Duration(song.seconds)

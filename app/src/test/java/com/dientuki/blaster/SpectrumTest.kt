@@ -5,6 +5,7 @@ import androidx.media3.common.audio.AudioProcessor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -123,9 +124,157 @@ class SpectrumTest {
             tap.pass(sound(sampleRate))
             assertNull(feed.at("a", 4_999_999))
             assertEquals(0f, feed.at("a", 5_000_000)!![0])
-            assertEquals(10f, feed.at("a", 5_520_000)!![0])
+            assertEquals(31f, feed.at("a", 5_520_000)!![0])
             assertNull(feed.at("a", 6_000_001))
         }
+    }
+
+    private fun processorAt(sampleRate: Int, feed: SpectrumFeed, watch: SpectrumWatch, analyse: (FloatArray, Int) -> FloatArray) =
+        SpectrumProcessor(feed, watch, analyse = analyse).apply {
+            configure(AudioProcessor.AudioFormat(sampleRate, 2, C.ENCODING_PCM_16BIT))
+            flush(AudioProcessor.StreamMetadata.Builder().setPeriodUid("a").build())
+        }
+
+    private fun beat(sampleRate: Int, at: Int, frames: Int): ByteArray {
+        val buffer = ByteBuffer.allocate(frames * 2 * Short.SIZE_BYTES).order(ByteOrder.nativeOrder())
+        repeat(frames) { frame ->
+            val inside = frame >= at && frame < at + sampleRate / 500
+            val value = if (inside) (30_000 * sin(2 * PI * 1_000 * frame / sampleRate)).toInt().toShort() else 0
+            buffer.putShort(value).putShort(value)
+        }
+        return buffer.array()
+    }
+
+    @Test
+    fun aShortBeatRaisesTheBarsWhereverItFalls() = watched { watch ->
+        for (sampleRate in listOf(44_100, 48_000, 96_000)) {
+            val step = sampleRate / SPECTRUM_FRAMES_PER_SECOND
+            for (at in sampleRate / 2 until sampleRate / 2 + 2 * step step 97) {
+                var loudest = 0f
+                val tap = processorAt(sampleRate, SpectrumFeed(), watch) { samples, hertz ->
+                    spectrumOf(samples, hertz).also { loudest = maxOf(loudest, it.max()) }
+                }
+                tap.pass(beat(sampleRate, at, sampleRate))
+                assertTrue("$sampleRate Hz, frame $at", loudest > 0.2f)
+            }
+        }
+    }
+
+    @Test
+    fun oneSecondGivesSixtyBlocksThatTouch() = watched { watch ->
+        val feed = SpectrumFeed()
+        var calls = 0
+        processorAt(rate, feed, watch) { _, _ -> floatArrayOf((calls++).toFloat()) }.pass(sound(rate))
+        assertEquals(60, calls)
+        for (block in 1 until 60) {
+            val from = block * 735L * 1_000_000 / rate
+            assertEquals(block - 1f, feed.at("a", from - 1)!![0])
+            assertEquals(block.toFloat(), feed.at("a", from)!![0])
+        }
+    }
+
+    @Test
+    fun nothingHeardBeforeAFlushIsAnalysedAfterIt() = watched { watch ->
+        var loudest = 0f
+        val tap = processorAt(rate, SpectrumFeed(), watch) { samples, _ ->
+            loudest = samples.maxOf { kotlin.math.abs(it) }
+            FloatArray(SPECTRUM_BANDS)
+        }
+        tap.pass(sound(rate))
+        assertTrue(loudest > 0f)
+        tap.flush(AudioProcessor.StreamMetadata.DEFAULT)
+        tap.pass(ByteArray(735 * 2 * Short.SIZE_BYTES))
+        assertEquals(0f, loudest)
+    }
+
+    @Test
+    fun nothingHeardWithNobodyLookingIsAnalysedLater() = runBlocking {
+        var loudest = 0f
+        val watch = SpectrumWatch()
+        val tap = processorAt(rate, SpectrumFeed(), watch) { samples, _ ->
+            loudest = samples.maxOf { kotlin.math.abs(it) }
+            FloatArray(SPECTRUM_BANDS)
+        }
+        var seen = launch { watch.count() }
+        yield()
+        tap.pass(sound(rate))
+        seen.cancelAndJoin()
+        tap.pass(sound(rate))
+        seen = launch { watch.count() }
+        yield()
+        tap.pass(ByteArray(735 * 2 * Short.SIZE_BYTES))
+        assertEquals(0f, loudest)
+        seen.cancelAndJoin()
+    }
+
+    @Test
+    fun theTablesGiveTheBandsOfTheDirectCalculation() {
+        for (size in listOf(1_024, 2_048)) {
+            val samples = FloatArray(size) { (0.4 * sin(2 * PI * 300 * it / rate) + 0.1 * sin(2 * PI * 7_000 * it / rate)).toFloat() }
+            val real = DoubleArray(size)
+            val imaginary = DoubleArray(size)
+            for (bin in 0 until size / 2) {
+                for (at in 0 until size) {
+                    val value = samples[at] * (0.5 - 0.5 * cos(2 * PI * at / (size - 1)))
+                    real[bin] += value * cos(-2 * PI * bin * at / size)
+                    imaginary[bin] += value * sin(-2 * PI * bin * at / size)
+                }
+            }
+            assertArrayEquals(bandsOf(real, imaginary, rate), spectrumOf(samples, rate), 1e-4f)
+        }
+    }
+
+    private class Time {
+        var ns = 0L
+        val clock = HeardClock { ns }
+
+        fun after(millis: Int, song: String, positionUs: Long, sounding: Boolean = true): Long {
+            ns += millis * 1_000_000L
+            return clock.at(song, positionUs, sounding)
+        }
+    }
+
+    @Test
+    fun theClockGoesOnBetweenTwoEqualPositions() {
+        val time = Time()
+        assertEquals(1_000_000L, time.after(0, "a", 1_000_000))
+        assertEquals(1_016_000L, time.after(16, "a", 1_000_000))
+        assertEquals(1_032_000L, time.after(16, "a", 1_000_000))
+    }
+
+    @Test
+    fun theClockNeverGuessesMoreThanHalfASecond() {
+        val time = Time()
+        time.after(0, "a", 0)
+        repeat(9) { time.after(90, "a", 0) }
+        assertEquals(500_000L, time.after(90, "a", 0))
+    }
+
+    @Test
+    fun theClockRestsWhileNothingSounds() {
+        val time = Time()
+        time.after(0, "a", 5_000, sounding = false)
+        assertEquals(5_000L, time.after(50, "a", 5_000, sounding = false))
+        assertEquals(15_000L, time.after(10, "a", 5_000))
+    }
+
+    @Test
+    fun theClockStartsAgainAtANewPositionOrSong() {
+        val time = Time()
+        time.after(0, "a", 1_000_000)
+        time.after(50, "a", 1_000_000)
+        assertEquals(1_300_000L, time.after(10, "a", 1_300_000))
+        time.after(50, "a", 1_300_000)
+        assertEquals(200_000L, time.after(10, "a", 200_000))
+        time.after(50, "a", 200_000)
+        assertEquals(200_000L, time.after(10, "b", 200_000))
+    }
+
+    @Test
+    fun theClockStartsAgainAfterNobodyAsked() {
+        val time = Time()
+        time.after(0, "a", 1_000_000)
+        assertEquals(1_000_000L, time.after(101, "a", 1_000_000))
     }
 
     @Test
