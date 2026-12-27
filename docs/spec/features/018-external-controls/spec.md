@@ -181,5 +181,12 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
     leaves it there, and a service started for a key that plays nothing never goes to the foreground. A play with
     nothing left to resume takes the same road (NFR-4); that was not tried. Read in the code, not reproduced: the
     build before `PlayButtonReceiver` does the same.
-  - Not fixed: satisfying Android needs a notification that no spec describes.
+  - Not fixed: satisfying Android needs a notification that no spec describes. To be decided by the user before the fix:
+    whether one may show for a moment, and what it says, if no other way is found.
+  - Expected: no key freezes or closes the app, whichever it is: pause, next, previous, stop, play/pause, or a play with
+    nothing left to resume. Play and play/pause go on doing what REQ-4 and REQ-8 say; any other key starts no music.
+  - Fixed when, after the steps above, a minute later there is no "isn't responding" and the log has no
+    `startForegroundService() did not then call`, with `MEDIA_PAUSE`, `MEDIA_NEXT`, `MEDIA_PREVIOUS` and `MEDIA_STOP`, and
+    with `MEDIA_PLAY` and no song left to resume; no notification stays; and a play with a queue still sounds within 5
+    seconds (NFR-3).
 

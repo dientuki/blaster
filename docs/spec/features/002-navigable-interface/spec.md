@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.50.0
+spec_version: 0.51.0
 created_at: 2026-12-24
 last_updated: 2026-12-27
 status: Approved
@@ -189,6 +189,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       follow the sound is in spec `028`.
       Added by the user on 2026-12-26, and widened from the album to the other lists that day.
 
+- [ ] **REQ-69 (Battery saver)**: While Android's battery saver is on, there must be no visualizer anywhere
+      (REQ-63), its place on Now playing and on Blaster's lock screen left empty; covers, halo and background must change
+      at once (REQ-68); and a title of the widget that does not fit must stay still, cut at its end with an ellipsis (REQ-24). Everything
+      else stays the same. How it behaves is in spec `032`. Added by the user on 2026-12-27.
 - [ ] **REQ-68 (Cover fade)**: When the current song changes to one with another cover, the cover of Now playing,
       of Blaster's lock screen and of the mini player must fade from one to the other, and so must the halo and the
       colours of REQ-34. How long it takes, and when it does not happen, is in spec `025`. Added by the user on 2026-12-26.
@@ -263,12 +267,13 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-53 (Album options)**: A bottom sheet like that of REQ-51 must open for an album, from an
       options button beside Play and shuffle in its detail and, in any grid or list of albums, from an
       options button on each album or by holding it. Its header has the cover, title, album artist and
-      the same two icons; under it: Play (not in the detail, which has its own button), Play album
+      the same two icons; under it: Play and Shuffle (not in the detail, which has its own buttons), Play album
       radio, Play next, Add to queue and Add to playlist. It has no Go to artist. Play next and Add to
       queue take all the album's available songs in order, after the current song or last. Play album
       radio starts the radio of the album, as Play song radio does for a song (spec `009`); Add to
       playlist opens the sheet of REQ-61 with the album's available songs; favorite is that of REQ-56;
-      an album with no available song opens no sheet. Added by the user on 2026-12-24.
+      an album with no available song opens no sheet. Added by the user on 2026-12-24; Shuffle on
+      2026-12-27, for spec `032`.
 
 - [x] **REQ-54 (Album information)**: Its information button must open a screen headed by the album's
       cover, title, album artist, year and genres, fixed as in REQ-52, over two columns: format and
@@ -813,6 +818,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Export by those of
 specs `023` and `024`.
 
