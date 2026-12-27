@@ -1,6 +1,7 @@
 package com.dientuki.blaster
 
 import android.app.Application
+import android.content.res.Configuration
 import android.os.SystemClock
 import android.util.Log
 import androidx.glance.appwidget.updateAll
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -48,18 +50,44 @@ open class BlasterApplication : Application() {
         sortChoice.current
         homeChoice.current
         crossfade.current
+        followLanguage()
         showLastQueue()
     }
 
     // Spec 026, NFR-4
     protected open fun guardMainThread() = ignoreUnnamedSenders()
 
+    // Spec 030, REQ-5
+    val languages by lazy { MutableStateFlow(resources.configuration.locales) }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        languages.value = newConfig.locales
+    }
+
+    private fun followLanguage() {
+        val changes = languages.drop(1)
+        nameChannels(this)
+        scope.launch {
+            changes.collect {
+                nameChannels(this@BlasterApplication)
+                nowPlaying.value = nowPlaying.value?.let { it.copy(queue = it.queue.map(::named)) }
+                PlayerWidget().updateAll(this@BlasterApplication)
+            }
+        }
+    }
+
+    // Spec 030, REQ-3 NFR-2
+    val unknownArtists by lazy { inEveryLanguage(R.string.unknown_artist) }
+
+    fun named(song: Song): Song = song.named(unknownArtists, getString(R.string.unknown_artist))
+
     // Spec 018, REQ-5
     // Spec 011, REQ-1
     private fun showLastQueue() {
         scope.launch {
             val queue = lastQueue.restored().await()
-            if (queue != null && nowPlaying.value == null) nowPlaying.value = queue.nowPlaying()
+            if (queue != null && nowPlaying.value == null) nowPlaying.value = queue.nowPlaying().let { it.copy(queue = it.queue.map(::named)) }
             PlayerWidget().updateAll(this@BlasterApplication)
         }
     }
@@ -69,9 +97,9 @@ open class BlasterApplication : Application() {
     val coverFiles by lazy { CoverFiles(File(filesDir, "covers")) }
     val scanner by lazy { LibraryScanner(this, scope, libraryFolders, libraryDao, coverFiles) }
     // Spec 009, REQ-11
-    val unnamedArtists by lazy { setOf(getString(R.string.unknown_artist), getString(R.string.various_artists)) }
+    val unnamedArtists by lazy { unknownArtists + inEveryLanguage(R.string.various_artists) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
-    private val libraryStore by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles) }
+    private val libraryStore by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles, languages, unknownArtists) }
     val library by lazy { libraryStore.library }
 
     // Spec 002, REQ-63

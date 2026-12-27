@@ -33,6 +33,10 @@ android {
         }
     }
 
+    androidResources {
+        localeFilters += listOf("en", "es")
+    }
+
     buildFeatures {
         compose = true
     }
@@ -49,6 +53,8 @@ android {
 
     lint {
         error += listOf("NewApi", "HardcodedText", "SetTextI18n")
+        error += listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity")
+        error += listOf("StringFormatCount", "StringFormatInvalid", "StringFormatMatches")
     }
 
     compileOptions {

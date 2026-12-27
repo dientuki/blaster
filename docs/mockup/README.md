@@ -3,8 +3,8 @@
 `index.html` shows the interface of spec `002`
 (`docs/spec/features/002-navigable-interface/spec.md`), which is the only source of truth for it
 (Article XIV). It is updated from that spec in the same change; where the two differ, the spec wins.
-Open it in a browser; it needs no server. Artists, albums and covers are made up, and the UI language
-is still not decided.
+Open it in a browser; it needs no server. Artists, albums and covers are made up, and its text is in
+English.
 
 The first editable original, private to the author, predates these changes and is no longer kept:
 https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K

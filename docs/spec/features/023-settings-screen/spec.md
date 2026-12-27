@@ -89,7 +89,7 @@ None. The choice goes with the others in DataStore, not in Room.
 - **Choosing the theme.** The app follows the system, by the user's decision on 2026-12-26.
 - **Saying why a file could not be read.** The reason is not kept today, and the mockup shows the name and the folder.
 - **Exporting and importing.** Exporting is spec `024`; importing is left for later there.
-- **Choosing the UI language.** Not decided yet (Article VI).
+- **Choosing the UI language.** It follows the phone, in English or Spanish (spec `030`, Article VI).
 - **What Crossfade and Lock screen do.** Specs `017` and `002`.
 - **How many entries each section holds**, or new sections. Spec `019`.
 - **Equalizer, sleep timer, playback speed.** Features of their own, each with its spec.

@@ -62,7 +62,11 @@ data class Group(
 }
 
 // Spec 002, REQ-6 REQ-10
-class Library(source: List<Album>, removed: List<Song> = emptyList()) {
+class Library(
+    source: List<Album>,
+    removed: List<Song> = emptyList(),
+    private val unknownArtists: Set<String> = emptySet(),
+) {
     val albums: List<Album> = source.sortedByName { it.title }
     val tracks: List<Song> = source.flatMap { it.songs }.sortedByName { it.title }
 
@@ -78,7 +82,10 @@ class Library(source: List<Album>, removed: List<Song> = emptyList()) {
 
     fun album(id: String): Album? = albumsById[id]
 
-    fun artist(name: String): Group? = artistsByName[name]
+    fun artist(name: String): Group? =
+        artistsByName[name]
+            // Spec 030, NFR-2
+            ?: unknownArtists.takeIf { name in it }?.firstNotNullOfOrNull { artistsByName[it] }
 
     fun genre(name: String): Group? = genresByName[name]
 

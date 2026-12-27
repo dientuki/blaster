@@ -73,6 +73,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
 | `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
+| `Language.kt` | Spec `030`: a text in every language of Blaster, the new name of the queued songs with no artist, and the notification channels |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `CoverFade.kt` | The fade of the cover when the song changes: the pile of pictures, how much of each is seen and how long it takes, pure Kotlin; and the composables that draw it |
 | `HomeSections.kt` | Which sections Home shows and in which order: the rules, pure Kotlin, and the choice kept in DataStore |
@@ -124,7 +125,7 @@ debugger), never as the build of record.
 
 - **Language**: chat with the user in Spanish. Everything committed is English: code, comments,
   identifiers, docs, specs, commit messages (Article VI). User-facing text lives only in
-  `res/values/strings.xml`; the UI language is not decided yet.
+  `res/values/strings.xml`, with its Spanish in `res/values-es/` (spec `030`).
 - **Branches**: only `master` is long-lived; work goes in short branches, and a tag publishes a version
   (`docs/releasing.md`).
 - **Commits**: `[scope] lowercase message`, scope `[app]`, `[build]` or `[docs]`.
@@ -175,7 +176,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 
 ## Current state
 
-- Constitution 1.5.0 (ratified 2026-12-12; last amended 2026-12-27).
+- Constitution 1.5.1 (ratified 2026-12-12; last amended 2026-12-27).
 - Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
   could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
   under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
@@ -241,5 +242,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `026` (Playback tests) is built: `bin/test` runs the crossfade, failures, the queue and what is heard on a
   simulated player. It fixed `010`, BUG-1: previous goes back over songs that fail. Checked on the phone over `adb`.
   Left: by ear.
+- Spec `030` (Spanish) is built and checked in English on the phone over `adb`. On Android 11 a million songs reads
+  without "de", and the user accepted it. Left: everything with the phone in Spanish, and the widget.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

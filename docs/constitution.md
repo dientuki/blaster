@@ -1,6 +1,6 @@
 ---
 title: Blaster Constitution
-version: 1.5.0
+version: 1.5.1
 ratified_at: 2026-12-12
 last_amended: 2026-12-27
 ---
@@ -97,8 +97,8 @@ Code comments are **English**. Identifiers, type names, documentation, spec file
 messages are **English**. Test names follow the code.
 
 No user-facing text is written in Kotlin: every string shown on screen, in a notification or in
-the widget is a resource in `res/values/strings.xml`. The UI language is not decided yet, and this
-keeps that decision a translation, not a rewrite.
+the widget is a resource in `res/values/strings.xml`. The interface is in English and Spanish, and a translation
+lives in `res/values-es/`.
 
 Commits are `[scope] lowercase message`, scope being the area touched (`[app]`, `[build]`,
 `[docs]`).
@@ -298,3 +298,4 @@ So does what `adb` cannot observe: how something sounds, headphones, a call.
 | 1.3.1 | 2026-12-26 | Article XII: `bin/release`, not `bin/build`, reads the release keystore, from `.env` or from the environment, so that GitHub Actions signs with the same script. The rule is unchanged. |
 | 1.4.0 | 2026-12-26 | Article XV added, by the user's decision: what may and may not be done on the phone, from the rules the user gave on 2026-12-25 for the full pass. |
 | 1.5.0 | 2026-12-27 | Article VIII narrowed, by the user's decision of 2026-12-26: the hold is only of the library's database. `PlaylistDatabase` is never wiped, and each of its versions ships a migration with its test. |
+| 1.5.1 | 2026-12-27 | Article VI: the UI languages are decided, English and Spanish, with the translation in `res/values-es/` (spec `030`). |

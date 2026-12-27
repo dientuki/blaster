@@ -156,7 +156,7 @@ still in the database.
 `TranslationTest.kt` (Robolectric, which gives the real resources) defends against a text that closes the app or is missing in one language only:
 
 - Every text has the same placeholders in both, each form of a plural included, and none is missing or left over.
-- 1, 2 and 1,000,000 songs in Spanish of Argentina: "1 canción", "2 canciones", "1.000.000 de canciones".
+- 1, 2 and 1,000,000 songs in Spanish of Argentina: "1 canción", "2 canciones", and on Android 11 "1.000.000 canciones" (REQ-6).
 - The names of unknown artist and various artists are different in each language, and all of them are known.
 
 `LanguageChangeTest.kt`, on `PlaybackBench`, defends against a change of language that breaks the queue without an error:

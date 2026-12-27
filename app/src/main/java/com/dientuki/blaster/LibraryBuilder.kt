@@ -12,7 +12,12 @@ class ScannedSong(
     val added: Long = 0,
 )
 
-class UnknownNames(val artist: String, val album: String, val variousArtists: String)
+class UnknownNames(
+    val artist: String,
+    val album: String,
+    val variousArtists: String,
+    val unknownArtists: Set<String> = setOf(artist),
+)
 
 const val NO_ALBUM_PREFIX = "none:"
 
@@ -34,7 +39,11 @@ fun buildLibrary(
             .map { Entry(songOf(it, it.found && folders[it.file.folder] == true, names, coverFile), it) }
             .groupBy { it.song.albumId }
             .map { (id, members) -> albumOf(id, members.sortedWith(albumOrder), names) }
-    return Library(albumsOf(listed), removed = albumsOf(removed).flatMap { it.songs })
+    return Library(
+        source = albumsOf(listed),
+        removed = albumsOf(removed).flatMap { it.songs },
+        unknownArtists = names.unknownArtists,
+    )
 }
 
 private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames, coverFile: (String) -> File): Song {
@@ -45,7 +54,7 @@ private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames
         title = row.title ?: fileName(scanned.file.path),
         artists = artists,
         seconds = row.durationMs?.let { (it / 1000).toInt() },
-        albumId = scanned.albumId?.toString() ?: "$NO_ALBUM_PREFIX${artists.first()}",
+        albumId = scanned.albumId?.toString() ?: "$NO_ALBUM_PREFIX${row.artists.firstOrNull().orEmpty()}",
         genres = row.genres,
         folder = scanned.file.folder,
         path = scanned.file.path,

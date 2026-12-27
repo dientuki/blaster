@@ -252,6 +252,16 @@ the sheet with music playing, and the dimmed button. Nothing was sent to any app
 - [ ] AC-4: export with the SD card out and a playlist with songs on it. A file deleted from the card was in the copy,
       with its title, artists and album.
 
+### 030 Spanish translation
+
+The user changes the phone's language (Article XV).
+
+- [ ] AC-1 to AC-7 and AC-9 to AC-10 (tasks T010 to T012), and AC-8's two counts, in Folders and About.
+- [ ] AC-11, **phone locked**: "Deslizá para desbloquear".
+- [ ] Before them, add Soundwave's widget. The rest is ready on Soundwave: the playlist "Favoritos" with two songs,
+      two Favorites, and a paused queue whose song with no tags is `zz-030-untagged.mp3`, in `Music` on the SD card.
+- [ ] After them, delete that file and the playlist "Favoritos" (tasks T012).
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
