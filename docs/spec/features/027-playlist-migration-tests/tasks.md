@@ -1,7 +1,7 @@
 ---
 title: Playlist Migration Tests — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Playlist Migration Tests (`tasks.md`)
@@ -87,6 +87,7 @@ decision waiting for the user.
 
 | Task | What blocked it | Needs |
 | :-- | :-- | :-- |
+| T001 | Claude Code auto mode denied the command that would edit `gradle/libs.versions.toml`, `app/build.gradle.kts`, `.github/actions/build-image/action.yml` and `.claude/skills/VENDORED.md`, create `app/src/test/resources/robolectric.properties` and run `bin/test`, `bin/lint` and `bin/build`. It gave no reason. Nothing was applied. `bin/test --rerun` before the change took 27.9 s (NFR-5). | The user allows those edits and commands, or makes them. |
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.
