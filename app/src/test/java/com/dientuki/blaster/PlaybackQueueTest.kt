@@ -25,7 +25,7 @@ class PlaybackQueueTest : PlaybackBench() {
         play(one, two, three, four, from = two, shuffled = true, kind = QueueKind.Playlist)
         advance(6_000)
         controller.pause()
-        await("the pause to be saved") { savedQueue()?.positionMs?.let { it >= 5_000 } == true }
+        await("the pause to be saved") { savedQueue()?.positionMs?.let { it >= 5_900 } == true }
         val before = app.nowPlaying.value!!
         val saved = savedQueue()!!
         stopService()
