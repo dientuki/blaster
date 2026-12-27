@@ -200,7 +200,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   holds document paths, so it outlives a wiped library (checked). Left: the SD card and a restart.
 - Spec `008` (Playlists) is built. Left: the SD card.
 - Spec `011` (Widget) is built and checked on the phone over `adb`: six sizes, the moving title, the buttons and the
-  app closed. BUG-3: it lands at 2x3 cells, not 2x2. Left: a restart and the theme changing.
+  app closed. It is added at 4x1. Left: a restart and the theme changing.
 - Spec `012` (MP3) is implemented and checked on the phone.
 - Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
   are left.

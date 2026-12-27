@@ -107,11 +107,11 @@ after 60 seconds, and the launcher logged no error of `AppWidgetHostView` or `Re
 install the widget showed the icon for some seconds, until the last queue was brought back; after the clearing it showed the
 icon and stayed there. Nothing was changed for it.
 
-On the same launcher the widget lands at 2 x 3 cells when added, not at the 2x2 of spec `002`, REQ-24: see BUG-3.
+On the same launcher the widget lands at 2 x 3 cells when added, not at the 2x2 that spec `002`, REQ-24, then asked for: see BUG-3.
 
-- **BUG-3** — **2026-12-27**: added from the launcher's list, the widget takes two columns and three rows. Spec `002`, NFR-4, asks
-  for a default size of 110dp by 110dp and REQ-24 says it is 2x2 when added; on this launcher a row is 104dp tall in portrait and
-  less in landscape, so 110dp of height takes three. The two rules disagree there: the user has to choose.
+- **BUG-3** — **Fixed, 2026-12-27**: added from the launcher's list, the widget took two columns and three rows: NFR-4 asked for
+  110dp by 110dp and on this launcher a row is 104dp tall in portrait and less in landscape. The user chose 4x1; spec `002`,
+  REQ-24 and NFR-4, changed with it. The widget list shows Player 4 x 1. Widgets already placed keep their size.
 
 ### Checked on 2026-12-27
 

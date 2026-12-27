@@ -434,7 +434,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       Blaster's lock screen.
 - [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget, named Player, with the
       current song's cover, previous, play/pause and next, all working even when the app is closed. It
-      is 2x2 when added and can be resized, with a layout for each shape (columns x rows). The cover is
+      is 4x1 when added and can be resized, with a layout for each shape (columns x rows). The cover is
       always shown whole.
       - **One row**: the cover on the left, as high as the widget, its right edge fading into an
         ambilight made of the colours of that edge, which fills the rest. From four columns, over the
@@ -470,7 +470,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **NFR-2 (Calls)**: Blaster's lock screen must never cover an incoming or ongoing call.
 - [ ] **NFR-3 (Widget cover)**: Covers must reach the widget scaled down (about 300 px), and the
       pictures of the ambilight with them, under the system's memory cap for widgets.
-- [ ] **NFR-4 (Android 11 widget)**: The widget must declare its default size as 110dp by 110dp,
+- [ ] **NFR-4 (Android 11 widget)**: The widget must declare its default size as 250dp by 40dp (four columns by one row),
       let itself be resized down to 40dp of height (one row) and draw its own rounded corners, since
       Android 11 offers neither target cells nor automatic corners.
 - [ ] **NFR-5 (Dark and light)**: The app must follow the system theme, with the dark and light
