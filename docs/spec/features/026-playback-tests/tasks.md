@@ -127,3 +127,4 @@ decision waiting for the user.
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.
+| T001, T002, T003 (and every task after them) | On 2026-12-27 the permission check of Claude Code (auto mode) denied, with no reason given, one command that wrote the rule of REQ-18 in specs `002` and `010`, added `media3-test-utils-robolectric` to `gradle/libs.versions.toml` and `app/build.gradle.kts`, added its row to `.claude/skills/VENDORED.md` and ran `bin/test`. Nothing was changed, and it was not retried another way. `bin/test --rerun` before any change took 52 s (for NFR-3). | The user's permission, naming those edits and the download of the new test dependency by `bin/test`; or a permission rule that allows it. Then run `/implement-batch 026` again. |
