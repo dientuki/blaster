@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Color
 import android.os.Bundle
 import android.os.PowerManager
 import android.text.format.DateFormat
@@ -20,10 +19,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -53,9 +51,9 @@ import androidx.compose.ui.unit.dp
 
 private const val FADE = 0.08f
 
-private val lockBackground = ComposeColor(0xFF0B0E13)
+private val darkLockBackground = ComposeColor(0xFF0B0E13)
 
-// Spec 002, REQ-22 REQ-23
+// Spec 002, REQ-22 REQ-23 NFR-5
 class LockScreenActivity : ComponentActivity() {
     private val keyguard get() = getSystemService(KeyguardManager::class.java)
 
@@ -65,11 +63,10 @@ class LockScreenActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val darkBars = SystemBarStyle.dark(Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = darkBars, navigationBarStyle = darkBars)
+        enableThemedEdgeToEdge()
         registerReceiver(unlocked, IntentFilter(Intent.ACTION_USER_PRESENT))
         setContent {
-            BlasterTheme(dark = true) {
+            BlasterTheme {
                 val nowPlaying by (application as BlasterApplication).nowPlaying.collectAsState()
                 val current = nowPlaying
                 if (current == null) LaunchedEffect(Unit) { finish() } else LockScreen(current, ::unlock)
@@ -135,7 +132,9 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
     val library by app.library.collectAsStateWithLifecycle()
     val saved by app.favorites.paths.collectAsState()
 
-    Surface(color = lockBackground, contentColor = MaterialTheme.colorScheme.onBackground) {
+    val background = if (isSystemInDarkTheme()) darkLockBackground else MaterialTheme.colorScheme.background
+
+    Surface(color = background, contentColor = MaterialTheme.colorScheme.onBackground) {
         Ambilight(song.cover)
         CompositionLocalProvider(LocalLibrary provides (library ?: Library(emptyList()))) {
             PlayerLayout(

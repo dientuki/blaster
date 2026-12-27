@@ -175,7 +175,7 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
 - [ ] **T030** `[phone]` Install and check all of it. → T028, T029, T031, T032, T033
       *Done when:* the user confirms AC-28, AC-29 and AC-30.
 
-- [ ] **T034** `[app]` Blaster's lock screen follows the system theme (REQ-34, NFR-5): it no longer
+- [x] **T034** `[app]` Blaster's lock screen follows the system theme (REQ-34, NFR-5): it no longer
       forces the dark one.
       *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0.
 - [ ] **T035** `[phone]` The lock screen in the light and dark themes. → T034

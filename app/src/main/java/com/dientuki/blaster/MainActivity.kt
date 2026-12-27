@@ -15,6 +15,16 @@ fun openAppIntent(context: Context): Intent =
     Intent.makeMainActivity(ComponentName(context, MainActivity::class.java))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
+// Spec 002, NFR-5 NFR-6
+fun ComponentActivity.enableThemedEdgeToEdge() {
+    val bars = if (resources.configuration.isNightModeActive) {
+        SystemBarStyle.dark(Color.TRANSPARENT)
+    } else {
+        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+    }
+    enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,12 +33,7 @@ class MainActivity : ComponentActivity() {
             finish()
             return
         }
-        val bars = if (resources.configuration.isNightModeActive) {
-            SystemBarStyle.dark(Color.TRANSPARENT)
-        } else {
-            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        }
-        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        enableThemedEdgeToEdge()
         setContent {
             BlasterTheme {
                 BlasterApp()
