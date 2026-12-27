@@ -1,6 +1,6 @@
 ---
 title: External Controls — Tasks
-last_updated: 2026-12-25
+last_updated: 2026-12-26
 status: In Progress
 ---
 
@@ -24,12 +24,11 @@ together.
 
 ## Before starting
 
-**No task here starts until the user has committed 008 (Playlists).** It is being built in this same checkout,
-on `PlaylistDatabase.kt`, `BlasterApplication.kt`, spec `002`, the roadmap and `docs/discovery.md`, all of which
-this feature changes too. Its version 2 of the `playlists` database must be closed before T006 adds a version 3.
+The code of T001 to T016 is on `master` since 2026-12-25, from before features had a branch of their own. **The feature is
+not finished**: T018 to T020 fix BUG-1, and are the only code left. No branch `feature/018-external-controls` exists yet.
 
-The checks of 008 on the phone are best done before T012, so that a failure in Favorites or playlists is not
-taken for one of the new migration. Once T012 is installed, no older APK can open that database again.
+Of the older `[phone]` tasks, whatever Article XV or `adb` does not allow is already in `docs/pending.md` for the user, and
+does not hold the merge.
 
 ## Tasks
 
@@ -148,15 +147,43 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
       *Done when:* the user confirms the two, and `git status` shows neither the extra schema nor the changed
       version.
 
-### Group 6 — closing
+### Group 6 — play with Blaster closed (BUG-1)
+
+- [ ] **T018** `[app]` Write `PlayButtonReceiver.kt` and declare it in `AndroidManifest.xml` for
+      `android.intent.action.MEDIA_BUTTON`, with `exported="false"`, as "The play button with Blaster closed" in `plan.md`
+      says: it waits for the last queue, 8 seconds at most, and starts the service only if there is one; otherwise it logs
+      why under `BlasterPlayback` (REQ-4, REQ-8, NFR-4, NFR-6). → T009
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest has the same
+      `uses-permission` lines as before and one receiver for that action, not exported (AC-11).
+- [ ] **T019** `[phone]` On Soundwave, after `bin/install`, with the screen on, unlocked and at the home screen (AC-4, AC-9;
+      NFR-3). The play is `bin/adb shell input keyevent MEDIA_PLAY`. → T018
+      1. Clear its data, open it, close it from recents without playing, wait until `dumpsys media_session` shows no session
+         of Blaster, and send play: nothing sounds, the log says that the play was dropped, and a minute later there is no
+         crash and no notification.
+      2. Add the folder again and let the scan end. Pause an album halfway through its third song, close the app from recents
+         and wait for its service to stop. `Last MediaButtonReceiver` in `dumpsys media_session` names
+         `PlayButtonReceiver`, not `null`.
+      3. Send play: that song goes on from its position within 5 seconds, with its notification, and the app does not open.
+         `MEDIA_NEXT` then goes to the fourth. Note the times in the log.
+      4. Repeat 3 with a shuffled playlist: the order is the one it had.
+
+      *Done when:* each was seen, in `bin/logcat` and `dumpsys`. If 3 takes over 5 seconds, apply what "Risks" says.
+- [ ] **T020** `[docs]` Close BUG-1 in `spec.md` and `docs/bugs.md`, with the date. In `docs/pending.md`, leave for the user: AC-4
+      and AC-5 with real headphones and the watch; AC-7, play after a restart without opening the app; and NFR-5, connecting
+      the headphones with Blaster **closed**, which now could make it play. Update `CLAUDE.md`: `PlayButtonReceiver.kt` in the
+      table of files, and the current state. Correct the line of the README that says that play does not bring Blaster
+      back. → T019
+      *Done when:* they agree with the code, and nothing says that the bug is open.
+
+### Group 7 — closing
 
 - [x] **T016** `[docs]` Update `CLAUDE.md`: `LastQueue.kt` in the table of files, version 3 of the `playlists`
       database and that no older APK can open it, and the current state. Add to `docs/pending.md` what is left
       open here. → T011
       *Done when:* both describe the code as it is.
 - [ ] **T017** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, and set
-      `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T003, T012, T013, T014, T015, T016
-      *Done when:* every box is ticked, including AC-11 by a last run of `bin/build`, `bin/test` and `bin/lint` and
+      `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T003, T012, T013, T014, T015, T016, T020
+      *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`; including AC-11 by a last run of `bin/build`, `bin/test` and `bin/lint` and
       a look at the merged release manifest.
 
 ## Blocked
@@ -166,8 +193,6 @@ decision waiting for the user.
 
 | Task | What blocked it | Needs |
 | :-- | :-- | :-- |
-| T003 | AC-3 not tried: the user left it for later | The check on the phone |
-| T012 to T015 | Not tested by the user | The checks on the phone (`docs/pending.md`) |
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.

@@ -1,7 +1,7 @@
 ---
 title: External Controls — Implementation Plan
-spec_version: 0.1.0
-last_updated: 2026-12-25
+spec_version: 0.2.0
+last_updated: 2026-12-26
 status: Approved
 ---
 
@@ -41,6 +41,29 @@ queue and hands it over; Media3 loads it and plays. Loading a queue makes ExoPla
 `QueuePlayer`, which already looks after the shuffle order, puts the saved order back in its `setMediaItems`.
 Both paths go through there.
 
+**The play button with Blaster closed (BUG-1, added on 2026-12-26).** When the session is released, Media3 leaves
+Android a receiver to call only if the manifest declares one for `ACTION_MEDIA_BUTTON`. So one is declared:
+`PlayButtonReceiver`, a subclass of Media3's `MediaButtonReceiver`.
+
+Media3's own class cannot be used as it is. It starts the service with `startForegroundService`, and Android ends an app
+whose service does not reach the foreground within seconds. Media3 gets there only once the player has something to play,
+so with no queue, or while a scan is being waited for, the app would crash (REQ-8, NFR-4). The subclass finds out first:
+
+1. `onReceive` calls `goAsync()` and, in the application's scope, awaits `lastQueue.restored()` for 8 seconds at most.
+   Android gives a receiver 10. When the process has just started, `showLastQueue` is already reading, and both share
+   that read.
+2. With a queue, it calls `handleIntentAndMaybeStartTheService`, which ignores everything but a play and starts the
+   service. From there on nothing changes: `onPlaybackResumption` loads the queue.
+3. With none, or out of time, it logs why and starts nothing.
+4. `finish()` is always called, also after an error.
+
+Media3 recommends `shouldStartForegroundService` instead of overriding `onReceive`, but that one answers at once, on the
+main thread, and the queue is in Room. `handleIntentAndMaybeStartTheService` exists for whoever overrides `onReceive`.
+
+The receiver is `exported="false"`. Exported, any app could send it a play, against REQ-2; Android itself reaches it
+either way. Media3's documentation shows it exported: if the play does not arrive, look here first, and do not export it
+without amending the spec.
+
 **`nowPlaying` stays the only state everything draws from** (002, REQ-16). Today it is `null` whenever the
 service is not alive. Now the application fills it with the remembered queue when the process starts, which is
 what lets the widget show it after a restart, and the service leaves it paused, not `null`, when destroyed.
@@ -57,6 +80,8 @@ what lets the widget show it after a restart, and the service leaves it paused, 
 | `MediaSession.Callback.onPlaybackResumption` | Media3 asks what to play when a play arrives and nothing is loaded | A lazy loader called on the first request |
 | `SettableFuture` (Guava) | A future finished by hand; it joins a coroutine to Media3, which knows only futures | `new Promise(resolve => …)`, with `resolve` kept |
 | `async` started once and awaited by several | The queue is read once, whoever asks | Keeping a promise in a variable and `await`ing it in two places |
+| `BroadcastReceiver` and `goAsync()` | A class Android wakes up for one event, even with the app closed; `goAsync` asks for a few more seconds | A webhook handler, or `event.waitUntil(promise)` in a service worker |
+| Foreground service start | Whoever starts one promises to show its notification within seconds, or Android ends the app | — |
 | `Mutex` | Saves and reads of the queue take turns | An `async-mutex` |
 
 ## Files
@@ -68,7 +93,8 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`, tests in `app/src
 | `docs/spec/features/002-navigable-interface/spec.md` | Modified | REQ-17 and REQ-4, as spec 018 says; REQ-24 and REQ-40 only where they repeat REQ-17 |
 | `docs/spec/features/010-player/spec.md` | Modified | REQ-6, AC-7 and the "Remembering the song" line, pointing to 018 |
 | `docs/discovery.md`, `docs/spec/roadmap.md` | Modified | The scope and the entry of 018 |
-| `app/src/main/AndroidManifest.xml` | Modified | `<queries>` |
+| `app/src/main/AndroidManifest.xml` | Modified | `<queries>`; the receiver `PlayButtonReceiver`, not exported |
+| `PlayButtonReceiver.kt` | New | Starts the service for a play with Blaster closed, only if there is a queue |
 | `PlaylistDatabase.kt` | Modified | `QueueSongEntity`, `QueueStateEntity`, `QueueDao`, version 3 |
 | `app/schemas/com.dientuki.blaster.PlaylistDatabase/3.json` | New | The exported schema |
 | `LastQueue.kt` | New | The saved queue, the rules as pure functions, and the `LastQueue` class |
@@ -100,21 +126,23 @@ spec `002`, the roadmap and `docs/discovery.md`. Its version 2 of the database m
 8. Show it: `nowPlaying` at process start and after the service, the mini player, `PositionBar`, the widget's
    buttons. Provable with `bin/build` and `bin/lint`.
 9. **Phone**: the pass under Verification.
-10. Update `CLAUDE.md` and `docs/pending.md`, and tick the criteria seen holding.
+10. **BUG-1**: `PlayButtonReceiver.kt` and its entry in the manifest. Provable with `bin/build` and `bin/lint`; then
+    checks 4 and 5 of the pass on the phone again.
+11. Update `CLAUDE.md` and `docs/pending.md`, and tick the criteria seen holding.
 
 Step 5 needs 4; 6 and 7 need 5; 8 needs 7. Steps 2 and 3 need nothing of the rest.
 
 ## Skills
 
-None. The feature adds no dependency, plugin or base image. Of those vendored, `android-permissions-security`
-applies to step 2, `anr-audit-and-fix` to steps 6 and 7, and `glance-appwidget-updates-and-memory` to step 8.
+No new one: the feature adds no dependency, plugin or base image. Of those vendored, `android-permissions-security`
+applies to step 2, `android-intent-security` and `anr-audit-and-fix` to step 10, the second also to steps 6 and 7, and `glance-appwidget-updates-and-memory` to step 8.
 
 ## Surface Freeze
 
 - **`QUERY_ALL_PACKAGES`**: it would also make the watch work, by showing Blaster every app. It is a permission.
 - **Overriding `onConnect` to accept everybody**: REQ-2 forbids it.
-- **`MediaButtonReceiver` in the manifest**: Media3's warning suggests it. Android delivers the play to the
-  service without it. If AC-4 fails after restarting the phone, amend the spec before adding it.
+- **Media3's `MediaButtonReceiver` as it is, or an exported receiver**: the first crashes with no queue, the second
+  breaks REQ-2. A second receiver for the same action is also out: Media3 throws if it finds two.
 - **`MediaLibraryService` or a browser service**: out of scope.
 - **`kotlinx-coroutines-guava`**: it turns a coroutine into a future in one line; `SettableFuture` is already
   there.
@@ -152,7 +180,9 @@ costs no scan. The hold of Article VIII does not cover this database: the migrat
 | The process stays alive for hours with the service gone | The mini player stays hidden, and nothing else leads to Now playing | Restoring starts its minute again |
 | The widget's next acts before the queue is loaded | Silent: the tap is lost | It waits for the queue, 5 seconds at most |
 | The current song is at its end when saved | Play jumps to the next song or does nothing | A finished song is saved at its beginning |
-| Headphones or a car that send play when they connect | It sounds by itself (NFR-5) | Android does not tell that play from a tap. Look at it with the user's own headphones and report it |
+| A play reaches the service with nothing to load | Android ends the app some seconds later: "did not then call Service.startForeground()" | `PlayButtonReceiver` starts it only with a queue; AC-9 waits a minute |
+| The queue is read twice, by the receiver and by the service | It takes more than 5 seconds (NFR-3) | NFR-6 logs each read. If it is over 5 seconds, hand the service the queue already read |
+| Headphones or a car that send play when they connect | It sounds by itself (NFR-5). Since step 10, also with Blaster closed | Android does not tell that play from a tap. Look at it with the user's own headphones and report it |
 | Xiaomi's service is not exported | `<queries>` does not match it | Step 3, before anything else is built |
 | Older APK installed over this one | It closes on opening: it does not know version 3 | Never go back to an older build; `CLAUDE.md` says it |
 | SD card out, folder removed, call, rotation | — | A song out of reach stays in the queue and pauses with the notice of 007; the rest does not change |
@@ -172,7 +202,7 @@ costs no scan. The hold of Article VIII does not cover this database: the migrat
     saved until it plays or changes.
 
 No fixture is loaded: the feature reads no tag. Not tested on the JVM, for needing Android: the trust check, the
-migration, the shuffle order inside ExoPlayer and `onPlaybackResumption`. They are in the pass on the phone.
+migration, the shuffle order inside ExoPlayer, `onPlaybackResumption` and `PlayButtonReceiver`, which holds no rule of its own. They are in the pass on the phone.
 
 ## Verification
 
@@ -185,7 +215,7 @@ bin/logcat
 ```
 
 `bin/test` covers AC-10. For AC-11, the `uses-permission` lines of the merged release manifest are the same as
-before, and it has the `<queries>` element.
+before, and it has the `<queries>` element and one receiver for `MEDIA_BUTTON`, with `exported="false"`.
 
 On the phone, after step 2:
 
@@ -197,8 +227,9 @@ On the phone, after step 2:
 After step 8, having noted the favorites and playlists there are:
 
 3. Install over the current version: they are all there (migration).
-4. Before playing anything: press play on the headphones with the app closed. Nothing sounds, no crash is logged,
-   no notification stays (AC-9). On this phone it means the first run after the upgrade, when no queue is saved.
+4. With the app's data cleared, open it, close it without playing anything, wait for the service to end and press play on
+   the headphones. Nothing sounds, the log says that the play was dropped, and a minute later no crash is logged and no
+   notification stays (AC-9). Opening it matters: Android calls Blaster only after it has had a session.
 5. Pause an album halfway through its third song, swipe the app away, wait for the service to end, and press play
    on the headphones; then next. The log has the time and the number of songs (AC-4, NFR-3, NFR-6). The same
    from the watch, if it offers play (AC-5).

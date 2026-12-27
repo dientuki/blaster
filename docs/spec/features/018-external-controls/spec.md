@@ -1,6 +1,6 @@
 ---
 title: External Controls
-spec_version: 0.1.0
+spec_version: 0.2.0
 created_at: 2026-12-25
 last_updated: 2026-12-26
 status: Approved
@@ -62,8 +62,9 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
 - [ ] **REQ-7 (Songs that are gone)**: Songs no longer in the library must be left out of the remembered
       queue. If the current one is among them, the next one left takes its place, from its beginning. A
       song whose folder is out of reach stays, and playing it does what spec `007` says (REQ-11).
-- [x] **REQ-8 (Nothing to remember)**: With no remembered queue, or with none of its songs left, the player
-      must be empty, as in spec `010`, and a play from outside must do nothing.
+- [ ] **REQ-8 (Nothing to remember)**: With no remembered queue, or with none of its songs left, the player
+      must be empty, as in spec `010`, and a play from outside must do nothing. The same goes for a play whose
+      queue cannot be ready in 8 seconds, as during a first scan: it is dropped, not left waiting.
 
 ### Non-Functional & Operational Requirements
 
@@ -73,24 +74,25 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
       seconds behind.
 - [ ] **NFR-3 (Quick)**: With the user's library of 5,942 songs, a play with Blaster closed must sound
       within 5 seconds.
-- [x] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
-      notification behind.
+- [ ] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
+      notification behind, also a minute later.
 - [ ] **NFR-5 (001 still holds)**: Playback must not go on by itself after headphones are disconnected or
       connected (001, REQ-11).
 - [x] **NFR-6 (Followable)**: `bin/logcat` must show when a queue is restored, with its number of songs, how
-      many were left out and how long it took.
+      many were left out and how long it took. It must also show when a play with Blaster closed is dropped, and why.
 
 ## Android Surface Delta
 
 | Kind | Change | Article |
 | :-- | :-- | :-- |
 | Permission | None | III, IV |
-| Component | None added. The manifest gains a `<queries>` element for the apps that declare a notification listener service: Blaster may see that they exist, and nothing else | VII |
+| Component | One broadcast receiver, `PlayButtonReceiver`, for `android.intent.action.MEDIA_BUTTON`, **not exported**: only Android can reach it, so REQ-2 holds. The manifest also gains a `<queries>` element for the apps that declare a notification listener service: Blaster may see that they exist, and nothing else | VII |
 | Dependency | None | IV, X, XIII |
 | Minimum API | None. Package visibility exists since API 30, the floor | IV |
 
-Media3's own media button receiver is not declared: on the phone, with Blaster closed, Android already
-delivered a play button to the playback service without it. After restarting the phone this has not been seen.
+Until version 0.2.0 this spec declared no receiver, because Android had been seen delivering a play to the
+playback service without one. That holds only while the service is alive: when it stops, Media3 tells Android
+that nobody takes the button (BUG-1).
 
 ## User-Facing Text
 
@@ -123,12 +125,13 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
 - [ ] **AC-8 (failure)**: Given a remembered queue whose current song is on the SD card, when the card is
       taken out and play is pressed on the headphones, then nothing sounds and the app does not crash;
       with the card back, play goes on with that song.
-- [x] **AC-9 (failure)**: Given the app just installed, when play is pressed on the headphones, then
-      nothing sounds, no crash is logged and no notification stays.
+- [ ] **AC-9 (failure)**: Given the app just installed, opened and closed with nothing played, and its service
+      stopped, when play is pressed on the headphones, then nothing sounds, the log says that the play was
+      dropped, and a minute later no crash is logged and no notification stays.
 - [x] **AC-10**: `bin/test` passes tests of REQ-7 and REQ-8: songs left out, the current one gone, and none
       left.
-- [x] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
-      permission.
+- [ ] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
+      permission and one receiver, `PlayButtonReceiver`, with `exported="false"`.
 
 ## Out of Scope
 
@@ -152,9 +155,11 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
     in the log. The queue was saved: opening the app shows the song, paused, at its position.
   - Evidence: with the app open, `dumpsys media_session` names Blaster's service in `Last MediaButtonReceiver`. As
     soon as the service stops it says `Last MediaButtonReceiver: null`, so Android has nobody to give the play to.
-  - Likely cause, not proven: Media3 clears that receiver when it releases the session if the manifest declares no
-    `MediaButtonReceiver`. The note under "Android Surface Delta" says that it is not needed; `plan.md` asks to
-    amend the spec before adding it.
+  - Cause, read on 2026-12-26 in the source of Media3 1.11.2 and matching the evidence: below Android 12,
+    `MediaSessionLegacyStub.release()` looks for a receiver of media buttons in the manifest and, if there is none,
+    clears the one Android holds ("Playback resumption not supported").
+  - Fix: spec 0.2.0 adds the receiver, and `plan.md` says how. REQ-8, NFR-4, AC-9 and AC-11 were unticked with it: they
+    had been seen holding when no play could reach Blaster.
 - **BUG-2** — **2026-12-24 12:29 and 2026-12-25 02:08: a media button closed the app** (`packageName should be nonempty`). Worked
   around, not solved. Android 11 hands over an order with no sender's name, and Media3 throws before the app is asked
   (<https://github.com/androidx/media/issues/3563>, open). `UnnamedSender.kt` catches that one error, and the order is
