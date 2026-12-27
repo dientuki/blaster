@@ -136,7 +136,7 @@ Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done
 
 ### Group 6 — closing
 
-- [ ] **T011** `[docs]` Update `CLAUDE.md`: `Spectrum.kt`, `SpectrumProcessor.kt` and `Visualizer.kt`, missing from the table
+- [x] **T011** `[docs]` Update `CLAUDE.md`: `Spectrum.kt`, `SpectrumProcessor.kt` and `Visualizer.kt`, missing from the table
       of files, and the current state. Add to `docs/pending.md` what is left open here. → T010
       *Done when:* both describe the code as it is.
 - [ ] **T012** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on
@@ -145,6 +145,18 @@ Added on 2026-12-26, after `v0.2.0-beta.2`. The measure before the fixes is done
       *Done when:* every box is ticked, with a last run of `bin/build`, `bin/test` and `bin/lint` for AC-4, AC-5 and
       AC-7, and `git status` shows no change in the manifest, `gradle/libs.versions.toml`, `strings.xml` or
       `app/schemas/`.
+
+## Check of 2026-12-26
+
+On Soundwave, over Wi-Fi. T006, T010, T012 and T015 stay open for what is in `docs/pending.md`.
+
+- T015: the figures are in the spec, under "Bugs found". What is left is the user's eye.
+- T006: steps 2 and 4 hold, step 1 on Now playing and step 5 for Settings and another app. Left: the lock screen,
+  Bluetooth and the screen off.
+- T010: holds in the light theme, the dark one is left. A song by two artists showed bars behind both; dragging the
+  playing row and the sheet kept across a change of song hold.
+- Scrolling the playing row out of Tracks stopped the analysis in 12 of 12 measured tries. Twice before, the log showed no
+  stop, once after closing the song's sheet; it could not be reproduced.
 
 ## Blocked
 

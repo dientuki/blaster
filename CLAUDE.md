@@ -76,6 +76,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 gain, the album's in an album played in order and the track's elsewhere: from decibels to a volume, pure Kotlin, and the audio step that applies it |
 | `OpusEndExtractor.kt` | Wraps Media3's Ogg reader so that an Opus song ends where its file says: it reads the last pages first and hands Media3 the filler to drop |
+| `Spectrum.kt`, `SpectrumProcessor.kt`, `Visualizer.kt` | The visualizer: the bands of the sound, its feed by song and position, the clock between two positions and the count of bars in sight, pure Kotlin; the audio step that reads the sound; and the bars |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `FastScroll.kt`, `SongOptions.kt`, `CollectionOptions.kt`, `GridChoice.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
 | `LockScreen*.kt`, `LockStyle.kt`, `PlayerWidget.kt` | The lock screen, the choice of it, and the home widget |
 
@@ -213,5 +214,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `022` (Search) is built and checked on the phone over `adb`: the search of Library and of a genre filters the
   tab in view. In landscape the keyboard leaves no room for results, and the user accepted it. Left: a locked phone, the
   SD card, and by eye that typing does not stall.
+- Spec `028` (Visualizer) is built: bars on Now playing, Blaster's lock screen and behind the row of what sounds in the
+  lists. Checked on the phone over `adb`. BUG-1 and BUG-2 (bars in jumps) are fixed in code and stay Open until the user
+  sees them. Left: by eye and ear, Bluetooth, the dark theme and a locked phone.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

@@ -63,17 +63,17 @@ None.
 
 - [ ] **AC-1**: Given a song, when it is played, then it is heard and the bars move on Now playing and
       on Blaster's lock screen.
-- [ ] **AC-2**: Given a song playing, when it is paused, then the bars and their caps fall to nothing;
+- [x] **AC-2**: Given a song playing, when it is paused, then the bars and their caps fall to nothing;
       when it goes on, they move again.
-- [ ] **AC-3**: Given a crossfade between two songs, when the change happens, then the music does not
+- [x] **AC-3**: Given a crossfade between two songs, when the change happens, then the music does not
       stop and the bars follow the incoming song.
-- [ ] **AC-4 (failure)**: `bin/test` passes a test that gives the step that reads the audio an empty
+- [x] **AC-4 (failure)**: `bin/test` passes a test that gives the step that reads the audio an empty
       block of sound and then a full one, and gets the full one back with the same bytes.
-- [ ] **AC-5 (failure)**: `bin/test` passes a test where the analysis fails on a block of sound, and
+- [x] **AC-5 (failure)**: `bin/test` passes a test where the analysis fails on a block of sound, and
       that block still comes out with the same bytes.
 - [ ] **AC-6**: Given Now playing, when a song is heard, then the bars do not visibly lead or lag it,
       on the phone's speaker and on Bluetooth.
-- [ ] **AC-7**: `bin/test` passes a test where no visualizer is in sight: the sound comes out with the
+- [x] **AC-7**: `bin/test` passes a test where no visualizer is in sight: the sound comes out with the
       same bytes and nothing is analysed; once one is in sight, the analysis starts.
 - [ ] **AC-8**: Given a song playing with the bars in sight, when the user turns the screen off for a
       minute and on again, then the music never stops and the bars move again by themselves.
@@ -126,3 +126,15 @@ The drawing is not the cause: of 1,203 frames, 2 missed their deadline. The audi
 They are fixed when the same measure gives at least 50 different blocks per second, with no more late frames than above and no
 audio underrun, the user sees the bars move smoothly in Soundwave, and AC-6 holds. How fast the bars fall
 (`FALL_PER_SECOND`) is tuned by the user's eye, only after both.
+
+Both fixes are written (2026-12-26) and measured on the phone, in Soundwave, one song on Now playing for 20 seconds:
+
+| Measured | Before the fixes | After |
+| :-- | :-- | :-- |
+| Different blocks of bands shown per second | 6 | 50 to 58 |
+| Audio underruns of the app | 0 | 0 |
+| Frames past their deadline, of about 1,260 | 2 to 17, median 10 (11 runs) | 6 to 30, median 13 (11 runs) |
+
+The first figure of late frames, 2 of 1,203, was one run: the build without the fixes, measured again the same day,
+gave from 2 to 17. The two ranges overlap; the fixes may add a few late frames, within that noise. The bugs stay Open
+until the user sees the bars move smoothly and AC-6 holds.
