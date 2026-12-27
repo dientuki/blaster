@@ -39,7 +39,8 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
 
 Checked on 2026-12-26 on Soundwave, driven over `adb`. The test music is on the computer, in
 `~/blaster-gapless-test/BlasterTest020` (`gain`: one passage cut in four, with filler and album gains; `partial`,
-`formats`, `cut`). Copy it into `Music` on the SD card, rescan, and delete it afterwards.
+`formats`, `cut`). Copy it into `music dev` on the SD card, add that folder to
+Soundwave, rescan, and delete it afterwards.
 
 - [ ] AC-4, REQ-1, by ear: three joins of `gain`, crossfade off, with no silence or click.
 - [ ] AC-9, by ear: the same with the crossfade on and "Off for albums" on. The log side was seen.
@@ -258,9 +259,9 @@ The user changes the phone's language (Article XV).
 
 - [ ] AC-1 to AC-7 and AC-9 to AC-10 (tasks T010 to T012), and AC-8's two counts, in Folders and About.
 - [ ] AC-11, **phone locked**: "Deslizá para desbloquear".
-- [ ] Before them, add Soundwave's widget, and put `zz-030-untagged.mp3`, a song with no tags, back in `Music` on the
-      SD card (deleted on 2026-12-27) with a paused queue that holds it. Left on Soundwave: the playlist "Favoritos"
-      with two songs and two Favorites.
+- [ ] Before them, add Soundwave's widget, and put `zz-030-untagged.mp3`, a song with no tags, in `music dev` on the
+      SD card (deleted from `Music` on 2026-12-27), add that folder to Soundwave and leave a paused queue that
+      holds it. Left on Soundwave: the playlist "Favoritos" with two songs and two Favorites.
 - [ ] After them, delete that file and the playlist "Favoritos" (tasks T012).
 
 ## Loose ends

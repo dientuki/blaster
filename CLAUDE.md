@@ -176,7 +176,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 
 ## Current state
 
-- Constitution 1.5.1 (ratified 2026-12-12; last amended 2026-12-27).
+- Constitution 1.6.0 (ratified 2026-12-12; last amended 2026-12-27).
 - Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
   could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
   under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.

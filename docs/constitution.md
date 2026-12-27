@@ -1,6 +1,6 @@
 ---
 title: Blaster Constitution
-version: 1.5.1
+version: 1.6.0
 ratified_at: 2026-12-12
 last_amended: 2026-12-27
 ---
@@ -262,8 +262,9 @@ first.
 - to read the screen and the logs: screenshots, `uiautomator dump`, `bin/logcat`;
 - to rotate the screen and change the volume, leaving the rotation as it was;
 - to lock the phone, only when it is connected by USB;
-- to put test files in `Music` on the SD card, and to change or delete those same files. Syncthing may carry them to the
-  user's computer, so they are removed when the check ends.
+- to put test files in `music dev` on the SD card, and to change or delete those same files: every check that adds or
+  removes music does it there. Syncthing may carry them to the user's computer, so they are removed when the check ends;
+- to add `music dev` to Soundwave as a library folder, through Android's folder picker.
 
 **Never:**
 
@@ -271,7 +272,7 @@ first.
 - restart the phone or turn it off;
 - lock the phone when it is connected over Wi-Fi: it loses the connection. `bin/adb devices` tells: over Wi-Fi the name
   holds `_adb-tls-connect` or an IP address;
-- create, change or delete a file outside `Music` on the SD card;
+- create, change or delete a file outside `music dev` on the SD card;
 - change or delete a file it did not put there itself (Article II);
 - touch Blaster, the release build (`com.dientuki.blaster`), or its data;
 - enter the PIN, the pattern or a password;
@@ -281,7 +282,7 @@ A check that needs something from the second list is not run: it goes to `docs/p
 So does what `adb` cannot observe: how something sounds, headphones, a call.
 
 **Check** — no command in a spec, plan, task or agent report runs through `bin/adb` an `sm unmount`, `sm format`,
-`sm partition`, `reboot` or `svc power`; none writes or deletes outside `Music` on the SD card; and every `uninstall` or
+`sm partition`, `reboot` or `svc power`; none writes or deletes outside `music dev` on the SD card; and every `uninstall` or
 `pm clear` names `com.dientuki.blaster.dev`.
 
 ---
@@ -299,3 +300,4 @@ So does what `adb` cannot observe: how something sounds, headphones, a call.
 | 1.4.0 | 2026-12-26 | Article XV added, by the user's decision: what may and may not be done on the phone, from the rules the user gave on 2026-12-25 for the full pass. |
 | 1.5.0 | 2026-12-27 | Article VIII narrowed, by the user's decision of 2026-12-26: the hold is only of the library's database. `PlaylistDatabase` is never wiped, and each of its versions ships a migration with its test. |
 | 1.5.1 | 2026-12-27 | Article VI: the UI languages are decided, English and Spanish, with the translation in `res/values-es/` (spec `030`). |
+| 1.6.0 | 2026-12-27 | Article XV, by the user's decision: test files go in `music dev` on the SD card, no longer in `Music`, and that folder may be added to Soundwave. |
