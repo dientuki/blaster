@@ -36,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.launch
 
 @Composable
 private fun SettingsPage(title: Int, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
@@ -250,13 +253,32 @@ fun ExportScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val favorites by app.favorites.paths.collectAsState()
     val playlists by app.playlists.all.collectAsState()
+    val library by app.library.collectAsState()
     val songs = favorites.orEmpty().size
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var making by remember { mutableStateOf(false) }
+    val anything = songs > 0 || playlists.orEmpty().isNotEmpty()
 
     SettingsPage(R.string.settings_export, onBack) {
         Note(stringResource(R.string.export_text))
-        Count(stringResource(R.string.playlist_favorites), songs.toString())
+        Count(stringResource(R.string.playlist_favorites), pluralStringResource(R.plurals.song_count, songs, songs))
         Count(stringResource(R.string.nav_playlists), playlists.orEmpty().size.toString())
-        Button(onClick = {}, modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(48.dp)) {
+        // Spec 024, REQ-6
+        Button(
+            onClick = {
+                val saved = favorites ?: return@Button
+                val lists = playlists ?: return@Button
+                val known = library ?: return@Button
+                making = true
+                scope.launch {
+                    if (!shareCopy(context, saved, lists, known)) app.notices.send(Notice.ExportFailed)
+                    making = false
+                }
+            },
+            enabled = anything && favorites != null && playlists != null && library != null && !making,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(48.dp),
+        ) {
             Text(stringResource(R.string.settings_export))
         }
     }

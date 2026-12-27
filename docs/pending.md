@@ -220,6 +220,15 @@ Checked on Soundwave over Wi-Fi on 2026-12-26. T006 stays open for this.
 
 - [ ] AC-7 and REQ-6: with the SD card out and an unread file on it, neither the count beside Errors nor the list has it.
 
+### 024 Export playlists
+
+Checked on Soundwave over Wi-Fi on 2026-12-26: the share sheet, the content of the copy (read with `run-as`), closing
+the sheet with music playing, and the dimmed button. Nothing was sent to any app. T006 stays open for these.
+
+- [ ] AC-2: send the copy to a real app and open it there.
+- [ ] AC-4: export with the SD card out and a playlist with songs on it. A file deleted from the card was in the copy,
+      with its title, artists and album.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone

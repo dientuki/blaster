@@ -81,20 +81,21 @@ None.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given Favorites and two playlists, when the user taps Export in the Export screen, then the
+- [x] **AC-1**: Given Favorites and two playlists, when the user taps Export in the Export screen, then the
       share sheet opens with one file, named as in REQ-4.
 - [ ] **AC-2**: Given that file sent to another app and opened, then it holds Favorites and both playlists,
-      with their names and songs in order.
-- [ ] **AC-3**: Given the share sheet open, when the user closes it without choosing, then the Export screen is
+      with their names and songs in order. (Waiting: sending it to an app, `docs/pending.md`. The file itself was seen
+      holding this.)
+- [x] **AC-3**: Given the share sheet open, when the user closes it without choosing, then the Export screen is
       there and nothing changed: Favorites, the playlists and what plays are as before.
 - [ ] **AC-4 (failure)**: Given the SD card out and a playlist with songs on it, when it is exported, then the
-      copy still holds those songs and nothing crashes.
-- [ ] **AC-5 (failure)**: `bin/test` passes a test where the copy cannot be written: no file is left with the name of a copy, and the
+      copy still holds those songs and nothing crashes. (Waiting: the SD card, `docs/pending.md`.)
+- [x] **AC-5 (failure)**: `bin/test` passes a test where the copy cannot be written: no file is left with the name of a copy, and the
       caller is told.
-- [ ] **AC-6 (failure)**: Given no favorites and no playlists, then the button is dimmed and does nothing.
-- [ ] **AC-7**: `bin/test` passes tests of what the file holds: the order, a playlist with no songs, names as in NFR-7,
+- [x] **AC-6 (failure)**: Given no favorites and no playlists, then the button is dimmed and does nothing.
+- [x] **AC-7**: `bin/test` passes tests of what the file holds: the order, a playlist with no songs, names as in NFR-7,
       a song that is not available and one the library does not know.
-- [ ] **AC-8**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged manifest gains the provider and no permission, and the
+- [x] **AC-8**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged manifest gains the provider and no permission, and the
       Check of Article II returns nothing.
 
 ## Out of Scope

@@ -27,6 +27,7 @@ sealed interface Notice {
     data class SongsAdded(val playlists: List<String>) : Notice
     data object PlaylistSaveFailed : Notice
     data object NothingSimilar : Notice
+    data object ExportFailed : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L

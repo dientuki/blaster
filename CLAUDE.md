@@ -64,6 +64,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
+| `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `HomeSections.kt` | Which sections Home shows and in which order: the rules, pure Kotlin, and the choice kept in DataStore |
 | `History.kt`, `HomeRows.kt`, `HomeScreen.kt` | What was heard, kept in `playlists`; the rules of Recently played, Recently added and Random, pure Kotlin; and Home |
@@ -220,5 +221,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `028` (Visualizer) is built: bars on Now playing, Blaster's lock screen and behind the row of what sounds in the
   lists. Checked on the phone over `adb`. BUG-1 and BUG-2 (bars in jumps) are fixed in code and stay Open until the user
   sees them. Left: by eye and ear, Bluetooth, the dark theme and a locked phone.
+- Spec `024` (Export) is built and checked on the phone over `adb`: Export makes a JSON copy of Favorites and the
+  playlists and opens the share sheet. Nothing was sent to another app. Left: sending it to a real app, and the SD card.
 - **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
   development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
