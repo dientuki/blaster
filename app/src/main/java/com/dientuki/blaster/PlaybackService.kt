@@ -23,9 +23,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.RenderersFactory
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
@@ -58,7 +60,7 @@ private class AlbumInOrder {
     var id: String? = null
 }
 
-class PlaybackService : MediaSessionService() {
+open class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
     private var lockScreen: LockScreenNotifier? = null
     private var order = emptyList<Int>()
@@ -171,21 +173,28 @@ class PlaybackService : MediaSessionService() {
     private fun deck(attributes: AudioAttributes, looper: Looper, sounds: Boolean): Deck {
         val feed = SpectrumFeed()
         val album = AlbumInOrder()
-        val exo = ExoPlayer.Builder(this, renderers(feed, album), sources())
-            .setPlaybackLooper(looper)
+        val exo = playerBuilder(renderers(feed, album), sources(), looper)
             .setAudioAttributes(attributes, sounds)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         val player = QueuePlayer(exo, ::keep)
         exo.addListener(shuffleFromCurrent(exo))
-        exo.addListener(skipFailed(exo))
+        exo.addListener(skipFailed(exo, player))
         exo.addListener(publisher(exo))
         exo.addListener(countListens(exo))
         exo.addListener(followAlbum(exo, album))
         player.addListener(keepRadioGoing(exo))
         return Deck(exo, player, heardBy(exo, feed))
     }
+
+    // Spec 026, NFR-4
+    @OptIn(UnstableApi::class)
+    protected open fun playerBuilder(
+        renderers: RenderersFactory,
+        sources: MediaSource.Factory,
+        looper: Looper,
+    ): ExoPlayer.Builder = ExoPlayer.Builder(this, renderers, sources).setPlaybackLooper(looper)
 
     // Spec 020, REQ-4 REQ-7 NFR-2
     private fun followAlbum(exo: ExoPlayer, album: AlbumInOrder) = object : Player.Listener {
@@ -366,7 +375,7 @@ class PlaybackService : MediaSessionService() {
 
     // Spec 007, REQ-11 REQ-12
     // Spec 010, REQ-5 NFR-1 NFR-3
-    private fun skipFailed(player: ExoPlayer) = object : Player.Listener {
+    private fun skipFailed(player: ExoPlayer, queuePlayer: QueuePlayer) = object : Player.Listener {
         override fun onPlayerError(error: PlaybackException) {
             if (!isActive(player)) return
             val song = player.currentMediaItem?.let(::songOf) ?: return
@@ -375,13 +384,12 @@ class PlaybackService : MediaSessionService() {
                 val reachable = app.libraryFolders.isReachable(song.folder)
                 if (player.playerError !== error) return@launch
                 if (!reachable) {
+                    queuePlayer.stayPut()
                     pauseOutOfReach(player, song)
                     return@launch
                 }
                 app.notices.trySend(Notice.SongFailed)
-                if (!player.hasNextMediaItem()) return@launch
-                player.seekToNextMediaItem()
-                player.prepare()
+                queuePlayer.skipFailed()
             }
         }
     }

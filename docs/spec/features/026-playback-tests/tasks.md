@@ -1,7 +1,7 @@
 ---
 title: Playback Tests — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Playback Tests (`tasks.md`)
@@ -34,30 +34,30 @@ A fault that a test finds follows REQ-17: fixed in its own commit if the fix sta
 
 ### Group 1 — before the code
 
-- [ ] **T001** `[docs]` Write the rule of REQ-18 in spec `002`, REQ-14, and in spec `010`, REQ-5: previous over a song that
+- [x] **T001** `[docs]` Write the rule of REQ-18 in spec `002`, REQ-14, and in spec `010`, REQ-5: previous over a song that
       cannot be played goes on backwards, with a notice for each, and with none good before it stops there.
       *Done when:* both say it, with their version raised and `last_updated` of that day. The mockup does not change: no
       drawn screen does.
-- [ ] **T002** `[build]` Add `androidx.media3:media3-test-utils-robolectric`, at Media3's version, to
+- [x] **T002** `[build]` Add `androidx.media3:media3-test-utils-robolectric`, at Media3's version, to
       `gradle/libs.versions.toml` and, as `testImplementation`, to `app/build.gradle.kts`.
       *Done when:* `bin/test` and `bin/build` exit 0, and the time of `bin/test --rerun` before the change is written here,
-      for NFR-3.
-- [ ] **T003** `[docs]` Add its row to "Searched" in `.claude/skills/VENDORED.md`. → T002
+      for NFR-3. **Before: 52 s.**
+- [x] **T003** `[docs]` Add its row to "Searched" in `.claude/skills/VENDORED.md`. → T002
       *Done when:* the row is there (Article XIII).
 
 ### Group 2 — the bench and the crossfade
 
-- [ ] **T004** `[app]` Make the two openings of the plan, in `BlasterApplication.kt` and `PlaybackService.kt`, and write
+- [x] **T004** `[app]` Make the two openings of the plan, in `BlasterApplication.kt` and `PlaybackService.kt`, and write
       `PlaybackBench.kt` and `PlaybackCrossfadeTest.kt` with its first test: a whole crossfade (REQ-1). → T002
       *Done when:* `bin/test` passes it: at the chosen distance from the end both players sound, `nowPlaying` changes once,
       and at the end the incoming one is at volume 1 and the outgoing one is stopped with no songs. `bin/lint` exits 0.
-- [ ] **T005** `[app]` In `PlaybackCrossfadeTest.kt`, test when there is none, changes by hand, interruptions and what stays
+- [x] **T005** `[app]` In `PlaybackCrossfadeTest.kt`, test when there is none, changes by hand, interruptions and what stays
       the same (REQ-2, REQ-3, REQ-4, REQ-7). → T004
       *Done when:* `bin/test` passes: crossfade off, last song, album in order and unknown length, none with a second player
       sounding; next, previous, a new position and another queue, before and during a crossfade, leaving one song at
       volume 1; a pause and a loss of audio focus during it, with only the incoming song going on; and the queue, its
       shuffled order and its mark as playlist, album and radio, equal after it.
-- [ ] **T006** `[app]` In the same file, test a next song that fails before and during the crossfade, and a queue or a choice
+- [x] **T006** `[app]` In the same file, test a next song that fails before and during the crossfade, and a queue or a choice
       changed once the next song is loaded (REQ-5, REQ-6). → T005
       *Done when:* `bin/test` passes: the current song is heard whole at volume 1 and one notice comes; and after adding,
       removing, shuffling or changing each choice of the crossfade, the song that sounds next is the one the queue says
@@ -65,12 +65,12 @@ A fault that a test finds follows REQ-17: fixed in its own commit if the fix sta
 
 ### Group 3 — failures and previous
 
-- [ ] **T007** `[app]` Write `PlaybackFailureTest.kt`: bad songs, a folder out of reach and the card ejected (REQ-8, REQ-9,
+- [x] **T007** `[app]` Write `PlaybackFailureTest.kt`: bad songs, a folder out of reach and the card ejected (REQ-8, REQ-9,
       REQ-10). → T004
       *Done when:* `bin/test` passes: a song skipped with one notice; a queue where all fail, each tried once, and playback
       ended; the last one failing; a folder out of reach, paused with the same song and queue; and the card ejected with the
       current song on it, with only the next one on it, and during a crossfade with either on it (AC-2, with T006).
-- [ ] **T008** `[app]` Fix previous in `QueuePlayer.kt` and in `skipFailed` of `PlaybackService.kt`, as the plan says, with
+- [x] **T008** `[app]` Fix previous in `QueuePlayer.kt` and in `skipFailed` of `PlaybackService.kt`, as the plan says, with
       its tests in `PlaybackFailureTest.kt` (REQ-18). → T001, T007
       *Done when:* the tests were seen failing before the fix, and `bin/test` passes them: previous over a bad song with a
       good one before it, over several bad ones, and with none good before it, where it stops; play again over that last one,
@@ -79,14 +79,14 @@ A fault that a test finds follows REQ-17: fixed in its own commit if the fix sta
 
 ### Group 4 — the queue and the shared state
 
-- [ ] **T009** `[app] [P]` Write `PlaybackQueueTest.kt`: the queue brought back, saved, the radio and the songs added (REQ-11 to
+- [x] **T009** `[app] [P]` Write `PlaybackQueueTest.kt`: the queue brought back, saved, the radio and the songs added (REQ-11 to
       REQ-14). → T004
       *Done when:* `bin/test` passes: the last queue brought back paused, with its order, song, position and mark, and silent
       until play; one chosen meanwhile, kept; play with nothing to remember, with no crash; what is in `queue_song` and
       `queue_state`, always whole, with the position moving while it plays and the incoming song after a crossfade; a radio
       that adds with 5 left or fewer, also after a crossfade, and throws away the group of a queue that changed; and "play
       next" and "add to queue", shuffled and not (AC-3).
-- [ ] **T010** `[app] [P]` Write `PlaybackStateTest.kt`: one truth, and what is heard (REQ-15, REQ-16). → T004
+- [x] **T010** `[app] [P]` Write `PlaybackStateTest.kt`: one truth, and what is heard (REQ-15, REQ-16). → T004
       *Done when:* `bin/test` passes: while the next song loads and while the outgoing one fades, `nowPlaying` holds what the
       active player says; and a song that begins or ends in a crossfade has one row in `listen`, and the resting player adds
       none (AC-4).
@@ -127,4 +127,3 @@ decision waiting for the user.
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.
-| T001, T002, T003 (and every task after them) | On 2026-12-27 the permission check of Claude Code (auto mode) denied, with no reason given, one command that wrote the rule of REQ-18 in specs `002` and `010`, added `media3-test-utils-robolectric` to `gradle/libs.versions.toml` and `app/build.gradle.kts`, added its row to `.claude/skills/VENDORED.md` and ran `bin/test`. Nothing was changed, and it was not retried another way. `bin/test --rerun` before any change took 52 s (for NFR-3). | The user's permission, naming those edits and the download of the new test dependency by `bin/test`; or a permission rule that allows it. Then run `/implement-batch 026` again. |

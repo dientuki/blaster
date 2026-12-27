@@ -75,5 +75,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
+    testImplementation(libs.media3.test.utils.robolectric)
     testImplementation(libs.androidx.room.testing)
 }

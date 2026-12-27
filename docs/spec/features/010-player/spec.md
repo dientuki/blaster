@@ -1,8 +1,8 @@
 ---
 title: Player
-spec_version: 0.5.0
+spec_version: 0.6.0
 created_at: 2026-12-24
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: Approved
 ---
 
@@ -47,7 +47,9 @@ behind it.
 
 - [ ] **REQ-5 (Bad song)**: When a song's file is missing or cannot be played, before or after it
       starts, the player must say so and go on with the next song in the queue. After the last one,
-      it stops.
+      it stops. Reached with previous, it must instead go on backwards, with a notice for each such
+      song, until one that plays; with none before it, it must stop there with the notice, without
+      turning forward or restarting. Changed on 2026-12-27 for spec `026`, REQ-18.
 
 **Nothing to play**
 

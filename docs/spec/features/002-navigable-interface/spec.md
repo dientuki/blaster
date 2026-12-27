@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.47.0
+spec_version: 0.48.0
 created_at: 2026-12-24
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: Approved
 ---
 
@@ -327,7 +327,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       spec `010`.
 - [ ] **REQ-14 (Previous and next)**: They must move through the queue and start the song from the
       beginning. Previous on the first song restarts it; next on the last song does nothing. When
-      a song ends, the next one starts; after the last one, playback stops.
+      a song ends, the next one starts; after the last one, playback stops. Previous over a song
+      that cannot be played goes on backwards, as spec `010`, REQ-5, says (added on 2026-12-27 for
+      spec `026`).
 - [x] **REQ-15 (Queue)**: It must show the current song and the ones that follow it.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause
