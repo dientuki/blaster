@@ -50,6 +50,7 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
     val lockStyle by app.lockStyle.current.collectAsState()
     val crossfade by app.crossfade.current.collectAsState()
     val errors = unreadableCount(app)
+    val home by app.homeChoice.current.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.nav_settings))
@@ -60,11 +61,12 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             SettingsHeading(R.string.settings_appearance)
-            val sections = HomeSection.entries.size
+            // Spec 023, REQ-4
+            val sections = home?.shown?.size
             SettingsRow(
                 R.drawable.ic_home,
                 stringResource(R.string.settings_home_screen),
-                pluralStringResource(R.plurals.home_sections_shown, sections, sections),
+                sections?.let { pluralStringResource(R.plurals.home_sections_shown, it, it) },
             ) { navigate(Route.HomeSettings, "") }
             SettingsRow(R.drawable.ic_lock, stringResource(R.string.settings_lock_screen), stringResource(lockStyle.label)) {
                 navigate(Route.LockSettings, "")
@@ -229,9 +231,15 @@ private fun lastScanText(app: BlasterApplication): String {
 @Composable
 fun unreadableCount(app: BlasterApplication): Int {
     val counts = remember { app.libraryDao.unreadableCounts() }.collectAsStateWithLifecycle(emptyList()).value
-    val folders = app.libraryFolders.folders.collectAsStateWithLifecycle(emptyList()).value
-    val connected = folders.filter { it.state == FolderState.Connected }.map { it.uri.toString() }
+    val connected = connectedFolders(app)
     return counts.filter { it.folder in connected }.sumOf { it.files }
+}
+
+// Spec 023, REQ-6
+@Composable
+fun connectedFolders(app: BlasterApplication): Set<String> {
+    val folders = app.libraryFolders.folders.collectAsStateWithLifecycle(emptyList()).value
+    return folders.filter { it.state == FolderState.Connected }.map { it.uri.toString() }.toSet()
 }
 
 @Composable

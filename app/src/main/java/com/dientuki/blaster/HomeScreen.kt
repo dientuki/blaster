@@ -27,6 +27,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,16 +59,19 @@ fun HomeScreen(
     val app = LocalContext.current.applicationContext as BlasterApplication
     val loaded by app.library.collectAsStateWithLifecycle()
     val heard by app.history.paths.collectAsStateWithLifecycle()
+    val chosen by app.homeChoice.current.collectAsStateWithLifecycle()
     val notices = remember { SnackbarHostState() }
     val pickFolder = rememberFolderPicker(app, notices)
     val scroll = rememberScrollState()
     val library = loaded
+    val sections = chosen
 
     Box(Modifier.fillMaxSize()) {
-        if (library == null || library.tracks.isEmpty()) {
+        // Spec 023, NFR-2
+        if (library == null || library.tracks.isEmpty() || sections == null) {
             Column(Modifier.fillMaxSize()) {
                 TitleBar(stringResource(R.string.app_name))
-                if (library != null) EmptyLibrary(app, onAdd = { pickFolder(null) })
+                if (library != null && library.tracks.isEmpty()) EmptyLibrary(app, onAdd = { pickFolder(null) })
             }
         } else {
             val played = remember(library, heard) { library.recentlyPlayed(heard.orEmpty()) }
@@ -80,21 +84,28 @@ fun HomeScreen(
 
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
                 TitleBar(stringResource(R.string.app_name))
-                // Spec 019, REQ-1 REQ-12
-                if (played.isNotEmpty()) {
-                    Section(R.string.home_recently_played) { Tiles(played, navigate, play) }
-                }
-                // Spec 016, REQ-1 REQ-3
-                if (cards.isNotEmpty()) {
-                    Section(R.string.home_for_you) {
-                        MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first()) }, showMixOptions)
+                // Spec 023, REQ-1 REQ-2 REQ-5
+                sections.shown.forEach { section ->
+                    key(section) {
+                        when (section) {
+                            // Spec 019, REQ-1 REQ-12
+                            HomeSection.RecentlyPlayed -> if (played.isNotEmpty()) {
+                                Section(section.title) { Tiles(played, navigate, play) }
+                            }
+                            // Spec 016, REQ-1 REQ-3
+                            HomeSection.ForYou -> if (cards.isNotEmpty()) {
+                                Section(section.title) {
+                                    MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first()) }, showMixOptions)
+                                }
+                            }
+                            HomeSection.RecentlyAdded -> if (added.isNotEmpty()) {
+                                Section(section.title) { Albums(added, navigate, showAlbumOptions) }
+                            }
+                            HomeSection.Random -> if (random.isNotEmpty()) {
+                                Section(section.title) { Albums(random, navigate, showAlbumOptions) }
+                            }
+                        }
                     }
-                }
-                if (added.isNotEmpty()) {
-                    Section(R.string.home_recently_added) { Albums(added, navigate, showAlbumOptions) }
-                }
-                if (random.isNotEmpty()) {
-                    Section(R.string.home_random) { Albums(random, navigate, showAlbumOptions) }
                 }
             }
         }

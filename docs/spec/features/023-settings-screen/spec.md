@@ -28,28 +28,28 @@ that this spec once proposed is spec `024`. How everything looks is in spec `002
 
 **The sections of Home**
 
-- [ ] **REQ-1 (Switches)**: A section turned off in Home screen must not be shown on Home, and must come back when it is
+- [x] **REQ-1 (Switches)**: A section turned off in Home screen must not be shown on Home, and must come back when it is
       turned on, in its place. All of them may be off: Home then shows only its title bar.
-- [ ] **REQ-2 (Order)**: Home must show its sections in the order given with the handles. A section turned off keeps its
+- [x] **REQ-2 (Order)**: Home must show its sections in the order given with the handles. A section turned off keeps its
       place in that order.
-- [ ] **REQ-3 (At once and for good)**: A change must be there the next time Home is seen, with nothing to confirm, and
+- [x] **REQ-3 (At once and for good)**: A change must be there the next time Home is seen, with nothing to confirm, and
       hold after the app is closed, updated or its process ends. At first all are on, in the order of 002, REQ-58.
-- [ ] **REQ-4 (Under the row)**: The Home screen row of Settings must say how many sections are on.
-- [ ] **REQ-5 (Only what is seen)**: Turning a section off must change only what Home shows: History and what was heard
+- [x] **REQ-4 (Under the row)**: The Home screen row of Settings must say how many sections are on.
+- [x] **REQ-5 (Only what is seen)**: Turning a section off must change only what Home shows: History and what was heard
       go on being recorded, and nothing is lost when it is turned on again.
 
 **Errors**
 
 - [ ] **REQ-6 (The same files)**: Errors must list the unread files of the connected folders only, those its row counts. A
-      file that a later scan reads, or no longer finds, leaves the list.
+      file that a later scan reads, or no longer finds, leaves the list. *Waiting on AC-7.*
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Upgrade)**: Installing this must keep the folders, the choices of Settings, Favorites, the playlists and
+- [x] **NFR-1 (Upgrade)**: Installing this must keep the folders, the choices of Settings, Favorites, the playlists and
       what was heard.
-- [ ] **NFR-2 (No flash)**: Home must never show, even for a moment, a section that is off or the order at first when
+- [x] **NFR-2 (No flash)**: Home must never show, even for a moment, a section that is off or the order at first when
       another was chosen.
-- [ ] **NFR-3 (Another version's choice)**: A saved choice that names a section this version does not have, or lacks one
+- [x] **NFR-3 (Another version's choice)**: A saved choice that names a section this version does not have, or lacks one
       that it has, must still be read: the unknown one is ignored, and the new one is on, after the rest. A choice that
       cannot be read at all counts as none.
 
@@ -67,22 +67,22 @@ None. The choice goes with the others in DataStore, not in Room.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given Home screen, when Random is turned off and Home is opened, then Random is not there and the row of
+- [x] **AC-1**: Given Home screen, when Random is turned off and Home is opened, then Random is not there and the row of
       Settings says "3 sections shown"; when it is turned on again, then it is back in its place.
-- [ ] **AC-2**: Given Home screen, when Recently added is dragged to the top, then Home shows it first.
-- [ ] **AC-3**: Given both changes, when the app is closed from recents and opened, then Home opens with them, and no
+- [x] **AC-2**: Given Home screen, when Recently added is dragged to the top, then Home shows it first.
+- [x] **AC-3**: Given both changes, when the app is closed from recents and opened, then Home opens with them, and no
       other section or order is seen while it loads.
-- [ ] **AC-4**: Given the four sections off, when Home is opened, then it shows its title bar and nothing else, with no crash.
-- [ ] **AC-5**: Given Recently played off, when a song is heard and the section is turned on, then that song is in it.
-- [ ] **AC-6 (failure)**: Given `broken.mp3`, a text file, in a library folder, when a scan ends, then Errors lists it with
+- [x] **AC-4**: Given the four sections off, when Home is opened, then it shows its title bar and nothing else, with no crash.
+- [x] **AC-5**: Given Recently played off, when a song is heard and the section is turned on, then that song is in it.
+- [x] **AC-6 (failure)**: Given `broken.mp3`, a text file, in a library folder, when a scan ends, then Errors lists it with
       its folder; when it is deleted and a scan ends, then it is gone and the row is dimmed.
 - [ ] **AC-7 (failure)**: Given an unread file in a folder that is not connected, then neither the count nor Errors
-      includes it.
-- [ ] **AC-8 (failure)**: `bin/test` passes tests of a saved choice with an unknown section, with one missing, repeated,
+      includes it. *Waiting on the SD card out (`docs/pending.md`).*
+- [x] **AC-8 (failure)**: `bin/test` passes tests of a saved choice with an unknown section, with one missing, repeated,
       empty and of nonsense, each read as NFR-3 says.
-- [ ] **AC-9**: Given Folders, Lock screen and Crossfade changed in the version before, when this one is installed over it, then
+- [x] **AC-9**: Given Folders, Lock screen and Crossfade changed in the version before, when this one is installed over it, then
       they hold.
-- [ ] **AC-10**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-10**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

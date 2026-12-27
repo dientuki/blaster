@@ -65,6 +65,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
+| `HomeSections.kt` | Which sections Home shows and in which order: the rules, pure Kotlin, and the choice kept in DataStore |
 | `History.kt`, `HomeRows.kt`, `HomeScreen.kt` | What was heard, kept in `playlists`; the rules of Recently played, Recently added and Random, pure Kotlin; and Home |
 | `Listening.kt` | How long a song has sounded and when it counts as heard, pure Kotlin; and the record of it in `playlists` |
 | `Mixes.kt`, `MixCards.kt`, `DailyArtist.kt` | The mixes: their rules and renewal, pure Kotlin; the row of cards and when it is made again; and the artist of the day, kept in DataStore |
@@ -207,6 +208,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `020` (Gapless albums) is built and checked over `adb`. About 7% of the user's Opus songs declare filler. No
   song of the user's library carries an album gain, so that half changes nothing heard until files do or spec `004` is
   built. Left: the joins and levels by ear, and a cut file with the phone locked.
+- Spec `023` (Settings screen) is built and checked on the phone over `adb`: the Home screen page changes Home and is
+  kept, and Errors lists only the files of connected folders. Left: the SD card.
 - Spec `021` (Sorting) is built and checked on the phone over `adb`. Left: the SD card, a restart and TalkBack.
 - Spec `029` (Section memory and playing in place) is built and checked on the phone over `adb`: Library and Playlists
   keep their place, playing no longer opens Now playing, and a paused mini player can be swiped away. Left: a locked
