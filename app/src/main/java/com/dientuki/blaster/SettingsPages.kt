@@ -36,7 +36,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,13 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-
-enum class HomeSection(val title: Int) {
-    RecentlyPlayed(R.string.home_recently_played),
-    ForYou(R.string.home_for_you),
-    RecentlyAdded(R.string.home_recently_added),
-    Random(R.string.home_random),
-}
 
 @Composable
 private fun SettingsPage(title: Int, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
@@ -83,45 +75,60 @@ private fun Note(text: String) {
 }
 
 // Spec 002, REQ-20
+// Spec 023, REQ-1 REQ-2 REQ-3
 @Composable
 fun HomeSettingsScreen(onBack: () -> Unit) {
-    var order by rememberSaveable { mutableStateOf(HomeSection.entries.map { it.name }) }
-    var off by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val choice = (LocalContext.current.applicationContext as BlasterApplication).homeChoice
+    val sections by choice.current.collectAsStateWithLifecycle()
+
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(stringResource(R.string.settings_home_screen), onBack)
+        sections?.let { HomeSectionList(it, choice::change) }
+    }
+}
+
+@Composable
+private fun HomeSectionList(sections: HomeSections, change: ((HomeSections) -> HomeSections) -> Unit) {
+    var order by remember(sections.order) { mutableStateOf(sections.order.map { it.name }) }
     val list = rememberLazyListState()
     val reorder = rememberReorder(
         list = list,
         indexOf = { order.indexOf(it) },
         onMove = { key, to -> if (to in order.indices) order = moved(order, key, to) },
-        onDrop = {},
+        onDrop = {
+            val dropped = order
+            change { it.ordered(dropped) }
+        },
     )
 
-    Column(Modifier.fillMaxSize()) {
-        TitleBar(stringResource(R.string.settings_home_screen), onBack)
-        LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-            items(order, key = { it }) { name ->
-                val title = stringResource(HomeSection.valueOf(name).title)
-                Row(
-                    modifier = reorderable(reorder, name)
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .background(MaterialTheme.colorScheme.background),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Box(Modifier.size(40.dp).reorderHandle(reorder, name), contentAlignment = Alignment.Center) {
-                        Icon(
-                            painterResource(R.drawable.ic_drag),
-                            contentDescription = stringResource(R.string.playlist_move_song, title),
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Switch(checked = name !in off, onCheckedChange = { on -> off = if (on) off - name else off + name })
+    LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+        items(order, key = { it }) { name ->
+            val section = HomeSection.valueOf(name)
+            val title = stringResource(section.title)
+            Row(
+                modifier = reorderable(reorder, name)
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .background(MaterialTheme.colorScheme.background),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.size(40.dp).reorderHandle(reorder, name), contentAlignment = Alignment.Center) {
+                    Icon(
+                        painterResource(R.drawable.ic_drag),
+                        contentDescription = stringResource(R.string.playlist_move_song, title),
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Switch(
+                    checked = section !in sections.off,
+                    onCheckedChange = { on -> change { it.turned(section, on) } },
+                )
             }
-            item(key = "hint") { Note(stringResource(R.string.home_drag_hint)) }
         }
+        item(key = "hint") { Note(stringResource(R.string.home_drag_hint)) }
     }
 }
 
@@ -214,7 +221,10 @@ private fun Controls(tint: Color) {
 @Composable
 fun ErrorsScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
-    val files by remember { app.libraryDao.unreadableFiles() }.collectAsStateWithLifecycle(emptyList())
+    val unread by remember { app.libraryDao.unreadableFiles() }.collectAsStateWithLifecycle(emptyList())
+    // Spec 023, REQ-6
+    val connected = connectedFolders(app)
+    val files = unread.filter { it.folder in connected }
 
     Column(Modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.settings_errors), onBack)
