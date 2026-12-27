@@ -725,7 +725,7 @@ None.
       then each switches between grid and list; Tracks shows no toggle.
 - [x] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds and the album stays in view; when the
       mini player is tapped, then Now playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
-- [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
+- [x] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
       app and the notification, the widget shows its cover, and another song starts. The app and the notification were seen on
       2026-12-27; the widget waits for spec `011`.
 - [x] **AC-9**: When the user taps a queue row, then nothing changes and the app does not close.
@@ -736,19 +736,19 @@ None.
       pattern and the fingerprint.
 - [ ] **AC-12 (failure)**: Given music playing and the phone locked, when a call comes in, then
       it pauses and the call screen is visible and can be answered. Waits for a phone call.
-- [ ] **AC-13**: Given the widget at 2x2, when the music is paused from the app, then the widget
-      shows play; when play is tapped on the widget, then it sounds and the app shows pause. Waits for
-      spec `011`.
-- [ ] **AC-14 (failure)**: Given a song paused and the app swiped away from recents, when the user
+- [x] **AC-13**: Given the widget at 2x2, when the music is paused from the app, then the widget
+      shows play; when play is tapped on the widget, then it sounds and the app shows pause. Seen on
+      2026-12-27 with spec `011`.
+- [x] **AC-14 (failure)**: Given a song paused and the app swiped away from recents, when the user
       looks at the widget, then it still shows that song and play; play sounds it from its position, and tapping
       the cover opens the app. With nothing to remember, it shows the app's icon and its buttons dimmed;
       tapping them does nothing, and tapping the icon opens the app. Changed on 2026-12-27: it
-      contradicted REQ-17. Waits for spec `011`.
+      contradicted REQ-17. Seen on 2026-12-27 with spec `011`.
 - [ ] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
       palette, and so do its lock screen and a widget with no current song; a widget with a song stays
       dark. The
-      app was seen in both themes; the lock screen waits for the user with the phone locked, and the widget for
-      spec `011`.
+      app was seen in both themes; the lock screen waits for the user with the phone locked. The widget was seen light with no
+      song and dark with one (spec `011`); a change of theme with no song waits for the user.
 
 - [x] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
       cover size and letter headings; when either is scrolled, then the current letter stays at the

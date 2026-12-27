@@ -90,7 +90,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `OpusEndExtractor.kt` | Wraps Media3's Ogg reader so that an Opus song ends where its file says: it reads the last pages first and hands Media3 the filler to drop |
 | `Spectrum.kt`, `SpectrumProcessor.kt`, `Visualizer.kt` | The visualizer: the bands of the sound, its feed by song and position, the clock between two positions and the count of bars in sight, pure Kotlin; the audio step that reads the sound; and the bars |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `FastScroll.kt`, `SongOptions.kt`, `CollectionOptions.kt`, `GridChoice.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
-| `LockScreen*.kt`, `LockStyle.kt`, `PlayerWidget.kt` | The lock screen, the choice of it, and the home widget |
+| `LockScreen*.kt`, `LockStyle.kt` | The lock screen and the choice of it |
+| `PlayerWidget.kt`, `WidgetLayout.kt`, `WidgetPicture.kt`, `WidgetText.kt` | The home widget: what it draws; the measures of each size, pure Kotlin; the picture with the cover and its ambilight; and the title that moves |
 
 ## Docker-first workflow
 
@@ -182,7 +183,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   another app starting to play.
 - Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:
   they were seen again beside the mockup on 2026-12-27. Blaster's lock screen and its preview in Settings follow the
-  system theme since that day. Left: unlocking, a call, the lock screen in both themes and the widget.
+  system theme since that day. Left: unlocking, a call, the lock screen in both themes and the widget when the theme changes.
 - Spec `003` is implemented. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - Spec `005` is built. Left: the SD card, a restart, and access lost or a folder renamed in Android's Files app.
@@ -197,9 +198,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `015` is built: the heart in the sheets of a song and of an album, and the Favorites playlist. Favorites
   holds document paths, so it outlives a wiped library (checked). Left: the SD card and a restart.
 - Spec `008` (Playlists) is built. Left: the SD card.
-- Spec `011` is built, straight from its spec (no plan or tasks), and not checked on the phone:
-  the widget's 2x2, 2x4 and 1x4 layouts. The user reports that it works badly. Open: the title's marquee, and the
-  "Problem loading widget" seen on 2026-12-24, whose cause is not known.
+- Spec `011` (Widget) is built and checked on the phone over `adb`: six sizes, the moving title, the buttons and the
+  app closed. BUG-3: it lands at 2x3 cells, not 2x2. Left: a restart and the theme changing.
 - Spec `012` (MP3) is implemented and checked on the phone.
 - Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
   are left.
