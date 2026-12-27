@@ -96,6 +96,9 @@ None.
   **2026-12-27**: a title that does not fit cannot scroll. Read in the code and on the phone, not seen: `widget_title.xml` scrolls only
   with the focus, and the launcher keeps widgets in a view that does not give it to what is inside.
 
+- **BUG-4** — **Fixed, 2026-12-27**: at two columns by one row (123 x 104dp, nearly square on that launcher) the widget had
+  the buttons alone. The user expects the cover there; spec `002`, REQ-24, changed with it. Seen on the phone.
+
 ### Looked into on 2026-12-27 (T001)
 
 With the widget on the home screen and a song in it, on Soundwave: three installs over itself, two of them with a string added so

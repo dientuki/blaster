@@ -21,7 +21,8 @@ class WidgetLayoutTest {
         assertEquals(WidgetShape.Large, widgetLayout(262f, 344f).shape)
         assertEquals(WidgetShape.RowWithText, widgetLayout(332f, 104f).shape)
         assertEquals(WidgetShape.RowWithCover, widgetLayout(193f, 104f).shape)
-        assertEquals(WidgetShape.RowOfButtons, widgetLayout(123f, 104f).shape)
+        assertEquals(WidgetShape.TwoColumns, widgetLayout(123f, 104f).shape)
+        assertEquals(WidgetShape.RowOfButtons, widgetLayout(123f, 70f).shape)
     }
 
     @Test
