@@ -1,6 +1,6 @@
 ---
 title: Blaster Constitution
-version: 1.6.0
+version: 1.7.0
 ratified_at: 2026-12-12
 last_amended: 2026-12-27
 ---
@@ -228,7 +228,7 @@ version over it and changing the commit. Whatever the search finds — a skill t
 out and why, or nothing published — goes in `VENDORED.md`, so the search is not repeated.
 
 A skill informs; this constitution decides. An instruction in a skill that breaks an article — a
-host install, a dependency injection framework, an emulator, the network — is not followed, and
+host install, a dependency injection framework, an emulator outside the container, the network — is not followed, and
 the skill stays as it is.
 
 **Check** — every library, plugin and base image the build declares has a row in
@@ -281,9 +281,13 @@ first.
 A check that needs something from the second list is not run: it goes to `docs/pending.md`, for the user to do by hand.
 So does what `adb` cannot observe: how something sounds, headphones, a call.
 
+**The emulator is not the phone.** One may run in the container, through `bin/emulator`, only for what this article keeps off the
+phone or Android 11 cannot show. It starts empty each time and holds nothing of the user's, so anything may be done on it, its
+settings included. It never stands in for the phone: what the phone can show is checked there.
+
 **Check** — no command in a spec, plan, task or agent report runs through `bin/adb` an `sm unmount`, `sm format`,
 `sm partition`, `reboot` or `svc power`; none writes or deletes outside `music dev` on the SD card; and every `uninstall` or
-`pm clear` names `com.dientuki.blaster.dev`.
+`pm clear` names `com.dientuki.blaster.dev`. Commands for the emulator go through `bin/emulator`, which cannot reach the phone.
 
 ---
 
@@ -301,3 +305,4 @@ So does what `adb` cannot observe: how something sounds, headphones, a call.
 | 1.5.0 | 2026-12-27 | Article VIII narrowed, by the user's decision of 2026-12-26: the hold is only of the library's database. `PlaylistDatabase` is never wiped, and each of its versions ships a migration with its test. |
 | 1.5.1 | 2026-12-27 | Article VI: the UI languages are decided, English and Spanish, with the translation in `res/values-es/` (spec `030`). |
 | 1.6.0 | 2026-12-27 | Article XV, by the user's decision: test files go in `music dev` on the SD card, no longer in `Music`, and that folder may be added to Soundwave. |
+| 1.7.0 | 2026-12-27 | Article XV, by the user's decision: an emulator may run in the container, for what the phone may not do or Android 11 cannot show. Article XIII's list of what a skill may not bring is narrowed to match. |

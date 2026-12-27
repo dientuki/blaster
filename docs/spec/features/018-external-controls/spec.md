@@ -1,6 +1,6 @@
 ---
 title: External Controls
-spec_version: 0.2.0
+spec_version: 0.3.0
 created_at: 2026-12-25
 last_updated: 2026-12-27
 status: Approved
@@ -74,8 +74,11 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
       seconds behind.
 - [x] **NFR-3 (Quick)**: With the user's library of 5,942 songs, a play with Blaster closed must sound
       within 5 seconds.
-- [x] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
-      notification behind, also a minute later.
+- [ ] **NFR-4 (No crash)**: No key from outside, whichever it is, may crash or freeze the app or leave a notification
+      behind, also a minute later; this includes a play that ends in silence (REQ-8). Widened on 2026-12-27 for BUG-3.
+- [ ] **NFR-7 (The notification of a start)**: Android 11 demands a notification from a service it starts for a key. Until the
+      music's own is there, it must be a silent one with Blaster's icon and name and nothing else. With a key that plays
+      nothing it must go at once. Decided by the user on 2026-12-27.
 - [ ] **NFR-5 (001 still holds)**: Playback must not go on by itself after headphones are disconnected or
       connected (001, REQ-11).
 - [x] **NFR-6 (Followable)**: `bin/logcat` must show when a queue is restored, with its number of songs, how
@@ -96,7 +99,8 @@ that nobody takes the button (BUG-1).
 
 ## User-Facing Text
 
-None. A failed song and a folder out of reach use the notices of specs `010` and `007`.
+No new text. A failed song and a folder out of reach use the notices of specs `010` and `007`; the notification of NFR-7 uses
+`app_name`.
 
 ## Data Model Changes
 
@@ -129,6 +133,11 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
       stopped, when play is pressed on the headphones, then nothing sounds, the log says that the play was
       dropped, and a minute later no crash is logged and no notification stays. *As written it cannot be seen: Android
       does not hand the play to an app that never played. Seen on 2026-12-27 with no song left instead.*
+- [ ] **AC-12 (failure)**: Given a queue loaded and the process ended without stopping the service, when `MEDIA_PAUSE`,
+      `MEDIA_NEXT`, `MEDIA_PREVIOUS`, `MEDIA_STOP`, or `MEDIA_PLAY` with no song left to resume, is sent, then nothing sounds, and
+      a minute later there is no "isn't responding", no notification, and no `startForegroundService() did not then call` in
+      the log. Given the same with songs left, `MEDIA_PLAY` sounds within 5 seconds.
+- [ ] **AC-13**: `bin/test` passes a test of each of those keys on a service just started.
 - [x] **AC-10**: `bin/test` passes tests of REQ-7 and REQ-8: songs left out, the current one gone, and none
       left.
 - [x] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
@@ -181,8 +190,8 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
     leaves it there, and a service started for a key that plays nothing never goes to the foreground. A play with
     nothing left to resume takes the same road (NFR-4); that was not tried. Read in the code, not reproduced: the
     build before `PlayButtonReceiver` does the same.
-  - Not fixed: satisfying Android needs a notification that no spec describes. To be decided by the user before the fix:
-    whether one may show for a moment, and what it says, if no other way is found.
+  - Fix: no other way was found, since Media3 1.11.2 gives no access to where the button points. The user chose the
+    notification of NFR-7; `plan.md`, "A key that starts the service (BUG-3)", says how.
   - Expected: no key freezes or closes the app, whichever it is: pause, next, previous, stop, play/pause, or a play with
     nothing left to resume. Play and play/pause go on doing what REQ-4 and REQ-8 say; any other key starts no music.
   - Fixed when, after the steps above, a minute later there is no "isn't responding" and the log has no

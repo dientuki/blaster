@@ -52,7 +52,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Albums and artists have an options button in their grid or list, and open the same sheet when
   held. An artist's has Play, Shuffle, Play artist radio, Play next, Add to queue and Add to
   playlist, with no favorite or information.
-- An album's sheet: Play (not from its detail), Play album radio, Play next, Add to queue, Add to playlist. Its Information sums up
+- An album's sheet: Play and Shuffle (not from its detail), Play album radio, Play next, Add to queue, Add to playlist. Its Information sums up
   songs, discs, duration, format, bitrate and size.
 - Information is headed like an album, with no Play or shuffle, and keeps that header in place, shows
   the format, bitrate, and track and disc numbers; the other tags, none repeating the header's, are folded under Info for geeks.
@@ -68,7 +68,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Folders: connected, unavailable or access lost (tapping it opens
   the system's picker at that folder); an animation takes the place of a song count not
   known yet. The empty list, the notices and the dialog that confirms removing are not drawn.
-- Settings: History, Folders, Lock screen (Blaster's or the system's card, which is not drawn) and
+- Settings: History, Folders, Lock screen (the system's card, the one at first and not drawn, or Blaster's, with a notice when Android 13 or later has its notifications off) and
   Rescan library, with the scan's progress or the time of the last one, and the files that could not
   be read. That none has finished, or that it failed, is not drawn.
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a

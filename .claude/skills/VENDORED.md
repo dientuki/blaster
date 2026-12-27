@@ -6,7 +6,7 @@ license (`LICENSE-android-skills`, `LICENSE-docker-skills`). Do not edit a vendo
 update one, copy the new version over it and change its commit below.
 
 When a skill disagrees with `docs/constitution.md`, the constitution wins: Docker-first (no host
-installs, no `curl | bash`), no Hilt or any DI framework, no emulator, no network, `minSdk 30`.
+installs, no `curl | bash`), no Hilt or any DI framework, no emulator outside the container, no network, `minSdk 30`.
 
 ## Vendored
 

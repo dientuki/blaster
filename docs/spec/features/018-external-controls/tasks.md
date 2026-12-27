@@ -24,8 +24,8 @@ together.
 
 ## Before starting
 
-The code of T001 to T016 is on `master` since 2026-12-25, from before features had a branch of their own. **The feature is
-not finished**: T018 to T020 fix BUG-1, and are the only code left. No branch `feature/018-external-controls` exists yet.
+The code of T001 to T020 is on `master`. **The feature is not finished**: T021 to T024, in Group 8, fix BUG-3, and are the only
+work left. The old branch `feature/018-external-controls` is already merged: start a new one from `master`.
 
 Of the older `[phone]` tasks, whatever Article XV or `adb` does not allow is already in `docs/pending.md` for the user, and
 does not hold the merge.
@@ -185,6 +185,23 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
       `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T003, T012, T013, T014, T015, T016, T020
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`; including AC-11 by a last run of `bin/build`, `bin/test` and `bin/lint` and
       a look at the merged release manifest.
+
+### Group 8 — a key that starts the service (BUG-3)
+
+- [ ] **T021** `[app]` Move the wait for the last queue, 8 seconds at most, and its two log lines from `PlayButtonReceiver.kt` to one function in
+      `LastQueue.kt` (NFR-6).
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `PlayButtonReceiver` does what it did.
+- [ ] **T022** `[app]` Override `onStartCommand` in `PlaybackService.kt` as "A key that starts the service (BUG-3)" in `plan.md` says, all six
+      points, and let `PlaybackBench.kt` start the service with a key (NFR-4, NFR-7). → T021
+      *Done when:* `bin/test` passes `PlaybackKeysTest` for every case that "Tests" of `plan.md` lists for it (AC-13), the other
+      playback tests still pass, and `bin/build` and `bin/lint` exit 0.
+- [ ] **T023** `[phone]` On Soundwave, step 11 of "Verification" in `plan.md` (AC-12, NFR-3). Then, with music playing, pause, next and play from
+      the media notification still work. → T022
+      *Done when:* each key was sent and waited for a minute, with no "isn't responding", no notification left, no
+      `startForegroundService() did not then call` in the log, and play sounding within 5 seconds.
+- [ ] **T024** `[docs]` Close BUG-3 in `spec.md` and `docs/bugs.md`, with the date; update the current state in `CLAUDE.md`; tick NFR-4, NFR-7, AC-12
+      and AC-13 if seen holding. The spec stays `Approved` while the checks of T003, T012, T013 and T014 are open in `docs/pending.md`. → T023
+      *Done when:* nothing says that the bug is open.
 
 ## Blocked
 

@@ -1,6 +1,6 @@
 ---
 title: External Controls — Implementation Plan
-spec_version: 0.2.0
+spec_version: 0.3.0
 last_updated: 2026-12-27
 status: Approved
 ---
@@ -68,6 +68,29 @@ The receiver is `exported="false"`. Exported, any app could send it a play, agai
 either way. Media3's documentation shows it exported: if the play does not arrive, look here first, and do not export it
 without amending the spec.
 
+**A key that starts the service (BUG-3, added on 2026-12-27).** Below Android 12, while a session is alive Media3 points the
+button at the service through `PendingIntent.getForegroundService`, and only `release()` moves it to `PlayButtonReceiver`. After
+a process that ended without releasing, any key starts the service, which then has to call `startForeground` within seconds;
+stopping it without having called it also ends the app. Media3 offers no way to change that target. So `PlaybackService`
+overrides `onStartCommand` and keeps the promise itself. Media3 does the same in its private `stopSelfSafely`.
+
+1. A field, `settled`, is `false` until a player of this service leaves `STATE_IDLE` for the first time, or until a play is
+   handed to Media3. Once `true`, or for an intent that is not `ACTION_MEDIA_BUTTON` with a key, `onStartCommand` only calls `super`: the buttons of the
+   notification arrive there too, and must go on as today.
+2. While `false`, every key calls `startForeground` first, with the notification of NFR-7: `DEFAULT_CHANNEL_ID`,
+   `ic_notification`, `app_name` as the title, silent. Its id is Media3's own, `DEFAULT_NOTIFICATION_ID`, so the music's
+   replaces it in place. It keeps the latest `startId`.
+3. If a key is already being answered, that is all: Android sends one start for the key going down and one for it going up.
+4. Otherwise a coroutine answers it. For play, play/pause and the headset hook going down, it waits for `lastRead`, 8 seconds
+   at most. With a queue it sets `settled` and calls `super.onStartCommand`, and `onPlaybackResumption` goes on as today.
+5. For any other key, no queue, or out of time, it logs why, calls `stopForeground(STOP_FOREGROUND_REMOVE)` and
+   `stopSelf(startId)` with the latest one. **Never `stopSelf()` without it**: a start still on its way would be left
+   without its `startForeground`, which is this same bug. If the app is open, Android keeps the service.
+6. `onStartCommand` returns `START_NOT_STICKY` on this road.
+
+The wait of 8 seconds and its two log lines are already in `PlayButtonReceiver`; they move to one function in
+`LastQueue.kt`, used by both.
+
 **`nowPlaying` stays the only state everything draws from** (002, REQ-16). Today it is `null` whenever the
 service is not alive. Now the application fills it with the remembered queue when the process starts, which is
 what lets the widget show it after a restart, and the service leaves it paused, not `null`, when destroyed.
@@ -107,6 +130,9 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`, tests in `app/src
 | `BlasterApplication.kt` | Modified | Holds `LastQueue`, fills `nowPlaying` when the process starts, shows the mini player again when a queue is restored |
 | `PlayerWidget.kt` | Modified | A button waits for the queue to be loaded before acting |
 | `Components.kt`, `NowPlayingScreen.kt`, `LockScreenActivity.kt` | Modified | `PositionBar` takes the song's own length while the player does not know it |
+| `PlaybackService.kt`, `LastQueue.kt`, `PlayButtonReceiver.kt` | Modified | BUG-3: `onStartCommand`, and the wait for the queue shared by both |
+| `PlaybackKeysTest.kt` | New | BUG-3; see Tests |
+| `PlaybackBench.kt` | Modified | Starting the service with a key |
 | `LastQueueTest.kt` | New | See Tests |
 | `CLAUDE.md`, `docs/pending.md` | Modified | The new file, the current state, what is left to check |
 
@@ -134,6 +160,9 @@ spec `002`, the roadmap and `docs/discovery.md`. Its version 2 of the database m
     checks 4 and 5 of the pass on the phone again.
 11. Update `CLAUDE.md` and `docs/pending.md`, and tick the criteria seen holding.
 
+12. **BUG-3**: `onStartCommand` in `PlaybackService.kt`, with `PlaybackKeysTest`. **Provable with `bin/test`**; then check 11 of
+    the pass on the phone.
+
 Step 5 needs 4; 6 and 7 need 5; 8 needs 7. Steps 2 and 3 need nothing of the rest.
 
 ## Skills
@@ -148,6 +177,8 @@ applies to step 2, `android-intent-security` and `anr-audit-and-fix` to step 10,
 - **Media3's `MediaButtonReceiver` as it is, or an exported receiver**: the first crashes with no queue, the second
   breaks REQ-2. A second receiver for the same action is also out: Media3 throws if it finds two.
 - **`MediaLibraryService` or a browser service**: out of scope.
+- **A string for the notification of NFR-7**: the user chose the name alone.
+- **Reflection, or cancelling Media3's `PendingIntent`**: the first breaks with any update, the second loses play.
 - **`kotlinx-coroutines-guava`**: it turns a coroutine into a future in one line; `SettableFuture` is already
   there.
 - **Preparing the restored queue**: it would show its length by itself, but it opens files, raises the "folder out
@@ -189,6 +220,9 @@ costs no scan. The hold of Article VIII does not cover this database: the migrat
 | Headphones or a car that send play when they connect | It sounds by itself (NFR-5). Since step 10, also with Blaster closed | Android does not tell that play from a tap. Look at it with the user's own headphones and report it |
 | Xiaomi's service is not exported | `<queries>` does not match it | Step 3, before anything else is built |
 | Older APK installed over this one | It closes on opening: it does not know version 3 | Never go back to an older build; `CLAUDE.md` says it |
+| The key going up arrives once the play is handed over | It would stop the service and cut the music | `settled` is set before handing it over; test |
+| `settled` never set, or set too soon | The buttons of the media notification do nothing, or the freeze comes back | It follows `STATE_IDLE` of both players; tests of both sides |
+| A song that cannot be opened after a play from outside | The notification of NFR-7 stays | Media3 replaces it or removes it when the player fails; test with a folder out of reach |
 | SD card out, folder removed, call, rotation | — | A song out of reach stays in the queue and pauses with the notice of 007; the rest does not change |
 
 ## Tests
@@ -204,6 +238,12 @@ costs no scan. The hold of Article VIII does not cover this database: the migrat
   - the origin of the three radios, through a library whose ids have changed, and one no longer found;
   - with a fake DAO: a save and the read after it take turns, and a restored queue with songs missing is not
     saved until it plays or changes.
+
+- `PlaybackKeysTest.kt`, on `PlaybackBench`: defends against a key that freezes the app some seconds later, with nothing wrong
+  before. On a service just created, with a saved queue: pause, next, previous and stop each call `startForeground`, remove the
+  notification and stop the service, and nothing sounds; play sounds, and the key going up right after does not stop it; play with no
+  queue, and with one not ready in 8 seconds, ends like pause; play with the folder out of reach leaves no notification of NFR-7. With a
+  song loaded and paused, next from the notification still goes to the next song.
 
 No fixture is loaded: the feature reads no tag. Not tested on the JVM, for needing Android: the trust check, the
 migration, the shuffle order inside ExoPlayer, `onPlaybackResumption` and `PlayButtonReceiver`, which holds no rule of its own. They are in the pass on the phone.
@@ -246,6 +286,12 @@ After step 8, having noted the favorites and playlists there are:
 9. Play for a minute and kill the process with `bin/adb shell am crash com.dientuki.blaster`: the position is at
    most 10 seconds behind (NFR-2).
 10. Disconnect and connect the headphones: nothing sounds (NFR-5).
+
+11. BUG-3, on Soundwave (AC-12). Pause an album in its third song and run `bin/install`, which ends the process without
+    stopping the service; `Last MediaButtonReceiver` in `bin/adb shell dumpsys media_session` names the service. Send
+    `bin/adb shell input keyevent MEDIA_PAUSE` and wait a minute. The same with `MEDIA_NEXT`, `MEDIA_PREVIOUS` and
+    `MEDIA_STOP`, repeating `bin/install` and opening the app before each. The same with `MEDIA_PLAY`: it sounds within 5
+    seconds. Last, with the folder taken off Soundwave, so that no song is left: silence, no notification, no crash.
 
 NFR-1's wiped library is checked with a throwaway build that raises the version of `LibraryDatabase`: once the
 scan ends, the queue is there on the next opening.

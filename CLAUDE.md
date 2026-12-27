@@ -118,7 +118,7 @@ between commands; `docker compose down` stops it.
 
 Article XV of the constitution says what may be done on the phone and what never: read it before using `bin/adb`.
 Testing happens on the real phone, over USB or wireless ADB (`bin/adb pair`, then, if it does not
-connect by itself, `bin/adb connect` with the other port). There is no emulator. Android Studio may be used as an editor (Compose previews,
+connect by itself, `bin/adb connect` with the other port). An emulator, in the container, is only for what the phone may not do or cannot show (Article XV); spec `031` brings its wrapper. Android Studio may be used as an editor (Compose previews,
 debugger), never as the build of record.
 
 ## Conventions
@@ -176,7 +176,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 
 ## Current state
 
-- Constitution 1.6.0 (ratified 2026-12-12; last amended 2026-12-27).
+- Constitution 1.7.0 (ratified 2026-12-12; last amended 2026-12-27).
 - Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
   could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
   under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.

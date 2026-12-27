@@ -3,7 +3,7 @@ title: Battery Saver
 spec_version: 0.1.0
 created_at: 2026-12-27
 last_updated: 2026-12-27
-status: Draft
+status: Approved
 ---
 
 # SPEC: Battery Saver (`spec.md`)
@@ -72,8 +72,8 @@ None.
 
 ## Acceptance Criteria
 
-The battery saver is a setting of the phone, which Article XV does not let an agent change: the user turns it on and off
-for these.
+The battery saver is a setting of the phone, which Article XV does not let an agent change. AC-1 to AC-6 are seen on the
+emulator with Android 11 that spec `031` brings; on the phone, the user turns it on and off.
 
 - [ ] **AC-1**: Given a song playing on Now playing, when the user turns the battery saver on, then the bars go away,
       nothing else on the screen moves from its place and the music does not cut; when it is turned off, they come back by

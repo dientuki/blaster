@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.51.0
+spec_version: 0.52.0
 created_at: 2026-12-24
 last_updated: 2026-12-27
 status: Approved
@@ -168,8 +168,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       heard and is left, as spec `019`, REQ-1 says; changed by the user on 2026-12-26.
 
 - [x] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
-      screen, the one at first, and the system's media card, which then shows the cover. The choice
-      is kept between runs. REQ-22 and REQ-23 apply to Blaster's. Added by the user on 2026-12-24.
+      screen and the system's media card, the one at first, which then shows the cover. The choice
+      is kept between runs. REQ-22 and REQ-23 apply to Blaster's. Added by the user on 2026-12-24; until 2026-12-27
+      Blaster's was the one at first. On Android 13 or later, with Blaster's chosen and notifications off, the page must say
+      under the two choices that it cannot show, with a button to Android's settings (spec `031`).
 - [ ] **REQ-34 (Ambilight)**: Now playing and Blaster's lock screen must have, instead of a plain
       background, a halo around the cover, each side with the colours of that edge of the cover, and the
       same colours spread down to the bottom of the screen, dimmed so the text stays readable. Now
@@ -518,7 +520,7 @@ playing and the lock screen show the real length of what sounds.
 | Kind | Change | Article |
 | :-- | :-- | :-- |
 | Permission | `android.permission.USE_FULL_SCREEN_INTENT` added: the only way to show the lock screen activity from the background. A normal permission on Android 11 | III, IV |
-| Permission | `android.permission.POST_NOTIFICATIONS` added, declared and never requested on screen: Android 13+ needs it before the user can allow the lock screen notification. Android 11 ignores it | III, IV |
+| Permission | `android.permission.POST_NOTIFICATIONS` added, declared, and asked for since spec `031`: Android 13+ needs it before the user can allow the lock screen notification. Android 11 ignores it | III, IV |
 | Permission | `android.permission.RECEIVE_BOOT_COMPLETED` accepted: Glance's WorkManager dependency merges it in. Its `ACCESS_NETWORK_STATE` stays removed | III |
 | Component | Lock screen activity added, not exported | VII |
 | Component | Widget receiver added | VII |
@@ -818,7 +820,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Export by those of
 specs `023` and `024`.
 

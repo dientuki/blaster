@@ -55,6 +55,9 @@ In:
 - A copy of Favorites and the playlists, in one file sent through Android's share sheet; bringing it back is left out
   (added on 2026-12-26 by spec `024`).
 - Covers that fade from one song to the next (added on 2026-12-26 by spec `025`).
+- Favorites, the playlists and the choices in Android's automatic backup, without what was heard (added on 2026-12-27 by
+  spec `031`).
+- The effects that move turned off by Android's battery saver (added on 2026-12-27 by spec `032`).
 
 Out:
 
