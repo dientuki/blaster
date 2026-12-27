@@ -149,7 +149,7 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
 
 ### Group 6 — play with Blaster closed (BUG-1)
 
-- [ ] **T018** `[app]` Write `PlayButtonReceiver.kt` and declare it in `AndroidManifest.xml` for
+- [x] **T018** `[app]` Write `PlayButtonReceiver.kt` and declare it in `AndroidManifest.xml` for
       `android.intent.action.MEDIA_BUTTON`, with `exported="false"`, as "The play button with Blaster closed" in `plan.md`
       says: it waits for the last queue, 8 seconds at most, and starts the service only if there is one; otherwise it logs
       why under `BlasterPlayback` (REQ-4, REQ-8, NFR-4, NFR-6). → T009
