@@ -57,7 +57,7 @@ observe, goes to `docs/pending.md`.
 
 ### Group 3 — the phone, in one install
 
-- [ ] **T005** `[phone]` `bin/install`, then, with two favorites and two playlists, one with a song whose file is missing: → T004
+- [x] **T005** `[phone]` `bin/install`, then, with two favorites and two playlists, one with a song whose file is missing: → T004
       1. Export: the share sheet shows one file, `blaster-backup-` and today's date (AC-1).
       2. Read the copy with `bin/adb exec-out run-as com.dientuki.blaster.dev cat cache/export/<name>`; it is valid JSON, and holds the
          names, the titles and the order of the screens, and the missing song (AC-2).
@@ -73,10 +73,10 @@ observe, goes to `docs/pending.md`.
 
 ### Group 4 — closing
 
-- [ ] **T007** `[docs]` Update `CLAUDE.md`: `ExportCopy.kt` and `ExportShare.kt` in the table, and the current state. Add to
+- [x] **T007** `[docs]` Update `CLAUDE.md`: `ExportCopy.kt` and `ExportShare.kt` in the table, and the current state. Add to
       `docs/pending.md` what is left open. → T005
       *Done when:* both describe the code as it is.
-- [ ] **T008** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-8). Walk the acceptance criteria in `spec.md` and tick each box
+- [x] **T008** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-8). Walk the acceptance criteria in `spec.md` and tick each box
       seen holding, and REQ-20 of spec `002` if spec `023` holds too. With all of them ticked, set `status: Implemented` on `spec.md` and
       `plan.md` and `status: Done` here. → T006, T007
       *Done when:* every box is ticked, or what is left is in `docs/pending.md` and the spec stays `Approved`.
