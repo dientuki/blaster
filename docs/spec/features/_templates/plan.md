@@ -72,8 +72,9 @@ A permission, dependency or component that turns out to be needed mid-flight mea
 ## Data Model
 
 The Room entities and DAOs this feature adds or changes, and what happens to existing rows on an
-upgrade. While Article VIII is on hold, say "database wiped on upgrade (Article VIII on hold)";
-once lifted, name the migration and its test. Write **"None."** if the schema is untouched.
+upgrade. While Article VIII is on hold for the library's database, say
+"database wiped on upgrade (Article VIII on hold)" for that one. For `PlaylistDatabase`, and for every database once
+lifted, name the migration and its test. Write **"None."** if the schema is untouched.
 
 ## Risks
 

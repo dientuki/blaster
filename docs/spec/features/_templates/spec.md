@@ -75,8 +75,9 @@ Room entities, columns, relations and indexes.
 | Entity | Change | Nullable / default | Survives an upgrade? |
 | :-- | :-- | :-- | :-- |
 
-Write **"None."** if the schema is untouched. While Article VIII is on hold the last column may
-say "wiped (Article VIII on hold)"; once the hold is lifted, every change names its migration.
+Write **"None."** if the schema is untouched. While Article VIII is on hold for the library's
+database, the last column may say "wiped (Article VIII on hold)" for that one; a change to `PlaylistDatabase`, and every
+change once the hold is lifted, names its migration.
 
 ## Acceptance Criteria
 

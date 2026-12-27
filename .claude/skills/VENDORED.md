@@ -43,5 +43,7 @@ One row per piece of the stack. A piece added later gets its row in the change t
 | Docker (build image) | github.com/docker/skills | Vendored above. Left out: Docker Agent and Sandboxes skills, `docker-docs` (its MCP server is remote) |
 | `androidx.activity` | github.com/android/skills | None of its own; covered by the vendored `edge-to-edge` |
 | JUnit | None published (`junit-team`) | — |
+| `org.robolectric:robolectric` | None published. `robolectric/robolectric` has an `AGENTS.md`, for those who develop Robolectric itself | — |
+| `androidx.room:room-testing` | github.com/android/skills: none for Room | The vendored `testing-setup` names Robolectric; its Hilt, JaCoCo and emulator are not followed (Article X) |
 | GitHub Actions (`actions/*`, `docker/*-action`) | None of its own. `github/awesome-copilot` is in GitHub's organization, but it is a community-contributed collection | Left out: not official |
 | Eclipse Temurin (base image) | None published (`adoptium`) | — |

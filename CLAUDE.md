@@ -11,7 +11,8 @@ there is out until a spec adds it.
 ## Stack
 
 Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
-and `Flow` for async, Coil for covers, DataStore for preferences.
+and `Flow` for async, Coil for covers, DataStore for preferences. Tests are JUnit on the JVM; Robolectric (Android 11)
+and `room-testing` are for the database migrations only, and never reach the APK.
 Room 2 (not 3: WorkManager, under Glance, already brings it) generates its code through KSP. No
 dependency injection
 framework: dependencies are built by hand in one application-level container (Article X).
@@ -42,7 +43,9 @@ it (specs `012`, `013` and `014`); `fragmented.m4a` and `lossless.m4a` (ALAC, ig
 `ffmpeg` alone. `app/schemas/`
 holds the exported Room schemas (Article VIII), of both databases. Any change to the database tables raises its version,
 even while upgrades may wipe it: Room refuses to open a changed schema under the same number.
-`PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. It is at
+`PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. `PlaylistMigrationTest`
+demands that migration and its test data for each new version. The debug APK carries the exported schemas, which the
+test reads from its assets; the release APK does not. It is at
 version 5 (spec `016`), and no APK built before it may be installed over it. Nor may one built before spec
 `017`: it cannot read a saved album queue.
 
@@ -166,7 +169,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 
 ## Current state
 
-- Constitution 1.4.0 (ratified 2026-12-12; last amended 2026-12-26).
+- Constitution 1.5.0 (ratified 2026-12-12; last amended 2026-12-27).
 - Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
   could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
   under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
@@ -228,5 +231,6 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `025` (Cover fade) is built and checked on the phone over `adb` from screen recordings: Now playing and the mini
   player fade covers, halo and background, as long as the crossfade or 400 ms. Left: the lock screen, Android's
   animations off, and by eye.
-- **Article VIII is on hold**: the library's database may be wiped on any upgrade while the app is in
-  development (not that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
+- Spec `027` (Playlist migration tests) is built: `bin/test` upgrades `playlists` from every earlier version.
+- **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
+  development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

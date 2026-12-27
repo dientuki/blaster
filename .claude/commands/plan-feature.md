@@ -57,8 +57,8 @@ every section:
   not searched again.
 - **Surface Freeze**: what an implementer will be tempted to add (a permission, a library, a
   string) and must not.
-- **Data Model**: the Room change and what an upgrade does to existing rows, honouring whether
-  Article VIII is on hold.
+- **Data Model**: the Room change and what an upgrade does to existing rows, honouring that
+  Article VIII is on hold for the library's database only.
 - **Risks**: concrete, the silent ones first.
 - **Tests**: which units are owed a test under Article IX, with the real fixture each one loads.
   A tag the feature reads with no fixture available is a risk to report, not a test to fake.
