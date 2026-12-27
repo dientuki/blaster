@@ -1,7 +1,7 @@
 ---
 title: Widget Fix and Customization — Tasks
 last_updated: 2026-12-27
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Widget Fix and Customization (`tasks.md`)
@@ -30,11 +30,11 @@ home screen ("Verification" in `plan.md`). No fixture is needed: the feature rea
 
 ### Group 1 — what is not known yet
 
-- [ ] **T001** `[phone]` Look into "Problem loading widget" with the code as it is: three installs over itself with the numbers of the resources
+- [x] **T001** `[phone]` Look into "Problem loading widget" with the code as it is: three installs over itself with the numbers of the resources
       moved, and a clearing of Soundwave's data, with a song in the widget (REQ-1).
       *Done when:* the screenshots after 5 and 60 seconds and the launcher's lines of the log are summed up under "Bugs found" in `spec.md`. An error
       still there after 60 seconds has its cause found and fixed; if none stays, nothing is changed. Any string changed for the test is put back.
-- [ ] **T002** `[app]` Write the text that moves, `widget_text*.xml` in `layout/` and `anim/`, and use it in today's 2x4 layout in place of
+- [x] **T002** `[app]` Write the text that moves, `widget_text*.xml` in `layout/` and `anim/`, and use it in today's 2x4 layout in place of
       `widget_title.xml`, which is deleted. With it, how to measure whether a text fits and which duration it gets (REQ-3). → T001
       *Done when:* `bin/build` and `bin/lint` exit 0.
 - [ ] **T003** `[phone]` See it move on this launcher, before anything else is built on it. → T002

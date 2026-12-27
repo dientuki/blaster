@@ -92,6 +92,8 @@
     <string name="lock_swipe">Swipe to unlock</string>
     <string name="lock_channel_name">Lock screen</string>
     <string name="widget_description">Cover and playback controls</string>
+    <string name="widget_name">Player</string>
+    <string name="widget_song">%1$s - %2$s</string>
     <string name="action_previous">Previous</string>
     <string name="action_next">Next</string>
     <string name="action_back">Back</string>

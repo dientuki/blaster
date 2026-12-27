@@ -93,3 +93,18 @@ None.
   it either: it is closed when every check of this spec and those of the widget in spec `002` hold.
 - **BUG-2** — **2026-12-27**: a title that does not fit cannot scroll. Read in the code and on the phone, not seen: `widget_title.xml` scrolls only
   with the focus, and the launcher keeps widgets in a view that does not give it to what is inside.
+
+### Looked into on 2026-12-27 (T001)
+
+With the widget on the home screen and a song in it, on Soundwave: three installs over itself, two of them with a string added so
+that the numbers of the resources move, and a clearing of the data. No screenshot showed "Problem loading widget", after 5 or
+after 60 seconds, and the launcher logged no error of `AppWidgetHostView` or `RemoteViews` and no `NotFoundException`. After an
+install the widget showed the icon for some seconds, until the last queue was brought back; after the clearing it showed the
+icon and stayed there. Nothing was changed for it.
+
+On the same launcher the widget lands at 2 x 3 cells when added, not at the 2x2 of spec `002`, REQ-24: see BUG-3.
+
+- **BUG-3** — **2026-12-27**: added from the launcher's list, the widget takes two columns and three rows. Spec `002`, NFR-4, asks
+  for a default size of 110dp by 110dp and REQ-24 says it is 2x2 when added; on this launcher a row is 104dp tall in portrait and
+  less in landscape, so 110dp of height takes three. The two rules disagree there: the user has to choose.
+

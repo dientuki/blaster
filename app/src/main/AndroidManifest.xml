@@ -53,6 +53,7 @@
         </provider>
         <receiver
             android:name=".PlayerWidgetReceiver"
+            android:label="@string/widget_name"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

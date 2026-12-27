@@ -55,11 +55,11 @@ open class BlasterApplication : Application() {
     protected open fun guardMainThread() = ignoreUnnamedSenders()
 
     // Spec 018, REQ-5
+    // Spec 011, REQ-1
     private fun showLastQueue() {
         scope.launch {
-            val queue = lastQueue.restored().await() ?: return@launch
-            if (nowPlaying.value != null) return@launch
-            nowPlaying.value = queue.nowPlaying()
+            val queue = lastQueue.restored().await()
+            if (queue != null && nowPlaying.value == null) nowPlaying.value = queue.nowPlaying()
             PlayerWidget().updateAll(this@BlasterApplication)
         }
     }
