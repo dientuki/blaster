@@ -3,6 +3,7 @@ package com.dientuki.blaster
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import android.view.KeyEvent
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaButtonReceiver
@@ -15,6 +16,8 @@ private const val QUEUE_WAIT_MS = 8_000L
 @OptIn(UnstableApi::class)
 class PlayButtonReceiver : MediaButtonReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
+        val key = intent?.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+        if (key?.action != KeyEvent.ACTION_DOWN) return
         val app = context.applicationContext as BlasterApplication
         val pending = goAsync()
         app.scope.launch {
@@ -24,7 +27,10 @@ class PlayButtonReceiver : MediaButtonReceiver() {
                     withTimeoutOrNull(QUEUE_WAIT_MS) { queue.join() } == null ->
                         Log.i(PLAYBACK_LOG, "Play dropped: the last queue is not ready")
                     queue.await() == null -> Log.i(PLAYBACK_LOG, "Play dropped: there is no last queue")
-                    else -> handleIntentAndMaybeStartTheService(context, intent)
+                    else -> {
+                        app.lastQueue.handOver()
+                        handleIntentAndMaybeStartTheService(context, intent)
+                    }
                 }
             } finally {
                 pending.finish()

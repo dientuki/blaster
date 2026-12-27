@@ -111,12 +111,18 @@ class LastQueue(
 ) {
     private val access = Mutex()
     private var reading: Deferred<RestoredQueue?>? = null
+    private var handedOver = false
     private var written: SavedQueue? = null
     private var held = false
     private var heldAs: SavedQueue? = null
 
     fun restored(): Deferred<RestoredQueue?> =
-        reading?.takeIf { it.isActive } ?: scope.async { read() }.also { reading = it }
+        reading?.takeIf { it.isActive || handedOver } ?: scope.async { read() }.also { reading = it }
+
+    // Spec 018, NFR-3
+    fun handOver() {
+        handedOver = true
+    }
 
     private suspend fun read(): RestoredQueue? {
         var queue: RestoredQueue? = null
@@ -154,6 +160,7 @@ class LastQueue(
     }
 
     fun save(queue: SavedQueue, playing: Boolean): Job? {
+        handedOver = false
         if (held) {
             val first = heldAs ?: queue.also { heldAs = it }
             if (!playing && queue.sameSongsAs(first)) return null

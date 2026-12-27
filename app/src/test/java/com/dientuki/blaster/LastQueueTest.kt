@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 private const val CARD = "content://card"
@@ -239,5 +240,22 @@ class LastQueueTest {
 
         queue.save(saved(listOf(one)), playing = true)
         assertEquals(1, dao.songs.size)
+    }
+
+    // Spec 018, NFR-3
+    @Test
+    fun `hands a queue already read to whoever asks until something is saved`() = runBlocking {
+        val dao = FakeQueueDao()
+        lastQueue(dao, libraryOf(one, two)).save(saved(listOf(one, two)), playing = false)
+        val queue = lastQueue(dao, libraryOf(one, two))
+
+        val first = queue.restored()
+        first.await()
+        queue.handOver()
+        assertSame(first, queue.restored())
+        assertSame(first, queue.restored())
+
+        queue.save(saved(listOf(one, two), place = 1), playing = true)
+        assertEquals(1, queue.restored().await()!!.place)
     }
 }
