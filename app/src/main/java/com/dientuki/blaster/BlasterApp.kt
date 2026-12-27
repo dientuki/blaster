@@ -393,7 +393,7 @@ private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> U
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Cover(song?.cover, Modifier.size(48.dp), empty = song == null)
+                FadingCover(song?.cover, Modifier.size(48.dp), radius = 8.dp, empty = song == null)
                 TwoLines(song?.title, song?.let { joinedArtists(it) }, Modifier.weight(1f))
             }
             TransportButtons(player, nowPlaying, large = false)

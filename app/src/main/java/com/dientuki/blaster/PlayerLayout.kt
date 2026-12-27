@@ -39,7 +39,7 @@ fun PlayerLayout(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Halo(song?.cover, Modifier.fillMaxWidth().aspectRatio(1f)) {
-                Cover(song?.cover, Modifier.fillMaxSize().then(coverEdges), radius = 16.dp, empty = song == null)
+                FadingCover(song?.cover, Modifier.fillMaxSize().then(coverEdges), radius = 16.dp, empty = song == null)
             }
             Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {

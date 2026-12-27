@@ -1,7 +1,7 @@
 ---
 title: Cover Fade — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Cover Fade (`tasks.md`)
@@ -33,7 +33,7 @@ Spec `028` comes first: it changes four of the same files.
 
 ### Group 1 — the mix, on the JVM
 
-- [ ] **T001** `[app]` Write the pure part of `CoverFade.kt`: the pile of layers with their shares, the weight of each, and the time a
+- [x] **T001** `[app]` Write the pure part of `CoverFade.kt`: the pile of layers with their shares, the weight of each, and the time a
       fade takes with a crossfade under way or without one (REQ-1, REQ-3, REQ-5, REQ-7, NFR-1).
       *Done when:* `bin/test` passes `CoverFadeTest`, with the header of Article IX and every case under "Tests" in `plan.md`:
       weights that add up to one with one, two and four layers; a change half way that leaves the others as they were; the
@@ -41,16 +41,16 @@ Spec `028` comes first: it changes four of the same files.
 
 ### Group 2 — the player and the screens
 
-- [ ] **T002** `[app]` Make `Crossfader.kt` give the length with `onSwap` and call `onEnd` from `end`. `PlaybackService.kt` keeps in
+- [x] **T002** `[app]` Make `Crossfader.kt` give the length with `onSwap` and call `onEnd` from `end`. `PlaybackService.kt` keeps in
       `crossfading`, in `BlasterApplication.kt`, when it began and how long it lasts, before the new song is published, and `null`
       at its end and when the service ends (REQ-3, REQ-7). → T001
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `Crossfade.kt` has no change.
-- [ ] **T003** `[app]` Make `Cover` in `Components.kt` tell when its picture is ready, or failed. Write `FadingCover` in `CoverFade.kt` and
+- [x] **T003** `[app]` Make `Cover` in `Components.kt` tell when its picture is ready, or failed. Write `FadingCover` in `CoverFade.kt` and
       use it in `PlayerLayout.kt` and in the mini player of `BlasterApp.kt`, with `coverEdges` on the box that holds the pile. The
       first picture does not fade, and with no current song nothing does. Read first the vendored
       `jetpack-compose-performance` (REQ-1, REQ-2, REQ-4 to REQ-8, NFR-2 to NFR-5). → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the share is read only while drawing.
-- [ ] **T004** `[app]` In `Ambilight.kt`, make `Ambilight` and `Halo` pile up their pictures and add them by weight in a layer of
+- [x] **T004** `[app]` In `Ambilight.kt`, make `Ambilight` and `Halo` pile up their pictures and add them by weight in a layer of
       their own, that of the halo as large as the halo (REQ-1, REQ-2, REQ-6). → T003
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the manifest, `gradle/`, `strings.xml` and `app/schemas/` have no
       change.

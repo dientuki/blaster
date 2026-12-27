@@ -153,7 +153,12 @@ class PlaybackService : MediaSessionService() {
             choices = app.crossfade.current,
             scope = scope,
             usable = { volumeOf(it) !in ejected },
-            onSwap = ::show,
+            // Spec 025, REQ-3 REQ-7
+            onSwap = { deck, ms ->
+                app.crossfading.value = Crossfading(SystemClock.elapsedRealtime(), ms)
+                show(deck)
+            },
+            onEnd = { app.crossfading.value = null },
         )
         scope.launch { app.library.collect {} }
         restore(first.player)
@@ -501,6 +506,7 @@ class PlaybackService : MediaSessionService() {
         }
         session = null
         crossfader = null
+        app.crossfading.value = null
         app.spectrum.value = null
         playback?.quitSafely()
         playback = null
