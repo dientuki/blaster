@@ -1,7 +1,7 @@
 ---
 title: Playback Tests — Tasks
-last_updated: 2026-12-26
-status: In Progress
+last_updated: 2026-12-27
+status: Done
 ---
 
 # TASKS: Playback Tests (`tasks.md`)
@@ -93,27 +93,30 @@ A fault that a test finds follows REQ-17: fixed in its own commit if the fix sta
 
 ### Group 5 — proof and close
 
-- [ ] **T011** `[app]` Break the app on purpose, one change at a time, undoing each: the outgoing player is not stopped after a
+- [x] **T011** `[app]` Break the app on purpose, one change at a time, undoing each: the outgoing player is not stopped after a
       crossfade; the events of the resting player are not ignored; a loaded next song is not thrown away when the queue
       changes; a folder out of reach is treated as a bad file. → T006, T008, T009, T010
       *Done when:* `bin/test` failed in the four, with the test that failed written here (AC-5), and `git diff` shows none of
-      them. A change that no test notices needs a better test.
-- [ ] **T012** `[app]` Check the whole. → T011
+      them. A change that no test notices needs a better test. **Seen on 2026-12-27**, among the tests that failed: `a crossfade hands over once and leaves the outgoing player stopped and empty`; `a next song that does not load leaves the current one whole and is skipped with one notice`; `a next song taken out once loaded never sounds`; `a folder out of reach pauses and keeps the song and the queue`.
+- [x] **T012** `[app]` Check the whole. → T011
       *Done when:* `bin/test --rerun` gives the same result ten times in a row (AC-6), and exits 0 with no network, as
       "Verification" of `plan.md` says (AC-7); it takes at most one minute more than in T002 (NFR-3), with the time written
-      here; and `bin/lint` and `bin/build` exit 0 (AC-8).
-- [ ] **T013** `[phone]` On Soundwave, after `bin/install`, over `adb` where Article XV allows it. → T012
+      here; and `bin/lint` and `bin/build` exit 0 (AC-8). **Seen on 2026-12-27**: ten runs of 399 tests with no failure, and one with no network. The computer was loaded by another program, so both times were taken in those conditions: 176 s without the new tests, 221 s with them (+45 s).
+- [x] **T013** `[phone]` On Soundwave, after `bin/install`, over `adb` where Article XV allows it. → T012
       1. An album, a shuffled playlist with the crossfade on and a radio play, change song and go on as before (AC-9).
       2. Three short songs made for this go in a new folder inside `Music` on the SD card, and are scanned. The second is then
          overwritten with text, with no new scan. The three play as a queue: the second is skipped with its notice. With the
          third sounding, previous is tapped: the notice appears and the first one sounds (AC-11).
       3. The folder and its three songs are deleted.
 
-      *Done when:* each was seen, in the screen and in `bin/logcat`. How it sounds goes to `docs/pending.md`.
-- [ ] **T014** `[docs]` Close BUG-1 of spec `010`, there and in `docs/bugs.md`, with the date. Update `CLAUDE.md`: Media3's test
+      *Done when:* each was seen, in the screen and in `bin/logcat`. How it sounds goes to `docs/pending.md`. **Seen on 2026-12-27**
+      on Soundwave over Wi-Fi: an album, Favorites shuffled with a crossfade of 6 s and an album radio that added 50 songs; previous
+      from the third made-up song gave the notice and the first one sounded. The files, the favorites and the crossfade were
+      put back.
+- [x] **T014** `[docs]` Close BUG-1 of spec `010`, there and in `docs/bugs.md`, with the date. Update `CLAUDE.md`: Media3's test
       utilities in the stack, the four test files and the bench, why two classes are `open`, and the current state. → T013
       *Done when:* they agree with the code.
-- [ ] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box, set `status: Implemented` on `spec.md` and
+- [x] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box, set `status: Implemented` on `spec.md` and
       `plan.md` and `status: Done` here. → T014
       *Done when:* every criterion is ticked, or the open ones are in `docs/pending.md`.
 

@@ -190,6 +190,12 @@ Checked on 2026-12-26 on Soundwave over Wi-Fi, from screen recordings. T006, T00
 - [ ] By eye: no change blinks, and a long fade does not stutter beside the visualizer.
 - [ ] NFR-4, **phone locked**: change song with the screen off; on again, the cover is that of the song that sounds.
 
+### 026 Playback tests
+
+Checked on 2026-12-27 on Soundwave over Wi-Fi, with the volume at zero.
+
+- [ ] AC-9, by ear: an album, a shuffled playlist with the crossfade on and a radio sound as before.
+
 ### 028 Visualizer
 
 Checked on 2026-12-26 on Soundwave over Wi-Fi. T006, T010, T012 and T015 stay open for these; BUG-1 and BUG-2 stay Open.

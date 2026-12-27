@@ -12,7 +12,8 @@ there is out until a spec adds it.
 
 Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
 and `Flow` for async, Coil for covers, DataStore for preferences. Tests are JUnit on the JVM; Robolectric (Android 11)
-and `room-testing` are for the database migrations only, and never reach the APK.
+is for the database migrations and playback, with `room-testing` for the first and Media3's test utilities (a clock moved
+by hand, players with no sound) for the second. None of them reaches the APK.
 Room 2 (not 3: WorkManager, under Glance, already brings it) generates its code through KSP. No
 dependency injection
 framework: dependencies are built by hand in one application-level container (Article X).
@@ -34,6 +35,10 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `.github/` | CI (`ci.yml`) and the signed release of a `v*` tag (`release.yml`); both call `bin/` |
 | `docs/releasing.md` | Branches, versions and the release key |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
+
+`PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackFailureTest`,
+`PlaybackQueueTest` and `PlaybackStateTest` (spec `026`). `BlasterApplication` and `PlaybackService` are `open` only for it:
+it replaces the loop that guards the main thread, which never ends in a test, and the builder of each player.
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
 five seconds of two songs as Perceptor filed them, a copy of one with R128 gains, and `real_end.opus`, the last
@@ -232,5 +237,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   player fade covers, halo and background, as long as the crossfade or 400 ms. Left: the lock screen, Android's
   animations off, and by eye.
 - Spec `027` (Playlist migration tests) is built: `bin/test` upgrades `playlists` from every earlier version.
+- Spec `026` (Playback tests) is built: `bin/test` runs the crossfade, failures, the queue and what is heard on a
+  simulated player. It fixed `010`, BUG-1: previous goes back over songs that fail. Checked on the phone over `adb`.
+  Left: by ear.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
