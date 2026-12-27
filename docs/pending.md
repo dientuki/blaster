@@ -24,14 +24,15 @@ Many can be done together: everything that needs the SD card out, everything tha
 
 ### 002 Navigable interface
 
-- [ ] The screens changed on 2026-12-26, after the pass: go through them again. AC-9 (the rows of the queue),
-      AC-18 (the tabs of a genre) and AC-22 (History) are ticked for the app as it was, and their text is out of date.
-- [ ] AC-3: comparing each screen with the mockup, which was being changed that day. Every screen was opened and no
-      control sat behind the system bars.
+Checked on 2026-12-27 on Soundwave over Wi-Fi, in the light theme: the screens beside the mockup, the queue's rows, and
+next in the app and the notification. T011, T013, T016, T019 and T035 stay open for what follows.
+
 - [ ] AC-11: unlocking by pattern and by fingerprint. Swiping on Blaster's lock screen was seen to lead to the
       phone's own unlock.
 - [ ] AC-12: needs a phone call.
-- [ ] AC-15: only the widget is left. The app was seen in the light and dark themes on 2026-12-25.
+- [ ] AC-15 and T035, **phone locked**: Blaster's lock screen with the system in the light theme and in the dark one.
+      The theme is changed by the user (Article XV). Its preview in Settings was seen in the light theme.
+- [ ] AC-15: the widget, with spec `011`.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
 
 ### 020 Gapless albums

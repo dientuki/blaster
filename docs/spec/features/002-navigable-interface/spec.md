@@ -713,36 +713,42 @@ None.
       app-private one the libraries declare for themselves.
 - [x] **AC-2**: Given the app just installed, when it opens, then it shows Home,
       with no mini player.
-- [ ] **AC-3**: Given the app open, when the user visits each section, each tab, an artist, a
+- [x] **AC-3**: Given the app open, when the user visits each section, each tab, an artist, a
       genre, an album, the queue and Folders, then each matches the mockup's layout and colours,
       and no control sits behind the system bars.
 - [x] **AC-4**: Given Artists scrolled down, when the user opens an artist, then an album, and goes
       back twice, then Artists appears at the same scroll position.
 - [ ] **AC-5**: When the user opens Marea Baja, then four albums appear, including "Summer of 98" by
-      "Various artists", and the Artists entry says "4 albums / 9 songs".
+      "Various artists", and the Artists entry says "4 albums / 9 songs". Cannot be checked: it names
+      made-up music that spec `007` deleted.
 - [x] **AC-6**: When the user taps the toggle on Artists, Albums, Genres and an artist's albums,
       then each switches between grid and list; Tracks shows no toggle.
 - [x] **AC-7**: Given "Dark Lighthouse" open, when the user taps "Pier 3", then music sounds and the album stays in view; when the
       mini player is tapped, then Now playing shows "Pier 3" with Indie and Dream pop, and the queue lists the four songs after it.
 - [ ] **AC-8**: Given "Pier 3" playing, when the user taps next, then "Southeaster" appears in the
-      app and the notification, the widget shows its cover, and another song starts.
+      app and the notification, the widget shows its cover, and another song starts. The app and the notification were seen on
+      2026-12-27; the widget waits for spec `011`.
 - [x] **AC-9**: When the user taps a queue row, then nothing changes and the app does not close.
 - [x] **AC-10**: Given music playing and the phone locked, when the screen is turned on, then the
       cover is centered over the lock screen, and pause, play, previous and next work.
 - [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,
-      then the phone unlocks normally and Blaster's lock screen is gone.
+      then the phone unlocks normally and Blaster's lock screen is gone. Waits for the user: the
+      pattern and the fingerprint.
 - [ ] **AC-12 (failure)**: Given music playing and the phone locked, when a call comes in, then
-      it pauses and the call screen is visible and can be answered.
+      it pauses and the call screen is visible and can be answered. Waits for a phone call.
 - [ ] **AC-13**: Given the widget at 2x2, when the music is paused from the app, then the widget
-      shows play; when play is tapped on the widget, then it sounds and the app shows pause.
+      shows play; when play is tapped on the widget, then it sounds and the app shows pause. Waits for
+      spec `011`.
 - [ ] **AC-14 (failure)**: Given a song paused and the app swiped away from recents, when the user
       looks at the widget, then it still shows that song and play; play sounds it from its position, and tapping
       the cover opens the app. With nothing to remember, it shows the app's icon and its buttons dimmed;
       tapping them does nothing, and tapping the icon opens the app. Changed on 2026-12-27: it
-      contradicted REQ-17.
+      contradicted REQ-17. Waits for spec `011`.
 - [ ] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
       palette, and so do its lock screen and a widget with no current song; a widget with a song stays
-      dark.
+      dark. The
+      app was seen in both themes; the lock screen waits for the user with the phone locked, and the widget for
+      spec `011`.
 
 - [x] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
       cover size and letter headings; when either is scrolled, then the current letter stays at the

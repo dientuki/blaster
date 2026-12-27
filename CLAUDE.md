@@ -181,7 +181,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `001` is built. Left: rebuilding the image from scratch, a wrapper with no phone connected, a call and
   another app starting to play.
 - Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:
-  they are to be checked again. Left besides: unlocking, a call and the widget.
+  they were seen again beside the mockup on 2026-12-27. Blaster's lock screen and its preview in Settings follow the
+  system theme since that day. Left: unlocking, a call, the lock screen in both themes and the widget.
 - Spec `003` is implemented. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - Spec `005` is built. Left: the SD card, a restart, and access lost or a folder renamed in Android's Files app.
