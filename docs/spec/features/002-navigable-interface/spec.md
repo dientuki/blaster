@@ -434,7 +434,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       Blaster's lock screen.
 - [ ] **REQ-24 (Widget)**: The user must be able to add a home-screen widget, named Player, with the
       current song's cover, previous, play/pause and next, all working even when the app is closed. It
-      is 4x1 when added and can be resized, with a layout for each shape (columns x rows). The cover is
+      is 4x1 when added, shows in the widget list as a drawing of that size, with no text, and can be resized, with a layout for each shape (columns x rows). The cover is
       always shown whole.
       - **One row**: the cover on the left, as high as the widget, its right edge fading into an
         ambilight made of the colours of that edge, which fills the rest. From four columns, over the
