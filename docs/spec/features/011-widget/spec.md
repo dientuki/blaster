@@ -1,6 +1,6 @@
 ---
 title: Widget Fix and Customization
-spec_version: 0.5.0
+spec_version: 0.6.0
 created_at: 2026-12-24
 last_updated: 2026-12-27
 status: Approved
@@ -79,6 +79,9 @@ None.
       dimmed buttons, as spec `002`, REQ-24, says.
 - [x] **AC-8**: Given a song whose title does not fit, when the widget is at 4x1 and at 2x2, then the title, or the
       "title - artist" line, moves sideways without being touched.
+- [ ] **AC-9 (release build)**: Given Blaster, the release build, when its widget is placed on the home screen, then it draws
+      instead of staying on the loading spinner, and previous, play and next work (BUG-5, BUG-6). Only the user can check it
+      on the phone (Article XV).
 - [x] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
@@ -98,6 +101,21 @@ None.
 
 - **BUG-4** — **Fixed, 2026-12-27**: at two columns by one row (123 x 104dp, nearly square on that launcher) the widget had
   the buttons alone. The user expects the cover there; spec `002`, REQ-24, changed with it. Seen on the phone.
+
+- **BUG-5** — **Open.** **2026-12-27**: the user reports that Blaster's widget, once placed on the home screen, shows the
+  loading spinner for ever, while Soundwave's works. It breaks REQ-1, only in the release build.
+  - Cause, read in the reports of R8 for the release build of 2026-12-26 and in the libraries, not seen in the phone's log:
+    `usage.txt` lists the constructor of `androidx.work.OverwritingInputMerger` among what R8 removed. WorkManager 2.7.1, which
+    Glance brings, creates that class by its name before it runs a one-time work, and its own rule keeps the class but not its
+    constructor. The work fails with "Could not create Input Merger", and the widget is drawn by that work. Soundwave does
+    not go through R8.
+  - Every check of this spec was made on Soundwave, so none could show it.
+- **BUG-6** — **Open.** **2026-12-27**: in the release build the widget's buttons would do nothing. Found with BUG-5, in the
+  same report, and hidden by it: R8 also removed the constructor of `PlayerAction`, which Glance creates by its name on each
+  tap. It breaks spec `002`, REQ-24.
+
+BUG-5 and BUG-6 are closed when, in a release build, those two constructors are no longer in `usage.txt`, and the user sees Blaster's
+widget draw and its three buttons work (AC-9).
 
 ### Looked into on 2026-12-27 (T001)
 

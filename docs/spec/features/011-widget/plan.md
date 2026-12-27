@@ -1,6 +1,6 @@
 ---
 title: Widget Fix and Customization — Implementation Plan
-spec_version: 0.5.0
+spec_version: 0.6.0
 last_updated: 2026-12-27
 status: Approved
 ---
@@ -38,7 +38,31 @@ is, and `refreshWidget` in `PlaybackService`.
 - *A `MY_PACKAGE_REPLACED` receiver of our own*: Glance already brings one.
 - *Making the marquee's view selected*: `RemoteViews` cannot call `setSelected`.
 
+### The release build (BUG-5 and BUG-6, added on 2026-12-27)
+
+R8 removes what nobody calls, and does not see a class created by its name. WorkManager creates `OverwritingInputMerger` that way, and Glance
+`PlayerAction`. The rules that both libraries bring keep the class but not its constructor. A file of our own, `app/proguard-rules.pro`,
+keeps the constructor with no arguments of every `InputMerger` and of every `ActionCallback`, and nothing else:
+
+```
+-keepclassmembers class * extends androidx.work.InputMerger { public <init>(); }
+-keepclassmembers class * implements androidx.glance.appwidget.action.ActionCallback { public <init>(); }
+```
+
+They name the kind and not the class, so that a second button action is covered too. Among the classes that some rule keeps, the report of
+2026-12-26 shows no other that lost a constructor with no arguments and that Blaster creates by its name.
+
+No test on the JVM can see this: R8 does not run there. So the build looks for it. `check_release_code`, in `bin/lib.sh`, reads R8's `usage.txt`
+and fails, naming the class, if it lists the constructor of either class, or the whole class, as removed, or if the file is missing. `bin/release` calls it before signing, so no
+version can be published with this bug. `bin/build --release` runs R8 with no key, `:app:minifyReleaseWithR8`, and calls it too; `bin/build` alone stays
+as fast as it is.
+
+**Rejected**: turning R8 off, since the APK would grow from about 6 MB; raising WorkManager, a new dependency for one line;
+`-keep` on all of Glance and WorkManager, which keeps what nobody uses.
+
 ## New Concepts
+
+- **R8 and its rules**: the bundler's tree shaking, and the `sideEffects` list that tells it what not to drop.
 
 - **`values-night/colors.xml`**: the same colour name with another value in the dark theme, like a CSS variable redefined under
   `prefers-color-scheme: dark`. Whoever draws, here the launcher, resolves it.
@@ -69,6 +93,9 @@ In `app/src/main/` unless a path is given; Kotlin in `java/com/dientuki/blaster/
 | `res/layout/widget_text.xml`, `widget_text_slow.xml`, `widget_text_slower.xml`, `widget_text_still.xml` | New | The text that moves, at three durations, and the one that fits |
 | `res/anim/widget_text*.xml` | New | The animation and its `layoutAnimation`, for each duration |
 | `app/src/test/java/com/dientuki/blaster/WidgetLayoutTest.kt` | New | The measures |
+| `app/proguard-rules.pro` (path from the root) | New | BUG-5, BUG-6: the two rules, each under its locator, `# Spec 011, BUG-5` and `# Spec 011, BUG-6` |
+| `app/build.gradle.kts` (path from the root) | Modified | The release build reads that file too |
+| `bin/lib.sh`, `bin/build`, `bin/release` | Modified | `check_release_code`, and `bin/build --release` |
 | `docs/discovery.md`, `docs/pending.md`, `docs/bugs.md`, `CLAUDE.md` | Modified | The widget as it is |
 
 ## Steps
@@ -82,6 +109,8 @@ In `app/src/main/` unless a path is given; Kotlin in `java/com/dientuki/blaster/
 7. The whole widget on the **phone**, over `adb`: every size, then its buttons.
 8. What only the user can do: theme, restart. **Phone, by the user**
 9. The documents.
+10. BUG-5 and BUG-6: the check, seen to fail, and then the rules. **`bin/build --release`**
+11. Blaster's widget. **Phone, by the user**, with the next version.
 
 ### What each step must not get wrong
 
@@ -182,6 +211,7 @@ It is overruled on `WindowManager` and on `FileProvider`: the size of the pictur
 | The picture is painted late | Title of one song on the cover of another | Song and picture change together: the text drawn is that of the song the picture belongs to |
 | `ic_previous` and `ic_next` change colour in the app | Wrong colour in the transport | They are always drawn with `Icon`, which tints; seen in the light and dark themes of the preview in Settings |
 | Process killed in the background | The widget shows pause | Known, spec `002`: the next tap corrects it |
+| R8 removes another constructor created by its name | Silent, and only in the release build | `check_release_code` knows the two of today; the release build has to be tried by the user (AC-9) |
 
 A removed SD card, a revoked folder and a call are untouched: the widget only reads `nowPlaying`.
 
@@ -221,5 +251,8 @@ Then, on Soundwave, with the phone in its light theme as the user has it:
 5. The launcher's list of widgets: one of Soundwave's, named Player (AC-5).
 6. Clear Soundwave's data: the app's icon and dimmed, inert buttons, light (AC-7). Add the folder again.
 7. `bin/logcat` with no crash and no `exceeds maximum bitmap memory usage`.
+
+BUG-5 and BUG-6: `bin/build --release` fails before the rules, naming both classes, and exits 0 with them. AC-9 is the user's, since Article XV keeps
+agents away from Blaster on the phone: with the next version installed, place its widget, see it draw, and tap its three buttons.
 
 By the user, in `docs/pending.md`: the dark theme with no song, with Soundwave closed (AC-6), and a restart (AC-2). AC-4 is the commands above.
