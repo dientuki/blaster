@@ -37,82 +37,82 @@ or fading out. Each requirement names a behaviour that already exists and the sp
 
 **The crossfade**
 
-- [ ] **REQ-1 (Handover)**: Must test that, at the chosen distance from the end, the next song starts, both
+- [x] **REQ-1 (Handover)**: Must test that, at the chosen distance from the end, the next song starts, both
       sound, the incoming one becomes the current one exactly once, and at the end the incoming player is at
       full volume and the outgoing one is stopped and empty (`017`, REQ-5 and REQ-8).
-- [ ] **REQ-2 (No crossfade)**: Must test that no second song starts with the crossfade off, on the last song,
+- [x] **REQ-2 (No crossfade)**: Must test that no second song starts with the crossfade off, on the last song,
       between songs of an album played in order, or when a length is not known (`017`, REQ-6 and REQ-10).
-- [ ] **REQ-3 (Changes by hand)**: Must test next, previous, moving the position and choosing another queue,
+- [x] **REQ-3 (Changes by hand)**: Must test next, previous, moving the position and choosing another queue,
       before and during a crossfade: only one song is left sounding, at full volume (`017`, REQ-7).
-- [ ] **REQ-4 (Interruptions)**: Must test a pause and a loss of audio focus, as in a call, during a
+- [x] **REQ-4 (Interruptions)**: Must test a pause and a loss of audio focus, as in a call, during a
       crossfade: both songs stop, and only the incoming one goes on afterwards (`017`, AC-8).
-- [ ] **REQ-5 (Next song fails)**: Must test that a next song that fails to load leaves the current one whole,
+- [x] **REQ-5 (Next song fails)**: Must test that a next song that fails to load leaves the current one whole,
       and is then skipped with one notice (`017`, NFR-4), and an incoming song that fails during the crossfade.
-- [ ] **REQ-6 (Queue changed meanwhile)**: Must test that adding, removing or shuffling songs, or changing the
+- [x] **REQ-6 (Queue changed meanwhile)**: Must test that adding, removing or shuffling songs, or changing the
       choices in Settings, after the next song was loaded and before it starts, never makes the old one sound.
-- [ ] **REQ-7 (Same queue on both sides)**: Must test that after a crossfade the queue, its order when
+- [x] **REQ-7 (Same queue on both sides)**: Must test that after a crossfade the queue, its order when
       shuffled, and its mark as playlist, album or radio are those from before it.
 
 **Failures and the SD card**
 
-- [ ] **REQ-8 (Bad songs)**: Must test that a missing or damaged song is skipped with a notice, that a queue in
+- [x] **REQ-8 (Bad songs)**: Must test that a missing or damaged song is skipped with a notice, that a queue in
       which every song fails tries each once and ends, and that the last one failing stops playback (`010`,
       REQ-5 and NFR-1).
-- [ ] **REQ-9 (Folder out of reach)**: Must test that playback pauses and keeps the song and the queue,
+- [x] **REQ-9 (Folder out of reach)**: Must test that playback pauses and keeps the song and the queue,
       instead of skipping (`007`, REQ-11).
-- [ ] **REQ-10 (Card ejected)**: Must test an ejection with the current song on the card, with only the next
+- [x] **REQ-10 (Card ejected)**: Must test an ejection with the current song on the card, with only the next
       one on it, and during a crossfade with either song on it (`017`, NFR-5; `007`, NFR-6).
 
 **The queue**
 
-- [ ] **REQ-11 (Brought back)**: Must test that the remembered queue is loaded paused, with its order, song,
+- [x] **REQ-11 (Brought back)**: Must test that the remembered queue is loaded paused, with its order, song,
       position and mark; that it never sounds by itself; that it does not replace a queue the user has chosen
       meanwhile; and that a play from outside with nothing to remember ends without a crash (`018`, REQ-4 to
       REQ-6, REQ-8 and NFR-4).
-- [ ] **REQ-12 (Saved)**: Must test that what is saved is always a whole queue, never one half loaded, that the
+- [x] **REQ-12 (Saved)**: Must test that what is saved is always a whole queue, never one half loaded, that the
       position is saved while playing (`018`, REQ-3 and NFR-2), and that after a crossfade the incoming song is
       the one kept (`017`, REQ-8).
-- [ ] **REQ-13 (Radio)**: Must test that a radio adds songs when 5 or fewer are left, also after a crossfade,
+- [x] **REQ-13 (Radio)**: Must test that a radio adds songs when 5 or fewer are left, also after a crossfade,
       and that a group worked out for a queue that has since changed is thrown away (`009`, REQ-4 and REQ-5).
-- [ ] **REQ-14 (Added songs)**: Must test "play next" and "add to queue" with shuffle on and off, through the
+- [x] **REQ-14 (Added songs)**: Must test "play next" and "add to queue" with shuffle on and off, through the
       player and not only the function that orders them (`002`, REQ-51).
 
 **What the rest of the app sees**
 
-- [ ] **REQ-15 (One truth)**: Must test that the state shared with the screens and the widget comes only from
+- [x] **REQ-15 (One truth)**: Must test that the state shared with the screens and the widget comes only from
       the active player, whatever the resting one reports (`017`, REQ-8 and NFR-7).
-- [ ] **REQ-16 (Heard)**: Must test that a song that begins or ends in a crossfade is counted once, and that
+- [x] **REQ-16 (Heard)**: Must test that a song that begins or ends in a crossfade is counted once, and that
       the resting player counts nothing (`016`, REQ-9 and NFR-5).
 
 **What the tests find**
 
-- [ ] **REQ-17 (Faults found)**: When a test shows that the app does not do what its spec says, the fault must be
+- [x] **REQ-17 (Faults found)**: When a test shows that the app does not do what its spec says, the fault must be
       fixed here if the fix stays inside the three classes above and changes no requirement. Any other goes to
       the "Bugs found" of its spec and to `docs/bugs.md`, and its test is not left in the repository failing or
       switched off.
-- [ ] **REQ-18 (Previous)**: Previous over a song that cannot be played must go on backwards, with a notice for each
+- [x] **REQ-18 (Previous)**: Previous over a song that cannot be played must go on backwards, with a notice for each
       one, until a song that plays. With none before it, it must stop there with the notice, without turning
       forward or restarting. A song that fails any other way is still skipped forward. This fixes BUG-1 of spec
       `010`, and `010`, REQ-5, gains the rule.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Where they run)**: The tests must run with `bin/test`, in the container and in CI, with no phone
+- [x] **NFR-1 (Where they run)**: The tests must run with `bin/test`, in the container and in CI, with no phone
       and no emulator. No second set runs on the phone. The simulation cannot prove real sound, Bluetooth or the
       behaviour of the phone's maker: those stay as checks by hand.
-- [ ] **NFR-2 (Repeatable)**: The result must not depend on the speed of the computer: no test waits real
+- [x] **NFR-2 (Repeatable)**: The result must not depend on the speed of the computer: no test waits real
       seconds for a song to advance. Ten runs in a row must give the same result.
-- [ ] **NFR-3 (Quick)**: `bin/test` must take at most one more minute on the user's computer than before this
+- [x] **NFR-3 (Quick)**: `bin/test` must take at most one more minute on the user's computer than before this
       feature.
-- [ ] **NFR-4 (Same behaviour)**: What the user sees and hears must not change, other than a fault fixed under
+- [x] **NFR-4 (Same behaviour)**: What the user sees and hears must not change, other than a fault fixed under
       REQ-17 or REQ-18. The code may change only as much as a test needs to hand it its player and its clock;
       nothing is reorganised.
-- [ ] **NFR-5 (Offline)**: Test dependencies must not reach the APK, and the merged release manifest must gain
+- [x] **NFR-5 (Offline)**: Test dependencies must not reach the APK, and the merged release manifest must gain
       no permission (Article III). Once everything has been downloaded, `bin/test` must work without a
       connection, including anything a test library downloads when it runs.
-- [ ] **NFR-6 (Real files)**: Where a test needs audio, it must use the fixtures already in
+- [x] **NFR-6 (Real files)**: Where a test needs audio, it must use the fixtures already in
       `app/src/test/resources/`. No music of the user's is added.
-- [ ] **NFR-7 (Readable failure)**: Each test must be named after the behaviour it protects, and each test file
+- [x] **NFR-7 (Readable failure)**: Each test must be named after the behaviour it protects, and each test file
       must open with the failure it defends against (Article IX).
 
 ## Android Surface Delta
@@ -139,26 +139,26 @@ None.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: `bin/test` passes tests of the crossfade: REQ-1 to REQ-7.
-- [ ] **AC-2 (failure)**: `bin/test` passes tests of a damaged song, a missing one, a queue in which all fail, a
+- [x] **AC-1**: `bin/test` passes tests of the crossfade: REQ-1 to REQ-7.
+- [x] **AC-2 (failure)**: `bin/test` passes tests of a damaged song, a missing one, a queue in which all fail, a
       folder out of reach and an ejected card: REQ-5 and REQ-8 to REQ-10.
-- [ ] **AC-3**: `bin/test` passes tests of the queue: REQ-11 to REQ-14.
-- [ ] **AC-4**: `bin/test` passes tests of the shared state and of what is heard: REQ-15 and REQ-16.
-- [ ] **AC-5 (failure)**: Given each of these changes made on purpose and undone afterwards, when `bin/test`
+- [x] **AC-3**: `bin/test` passes tests of the queue: REQ-11 to REQ-14.
+- [x] **AC-4**: `bin/test` passes tests of the shared state and of what is heard: REQ-15 and REQ-16.
+- [x] **AC-5 (failure)**: Given each of these changes made on purpose and undone afterwards, when `bin/test`
       runs, then it fails: the outgoing player is not stopped after a crossfade; the resting player's events
       are not ignored; a loaded next song is not thrown away when the queue changes; an unreachable folder is
       treated as a bad file.
-- [ ] **AC-6**: Given the new tests run ten times in a row, none taken from Gradle's cache, then the ten results
+- [x] **AC-6**: Given the new tests run ten times in a row, none taken from Gradle's cache, then the ten results
       are the same.
-- [ ] **AC-7**: Given a computer with no connection and everything already downloaded, when `bin/test` runs,
+- [x] **AC-7**: Given a computer with no connection and everything already downloaded, when `bin/test` runs,
       then it exits 0.
-- [ ] **AC-8**: `bin/build` and `bin/lint` exit 0, and the merged release manifest gains no permission.
-- [ ] **AC-10 (failure)**: `bin/test` passes tests of previous over a song that fails with a good one before it, over
+- [x] **AC-8**: `bin/build` and `bin/lint` exit 0, and the merged release manifest gains no permission.
+- [x] **AC-10 (failure)**: `bin/test` passes tests of previous over a song that fails with a good one before it, over
       several that fail, and with none good before it; and of next over a song that fails after having gone back
       (REQ-18).
-- [ ] **AC-11**: Given Soundwave playing a queue whose second song is damaged, when its third plays and previous is
+- [x] **AC-11**: Given Soundwave playing a queue whose second song is damaged, when its third plays and previous is
       tapped, then the notice appears and the first one sounds.
-- [ ] **AC-9**: Given the app installed on the phone, when an album, a shuffled playlist with the crossfade on
+- [x] **AC-9**: Given the app installed on the phone, when an album, a shuffled playlist with the crossfade on
       and a radio are played, then they behave as before.
 
 ## Out of Scope

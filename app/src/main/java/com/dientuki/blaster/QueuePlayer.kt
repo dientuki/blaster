@@ -18,12 +18,42 @@ class QueuePlayer(private val player: ExoPlayer, private val onLoaded: (Player) 
     var loading = false
         private set
 
+    // Spec 026, REQ-18
+    private var goingBack = false
+
+    init {
+        player.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) goingBack = false
+            }
+        })
+    }
+
+    fun skipFailed() {
+        val back = goingBack
+        goingBack = false
+        if (back) {
+            if (!player.hasPreviousMediaItem()) return
+            player.seekToPreviousMediaItem()
+            goingBack = true
+        } else {
+            if (!player.hasNextMediaItem()) return
+            player.seekToNextMediaItem()
+        }
+        player.prepare()
+    }
+
+    fun stayPut() {
+        goingBack = false
+    }
+
     fun expect(queue: RestoredQueue, items: List<MediaItem>) {
         expected = queue to items
     }
 
     // Spec 018, REQ-6
     override fun setMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
+        goingBack = false
         val queue = expected
             ?.takeIf { (_, items) -> items.size == mediaItems.size && items.first() === mediaItems.first() }
             ?.first
@@ -48,12 +78,14 @@ class QueuePlayer(private val player: ExoPlayer, private val onLoaded: (Player) 
     }
 
     override fun seekToPrevious() {
+        goingBack = true
         if (hasPreviousMediaItem()) seekToPreviousMediaItem() else seekTo(0)
         prepare()
         play()
     }
 
     override fun seekToNext() {
+        goingBack = false
         if (!hasNextMediaItem()) return
         seekToNextMediaItem()
         prepare()

@@ -33,7 +33,7 @@ sealed interface Notice {
 private const val MINI_PLAYER_LINGER_MS = 60_000L
 private const val LINGER_CHECK_MS = 1_000L
 
-class BlasterApplication : Application() {
+open class BlasterApplication : Application() {
     val scope = MainScope()
     val lockStyle by lazy { LockStyleSetting(this, scope) }
     val crossfade by lazy { CrossfadeSetting(this, scope) }
@@ -43,13 +43,16 @@ class BlasterApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        ignoreUnnamedSenders()
+        guardMainThread()
         gridChoice.current
         sortChoice.current
         homeChoice.current
         crossfade.current
         showLastQueue()
     }
+
+    // Spec 026, NFR-4
+    protected open fun guardMainThread() = ignoreUnnamedSenders()
 
     // Spec 018, REQ-5
     private fun showLastQueue() {

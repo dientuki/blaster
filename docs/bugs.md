@@ -8,7 +8,7 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Status | Spec | Bug | Breaks | What happens |
 | :-- | :-- | :-- | :-- | :-- |
 | Open | [`006` Library scan](spec/features/006-library-scan/spec.md) | BUG-1 | — | One scan of two folders found no file. Seen once, on 2026-12-24, and not explained |
-| Open | [`010` Player](spec/features/010-player/spec.md) | BUG-1 | REQ-5 | "Previous" cannot get past a song that fails |
+| Fixed, 2026-12-27 | [`010` Player](spec/features/010-player/spec.md) | BUG-1 | REQ-5 | "Previous" cannot get past a song that fails |
 | Open | [`011` Widget](spec/features/011-widget/spec.md) | BUG-1 | — | The widget works badly, as the user reports; what fails is still to be described |
 | Open | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
 | Fixed, 2026-12-27 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |
