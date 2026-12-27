@@ -1,7 +1,7 @@
 ---
 title: External Controls — Implementation Plan
 spec_version: 0.2.0
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: Approved
 ---
 
@@ -59,6 +59,10 @@ so with no queue, or while a scan is being waited for, the app would crash (REQ-
 
 Media3 recommends `shouldStartForegroundService` instead of overriding `onReceive`, but that one answers at once, on the
 main thread, and the queue is in Room. `handleIntentAndMaybeStartTheService` exists for whoever overrides `onReceive`.
+
+Added on 2026-12-27, for NFR-3: the receiver acts only on the key going down, hands the queue it read to the service
+(`LastQueue.handOver`, until something is saved), and the service keeps that one read for both its own restore and
+`onPlaybackResumption`.
 
 The receiver is `exported="false"`. Exported, any app could send it a play, against REQ-2; Android itself reaches it
 either way. Media3's documentation shows it exported: if the play does not arrive, look here first, and do not export it

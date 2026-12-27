@@ -75,6 +75,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
+| `PlayButtonReceiver.kt` | The play button with Blaster closed: it starts the service only if there is a last queue |
 | `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 gain, the album's in an album played in order and the track's elsewhere: from decibels to a volume, pure Kotlin, and the audio step that applies it |
@@ -197,10 +198,10 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `009` (Radio) is built. Left: the SD card.
   A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
   mark is there. "Similar songs" is the only choice of `AfterQueue.kt` that acts.
-- Spec `018` (External controls) is built, with a bug: play does nothing with Blaster closed (AC-4). Opened by the
-  user, the app does bring the last queue back. Left: the watch, the SD card, a restart, and real headphones with the
-  phone locked. A `<queries>` element lets Media3 trust apps with access to notifications. `nowPlaying` holds the last
-  queue, paused, from the start of the process.
+- Spec `018` (External controls) is built: play with Blaster closed brings the last queue back (checked with `adb`'s
+  play key on 2026-12-27). BUG-3: a pause or next key after the process ended without stopping the service freezes the
+  app. Left: the watch, the SD card, a restart, and real headphones. A `<queries>` element lets Media3 trust apps with
+  access to notifications. `nowPlaying` holds the last queue, paused, from the start of the process.
 - Spec `017` (Crossfade) is built; it held for 20 minutes with the phone locked, across every format. Left: a call, a
   restart, the SD card, and by ear that the first song fades out.
 - Spec `019` (Home screen) is built. An album tagged again moves among those found by the same scan: REQ-6 and AC-12

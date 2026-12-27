@@ -75,6 +75,8 @@ class PlaybackService : MediaSessionService() {
     private val scope = MainScope()
     private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
+    // Spec 018, NFR-3
+    private val lastRead by lazy { app.lastQueue.restored() }
     private val listening = Listening(
         now = SystemClock::elapsedRealtime,
         onHeard = { path ->
@@ -101,7 +103,7 @@ class PlaybackService : MediaSessionService() {
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             val resumed = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
             scope.launch {
-                val restored = app.lastQueue.restored().await()
+                val restored = lastRead.await()
                 if (restored == null) {
                     resumed.setException(UnsupportedOperationException("No queue to resume"))
                     return@launch
@@ -285,7 +287,7 @@ class PlaybackService : MediaSessionService() {
     @OptIn(UnstableApi::class)
     private fun restore(player: QueuePlayer) {
         scope.launch {
-            val restored = app.lastQueue.restored().await() ?: return@launch
+            val restored = lastRead.await() ?: return@launch
             if (player.mediaItemCount > 0) return@launch
             player.setMediaItems(expect(restored), restored.place, restored.positionMs)
             app.lingerAgain()

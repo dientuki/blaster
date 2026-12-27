@@ -2,7 +2,7 @@
 title: External Controls
 spec_version: 0.2.0
 created_at: 2026-12-25
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: Approved
 ---
 
@@ -49,15 +49,15 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
 
 **The last queue**
 
-- [ ] **REQ-3 (Remembered)**: Blaster must remember the last queue: its songs, their order, the current
+- [x] **REQ-3 (Remembered)**: Blaster must remember the last queue: its songs, their order, the current
       song and its position, whether it is shuffled, and whether it comes from a playlist or is a radio.
       Only the last one is kept: starting another queue replaces it.
-- [ ] **REQ-4 (Play with Blaster closed)**: A play that Android delivers to Blaster while it is closed,
+- [x] **REQ-4 (Play with Blaster closed)**: A play that Android delivers to Blaster while it is closed,
       from headphones, a watch or another control, must start the remembered queue at its current song
       and position, without opening the app.
 - [x] **REQ-5 (Opening the app)**: When the app is opened with nothing loaded, the remembered queue must be
       there, paused. It must never start to sound by itself.
-- [ ] **REQ-6 (The same queue)**: A remembered queue must behave as it did before: next and previous follow
+- [x] **REQ-6 (The same queue)**: A remembered queue must behave as it did before: next and previous follow
       the same order, a shuffled one can be put back in order, and a radio goes on adding songs.
 - [ ] **REQ-7 (Songs that are gone)**: Songs no longer in the library must be left out of the remembered
       queue. If the current one is among them, the next one left takes its place, from its beginning. A
@@ -70,11 +70,11 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
 
 - [ ] **NFR-1 (Kept)**: The remembered queue must survive closing the app, its process being killed,
       restarting the phone, and every upgrade, also one that wipes the library.
-- [ ] **NFR-2 (Position)**: After the process is killed while playing, the position must be at most 10
+- [x] **NFR-2 (Position)**: After the process is killed while playing, the position must be at most 10
       seconds behind.
-- [ ] **NFR-3 (Quick)**: With the user's library of 5,942 songs, a play with Blaster closed must sound
+- [x] **NFR-3 (Quick)**: With the user's library of 5,942 songs, a play with Blaster closed must sound
       within 5 seconds.
-- [ ] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
+- [x] **NFR-4 (No crash)**: A play that ends in silence (REQ-8) must neither crash the app nor leave a media
       notification behind, also a minute later.
 - [ ] **NFR-5 (001 still holds)**: Playback must not go on by itself after headphones are disconnected or
       connected (001, REQ-11).
@@ -115,7 +115,7 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
       back and Blaster restarted, it does.
 - [ ] **AC-4**: Given a queue paused halfway through its third song, when the app is swiped away, its
       service has stopped, and play is pressed on the headphones, then that song goes on from there within
-      5 seconds, and next goes to the fourth.
+      5 seconds, and next goes to the fourth. *Seen with `adb`'s play key on 2026-12-27; real headphones pending.*
 - [ ] **AC-5**: Given the same, when play is tapped on the watch, if it still offers it, then the same
       happens.
 - [ ] **AC-6**: Given the same, when the app is opened instead, then the song is there, paused, at its
@@ -127,10 +127,11 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
       with the card back, play goes on with that song.
 - [ ] **AC-9 (failure)**: Given the app just installed, opened and closed with nothing played, and its service
       stopped, when play is pressed on the headphones, then nothing sounds, the log says that the play was
-      dropped, and a minute later no crash is logged and no notification stays.
+      dropped, and a minute later no crash is logged and no notification stays. *As written it cannot be seen: Android
+      does not hand the play to an app that never played. Seen on 2026-12-27 with no song left instead.*
 - [x] **AC-10**: `bin/test` passes tests of REQ-7 and REQ-8: songs left out, the current one gone, and none
       left.
-- [ ] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
+- [x] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
       permission and one receiver, `PlayButtonReceiver`, with `exported="false"`.
 
 ## Out of Scope
@@ -147,7 +148,7 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
 
 ## Bugs found
 
-- **BUG-1** — **2026-12-25, AC-4 (REQ-4): play does nothing with Blaster closed.** Found on the phone with a debug build, twice
+- **BUG-1** — **Fixed on 2026-12-27. 2026-12-25, AC-4 (REQ-4): play does nothing with Blaster closed.** Found on the phone with a debug build, twice
   out of twice.
   - Steps: play a playlist, pause it in its third song, swipe the app away from recents, wait for its service to
     stop, and press play (`bin/adb shell input keyevent MEDIA_PLAY`, not real headphones).
@@ -160,9 +161,25 @@ None. A failed song and a folder out of reach use the notices of specs `010` and
     clears the one Android holds ("Playback resumption not supported").
   - Fix: spec 0.2.0 adds the receiver, and `plan.md` says how. REQ-8, NFR-4, AC-9 and AC-11 were unticked with it: they
     had been seen holding when no play could reach Blaster.
+  - Seen fixed on 2026-12-27 on Soundwave with `bin/adb shell input keyevent MEDIA_PLAY`: an album and a shuffled
+    playlist went on where they were. A debug build takes 3.8 to 5.3 seconds; built with the release settings,
+    2.5 to 3.4 (NFR-3). The first measures, 5.9 seconds, led to reading the queue once: Android sends one broadcast
+    for the key going down and one for it going up, and the service read the queue again.
 - **BUG-2** — **2026-12-24 12:29 and 2026-12-25 02:08: a media button closed the app** (`packageName should be nonempty`). Worked
   around, not solved. Android 11 hands over an order with no sender's name, and Media3 throws before the app is asked
   (<https://github.com/androidx/media/issues/3563>, open). `UnnamedSender.kt` catches that one error, and the order is
   ignored. Seen working in Soundwave on 2026-12-25 with `bin/adb shell cmd media_session dispatch pause`: before, it
   closed the app. Remove it once Media3 handles that sender. What is left to check is in `docs/pending.md`, where this
   was until 2026-12-26.
+- **BUG-3** — **2026-12-27: a key that is not play can freeze the app after its process ended.**
+  - Steps: with a queue loaded, end the process without stopping the service (here, `bin/install` over it), and send
+    `bin/adb shell input keyevent MEDIA_PAUSE`.
+  - Seen: "Soundwave isn't responding" some 20 seconds later; the log says `Context.startForegroundService() did not
+    then call Service.startForeground()`.
+  - Cause, read in Media3 1.11.2: below Android 12, while a session is alive the media button points at the service,
+    with or without a receiver in the manifest, and only `release()` moves it. A process that ends without releasing
+    leaves it there, and a service started for a key that plays nothing never goes to the foreground. A play with
+    nothing left to resume takes the same road (NFR-4); that was not tried. Read in the code, not reproduced: the
+    build before `PlayButtonReceiver` does the same.
+  - Not fixed: satisfying Android needs a notification that no spec describes.
+

@@ -11,8 +11,9 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Open | [`010` Player](spec/features/010-player/spec.md) | BUG-1 | REQ-5 | "Previous" cannot get past a song that fails |
 | Open | [`011` Widget](spec/features/011-widget/spec.md) | BUG-1 | — | The widget works badly, as the user reports; what fails is still to be described |
 | Open | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
-| Open | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |
+| Fixed, 2026-12-27 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |
 | Worked around | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-2 | — | A media button closed the app. Worked around in `UnnamedSender.kt`; the real fix is up to Media3 |
+| Open | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-3 | NFR-4 | A pause or next key after the process ended without stopping the service freezes the app |
 | Open | [`019` Home screen](spec/features/019-home-screen/spec.md) | BUG-1 | REQ-6, AC-12 | An album tagged again moves ahead of those found by the same scan. The two rules disagree: the user has to choose one |
 | Open | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-1 | REQ-1 | The bars move in jumps: the position they follow changes 8 times per second, and they show 6 different blocks |
 | Open | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-2 | REQ-1 | The sound is analysed only 20 times per second, and less than half of it |

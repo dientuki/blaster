@@ -1,6 +1,6 @@
 ---
 title: External Controls — Tasks
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: In Progress
 ---
 
@@ -137,7 +137,7 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
       settings and press play on the headphones: nothing sounds and the app does not crash. Put the card back and
       press play: that song goes on.
       *Done when:* the user confirms both.
-- [ ] **T015** `[phone]` Check that the queue survives a wiped library, with a throwaway build that raises the version
+- [x] **T015** `[phone]` Check that the queue survives a wiped library, with a throwaway build that raises the version
       of `LibraryDatabase` by one and is not committed (NFR-1). It takes two scans of some 8 minutes. If 008's
       T013, the same check for playlists, is still open, do both together. → T013, T014
       1. With a queue paused, install it, open the app and let the scan end; close the app and open it again: the
@@ -149,13 +149,13 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
 
 ### Group 6 — play with Blaster closed (BUG-1)
 
-- [ ] **T018** `[app]` Write `PlayButtonReceiver.kt` and declare it in `AndroidManifest.xml` for
+- [x] **T018** `[app]` Write `PlayButtonReceiver.kt` and declare it in `AndroidManifest.xml` for
       `android.intent.action.MEDIA_BUTTON`, with `exported="false"`, as "The play button with Blaster closed" in `plan.md`
       says: it waits for the last queue, 8 seconds at most, and starts the service only if there is one; otherwise it logs
       why under `BlasterPlayback` (REQ-4, REQ-8, NFR-4, NFR-6). → T009
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest has the same
       `uses-permission` lines as before and one receiver for that action, not exported (AC-11).
-- [ ] **T019** `[phone]` On Soundwave, after `bin/install`, with the screen on, unlocked and at the home screen (AC-4, AC-9;
+- [x] **T019** `[phone]` On Soundwave, after `bin/install`, with the screen on, unlocked and at the home screen (AC-4, AC-9;
       NFR-3). The play is `bin/adb shell input keyevent MEDIA_PLAY`. → T018
       1. Clear its data, open it, close it from recents without playing, wait until `dumpsys media_session` shows no session
          of Blaster, and send play: nothing sounds, the log says that the play was dropped, and a minute later there is no
@@ -168,7 +168,7 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
       4. Repeat 3 with a shuffled playlist: the order is the one it had.
 
       *Done when:* each was seen, in `bin/logcat` and `dumpsys`. If 3 takes over 5 seconds, apply what "Risks" says.
-- [ ] **T020** `[docs]` Close BUG-1 in `spec.md` and `docs/bugs.md`, with the date. In `docs/pending.md`, leave for the user: AC-4
+- [x] **T020** `[docs]` Close BUG-1 in `spec.md` and `docs/bugs.md`, with the date. In `docs/pending.md`, leave for the user: AC-4
       and AC-5 with real headphones and the watch; AC-7, play after a restart without opening the app; and NFR-5, connecting
       the headphones with Blaster **closed**, which now could make it play. Update `CLAUDE.md`: `PlayButtonReceiver.kt` in the
       table of files, and the current state. Correct the line of the README that says that play does not bring Blaster
@@ -181,7 +181,7 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
       database and that no older APK can open it, and the current state. Add to `docs/pending.md` what is left
       open here. → T011
       *Done when:* both describe the code as it is.
-- [ ] **T017** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, and set
+- [x] **T017** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, and set
       `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T003, T012, T013, T014, T015, T016, T020
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`; including AC-11 by a last run of `bin/build`, `bin/test` and `bin/lint` and
       a look at the merged release manifest.

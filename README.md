@@ -47,7 +47,7 @@ and open it on your phone, or [build it yourself](#build-it).
 | | |
 | :-- | :-- |
 | **Built and tried on a phone** | Library, the four formats, playback, Home and its mixes, playlists, favorites, radio, crossfade, lock screen |
-| **Built, with known problems** | The widget works badly, and pressing play on your headphones does not bring Blaster back once it is closed |
+| **Built, with known problems** | The widget works badly |
 | **Still to be checked** | Taking the SD card out, restarting the phone, calls and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
 | **Next** | Albums with no gap between songs, sorting, search, exporting playlists, and measuring the volume of songs that don't carry it |
 
