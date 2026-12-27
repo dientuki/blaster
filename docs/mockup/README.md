@@ -22,9 +22,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - With nothing playing, Now playing is a still skeleton of itself with its
   buttons dimmed, and the widget shows the app's icon (a stand-in here) with its buttons dimmed. The
   playback notices are not drawn.
-- The widget has three layouts, named rows x columns: 2x2 (buttons over the cover), 2x4 (cover,
-  title and buttons; a long title scrolls) and 1x4 (cover and buttons). With nothing playing, each
-  has the app's icon in the cover's place and dimmed buttons.
+- The widget is one, named Player, drawn at the sizes, in columns x rows, that change its layout: one row (cover, ambilight, title,
+  artist and buttons), 2x2 (cover, with the line and buttons over it) and three or more columns (cover over a blurred copy). A long title scrolls. With
+  a song it is always dark. With nothing playing it has the app's icon in the cover's place and dimmed buttons, and follows the theme.
 - Library tabs: Artists, Albums, Genres, Tracks. All are drawn by one grid or list with the same
   margins; Artists, Albums and Genres are headed by initial letter, and the letter stays at the top.
 - The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling

@@ -1,6 +1,6 @@
 ---
 title: Spanish Translation
-spec_version: 0.1.0
+spec_version: 0.2.0
 created_at: 2026-12-27
 last_updated: 2026-12-27
 status: Approved
@@ -33,7 +33,7 @@ being true.
       Mexico, Spain, United States…), with the same text for all of them. When the phone is in any other language it must
       be in English. Where the phone holds a list of languages, the first one that Blaster speaks decides.
 - [ ] **REQ-2 (Everything Blaster writes)**: Must be translated wherever it is seen or heard: every screen, dialog, sheet
-      and notice, Blaster's lock screen, the widget and its description in the launcher's list, the notifications and the
+      and notice, Blaster's lock screen, the widget, its name and its description in the launcher's list, the notifications and the
       names of their channels in Android's settings, and the descriptions TalkBack reads. No screen may mix the two
       languages.
 - [ ] **REQ-3 (Names Blaster gives)**: "Unknown artist", "Unknown album", "Various artists", Favorites and the names of the
@@ -240,6 +240,7 @@ Only the first word of a title takes a capital, as Spanish asks.
 | `playback_channel_name` | `Playback` | `Reproducción` |
 | `lock_channel_name` | `Lock screen` | `Pantalla de bloqueo` |
 | `lock_swipe` | `Swipe to unlock` | `Deslizá para desbloquear` |
+| `widget_name` | `Player` | `Reproductor` |
 | `widget_description` | `Cover and playback controls` | `Portada y controles de reproducción` |
 
 ### Empty states and failures
@@ -284,7 +285,7 @@ Only the first word of a title takes a capital, as Spanish asks.
 ### The same in both languages
 
 Marked as not translatable, with their text unchanged: `app_name` (also Soundwave's, in the debug build),
-`lock_style_blaster`, `artist_counts`, `detail_separator`, `genre_separator`, `crossfade_seconds`, `info_format_opus`,
+`lock_style_blaster`, `widget_song`, `artist_counts`, `detail_separator`, `genre_separator`, `crossfade_seconds`, `info_format_opus`,
 `info_format_mp3`, `info_format_flac`, `info_format_m4a`, `info_kbps`, `about_formats`, `about_license_name`,
 `about_source_url` and `preview_time`.
 
@@ -302,7 +303,8 @@ Changing the phone's language is a setting of the user's phone: only the user do
 - [ ] **AC-3 (failure)**: Given the phone in French alone, a language Blaster lacks, then Blaster is in English everywhere,
       with no French word in it, dates aside.
 - [ ] **AC-4**: Given a song playing and the phone in English, when the user changes it to Spanish and returns to Blaster, then
-      the music has not stopped, the app is in Spanish, and so is the widget. Android's settings show the channels as
+      the music has not stopped, the app is in Spanish, and so is the widget, which the launcher's list calls
+      "Reproductor". Android's settings show the channels as
       "Reproducción" and "Pantalla de bloqueo".
 - [ ] **AC-5**: Given Favorites, a playlist, History and a last queue made in English, when the phone changes to Spanish and
       Blaster is closed and opened, then all of them are there with their songs, and the queue at its position.

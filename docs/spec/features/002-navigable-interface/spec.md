@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.49.0
+spec_version: 0.50.0
 created_at: 2026-12-24
 last_updated: 2026-12-27
 status: Approved
@@ -644,6 +644,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `lock_swipe` | `Swipe to unlock` | Lock screen |
 | `lock_channel_name` | `Lock screen` | Notification channel in system settings |
 | `widget_name` | `Player` | Widget picker |
+| `widget_song` | `%1$s - %2$s` | Widget: title and artists on one line |
 | `widget_description` | `Cover and playback controls` | Widget picker |
 | `action_previous` | `Previous` | Spoken: previous button |
 | `action_next` | `Next` | Spoken: next button |
@@ -735,8 +736,10 @@ None.
 - [ ] **AC-13**: Given the widget at 2x2, when the music is paused from the app, then the widget
       shows play; when play is tapped on the widget, then it sounds and the app shows pause.
 - [ ] **AC-14 (failure)**: Given a song paused and the app swiped away from recents, when the user
-      looks at the widget, then it shows the app's icon and its buttons dimmed; tapping them does
-      nothing, and tapping the icon opens the app.
+      looks at the widget, then it still shows that song and play; play sounds it from its position, and tapping
+      the cover opens the app. With nothing to remember, it shows the app's icon and its buttons dimmed;
+      tapping them does nothing, and tapping the icon opens the app. Changed on 2026-12-27: it
+      contradicted REQ-17.
 - [ ] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
       palette, and so do its lock screen and a widget with no current song; a widget with a song stays
       dark.

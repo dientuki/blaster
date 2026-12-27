@@ -30,8 +30,8 @@ user's alone (Article XV), so those checks are together in one sitting, T010 to 
 
 ### Group 1 — the texts and the build
 
-- [ ] **T001** `[app]` Write `app/src/main/res/values-es/strings.xml` from the tables of `spec.md`, in the order of the English file: 163 texts
-      and 5 plurals with `one`, `many` and `other`. Mark with `translatable="false"` the 15 resources that the spec lists, and `app_name` in
+- [ ] **T001** `[app]` Write `app/src/main/res/values-es/strings.xml` from the tables of `spec.md`, in the order of the English file: 164 texts
+      and 5 plurals with `one`, `many` and `other`. Mark with `translatable="false"` the 16 resources that the spec lists, and `app_name` in
       `app/src/debug/res/values/strings.xml` (REQ-1 to REQ-4, REQ-6).
       *Done when:* `bin/build` and `bin/lint` exit 0, a script finds every Spanish text equal to that of the spec, and no English text
       has changed.
@@ -79,7 +79,7 @@ user's alone (Article XV), so those checks are together in one sitting, T010 to 
       *Done when:* every text is as before, a screenshot of Artists is kept to compare, `bin/logcat` shows no crash, and the four things are there.
 - [ ] **T010** `[phone]` The user changes the phone to Spanish of Argentina with that queue playing. → T009
       1. The music goes on; the app and the widget are in Spanish, and Android's settings list "Reproducción" and "Pantalla de bloqueo"
-         (AC-4).
+         (AC-4). The launcher's list of widgets says "Reproductor".
       2. The song with no tags says "Artista desconocido", its options offer neither artist nor album, and it is still in the queue (AC-6).
       3. "Favoritos" is there beside Blaster's, with its songs, and another one is refused with the text of the spec (AC-7, NFR-3).
       4. Closed from recents and opened: Favorites, the playlist, History and the queue at its position (AC-5).

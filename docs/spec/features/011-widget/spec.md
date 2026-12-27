@@ -1,9 +1,9 @@
 ---
 title: Widget Fix and Customization
-spec_version: 0.4.0
+spec_version: 0.5.0
 created_at: 2026-12-24
 last_updated: 2026-12-27
-status: Draft
+status: Approved
 ---
 
 # SPEC: Widget Fix and Customization (`spec.md`)
@@ -23,6 +23,9 @@ known, and neither is whether Room, added by `006`, has a part in it.
 On 2026-12-27 the user redesigned it, on the mockup, after seeing on the phone that the one-row widget
 made little of its height: on that launcher (5 x 5 cells) four columns by one row are about 262 x 104 dp,
 and two by two about 123 x 224 dp.
+
+That day Soundwave's widget, at 4x1 on that home screen, was loaded and showed the last song. The user does not remember what
+failed and asked for all of it to be checked.
 
 It delivers the home-screen widget of the "Scope" of `docs/discovery.md`.
 
@@ -56,7 +59,7 @@ decided here are written there first, and in the mockup.
 
 ## User-Facing Text
 
-`widget_name` (spec `002`, "User-Facing Text").
+`widget_name` and `widget_song` (spec `002`, "User-Facing Text").
 
 ## Data Model Changes
 
@@ -74,7 +77,9 @@ None.
       changes with it.
 - [ ] **AC-7**: Given no current song, when the widget is looked at, then it shows the app's icon and
       dimmed buttons, as spec `002`, REQ-24, says.
-- [x] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [ ] **AC-8**: Given a song whose title does not fit, when the widget is at 4x1 and at 2x2, then the title, or the
+      "title - artist" line, moves sideways without being touched.
+- [ ] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 
@@ -84,4 +89,7 @@ None.
 ## Bugs found
 
 - **BUG-1** — **2026-12-25**: the user reports that the widget works badly and asked to skip its checks. What fails was not
-  described and was not reproduced: no check of this spec was run on the phone in that pass.
+  described and was not reproduced: no check of this spec was run on the phone in that pass. On 2026-12-27 the user did not remember
+  it either: it is closed when every check of this spec and those of the widget in spec `002` hold.
+- **BUG-2** — **2026-12-27**: a title that does not fit cannot scroll. Read in the code and on the phone, not seen: `widget_title.xml` scrolls only
+  with the focus, and the launcher keeps widgets in a view that does not give it to what is inside.

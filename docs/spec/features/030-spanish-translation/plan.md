@@ -1,6 +1,6 @@
 ---
 title: Spanish Translation — Implementation Plan
-spec_version: 0.1.0
+spec_version: 0.2.0
 last_updated: 2026-12-27
 status: Approved
 ---
@@ -44,6 +44,9 @@ the activities' own state, which already survives being created again.
 - *Ending the process when the language changes.* It cuts the music.
 - *A `LOCALE_CHANGED` receiver.* A new component in the manifest, which the spec does not have.
 
+**Needs spec `011` built first.** It brings the texts `widget_name` and `widget_song`, the receiver's label, and a widget that writes "title - artist":
+an unknown artist is seen there too, so its text must change with the language like the rest. `PlayerWidget.kt` is taken as `011` leaves it.
+
 ## New Concepts
 
 - **Resource qualifiers (`values-es/`)**: like `locales/es.json` in `i18next`, with `values/` as the `fallbackLng`. The system chooses the
@@ -63,8 +66,8 @@ In `app/src/main/java/com/dientuki/blaster/` unless a path is given.
 
 | File | New / Modified | What changes |
 | :-- | :-- | :-- |
-| `app/src/main/res/values-es/strings.xml` | New | The Spanish of the spec, 168 resources, in the order of the English file |
-| `app/src/main/res/values/strings.xml`, `app/src/debug/res/values/strings.xml` | Modified | `translatable="false"` on the 15 of the spec, and on Soundwave's name |
+| `app/src/main/res/values-es/strings.xml` | New | The Spanish of the spec, 169 resources, in the order of the English file |
+| `app/src/main/res/values/strings.xml`, `app/src/debug/res/values/strings.xml` | Modified | `translatable="false"` on the 16 of the spec, and on Soundwave's name |
 | `app/build.gradle.kts` | Modified | `androidResources.localeFilters` with `en` and `es`; the translation checks of lint as errors |
 | `Language.kt` | New | The languages of Blaster, a text in all of them, the renaming of songs, and the names of the channels |
 | `BlasterApplication.kt` | Modified | The watched language; `unknownArtists` and `unnamedArtists` in both; what is done when it changes |
@@ -105,7 +108,8 @@ Details that a step must not get wrong:
 - **One call for the whole queue.** One `replaceMediaItem` per song rebuilds the timeline each time, and a queue may hold 6,000. When
   no song changes, no call at all: the library also changes on every scan.
 - **Only songs whose artist is an unknown one are renamed.** A song tagged again while it is queued goes on as today.
-- **The widget** reads its texts while it draws, and Compose skips what did not change. The language must be a `key` of its content.
+- **The widget** reads its texts while it draws, and Compose skips what did not change. The language must be a `key` of its content. The picture of
+  the cover has no text in it and is not painted again.
 - **The lock screen's channel** keeps no sound, no vibration and high importance; Media3's, its id `default_channel_id` and low importance.
   An existing channel keeps what the user chose in Android's settings.
 - **`onConfigurationChanged` comes after the resources are updated**, so `getString` already answers in the new language.
@@ -183,7 +187,7 @@ On the phone, on Soundwave. Changing the phone's language is the user's (Article
 1. Before, in English: a playlist named "Favoritos" with two songs, some Favorites, a last queue that holds a song with no artist or
    album, and the widget on the home screen. The test song goes in `Music` on the SD card and is removed at the end.
 2. With a song playing, the user changes the phone to Spanish of Argentina. The music goes on; the app, the widget and the
-   notification channels are in Spanish (AC-4).
+   notification channels are in Spanish, and the launcher's list of widgets says "Reproductor" (AC-4).
 3. Every screen, sheet and dialog against the tables of the spec, in portrait and landscape (AC-1, AC-9). `uiautomator dump` of Now playing
    (AC-10). The count of Folders and that of About, with the same separator (AC-8).
 4. The song with no tags: its name, its options, its place in the queue (AC-6). The two "Favoritos", and a third refused (AC-7).
