@@ -75,9 +75,10 @@ fun widgetLayout(width: Float, height: Float): WidgetLayout {
         height >= TWO_ROWS -> if (width < THREE_COLUMNS) WidgetShape.TwoColumns else WidgetShape.Large
         width >= FOUR_COLUMNS -> WidgetShape.RowWithText
         width >= THREE_COLUMNS -> WidgetShape.RowWithCover
+        height >= ROW_TEXT_HEIGHT -> WidgetShape.TwoColumns
         else -> WidgetShape.RowOfButtons
     }
-    val oneRow = height < TWO_ROWS
+    val oneRow = shape <= WidgetShape.RowOfButtons
     val cover = when (shape) {
         WidgetShape.RowWithText, WidgetShape.RowWithCover -> height
         WidgetShape.RowOfButtons -> 0f

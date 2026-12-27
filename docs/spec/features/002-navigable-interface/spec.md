@@ -439,8 +439,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       - **One row**: the cover on the left, as high as the widget, its right edge fading into an
         ambilight made of the colours of that edge, which fills the rest. From four columns, over the
         ambilight: the song's title, its artist below it, and the three buttons, smaller than in the
-        other layouts. With three columns, the three buttons and no text; with fewer, the three buttons
-        alone, with no cover.
+        other layouts. With three columns, the three buttons and no text. With fewer and a row under 84dp high,
+        the three buttons alone, with no cover; a higher one has the layout of two columns below, which is what
+        a 2x1 widget gets in portrait on the phone of record. Changed on 2026-12-27 by the user.
       - **Two columns, two or more rows**: the cover as large as the widget allows, centered, and what is
         left filled with an ambilight of its edges. Over its bottom, "title - artist" on one line and the
         three buttons below it.
