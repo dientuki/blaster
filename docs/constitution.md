@@ -1,8 +1,8 @@
 ---
 title: Blaster Constitution
-version: 1.4.0
+version: 1.5.0
 ratified_at: 2026-12-12
-last_amended: 2026-12-26
+last_amended: 2026-12-27
 ---
 
 # Blaster Constitution
@@ -125,11 +125,12 @@ Room `@Entity` has a corresponding `docs/spec/features/NNN-*/` directory.
 
 ## Article VIII — The database survives every upgrade
 
-**On hold while Blaster is in development.** Until the user declares development over, the
-database may be wiped on any upgrade: `fallbackToDestructiveMigration` is allowed, the version
-need not be bumped and no migration or migration test is owed. Lifting the hold is an amendment
-(MINOR bump) that removes this paragraph; from then on the rules below apply in full, and the
-schema at that moment is version 1.
+**On hold for the library's database while Blaster is in development.** Until the user declares development over,
+`LibraryDatabase` may be wiped on any upgrade: `fallbackToDestructiveMigration` is allowed there, and no migration or
+migration test is owed for it. Lifting the hold is an amendment (MINOR bump) that removes this paragraph; from then on
+the rules below apply to it in full, and its schema at that moment is version 1.
+
+`PlaylistDatabase` is not on hold: the rules below apply to it in full, from its version 1.
 
 The last paragraph of this article, unavailable tracks, applies already: it is library behaviour,
 not migration policy.
@@ -144,9 +145,11 @@ Playlists and history live only in the database. Losing them is losing user data
 A track whose file is gone or whose SD card is out is marked **unavailable**, never deleted: the
 playlists and history that point at it survive until the file comes back.
 
-**Check** — while on hold, only the unavailable-track rule is checked. Once lifted:
-`grep -rn "fallbackToDestructiveMigration" app/src` returns nothing; every
-`app/schemas/**/N.json` with `N > 1` has a migration test from `N-1`.
+**Check** — `grep -rn "fallbackToDestructiveMigration" app/src` names only `LibraryDatabase.kt`, and nothing once the hold is
+lifted; every `app/schemas/com.dientuki.blaster.PlaylistDatabase/N.json` with `N > 1` has a migration test from `N-1`,
+which `PlaylistMigrationTest` demands by itself. Once lifted, the same holds for every schema.
+
+---
 
 ## Article IX — Test where failure is silent
 
@@ -294,3 +297,4 @@ So does what `adb` cannot observe: how something sounds, headphones, a call.
 | 1.3.0 | 2026-12-24 | Article II extended, by the user's decision: a folder the user added and everything in it are never deleted, by the app or by anyone working on it. |
 | 1.3.1 | 2026-12-26 | Article XII: `bin/release`, not `bin/build`, reads the release keystore, from `.env` or from the environment, so that GitHub Actions signs with the same script. The rule is unchanged. |
 | 1.4.0 | 2026-12-26 | Article XV added, by the user's decision: what may and may not be done on the phone, from the rules the user gave on 2026-12-25 for the full pass. |
+| 1.5.0 | 2026-12-27 | Article VIII narrowed, by the user's decision of 2026-12-26: the hold is only of the library's database. `PlaylistDatabase` is never wiped, and each of its versions ships a migration with its test. |

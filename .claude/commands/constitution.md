@@ -14,8 +14,8 @@ merged manifest for Article III, `bin/lint` for Articles IV and VI) is reported 
 every article as vacuously true.
 
 Report any article the codebase is already violating. That list is more useful than the summary.
-Name an article that is on hold (Article VIII, today) as on hold, and check only the part of it
-that still applies.
+Name an article that is on hold (Article VIII, today, for the library's database only) as on hold, and check only the
+part of it that still applies.
 
 **With arguments** — the proposed amendment is: **$ARGUMENTS**
 

@@ -1,8 +1,8 @@
 ---
 title: Playlist Migration Tests — Implementation Plan
 spec_version: 0.1.0
-last_updated: 2026-12-26
-status: Approved
+last_updated: 2026-12-27
+status: Implemented
 ---
 
 # PLAN: Playlist Migration Tests (`plan.md`)

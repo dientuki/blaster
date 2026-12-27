@@ -1,7 +1,7 @@
 ---
 title: Playlist Migration Tests — Tasks
-last_updated: 2026-12-26
-status: In Progress
+last_updated: 2026-12-27
+status: Done
 ---
 
 # TASKS: Playlist Migration Tests (`tasks.md`)
@@ -66,13 +66,13 @@ tried and what makes these tests hang or find no schema. Nothing needs the phone
 
 ### Group 3 — the rule and the close
 
-- [ ] **T006** `[docs]` Amend Article VIII of `docs/constitution.md` with the text in "Steps" of `plan.md`: version 1.5.0,
+- [x] **T006** `[docs]` Amend Article VIII of `docs/constitution.md` with the text in "Steps" of `plan.md`: version 1.5.0,
       `last_amended` and a row in the Changelog, by the user's decision of 2026-12-26. Make
       `_templates/spec.md`, `_templates/plan.md`, `.claude/commands/plan-feature.md` and
       `.claude/commands/constitution.md` say that the hold is only of the library's database (NFR-6). → T005
       *Done when:* `grep -rn "on hold" CLAUDE.md docs .claude/commands`, leaving out the specs already built, shows no line
       that puts `playlists` on hold (AC-10, with T007).
-- [ ] **T007** `[docs]` Update `CLAUDE.md`: Robolectric and `room-testing` in the stack, that `PlaylistMigrationTest` demands
+- [x] **T007** `[docs]` Update `CLAUDE.md`: Robolectric and `room-testing` in the stack, that `PlaylistMigrationTest` demands
       a migration and its data for each new version, that the debug APK carries the schemas, the constitution's version, the
       line of Article VIII, and the current state. → T006
       *Done when:* `CLAUDE.md` agrees with the constitution and with the build.
@@ -82,7 +82,7 @@ tried and what makes these tests hang or find no schema. Nothing needs the phone
       seconds more than in T001 (NFR-5), with the time written here.
       `bin/test`, `bin/lint` and `bin/build` exit 0; `git diff master -- app/schemas` is empty; `bin/test --rerun` with
       `network_mode: none` exits 0; it takes 52.8 s, 24.9 s more than in T001.
-- [ ] **T009** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box, set `status: Implemented` on `spec.md` and
+- [x] **T009** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box, set `status: Implemented` on `spec.md` and
       `plan.md` and `status: Done` here. → T007, T008
       *Done when:* every criterion is ticked, or the open ones are in `docs/pending.md`.
 
@@ -93,7 +93,6 @@ decision waiting for the user.
 
 | Task | What blocked it | Needs |
 | :-- | :-- | :-- |
-| T006, T007, T009 | Claude Code auto mode denied, giving no reason, the command that would amend Article VIII in `docs/constitution.md` as `plan.md` writes it (version 1.5.0 and its Changelog row), reword the hold in `_templates/spec.md`, `_templates/plan.md`, `.claude/commands/plan-feature.md` and `.claude/commands/constitution.md`, and update `CLAUDE.md`. Nothing of it was applied. | The user allows those edits, or makes them. |
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.
