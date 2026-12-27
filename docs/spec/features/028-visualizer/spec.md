@@ -2,7 +2,7 @@
 title: Visualizer
 spec_version: 0.2.1
 created_at: 2026-12-26
-last_updated: 2026-12-26
+last_updated: 2026-12-27
 status: Approved
 ---
 
@@ -103,7 +103,7 @@ then measured on the phone (60 Hz) that day: Soundwave with a temporary log, one
 
 The drawing is not the cause: of 1,203 frames, 2 missed their deadline. The audio buffer was 500 ms, with no underrun.
 
-- **BUG-1** — **2026-12-26, REQ-1: the bars move in jumps, because the position they ask for does.** The main cause.
+- **BUG-1** — **Fixed on 2026-12-27. 2026-12-26, REQ-1: the bars move in jumps, because the position they ask for does.** The main cause.
   - Steps: play a song and look at the bars on Now playing.
   - Expected: they move smoothly with the sound. Seen by the user: they look slow.
   - Cause: `heardBy` in `PlaybackService.kt` asks for `currentPosition` on every frame, and gets the same bands until it
@@ -114,7 +114,7 @@ The drawing is not the cause: of 1,203 frames, 2 missed their deadline. The audi
     only while the song sounds and never more than 500 ms, starting again at a seek, a pause or a change of song.
   - Rejected: `setDynamicSchedulingEnabled(false)`. It is one line, but the player would wake about 100 times per second,
     also with the screen off.
-- **BUG-2** — **2026-12-26, REQ-1: the sound is analysed only 20 times per second, and less than half of it.** With BUG-1 fixed, the
+- **BUG-2** — **Fixed on 2026-12-27. 2026-12-26, REQ-1: the sound is analysed only 20 times per second, and less than half of it.** With BUG-1 fixed, the
   bars would still rise in steps on a 60 Hz screen.
   - Cause: `SPECTRUM_FRAMES_PER_SECOND` is 20, so a block is about 2,200 samples at 44.1 kHz, and `SpectrumProcessor.kt`
     looks only at the first 1,024. A short beat in the rest never reaches the bars.
@@ -136,5 +136,5 @@ Both fixes are written (2026-12-26) and measured on the phone, in Soundwave, one
 | Frames past their deadline, of about 1,260 | 2 to 17, median 10 (11 runs) | 6 to 30, median 13 (11 runs) |
 
 The first figure of late frames, 2 of 1,203, was one run: the build without the fixes, measured again the same day,
-gave from 2 to 17. The two ranges overlap; the fixes may add a few late frames, within that noise. The bugs stay Open
-until the user sees the bars move smoothly and AC-6 holds.
+gave from 2 to 17. The two ranges overlap; the fixes may add a few late frames, within that noise. The user saw the
+bars move well on 2026-12-27, which closes both bugs. AC-6, whether they lead or lag the sound, is still to be checked.

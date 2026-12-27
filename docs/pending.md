@@ -203,10 +203,9 @@ Checked on 2026-12-27 on Soundwave over Wi-Fi, with the volume at zero.
 
 ### 028 Visualizer
 
-Checked on 2026-12-26 on Soundwave over Wi-Fi. T006, T010, T012 and T015 stay open for these; BUG-1 and BUG-2 stay Open.
+Checked on 2026-12-26 on Soundwave over Wi-Fi. T006, T010, T012 and T015 stay open for these. BUG-1
+and BUG-2 were closed on 2026-12-27: the user saw the bars move smoothly.
 
-- [ ] BUG-1 and BUG-2, by eye: in Soundwave the bars move smoothly, beside Blaster; and whether their fall looks right
-      (`FALL_PER_SECOND`).
 - [ ] AC-6, by ear and eye: a song with clear beats, on the speaker and then on Bluetooth, the bars neither lead nor lag.
 - [ ] AC-1, **phone locked**: with Settings, Lock screen set to Blaster, the bars move there.
 - [ ] AC-8, **phone locked**: screen off for a minute and on again; the music never stops, the bars come back, and the log

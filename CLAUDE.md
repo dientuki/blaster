@@ -231,8 +231,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   tab in view. In landscape the keyboard leaves no room for results, and the user accepted it. Left: a locked phone, the
   SD card, and by eye that typing does not stall.
 - Spec `028` (Visualizer) is built: bars on Now playing, Blaster's lock screen and behind the row of what sounds in the
-  lists. Checked on the phone over `adb`. BUG-1 and BUG-2 (bars in jumps) are fixed in code and stay Open until the user
-  sees them. Left: by eye and ear, Bluetooth, the dark theme and a locked phone.
+  lists. Checked on the phone over `adb`. BUG-1 and BUG-2 (bars in jumps) are fixed, and the user
+  saw them move well on 2026-12-27. Left: that they neither lead nor lag the sound, Bluetooth, the dark theme and a locked phone.
 - Spec `024` (Export) is built and checked on the phone over `adb`: Export makes a JSON copy of Favorites and the
   playlists and opens the share sheet. Nothing was sent to another app. Left: sending it to a real app, and the SD card.
 - Spec `025` (Cover fade) is built and checked on the phone over `adb` from screen recordings: Now playing and the mini
