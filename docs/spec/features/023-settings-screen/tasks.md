@@ -1,7 +1,7 @@
 ---
 title: Settings Screen — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Settings Screen (`tasks.md`)
@@ -31,7 +31,7 @@ observe, goes to `docs/pending.md`.
 
 ### Group 1 — the choice, on the JVM
 
-- [ ] **T001** `[app]` Write `HomeSections.kt`: `HomeSection`, moved from `SettingsPages.kt`, and `HomeSections`, with its rules:
+- [x] **T001** `[app]` Write `HomeSections.kt`: `HomeSection`, moved from `SettingsPages.kt`, and `HomeSections`, with its rules:
       move, turn on or off, write itself as text and read itself back (REQ-1, REQ-2, NFR-3).
       *Done when:* `bin/test` passes `HomeSectionsTest`, with the header of Article IX and every case under "Tests" in
       `plan.md`: what is saved is read back the same, a section off keeps its place, and an unknown, repeated, missing, empty
@@ -39,22 +39,22 @@ observe, goes to `docs/pending.md`.
 
 ### Group 2 — the screens
 
-- [ ] **T002** `[app]` Write `HomeChoice` in the same file, kept in the `settings` DataStore, `null` until read, with failures
+- [x] **T002** `[app]` Write `HomeChoice` in the same file, kept in the `settings` DataStore, `null` until read, with failures
       caught and logged; hold it in `BlasterApplication.kt` and read it from `onCreate`. `HomeSettingsScreen` in
       `SettingsPages.kt` shows and changes it, saving a drag only on drop, and `SettingsScreen.kt` counts the sections on
       (REQ-1 to REQ-4). → T001
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
-- [ ] **T003** `[app]` In `HomeScreen.kt`, draw the sections that are on, in their order, each with its `key`, and only the title
+- [x] **T003** `[app]` In `HomeScreen.kt`, draw the sections that are on, in their order, each with its `key`, and only the title
       bar until the choice is read. With no songs, `EmptyLibrary` as today (REQ-1, REQ-2, REQ-5, NFR-2). → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `MixCards.kt` and `Mixes.kt` have no change.
-- [ ] **T004** `[app]` List in `ErrorsScreen` only the files of connected folders, with one function in `SettingsScreen.kt` for the
+- [x] **T004** `[app]` List in `ErrorsScreen` only the files of connected folders, with one function in `SettingsScreen.kt` for the
       count and the list (REQ-6). → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `git diff` shows no change in `strings.xml`, the manifest,
       `gradle/` or `app/schemas/`.
 
 ### Group 3 — the phone, in one install
 
-- [ ] **T005** `[phone]` Note Folders, Lock screen and Crossfade, run `bin/install`, and check Home. → T003
+- [x] **T005** `[phone]` Note Folders, Lock screen and Crossfade, run `bin/install`, and check Home. → T003
       1. The three choices hold (AC-9, NFR-1).
       2. Random off: the row says 3 sections and Home has no Random; on again, it is back in its place (AC-1).
       3. Recently added dragged to the top is first on Home (AC-2). Close from recents, open, and take several screenshots in a row
@@ -72,10 +72,10 @@ observe, goes to `docs/pending.md`.
 
 ### Group 4 — closing
 
-- [ ] **T007** `[docs]` Update `CLAUDE.md`: `HomeSections.kt` in the table and the current state. Add to `docs/pending.md` what is left
+- [x] **T007** `[docs]` Update `CLAUDE.md`: `HomeSections.kt` in the table and the current state. Add to `docs/pending.md` what is left
       open. → T005, T006
       *Done when:* both describe the code as it is.
-- [ ] **T008** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-10). Walk the acceptance criteria in `spec.md` and tick each box
+- [x] **T008** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-10). Walk the acceptance criteria in `spec.md` and tick each box
       seen holding. With all of them ticked, set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T007
       *Done when:* every box is ticked, or what is left is in `docs/pending.md` and the spec stays `Approved`.
 

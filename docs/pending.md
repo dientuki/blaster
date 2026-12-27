@@ -214,6 +214,12 @@ Checked on Soundwave over Wi-Fi on 2026-12-26. T006, T009 and T011 stay open for
       is not found was not tried.
 - [ ] AC-9 and NFR-1: by eye, that the letters appear with no delay when a word is typed quickly.
 
+### 023 Settings screen
+
+Checked on Soundwave over Wi-Fi on 2026-12-26. T006 stays open for this.
+
+- [ ] AC-7 and REQ-6: with the SD card out and an unread file on it, neither the count beside Errors nor the list has it.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
