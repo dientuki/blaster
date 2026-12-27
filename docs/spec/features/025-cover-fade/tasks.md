@@ -57,7 +57,7 @@ Spec `028` comes first: it changes four of the same files.
 
 ### Group 3 — the phone, in one install
 
-- [ ] **T005** `[phone]` `bin/install`, then, with the crossfade off and several `bin/adb exec-out screencap -p` in a row at each change: → T004
+- [x] **T005** `[phone]` `bin/install`, then, with the crossfade off and several `bin/adb exec-out screencap -p` in a row at each change: → T004
       1. Next between two albums: the cover, the halo and the background mix and settle in under half a second (AC-1).
       2. Two songs of one album: every picture has the same cover (AC-4).
       3. A song with no cover between two with one: the missing picture in the middle, and no crash (AC-5).
@@ -78,7 +78,7 @@ Spec `028` comes first: it changes four of the same files.
 
 ### Group 4 — closing
 
-- [ ] **T008** `[docs]` Update `CLAUDE.md`: `CoverFade.kt` in the table and the current state. Add to `docs/pending.md` what is left
+- [x] **T008** `[docs]` Update `CLAUDE.md`: `CoverFade.kt` in the table and the current state. Add to `docs/pending.md` what is left
       open. → T005, T006
       *Done when:* both describe the code as it is.
 - [ ] **T009** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` (AC-11). Walk the acceptance criteria in `spec.md` and tick each box

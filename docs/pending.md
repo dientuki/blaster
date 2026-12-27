@@ -177,6 +177,16 @@ Skipped at the user's request: the widget works badly. See "Bugs found" in its s
 - [ ] NFR-2 and NFR-3: that Home scrolls with no stall, and that a scan does not move it.
 - AC-10 is out of date since 016, which replaced the made-up mixes.
 
+### 025 Cover fade
+
+Checked on 2026-12-26 on Soundwave over Wi-Fi, from screen recordings. T006, T007 and T009 stay open for these.
+
+- [ ] AC-3, **phone locked**: with Settings, Lock screen set to Blaster and the crossfade on, the two covers mix there.
+      Now playing and the mini player were seen.
+- [ ] AC-8 and NFR-3: with Android's animations off, the cover changes at once.
+- [ ] By eye: no change blinks, and a long fade does not stutter beside the visualizer.
+- [ ] NFR-4, **phone locked**: change song with the screen off; on again, the cover is that of the song that sounds.
+
 ### 028 Visualizer
 
 Checked on 2026-12-26 on Soundwave over Wi-Fi. T006, T010, T012 and T015 stay open for these; BUG-1 and BUG-2 stay Open.
