@@ -3,7 +3,7 @@ title: Spanish Translation
 spec_version: 0.1.0
 created_at: 2026-12-27
 last_updated: 2026-12-27
-status: Draft
+status: Approved
 ---
 
 # SPEC: Spanish Translation (`spec.md`)
