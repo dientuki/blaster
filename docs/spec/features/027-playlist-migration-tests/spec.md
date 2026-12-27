@@ -1,9 +1,9 @@
 ---
 title: Playlist Migration Tests
-spec_version: 0.1.0
+spec_version: 0.2.0
 created_at: 2026-12-26
 last_updated: 2026-12-26
-status: Draft
+status: Approved
 ---
 
 # SPEC: Playlist Migration Tests (`spec.md`)
@@ -13,8 +13,7 @@ status: Draft
 The database `playlists` holds what cannot be made again: Favorites, the user's playlists, the last queue, the
 history and every time a song was heard. The library can be scanned again; this cannot. It has reached version 5
 in two days, through four migrations that Room writes by comparing the exported schemas, and none has a test.
-Each plan left it to a check on the phone, and those checks are still open in `docs/pending.md` for `008`, `018`,
-`019` and `016`. The one trace of an upgrade there is from 1 to 2: a copy of the phone's database showed two
+Each plan left it to a check on the phone. The one trace of an upgrade there is from 1 to 2: a copy of the phone's database showed two
 favorites and two playlists with their songs in order.
 
 The four steps are simple. Comparing the five schemas in `app/schemas/` on 2026-12-26 shows that each one only
@@ -68,24 +67,19 @@ It has a spec because it is expected to add test dependencies (Article VII). It 
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (Where they run)**: The tests must run with `bin/test`, in the container and in CI, with no phone
-      and no emulator. [NEEDS CLARIFICATION: is that enough, or do you also want them on the phone, with Android
-      11's own SQLite, through a new `bin/` command? On the phone they would need a database of their own, never
-      the app's.]
+      and no emulator, with the SQLite version of Android 11. No second set runs on the phone.
 - [ ] **NFR-2 (Old schemas are frozen)**: The exported schemas of versions already installed must not change.
       A test that needs them changed is wrong.
 - [ ] **NFR-3 (Made-up data)**: The data must be invented. No copy of the user's database, nor their song
-      titles or paths, goes into the repository. [NEEDS CLARIFICATION: do you also want one check, by hand and
-      outside the repository, that upgrades a copy of your real database? It would need your permission to copy
-      it from the phone.]
+      titles or paths, goes into the repository, and none is taken from the phone to test with.
 - [ ] **NFR-4 (Offline)**: Test dependencies must not reach the APK, and the merged release manifest must gain
       no permission (Article III). Once everything has been downloaded, `bin/test` must work without a
       connection, including anything a test library downloads when it runs.
-- [ ] **NFR-5 (Quick)**: [NEEDS CLARIFICATION: how much longer may `bin/test` take? Proposed: at most 30 more
-      seconds on the user's computer.]
-- [ ] **NFR-6 (The rule, written down)**: [NEEDS CLARIFICATION: Article VIII is on hold and says that no
-      migration test is owed, with no exception for this database; the exception is only in `CLAUDE.md` and in
-      spec `015`, NFR-4. Do you want to amend the constitution so that `playlists` is outside the hold and its
-      migrations always need a test? Without it, REQ-9 is held only by this spec.]
+- [ ] **NFR-5 (Quick)**: `bin/test` must take at most 30 more seconds on the user's computer. It took 26 on
+      2026-12-26, with every test run again.
+- [ ] **NFR-6 (The rule, written down)**: The constitution must say that `playlists` is outside the hold of
+      Article VIII: it is never wiped, and each of its versions ships a migration with its test. The library's
+      database stays on hold.
 
 ## Android Surface Delta
 
@@ -96,8 +90,8 @@ It has a spec because it is expected to add test dependencies (Article VII). It 
 | Dependency | Only for tests. Candidates, for the plan to confirm: `androidx.room:room-testing`, at the version of Room already used, whose `MigrationTestHelper` Article VIII names; and, to run it without a phone, Robolectric, which `026` may bring too. Each needs its row in `VENDORED.md` | IV, X, XIII |
 | Minimum API | None. The tests must run as Android 11, API 30, the phone of record | IV |
 
-[NEEDS CLARIFICATION: do you accept adding these test dependencies? The plans of `006`, `008`, `015` and `016`
-left them out on purpose.]
+The user accepted these test dependencies on 2026-12-26. The plans of `006`, `008`, `015`, `016` and `019` had left
+them out on purpose.
 
 ## User-Facing Text
 
@@ -124,6 +118,8 @@ None. The database stays at version 5, and its five exported schemas stay as the
 - [ ] **AC-8**: Given a computer with no connection and everything already downloaded, when `bin/test` runs,
       then it exits 0.
 - [ ] **AC-9**: `bin/build` and `bin/lint` exit 0, and the merged release manifest gains no permission.
+- [ ] **AC-10**: Article VIII of the constitution leaves `playlists` out of its hold, and `CLAUDE.md` and the
+      templates agree with it (NFR-6).
 
 ## Out of Scope
 
@@ -131,11 +127,9 @@ None. The database stays at version 5, and its five exported schemas stay as the
   again.
 - **Going back to an older APK.** Not supported: `CLAUDE.md` says not to install one over a newer database.
 - **A backup.** Uninstalling the app or losing the debug keystore loses this data whatever the migrations do.
-  Exporting playlists is spec `024`, in draft; a backup of the whole database has no spec.
+  Spec `024` exports Favorites and the playlists; a backup of the whole database has no spec.
 - **Files that moved.** Songs are kept by path; one that changes place is not found again. That is how `015`
   and `008` work, not a fault of an upgrade.
 - **The queries of the database in general.** Only what proves that an upgraded database still works.
-- **Ticking the upgrade checks of `008`, `016`, `018` and `019`.** [NEEDS CLARIFICATION: may these tests close
-  the part of those checks that is about the upgrade, or must it still be seen on the phone?]
-- **The tests of playback.** Spec `026`. [NEEDS CLARIFICATION: which goes first? Proposed: this one. It is
-  smaller, protects what cannot be recovered, and tries Robolectric out before `026` leans on it.]
+- **Closing a check on the phone.** A test here ticks no criterion of another spec: that is still seen on the phone.
+- **The tests of playback.** Spec `026`, built after this one, which brings it Robolectric.

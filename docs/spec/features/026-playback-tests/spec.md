@@ -1,16 +1,16 @@
 ---
 title: Playback Tests
-spec_version: 0.1.0
+spec_version: 0.2.0
 created_at: 2026-12-26
 last_updated: 2026-12-26
-status: Draft
+status: Approved
 ---
 
 # SPEC: Playback Tests (`spec.md`)
 
 ## Context & Goal
 
-`PlaybackService.kt` (469 lines) and `Crossfader.kt` (285 lines) hold the hardest state in the app: two players
+`PlaybackService.kt` and `Crossfader.kt` hold the hardest state in the app: two players
 that take turns behind one session, coroutines that outlive the moment they were started for, and events that
 arrive in any order from the user, the system, the SD card and the files. No automated test runs either of them,
 nor `QueuePlayer.kt`, through which every order passes. What is tested is the pure Kotlin around them: when and
@@ -22,8 +22,8 @@ that is still pending in `docs/pending.md`: interruptions, failures, the SD card
 `017`; going on with the last queue for `018`; the radio going on by itself for `009`. Most mistakes here are
 the kind Article IX is about: a song counted twice, a queue saved wrong or a volume left low gives no error.
 
-Once this ships, `bin/test` fails when one of these behaviours breaks. Nothing changes for the user. It has a
-spec because it is expected to add test dependencies (Article VII). It is not in the "Scope" of
+Once this ships, `bin/test` fails when one of these behaviours breaks. For the user only previous changes (REQ-18). It has a
+spec because it adds test dependencies (Article VII) and changes what previous does (REQ-18). It is not in the "Scope" of
 `docs/discovery.md`, which lists features: this is a safety net for those of `007`, `009`, `010`, `016`, `017`
 and `018`. Earlier plans (`001`, `006`, `008`, `015`, `016`) left Robolectric out as unnecessary; this spec
 reopens that decision for playback.
@@ -86,26 +86,27 @@ or fading out. Each requirement names a behaviour that already exists and the sp
 
 **What the tests find**
 
-- [ ] **REQ-17 (Faults found)**: [NEEDS CLARIFICATION: when a test shows that the app does not do what its spec
-      says, is it fixed as part of this feature, or written down in `docs/pending.md` and fixed apart?]
-- [ ] **REQ-18 (Previous)**: [NEEDS CLARIFICATION: `docs/pending.md` lists a known fault, "Previous" cannot get
-      past a song that fails, because the skip always goes forward. Is it fixed here with its test, or left
-      out? Its right behaviour is in no spec yet.]
+- [ ] **REQ-17 (Faults found)**: When a test shows that the app does not do what its spec says, the fault must be
+      fixed here if the fix stays inside the three classes above and changes no requirement. Any other goes to
+      the "Bugs found" of its spec and to `docs/bugs.md`, and its test is not left in the repository failing or
+      switched off.
+- [ ] **REQ-18 (Previous)**: Previous over a song that cannot be played must go on backwards, with a notice for each
+      one, until a song that plays. With none before it, it must stop there with the notice, without turning
+      forward or restarting. A song that fails any other way is still skipped forward. This fixes BUG-1 of spec
+      `010`, and `010`, REQ-5, gains the rule.
 
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (Where they run)**: The tests must run with `bin/test`, in the container and in CI, with no phone
-      and no emulator. [NEEDS CLARIFICATION: is a simulated Android on the computer enough, or do you also want
-      a second set that runs on the phone through a new `bin/` command? The simulation cannot prove real sound,
-      Bluetooth or the behaviour of the phone's maker.]
+      and no emulator. No second set runs on the phone. The simulation cannot prove real sound, Bluetooth or the
+      behaviour of the phone's maker: those stay as checks by hand.
 - [ ] **NFR-2 (Repeatable)**: The result must not depend on the speed of the computer: no test waits real
       seconds for a song to advance. Ten runs in a row must give the same result.
-- [ ] **NFR-3 (Quick)**: [NEEDS CLARIFICATION: how much longer may `bin/test` take? Proposed: at most one more
-      minute on the user's computer.]
+- [ ] **NFR-3 (Quick)**: `bin/test` must take at most one more minute on the user's computer than before this
+      feature.
 - [ ] **NFR-4 (Same behaviour)**: What the user sees and hears must not change, other than a fault fixed under
-      REQ-17 or REQ-18. [NEEDS CLARIFICATION: may the two classes be reorganised so that they can be tested, for
-      example by handing them their players and their clock, or must their code stay as it is? The first makes
-      simpler tests possible; it also touches the riskiest code before it has any.]
+      REQ-17 or REQ-18. The code may change only as much as a test needs to hand it its player and its clock;
+      nothing is reorganised.
 - [ ] **NFR-5 (Offline)**: Test dependencies must not reach the APK, and the merged release manifest must gain
       no permission (Article III). Once everything has been downloaded, `bin/test` must work without a
       connection, including anything a test library downloads when it runs.
@@ -123,8 +124,7 @@ or fading out. Each requirement names a behaviour that already exists and the sp
 | Dependency | Only for tests. Candidates, for the plan to confirm: Robolectric, to have Android's classes on the computer, and Media3's own test utilities, which bring a player with a controlled clock. JUnit alone cannot run a class that extends an Android service. Each needs its row in `VENDORED.md` | IV, X, XIII |
 | Minimum API | None. The tests must run as Android 11, API 30, the phone of record | IV |
 
-[NEEDS CLARIFICATION: do you accept adding these test dependencies? Without them, only what can be moved out to
-pure Kotlin can be tested, and much of REQ-3 to REQ-12 would still depend on the phone.]
+The user accepted these test dependencies on 2026-12-26.
 
 The vendored `testing-setup` skill also proposes Hilt, JaCoCo and an emulator. They are not followed (Article X,
 and `CLAUDE.md`).
@@ -153,19 +153,24 @@ None.
 - [ ] **AC-7**: Given a computer with no connection and everything already downloaded, when `bin/test` runs,
       then it exits 0.
 - [ ] **AC-8**: `bin/build` and `bin/lint` exit 0, and the merged release manifest gains no permission.
+- [ ] **AC-10 (failure)**: `bin/test` passes tests of previous over a song that fails with a good one before it, over
+      several that fail, and with none good before it; and of next over a song that fails after having gone back
+      (REQ-18).
+- [ ] **AC-11**: Given Soundwave playing a queue whose second song is damaged, when its third plays and previous is
+      tapped, then the notice appears and the first one sounds.
 - [ ] **AC-9**: Given the app installed on the phone, when an album, a shuffled playlist with the crossfade on
       and a radio are played, then they behave as before.
 
 ## Out of Scope
 
 - **Closing the pending checks of other specs.** A test may make some of them less urgent, but an acceptance
-  criterion is ticked only when it is seen holding. [NEEDS CLARIFICATION: may a passing test here close a
-  pending check on the phone that it covers in full, or is the phone always required?]
+  criterion is ticked only when it is seen holding on the phone.
 - **How it sounds.** Whether a fade is pleasant or its loudness even is judged by ear (`017`, REQ-5).
 - **The interface**: screens, widget, lock screen and media notification. Only the state they read is tested.
 - **The watch and headphones themselves.** Their orders reach the same player that is tested here.
 - **`LibraryScanner.kt` and the library's database.** Also untested and worth it, but another kind of failure.
 - **The migrations of the playlists' database.** Spec `027`.
 - **A coverage figure.** Article IX says it is not a goal.
-- **Gapless albums (`020`).** [NEEDS CLARIFICATION: is this built before `020`, which changes the same code?
-  Proposed: yes, so that `020` is built with these tests already there.]
+- **What the sound is made of**: the end of an Opus song and the album gain (`020`), and the visualizer (`028`).
+  The tests replace the audio with a simulated one, so none of that code runs in them.
+- **Play with Blaster closed (`018`, BUG-1).** Android delivers that order, or does not, outside the app.
