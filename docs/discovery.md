@@ -130,7 +130,7 @@ multi-valued tags. Each view is a query returning albums. Grid/list is `LazyVert
 Made in the app and kept in a Room database of their own, which outlives the library (specs `008` and
 `015`). Reading the `.m3u8` files Perceptor's `156` device folder carries is left for later (below).
 
-### Home widget (2x2)
+### Home widget (resizable, 2x2 declared)
 
 - Glance (Compose for widgets). On Android 11 `targetCellWidth`/`targetCellHeight` do not exist
   (Android 12+): use `minWidth="110dp"` / `minHeight="110dp"`. Rounded corners are not automatic
@@ -141,6 +141,10 @@ Made in the app and kept in a Room database of their own, which outlives the lib
 - The service pushes updates on track/state change.
 - The cover crosses IPC with a memory cap: scale it down (~300 px) or it fails silently on some
   phones.
+- Android 11 cannot fade or blur an image in a widget: with a song, one bitmap holds the cover, its fades,
+  the ambilight and the round corners, and only text and buttons are views over it. With no song every colour
+  comes from resources, so the launcher follows the theme with the app closed.
+- A widget gets no focus, so `ellipsize="marquee"` never runs: the title moves by a `layoutAnimation`.
 
 ### Lock screen
 

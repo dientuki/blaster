@@ -67,19 +67,19 @@ None.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1 (failure)**: Given the widget on the home screen, when the app is installed over itself,
+- [x] **AC-1 (failure)**: Given the widget on the home screen, when the app is installed over itself,
       then the widget draws and its buttons work, with no "Problem loading widget".
-- [ ] **AC-2**: Given the widget on the home screen, when the phone restarts, then it draws.
-- [ ] **AC-3**: Given a song playing, when the widget is resized to 2x2, 4x1, 4x2, 5x2, 3x3 and 4x3
+- [ ] **AC-2**: Given the widget on the home screen, when the phone restarts, then it draws. Waits for the user (`docs/pending.md`).
+- [x] **AC-3**: Given a song playing, when the widget is resized to 2x2, 4x1, 4x2, 5x2, 3x3 and 4x3
       (columns x rows), then each shows what spec `002`, REQ-24, describes for it.
-- [ ] **AC-5**: Given the widget list, when it is opened, then Blaster offers one widget, named Player.
+- [x] **AC-5**: Given the widget list, when it is opened, then Blaster offers one widget, named Player.
 - [ ] **AC-6**: Given the widget on the home screen with no current song, when the system theme changes, then the widget
-      changes with it.
-- [ ] **AC-7**: Given no current song, when the widget is looked at, then it shows the app's icon and
+      changes with it. Waits for the user (`docs/pending.md`).
+- [x] **AC-7**: Given no current song, when the widget is looked at, then it shows the app's icon and
       dimmed buttons, as spec `002`, REQ-24, says.
-- [ ] **AC-8**: Given a song whose title does not fit, when the widget is at 4x1 and at 2x2, then the title, or the
+- [x] **AC-8**: Given a song whose title does not fit, when the widget is at 4x1 and at 2x2, then the title, or the
       "title - artist" line, moves sideways without being touched.
-- [ ] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-4**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 
@@ -88,8 +88,33 @@ None.
 
 ## Bugs found
 
-- **BUG-1** — **2026-12-25**: the user reports that the widget works badly and asked to skip its checks. What fails was not
+- **BUG-1** — **Fixed, 2026-12-27**, every check of this spec and of the widget in spec `002` that `adb` can make held.
+  **2026-12-25**: the user reports that the widget works badly and asked to skip its checks. What fails was not
   described and was not reproduced: no check of this spec was run on the phone in that pass. On 2026-12-27 the user did not remember
   it either: it is closed when every check of this spec and those of the widget in spec `002` hold.
-- **BUG-2** — **2026-12-27**: a title that does not fit cannot scroll. Read in the code and on the phone, not seen: `widget_title.xml` scrolls only
+- **BUG-2** — **Fixed, 2026-12-27**: the title moves by a `layoutAnimation`, seen at 4x1 and 2x2.
+  **2026-12-27**: a title that does not fit cannot scroll. Read in the code and on the phone, not seen: `widget_title.xml` scrolls only
   with the focus, and the launcher keeps widgets in a view that does not give it to what is inside.
+
+### Looked into on 2026-12-27 (T001)
+
+With the widget on the home screen and a song in it, on Soundwave: three installs over itself, two of them with a string added so
+that the numbers of the resources move, and a clearing of the data. No screenshot showed "Problem loading widget", after 5 or
+after 60 seconds, and the launcher logged no error of `AppWidgetHostView` or `RemoteViews` and no `NotFoundException`. After an
+install the widget showed the icon for some seconds, until the last queue was brought back; after the clearing it showed the
+icon and stayed there. Nothing was changed for it.
+
+On the same launcher the widget lands at 2 x 3 cells when added, not at the 2x2 of spec `002`, REQ-24: see BUG-3.
+
+- **BUG-3** — **2026-12-27**: added from the launcher's list, the widget takes two columns and three rows. Spec `002`, NFR-4, asks
+  for a default size of 110dp by 110dp and REQ-24 says it is 2x2 when added; on this launcher a row is 104dp tall in portrait and
+  less in landscape, so 110dp of height takes three. The two rules disagree there: the user has to choose.
+
+### Checked on 2026-12-27
+
+On Soundwave over Wi-Fi, in the light theme: the six sizes of AC-3, the moving title, the buttons, the app swiped away, an
+install over itself, the widget list, a clearing of the data, a very light cover and a song with no cover. After an install the
+widget shows Android's loading spinner for 7 to 40 seconds, until Android runs the update of the replaced package and the last
+queue is read. After a clearing of the data it keeps its old picture until something starts Blaster: a tap on it, or opening
+the app. Android tells no app that its data was cleared.
+

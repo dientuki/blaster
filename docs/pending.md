@@ -32,7 +32,7 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
 - [ ] AC-12: needs a phone call.
 - [ ] AC-15 and T035, **phone locked**: Blaster's lock screen with the system in the light theme and in the dark one.
       The theme is changed by the user (Article XV). Its preview in Settings was seen in the light theme.
-- [ ] AC-15: the widget, with spec `011`.
+- [ ] AC-15: the widget when the theme changes, with spec `011`. Light with no song and dark with one were seen.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
 
 ### 020 Gapless albums
@@ -101,10 +101,13 @@ Checked on 2026-12-26 on Soundwave, driven over `adb`.
 
 ### 011 Widget
 
-Skipped at the user's request: the widget works badly. See "Bugs found" in its spec.
+Checked on 2026-12-27 on Soundwave over Wi-Fi. T012 stays open for these.
 
-- [ ] AC-1, AC-2 (needs a restart) and AC-3.
-- [ ] 002: AC-8 (the widget's cover), AC-13 and AC-14; and that the widget with no song follows the system theme (AC-15).
+- [ ] AC-6 and `002` AC-15: with no song in the widget and Soundwave closed, change the system theme; the widget changes
+      with it.
+- [ ] AC-2: restart the phone; the widget draws.
+- [ ] Not a criterion: by eye, that the moving title does not stutter or jump where it starts again.
+- The widget added for the check was removed: add it again to use it.
 
 ### 012 MP3 support
 
