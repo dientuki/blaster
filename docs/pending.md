@@ -153,14 +153,17 @@ Skipped at the user's request: the widget works badly. See "Bugs found" in its s
       that Xiaomi's app does not exist. Repeat them with the widget in sight.
 - [ ] AC-3: take the access to notifications away from Xiaomi's app: the watch must not control Blaster; give it back
       and it does.
-- [ ] AC-5: play from the watch with Blaster closed. AC-4, the same with headphones, was tried and fails: see "Bugs
-      found" in its spec.
+- [ ] AC-4 with real headphones, and AC-5, play from the watch: with Blaster closed. The same with `adb`'s play key was
+      seen on 2026-12-27.
 - [ ] AC-6: the widget. In the app the song was there, paused, at its position.
-- [ ] AC-7: the restart. After its process ended and it was opened, a shuffled album kept its order.
+- [ ] AC-7: the restart, and then play without opening the app. After its process ended, a shuffled playlist kept its
+      order and a radio went on adding songs.
 - [ ] AC-8: needs the SD card out.
-- [ ] NFR-2: end the process while playing: the position is at most 10 seconds behind.
-- [ ] NFR-5: with the music paused, reconnecting the headphones does not make it play. Seen by the user on 2026-12-26:
-      connecting Bluetooth headphones while a song plays moves the sound to them and does not stop it.
+- [ ] AC-9: with headphones, on a new install with nothing played: nothing of Blaster's sounds.
+- [ ] REQ-8: a play during a first scan, whose queue is not ready in 8 seconds, is dropped.
+- [ ] NFR-5: with the music paused, reconnecting the headphones does not make it play, **also with Blaster closed**,
+      which since 2026-12-27 a play can start. Seen by the user on 2026-12-26: connecting Bluetooth headphones while a
+      song plays moves the sound to them and does not stop it.
 - [ ] `UnnamedSender.kt`: the watch and headset buttons with it, and Blaster, the release build, which has not been
       installed with it.
 - [ ] Not a criterion: press next and pause on real headphones, wired and Bluetooth, with the phone locked and its
