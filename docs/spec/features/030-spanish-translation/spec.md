@@ -1,6 +1,6 @@
 ---
 title: Spanish Translation
-spec_version: 0.2.0
+spec_version: 0.2.1
 created_at: 2026-12-27
 last_updated: 2026-12-27
 status: Approved
@@ -44,8 +44,9 @@ being true.
 - [ ] **REQ-5 (Changing the language)**: After the phone's language changes, Blaster must be wholly in the new one the next
       time it is seen, with nothing to restart by hand. This includes the names of REQ-3, the widget and the channel names.
       What was already written to a notification may wait for the next song.
-- [ ] **REQ-6 (Plurals and numbers)**: Counts must use the plural forms Spanish has, that of the exact millions included
-      ("1.000.000 de canciones"). Numbers and dates must be written as the phone's region does, in all of Blaster alike.
+- [ ] **REQ-6 (Plurals and numbers)**: Counts must use the plural forms Spanish has, that of the exact millions where
+      Android knows it ("1.000.000 de canciones"). Android 11 does not, and there a million reads "1.000.000 canciones":
+      the user accepted it on 2026-12-27. Numbers and dates must be written as the phone's region does, in all of Blaster alike.
 - [ ] **REQ-7 (Lists in order)**: Names with accents or ñ must keep their place and heading in the lists: the order of the
       user's music must not depend on the language.
 
@@ -272,7 +273,7 @@ Only the first word of a title takes a capital, as Spanish asks.
 
 ### Plurals
 
-*Many* is the form Spanish uses for the exact millions; English does not have it.
+*Many* is the form Spanish uses for the exact millions; English does not have it, and Android 11 does not use it (REQ-6).
 
 | Resource name | English (one / other) | Spanish, one | Spanish, many | Spanish, other |
 | :-- | :-- | :-- | :-- | :-- |

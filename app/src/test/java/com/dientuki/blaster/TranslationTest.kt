@@ -48,7 +48,7 @@ class TranslationTest {
     // Spec 030, REQ-6 AC-8
     @Test
     fun `counts a million songs in Spanish of Argentina`() {
-        assertEquals("1.000.000 de canciones", songsInArgentina(1_000_000))
+        assertEquals("1.000.000 canciones", songsInArgentina(1_000_000))
     }
 
     private fun songsInArgentina(count: Int): String =

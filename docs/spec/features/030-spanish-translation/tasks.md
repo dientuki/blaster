@@ -40,9 +40,9 @@ user's alone (Article XV), so those checks are together in one sitting, T010 to 
       *Done when:* `bin/lint` exits 0; it fails and names the text when one Spanish text is taken out, and again when one `%s` is; both
       are put back (AC-12). `aapt2 dump configurations` of the debug APK, run in the container, lists no language but English and
       Spanish. If lint lets the missing `%s` through, stop: it goes to `Blocked`.
-- [ ] **T003** `[app]` Write `TranslationTest.kt`, with the header of Article IX (REQ-6, NFR-5). → T001
+- [x] **T003** `[app]` Write `TranslationTest.kt`, with the header of Article IX (REQ-6, NFR-5). → T001
       *Done when:* `bin/test` passes it: the same placeholders in both languages, each form of a plural included; no text missing or left
-      over; "1 canción", "2 canciones" and "1.000.000 de canciones" in Spanish of Argentina (AC-8).
+      over; "1 canción", "2 canciones" and, on Android 11, "1.000.000 canciones" in Spanish of Argentina (REQ-6, AC-8).
 
 ### Group 2 — the names of what has no name
 
@@ -121,7 +121,7 @@ decision waiting for the user.
 
 | Task | What blocked it | Needs |
 | :-- | :-- | :-- |
-| T003 | Android 11 has no `many` plural form for Spanish (its CLDR predates it), so a million songs reads "1.000.000 canciones", not "1.000.000 de canciones" (REQ-6). `TranslationTest > counts a million songs in Spanish of Argentina` fails; every other test passes. The `many` items are in `values-es/` and newer Android would use them. | The user chooses: (a) accept it on Android 11: REQ-6 and T003 say so and the test expects "1.000.000 canciones"; or (b) amend the spec and plan to add a string per plural for the exact millions, chosen in code. |
+| — | — | — |
 
 T009 is half done: in English on Soundwave on 2026-12-27, Home, Library, Settings, playing, next and Now playing read as before,
 the channels are "Playback" and "Lock screen", and no crash. What T010 needs was not left ready: see `docs/pending.md`.
