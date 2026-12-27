@@ -33,6 +33,13 @@ class WidgetLayoutTest {
     }
 
     @Test
+    fun emptyIconStaysOnItsPlate() = sizes.filter { widgetLayout(it.first, it.second).coverSide > 0f }.forEach { (width, height) ->
+        val layout = widgetLayout(width, height)
+        assertTrue("$width x $height", layout.iconSide > 0f && layout.iconTop >= layout.coverTop - SLACK)
+        assertTrue("$width x $height", layout.iconTop + layout.iconSide <= layout.coverTop + layout.coverSide + SLACK)
+    }
+
+    @Test
     fun buttonsAndTextFit() = sizes.forEach { (width, height) ->
         val layout = widgetLayout(width, height)
         val across = if (layout.oneRow) width - layout.coverSide else width

@@ -52,15 +52,13 @@ data class WidgetLayout(
             }
         }
 
+    private val iconRoomTop: Float get() = if (oneRow) 0f else coverTop
+    private val iconRoomBottom: Float
+        get() = if (oneRow) height else min(coverTop + coverSide, height - BOTTOM - tapHeight)
     val iconSide: Float
-        get() = if (oneRow) {
-            min(EMPTY_ICON_ROW, coverSide)
-        } else {
-            min(EMPTY_ICON_LARGE, min(coverSide, height - BOTTOM - tapHeight))
-        }
+        get() = min(if (oneRow) EMPTY_ICON_ROW else EMPTY_ICON_LARGE, min(coverSide, iconRoomBottom - iconRoomTop))
     val iconLeft: Float get() = if (oneRow) (coverSide - iconSide) / 2 else (width - iconSide) / 2
-    val iconTop: Float
-        get() = if (oneRow) (height - iconSide) / 2 else (height - BOTTOM - tapHeight - iconSide) / 2
+    val iconTop: Float get() = (iconRoomTop + iconRoomBottom - iconSide) / 2
 
     companion object {
         const val BOTTOM = 8f
