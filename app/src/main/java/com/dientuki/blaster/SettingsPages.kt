@@ -175,9 +175,11 @@ fun LockSettingsScreen(onBack: () -> Unit) {
     }
 }
 
+// Spec 002, REQ-20 NFR-5
 @Composable
 private fun BlasterPreview(song: Song?, modifier: Modifier) {
-    Box(modifier.background(Color(0xFF12161D))) {
+    val colors = MaterialTheme.colorScheme
+    Box(modifier.background(lockBackground())) {
         Ambilight(song?.cover)
         Column(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 30.dp)) {
             AsyncImage(
@@ -187,10 +189,10 @@ private fun BlasterPreview(song: Song?, modifier: Modifier) {
                 fallback = painterResource(R.drawable.cover_missing),
                 contentScale = ContentScale.Crop,
             )
-            Text(song?.title.orEmpty(), Modifier.padding(top = 8.dp), Color(0xFFE2E6EE), fontSize = 11.sp, maxLines = 1)
+            Text(song?.title.orEmpty(), Modifier.padding(top = 8.dp), colors.onBackground, fontSize = 11.sp, maxLines = 1)
             Spacer(Modifier.weight(1f))
-            Box(Modifier.fillMaxWidth().height(2.dp).background(Color(0xFFF2B705)))
-            Controls(Color(0xFFE2E6EE))
+            Box(Modifier.fillMaxWidth().height(2.dp).background(colors.secondary))
+            Controls(colors.onBackground)
         }
     }
 }

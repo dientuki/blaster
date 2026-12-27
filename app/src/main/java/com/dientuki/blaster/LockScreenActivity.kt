@@ -105,6 +105,11 @@ class LockScreenActivity : ComponentActivity() {
     }
 }
 
+// Spec 002, REQ-34 NFR-5
+@Composable
+fun lockBackground(): ComposeColor =
+    if (isSystemInDarkTheme()) darkLockBackground else MaterialTheme.colorScheme.background
+
 // Spec 002, REQ-34
 private fun Modifier.fadedEdges(): Modifier =
     graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
@@ -132,9 +137,8 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
     val library by app.library.collectAsStateWithLifecycle()
     val saved by app.favorites.paths.collectAsState()
 
-    val background = if (isSystemInDarkTheme()) darkLockBackground else MaterialTheme.colorScheme.background
 
-    Surface(color = background, contentColor = MaterialTheme.colorScheme.onBackground) {
+    Surface(color = lockBackground(), contentColor = MaterialTheme.colorScheme.onBackground) {
         Ambilight(song.cover)
         CompositionLocalProvider(LocalLibrary provides (library ?: Library(emptyList()))) {
             PlayerLayout(
