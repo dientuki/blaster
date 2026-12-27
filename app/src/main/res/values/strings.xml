@@ -185,6 +185,7 @@
     <string name="settings_export">Export</string>
     <string name="export_summary">Playlists and Favorites</string>
     <string name="export_text">Save a copy of your Favorites and playlists outside Blaster. Your music is not included.</string>
+    <string name="export_failed">The copy could not be made.</string>
     <string name="settings_about">About</string>
     <string name="about_version">Version %s</string>
     <string name="about_your_library">Your library</string>

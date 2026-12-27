@@ -1,7 +1,7 @@
 ---
 title: Export Favorites and Playlists — Tasks
 last_updated: 2026-12-26
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Export Favorites and Playlists (`tasks.md`)
@@ -31,26 +31,26 @@ observe, goes to `docs/pending.md`.
 
 ### Group 1 — the copy, on the JVM
 
-- [ ] **T001** `[app]` Write in `ExportCopy.kt`, pure Kotlin, the text of the copy, in the format of `plan.md`, and its name for a date
+- [x] **T001** `[app]` Write in `ExportCopy.kt`, pure Kotlin, the text of the copy, in the format of `plan.md`, and its name for a date
       (REQ-1 to REQ-4, NFR-5, NFR-7).
       *Done when:* `bin/test` passes `ExportCopyTest`, with the header of Article IX, for: the whole text of a small copy; the
       order and an empty playlist; quotes, backslash, line break, tab, U+0001, accents, Japanese and an emoji; several
       artists; a song that is not available, and one the library does not know, with only its path; and the name (AC-7).
-- [ ] **T002** `[app]` In the same file, write the copy under another name, rename it at the end and delete the older ones (REQ-7, NFR-1,
+- [x] **T002** `[app]` In the same file, write the copy under another name, rename it at the end and delete the older ones (REQ-7, NFR-1,
       NFR-6). → T001
       *Done when:* `bin/test` passes `ExportCopyTest` where the folder cannot be made: it throws and leaves no copy (AC-5);
       and where a second copy leaves only itself.
 
 ### Group 2 — Android
 
-- [ ] **T003** `[app]` Declare the `FileProvider` in the manifest, not exported, with the authority `${applicationId}.export`, and
+- [x] **T003** `[app]` Declare the `FileProvider` in the manifest, not exported, with the authority `${applicationId}.export`, and
       `res/xml/file_paths.xml` with only `export/` of the cache. Write `ExportShare.kt`: the copy off the main thread, its
       address and the share sheet, with a grant to read. Add `Notice.ExportFailed`, its text in `BlasterApp.kt` and `export_failed`
       in `strings.xml` (REQ-5, REQ-7, NFR-2, NFR-3). Read first the vendored `android-permissions-security` and
       `android-intent-security`. → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0; the merged manifest gains the provider and no permission; the
       Check of Article II returns nothing; `export_failed` is the only new string; and `gradle/` has no change (AC-8).
-- [ ] **T004** `[app]` In `ExportScreen` of `SettingsPages.kt`, make the button act; dim it with nothing to export, while Favorites, the
+- [x] **T004** `[app]` In `ExportScreen` of `SettingsPages.kt`, make the button act; dim it with nothing to export, while Favorites, the
       playlists or `app.library` are not loaded, and while a copy is made. Count Favorites with `song_count` (REQ-6,
       REQ-8). → T003
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.

@@ -346,6 +346,7 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
             notice.playlists.size,
         )
     Notice.PlaylistSaveFailed -> context.getString(R.string.playlist_save_failed)
+    Notice.ExportFailed -> context.getString(R.string.export_failed)
 }
 
 // Spec 029, REQ-6
