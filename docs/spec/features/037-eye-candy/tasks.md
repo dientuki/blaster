@@ -1,7 +1,7 @@
 ---
 title: Eye Candy — Tasks
 last_updated: 2026-12-28
-status: Done
+status: In Progress
 ---
 
 # TASKS: Eye Candy (`tasks.md`)
@@ -28,6 +28,9 @@ Specs `002` (REQ-20, REQ-69, REQ-75, REQ-76) and `032`, the mockup and `docs/dis
 `docs/mockup/shooting-star.html` shows the comet moving and holds the values it was approved with.
 
 This feature is not built at the same time as `034` or `035`: they touch some of the same files. No fixture is needed: the feature reads no tag.
+
+T001 to T012 built version 0.1.0 of the spec. T013 to T017 are the way of version 0.2.0, decided by the colours. In `shooting-star.html`, "Next song" goes through the test covers of
+four colours and of one, and "Show its way" draws it.
 
 ## Tasks
 
@@ -86,6 +89,28 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 - [x] **T012** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` once more (AC-14, AC-15), walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented`
       on `spec.md` and `plan.md` and `status: Done` here. → T011
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
+
+### Group 6 — the way that the colours decide (spec 0.2.0)
+
+- [ ] **T013** `[app]` In `Comet.kt`, work out once for each cover how its colours change over the screen: in which direction, how much and how clear it is; and
+      whether the cover is orderly, plain or neither (REQ-2).
+      *Done when:* `bin/test` passes `CometTest` for it: across at the border of two halves side by side, down at that of two halves one over the other, orderly with four squares, plain
+      with one colour, with black and with one colour and a little noise, and neither with colours in many directions.
+- [ ] **T014** `[app]` In `Comet.kt`, write the new `cometWay`, with `CometRoom` and `CometWay` as the plan says, take the old road by columns away, and replace its three tests
+      (REQ-2, REQ-3). Until T015, `CometDrawing.kt` changes only what it needs to build. → T013
+      *Done when:* `bin/test` passes `CometTest` for the way, in portrait and in landscape: straight, across or down, with four squares; curved with many colours; straight with a plain cover; from
+      inside to an edge and then the other way round, lit from nothing at the end that is inside; never above its limit in portrait; most of the width in landscape, unless the colours
+      only change down; never along an edge; different twice in a row; and never none (AC-14).
+- [ ] **T015** `[app]` In `CometDrawing.kt`, give the room the place of the cover, dim the tail and the tip at the ends that are inside, over the cover too, treat no way as a comet
+      refused, and log how long each way takes to work out (REQ-2, REQ-6, NFR-2, NFR-4). → T014
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0 (AC-15), and the position is still read only while drawing.
+- [ ] **T016** `[phone]` "For the new way" in "Verification" of `plan.md`: Now playing on Soundwave, on the phone, and Blaster's lock screen on the emulator with 30, in both themes and both
+      orientations (AC-1, AC-2, AC-13, AC-16, NFR-2). Songs with the three test covers go in `music dev` and are taken away when done. → T015
+      *Done when:* each was seen in recordings, no way took more than 100 ms on the phone, and what could not be seen is in `docs/pending.md` with its reason.
+- [ ] **T017** `[docs]` In `CLAUDE.md`, correct the current state of `037`, which says that the app has the old way. In `docs/pending.md`, leave for the user the comet by eye over
+      their own covers. Walk AC-1, AC-2, AC-13, AC-14, AC-15 and AC-16 in `spec.md`, tick those seen holding, and set `status: Done` here; `Implemented` on `spec.md` and `plan.md`
+      only if no box is open. → T016
+      *Done when:* they agree with the code, and each open box is in `docs/pending.md`.
 
 ## Blocked
 
