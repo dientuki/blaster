@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.55.0
+spec_version: 0.56.0
 created_at: 2026-12-24
 last_updated: 2026-12-28
 status: Approved
@@ -381,14 +381,14 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Other sections**
 
-- [x] **REQ-18 (Playlists)**: Playlists must list Favorites first, with a heart in place of the list
-      icon and its song count, and under it the user's playlists by name, each with its cover and song count.
+- [x] **REQ-18 (Playlists)**: Playlists must list Favorites first, with its cover (REQ-73) and its song
+      count, and under it the user's playlists by name, each with its cover and song count.
       A button in the title bar creates a playlist, with the dialog of REQ-61; with none, the screen says so
       under Favorites. Tapping Favorites opens it (REQ-57), and tapping a playlist opens it (REQ-60).
       Favorites added on 2026-12-24, for spec `015`; the user's playlists on 2026-12-25, for spec `008`, in
       place of the made-up ones.
-- [ ] **REQ-57 (Favorites screen)**: Favorites must open a screen headed like the album detail, fixed: a
-      drawn cover with the heart, the name, the song count, and Play and shuffle. Under it, its songs
+- [ ] **REQ-57 (Favorites screen)**: Favorites must open a screen headed like the album detail, fixed: its
+      cover (REQ-73), the name, the song count, and Play and shuffle. Under it, its songs
       with cover, title, artists, duration and options button, in the order spec `015` says. With no
       song, it says how to add some. With none that can be played, Play and shuffle are dimmed and do
       nothing. The options button opens the sheet of REQ-51; taking the song out there closes it. A
@@ -396,14 +396,21 @@ which controls appear. Where it and this spec differ, the spec wins.
       a sheet with its header and favorite alone. A song the library does not know yet shows its file
       name and "Unknown artist". Nothing deletes, renames or reorders Favorites. It belongs to
       Playlists. Added by the user on 2026-12-24, for spec `015`.
-- [ ] **REQ-60 (A playlist)**: A playlist must open a screen like that of REQ-57, headed by the cover of
-      its first song that has one, its name, song count, Play and shuffle, and a delete button. Each song has,
+- [ ] **REQ-60 (A playlist)**: A playlist must open a screen like that of REQ-57, headed by its
+      cover (REQ-73), its name, song count, Play and shuffle, and a delete button. Each song has,
       besides its options button, a handle: dragging it moves the song, the list scrolling near its edges, and
       the order is saved on release. A song's sheet is that of REQ-51 plus "Remove from playlist", which closes
       it; a greyed song opens it with that entry alone. With no song, the screen says so; with none that can be
       played, Play and shuffle are dimmed and do nothing. Delete asks for confirmation in a dialog that names
       the playlist and says that the music files are not touched; then the screen is left, and what sounds goes
       on. It belongs to Playlists. Added on 2026-12-25, for spec `008`.
+- [ ] **REQ-73 (Cover of a playlist)**: The cover of a playlist, in Playlists and on its screen, must be a square made of up to 4 different
+      covers of its songs, with no gap between them: where two meet, one fades into the other over 6% of the side of the square. With 4, each takes a quarter, whole and scaled down: first and second on
+      top, third and fourth under them. With 3, each is as large as the square and only a part of it is seen, cut by three lines from
+      the centre, like those of a peace symbol: one up and two down to the sides, at equal angles; the first at the left, the second at the right and the
+      third at the bottom. With 2, the same with one vertical line: the left half of the first and the right half of the second. With 1, that cover.
+      With none, the drawn cover of REQ-47. Favorites has the same under its heart, which is centered, red and always on top, with nothing between it and
+      the covers; with no cover, the heart is on a plain square. Which covers are taken is in spec `036`. Added by the user on 2026-12-28.
 - [x] **REQ-61 (Add to playlist)**: "Add to playlist" must replace the options sheet with one that lists the
       playlists, each with a box to tick, "New playlist" first and, always in sight, an Add button, dimmed with
       nothing ticked. A playlist that holds the song, or all the songs being sent, is ticked, says "Already
@@ -850,7 +857,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73, by those of `036`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 

@@ -34,10 +34,12 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   progress.
 - The visualizer is in Now playing and on Blaster's lock screen, and lower and faint behind the row of the song
   that plays in Tracks, an album, a playlist and Favorites, and behind its album and artists shown as a list.
-- Favorites is the first entry in Playlists, with a heart, and opens a screen headed like an album.
+- Favorites is the first entry in Playlists, with a heart over its cover, and opens a screen headed like an album.
   The heart in a sheet is filled and in the accent colour when marked (the sheet opened from an album
   shows it so). Its empty state and the sheet of a greyed song are not drawn.
 - Under Favorites, the user's playlists by name, with a button in the title bar to create one; with none, it says so.
+- The cover of a playlist is made of its first covers, up to 4 and none repeated (spec `036`): "Playlist covers" draws each case, with
+  four drawings made for the mockup. With no cover at all, Favorites keeps the heart on a plain square; the drawn cover of the others is not drawn.
 - A playlist is headed like an album, with a delete button, and each song has a handle to drag it. A song's sheet there
   adds "Remove from playlist"; a greyed song's has that entry alone.
 - Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
