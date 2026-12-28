@@ -73,6 +73,10 @@ class FavoritesTest {
 
         override fun paths() = rows
 
+        override suspend fun read() = rows.value
+
+        override suspend fun clear() = error("No space left")
+
         override suspend fun insert(favorites: List<FavoriteEntity>) = error("No space left")
 
         override suspend fun deleteSome(paths: List<String>) = error("No space left")

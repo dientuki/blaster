@@ -184,6 +184,18 @@
     <string name="export_summary">Listas y Favoritos</string>
     <string name="export_text">Guardá una copia de tus Favoritos y listas fuera de Blaster. No incluye tu música.</string>
     <string name="export_failed">No se pudo hacer la copia.</string>
+    <string name="settings_backup">Copia de seguridad</string>
+    <string name="settings_import">Importar</string>
+    <string name="import_text">Recuperá una copia. Agrega lo que falta y no borra nada. En un teléfono nuevo, primero agregá tus carpetas de música y esperá a que termine la búsqueda.</string>
+    <string name="import_done">Copia importada.</string>
+    <string name="import_not_a_copy">Este archivo no es una copia de Blaster, o está dañado.</string>
+    <string name="import_newer">Esta copia es de una versión más nueva de Blaster. Actualizá la app para importarla.</string>
+    <string name="import_failed">No se pudo importar la copia.</string>
+    <plurals name="import_done_missing">
+        <item quantity="one">Copia importada. No se encontró %,d canción.</item>
+        <item quantity="many">Copia importada. No se encontraron %,d de canciones.</item>
+        <item quantity="other">Copia importada. No se encontraron %,d canciones.</item>
+    </plurals>
     <string name="settings_about">Acerca de</string>
     <string name="about_version">Versión %s</string>
     <string name="about_your_library">Tu biblioteca</string>

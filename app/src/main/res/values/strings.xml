@@ -191,6 +191,17 @@
     <string name="export_summary">Playlists and Favorites</string>
     <string name="export_text">Save a copy of your Favorites and playlists outside Blaster. Your music is not included.</string>
     <string name="export_failed">The copy could not be made.</string>
+    <string name="settings_backup">Backup</string>
+    <string name="settings_import">Import</string>
+    <string name="import_text">Bring back a copy. It adds what is missing and deletes nothing. On a new phone, add your music folders and wait for the scan first.</string>
+    <string name="import_done">Copy imported.</string>
+    <string name="import_not_a_copy">This file is not a Blaster copy, or it is damaged.</string>
+    <string name="import_newer">This copy was made by a newer Blaster. Update the app to import it.</string>
+    <string name="import_failed">The copy could not be imported.</string>
+    <plurals name="import_done_missing">
+        <item quantity="one">Copy imported. %,d song was not found.</item>
+        <item quantity="other">Copy imported. %,d songs were not found.</item>
+    </plurals>
     <string name="settings_about">About</string>
     <string name="about_version">Version %s</string>
     <string name="about_your_library">Your library</string>

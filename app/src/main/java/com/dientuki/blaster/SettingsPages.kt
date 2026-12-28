@@ -308,7 +308,13 @@ fun ExportScreen(onBack: () -> Unit) {
     var making by remember { mutableStateOf(false) }
     val anything = songs > 0 || playlists.orEmpty().isNotEmpty()
 
-    SettingsPage(R.string.settings_export, onBack) {
+    // Spec 035, REQ-1 REQ-2 REQ-3 NFR-4
+    val importing by app.copyImport.running.collectAsState()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) app.copyImport.start { app.contentResolver.openInputStream(uri) }
+    }
+
+    SettingsPage(R.string.settings_backup, onBack) {
         Note(stringResource(R.string.export_text))
         Count(stringResource(R.string.playlist_favorites), pluralStringResource(R.plurals.song_count, songs, songs))
         Count(stringResource(R.string.nav_playlists), playlists.orEmpty().size.toString())
@@ -328,6 +334,14 @@ fun ExportScreen(onBack: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(48.dp),
         ) {
             Text(stringResource(R.string.settings_export))
+        }
+        Note(stringResource(R.string.import_text))
+        Button(
+            onClick = { pick.launch(arrayOf("*/*")) },
+            enabled = favorites != null && playlists != null && library != null && !importing,
+            modifier = Modifier.fillMaxWidth().height(48.dp),
+        ) {
+            Text(stringResource(R.string.settings_import))
         }
     }
 }

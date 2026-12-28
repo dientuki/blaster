@@ -25,14 +25,20 @@ fun <T> moved(saved: List<T>, entry: T, to: Int): List<T> {
 enum class NameCheck { Fine, Blank, Taken }
 
 // Spec 008, REQ-2
+fun sameName(first: String, second: String): Boolean = first.trim().equals(second.trim(), ignoreCase = true)
+
+// Spec 008, REQ-2
 fun checkName(name: String, others: List<String>, favorites: String): NameCheck {
     val wanted = name.trim()
     return when {
         wanted.isEmpty() -> NameCheck.Blank
-        (others + favorites).any { it.trim().equals(wanted, ignoreCase = true) } -> NameCheck.Taken
+        (others + favorites).any { sameName(it, wanted) } -> NameCheck.Taken
         else -> NameCheck.Fine
     }
 }
+
+fun SavedPlaylist.toPlaylist(): Playlist =
+    Playlist(playlist.id, playlist.name, songs.sortedBy { it.position }.map { it.path })
 
 // Spec 008, REQ-3 REQ-6 REQ-10 REQ-12 NFR-1 NFR-6
 class Playlists(
@@ -42,13 +48,7 @@ class Playlists(
     private val onSaveFailed: () -> Unit,
 ) {
     val all: StateFlow<List<Playlist>?> = dao.playlists()
-        .map { saved ->
-            saved
-                .map { entry ->
-                    Playlist(entry.playlist.id, entry.playlist.name, entry.songs.sortedBy { it.position }.map { it.path })
-                }
-                .sortedByName { it.name }
-        }
+        .map { saved -> saved.map(SavedPlaylist::toPlaylist).sortedByName { it.name } }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     fun send(songs: List<Song>, ids: List<Long>, newName: String? = null): Deferred<Boolean> = scope.async {
