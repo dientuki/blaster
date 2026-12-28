@@ -42,6 +42,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   four of the covers. With no cover at all, Favorites keeps the heart on a plain square; the drawn cover of the others is not drawn.
 - A playlist is headed like an album, with a delete button, and each song has a handle to drag it. A song's sheet there
   adds "Remove from playlist"; a greyed song's has that entry alone.
+- A playlist and Favorites have a share button in the title bar, for a `.m3u8` file (spec `038`); so do their options in Playlists,
+  beside Play, Shuffle, Play next, Add to queue and, but for Favorites, Delete. The
+  button beside "+" imports one: a dialog asks if its name is taken, or if the file comes from another app.
 - Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
   Creating and deleting a playlist ask in a dialog. The notices and the empty playlist are not drawn.
 - Music that cannot be played is greyed, cover included. Library with no folders invites the user to add

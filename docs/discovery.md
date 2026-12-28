@@ -54,6 +54,7 @@ In:
 - The sections of Home shown, and their order, chosen in Settings (added on 2026-12-26 by spec `023`).
 - A copy of Favorites and the playlists, in one file sent through Android's share sheet (added on 2026-12-26 by spec
   `024`), and bringing it back (added on 2026-12-28 by spec `035`).
+- Playlists brought from and taken to other players as `.m3u8` files (added on 2026-12-28 by spec `038`).
 - Covers that fade from one song to the next (added on 2026-12-26 by spec `025`).
 - Favorites, the playlists and the choices in Android's automatic backup, without what was heard (added on 2026-12-27 by
   spec `031`).

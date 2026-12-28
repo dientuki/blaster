@@ -43,7 +43,8 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 
 Also approved, though the goal does not need them: [`032`](spec/features/032-battery-saver/spec.md) (battery saver, and Shuffle for an album) and
 [`033`](spec/features/033-genre-options/spec.md) (options of a genre). The same goes for
-[`036`](spec/features/036-playlist-covers/spec.md) (covers of a playlist), built.
+[`036`](spec/features/036-playlist-covers/spec.md) (covers of a playlist), built, and for
+[`038`](spec/features/038-m3u8-playlists/spec.md) (`.m3u8` playlists, in and out), not built yet.
 
 ## Stage 3: it works on new Android
 
@@ -67,7 +68,7 @@ The steps are in [`play-store.md`](play-store.md); tick them there.
 
 ## After publishing
 
-In the order people ask for them, not in this one: equalizer, lyrics, sleep timer, Android Auto, importing `.m3u` playlists, loudness
+In the order people ask for them, not in this one: equalizer, lyrics, sleep timer, Android Auto, loudness
 measurement ([`004`](spec/features/004-loudness-measurement/spec.md)) and more languages.
 
 Not planned: a sync of our own. It needs the network, which Article III forbids.

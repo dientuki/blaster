@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.61.0
+spec_version: 0.62.0
 created_at: 2026-12-24
 last_updated: 2026-12-28
 status: Approved
@@ -395,6 +395,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       count, and under it the user's playlists by name, each with its cover and song count.
       A button in the title bar creates a playlist, with the dialog of REQ-61; with none, the screen says so
       under Favorites. Tapping Favorites opens it (REQ-57), and tapping a playlist opens it (REQ-60).
+      Beside the button that creates one, another imports a `.m3u8` file with Android's file picker. Each row, that of Favorites too, has the
+      options button of an artist (REQ-55), and holding it opens the same sheet, headed by its cover, name and song count: Play, Shuffle, Play
+      next, Add to queue, Export and Delete, which Favorites does not have. The first four take its available songs in its order, and are dimmed
+      with none; Export takes all, and is dimmed with no song; Delete asks as in REQ-60. Both added on 2026-12-28, for spec `038`.
       Favorites added on 2026-12-24, for spec `015`; the user's playlists on 2026-12-25, for spec `008`, in
       place of the made-up ones.
 - [ ] **REQ-57 (Favorites screen)**: Favorites must open a screen headed like the album detail, fixed: its
@@ -405,7 +409,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       song that cannot be played is greyed and does nothing when tapped, but its options button opens
       a sheet with its header and favorite alone. A song the library does not know yet shows its file
       name and "Unknown artist". Nothing deletes, renames or reorders Favorites. It belongs to
-      Playlists. Added by the user on 2026-12-24, for spec `015`.
+      Playlists. Added by the user on 2026-12-24, for spec `015`. A button at the right of its title bar shares it as a
+      `.m3u8` file and is dimmed with no song: 2026-12-28, for spec `038`.
 - [ ] **REQ-60 (A playlist)**: A playlist must open a screen like that of REQ-57, headed by its
       cover (REQ-73), its name, song count, Play and shuffle, and a delete button. Each song has,
       besides its options button, a handle: dragging it moves the song, the list scrolling near its edges, and
@@ -413,7 +418,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       it; a greyed song opens it with that entry alone. With no song, the screen says so; with none that can be
       played, Play and shuffle are dimmed and do nothing. Delete asks for confirmation in a dialog that names
       the playlist and says that the music files are not touched; then the screen is left, and what sounds goes
-      on. It belongs to Playlists. Added on 2026-12-25, for spec `008`.
+      on. It belongs to Playlists. Added on 2026-12-25, for spec `008`. Its title bar has the share button of REQ-57:
+      2026-12-28, for spec `038`.
 - [x] **REQ-73 (Cover of a playlist)**: The cover of a playlist, in Playlists and on its screen, must be a square made of up to 4 different
       covers of its songs, with no gap between them: where two meet, one fades into the other over 6% of the side of the square. With 4, each takes a quarter, whole and scaled down: first and second on
       top, third and fourth under them. With 3, each is as large as the square and only a part of it is seen, cut by three lines from
@@ -430,6 +436,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       cannot be confirmed; one already taken is explained in the dialog, which keeps what was typed. A notice
       says where the songs were added, and the sheet closes. When saving fails, the sheet closes and a notice
       says so. Favorites is not listed. Added on 2026-12-25, for spec `008`.
+- [ ] **REQ-77 (Importing a playlist)**: When the `.m3u8` file chosen is called as a playlist the user has, a dialog
+      must name it and offer Cancel, Make a copy and Add. When the file comes from another app and its name is free, a dialog names it
+      and offers Cancel and Import. Either is shown over Playlists. Added on 2026-12-28, for spec `038`.
 - [ ] **REQ-19 (Folders)**: Settings must open the folders the user added, each
       with its path, where it is (internal storage or SD card), its song count and its state:
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
@@ -632,7 +641,21 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `playlist_delete` | `Delete playlist` | Spoken: delete button |
 | `playlist_delete_title` | `Delete %s?` | Dialog of REQ-60 |
 | `playlist_delete_text` | `Your music files are not touched.` | Dialog of REQ-60 |
-| `playlist_delete_confirm` | `Delete` | Dialog of REQ-60 |
+| `playlist_delete_confirm` | `Delete` | Dialog of REQ-60, and option in the sheet of REQ-18 |
+| `playlist_export` | `Export` | Option in the sheet of REQ-18; and spoken: share button of REQ-57 and REQ-60 |
+| `playlist_import` | `Import a .m3u8 playlist` | Spoken: import button of Playlists |
+| `playlist_import_confirm_title` | `Import %s?` | Dialog of REQ-77: a file from another app |
+| `playlist_import_confirm_text` | `It will be added to your playlists.` | Dialog of REQ-77: a file from another app |
+| `playlist_import_unnamed` | `Imported playlist` | Name of a playlist whose file has none |
+| `playlist_import_title` | `You already have %s` | Dialog of REQ-77 |
+| `playlist_import_text` | `Add the missing songs to it, or make a copy?` | Dialog of REQ-77 |
+| `playlist_import_join` | `Add` | Dialog of REQ-77 |
+| `playlist_import_copy` | `Make a copy` | Dialog of REQ-77 |
+| `playlist_imported` | `%s imported.` | Notice: every song of the file was found |
+| `playlist_imported_missing` | `%1$s imported. %2$d song was not found.` / `%1$s imported. %2$d songs were not found.` | Notice: some songs were not (plural) |
+| `playlist_import_invalid` | `This file is not a playlist, or it is damaged.` | Failure: notice after choosing another file |
+| `playlist_import_failed` | `The playlist could not be imported.` | Failure: the file could not be read, or the changes not saved |
+| `playlist_export_failed` | `The playlist could not be exported.` | Failure: the file could not be made |
 | `playlist_save_failed` | `The change could not be saved.` | Failure: the phone could not store it, such as with no space left |
 | `favorites_empty` | `No favorites yet. Tap the heart in the options of a song or album.` | Favorites with no songs |
 | `folders_title` | `Folders` | Folders title and button description |
