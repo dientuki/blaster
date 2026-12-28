@@ -845,7 +845,9 @@ specs `023` and `024`.
   so in landscape it is taller than the screen: it lies over the title bar and the bottom bar, the controls have no room,
   and nothing scrolls. Seen on the phone on 2026-12-28 during spec `032`, and reproduced on the emulator with Android 11
   the same day. Blaster's lock screen has the same layout. Fixed on 2026-12-28 (REQ-72) and seen on the emulator, on both
-  screens, with portrait unchanged; to be seen on the phone.
+  screens, with portrait unchanged, and seen on the
+  phone on Now playing, where the visualizer (REQ-63) has no height left and no bar is seen. Blaster's lock screen is
+  to be seen on the phone.
 
 ## Out of Scope
 
