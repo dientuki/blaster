@@ -8,9 +8,6 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaButtonReceiver
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-
-private const val QUEUE_WAIT_MS = 8_000L
 
 // Spec 018, REQ-4 REQ-8 NFR-4 NFR-6
 @OptIn(UnstableApi::class)
@@ -22,15 +19,9 @@ class PlayButtonReceiver : MediaButtonReceiver() {
         val pending = goAsync()
         app.scope.launch {
             try {
-                val queue = app.lastQueue.restored()
-                when {
-                    withTimeoutOrNull(QUEUE_WAIT_MS) { queue.join() } == null ->
-                        Log.i(PLAYBACK_LOG, "Play dropped: the last queue is not ready")
-                    queue.await() == null -> Log.i(PLAYBACK_LOG, "Play dropped: there is no last queue")
-                    else -> {
-                        app.lastQueue.handOver()
-                        handleIntentAndMaybeStartTheService(context, intent)
-                    }
+                if (app.lastQueue.restored().isReadyToPlay { Log.i(PLAYBACK_LOG, it) }) {
+                    app.lastQueue.handOver()
+                    handleIntentAndMaybeStartTheService(context, intent)
                 }
             } finally {
                 pending.finish()

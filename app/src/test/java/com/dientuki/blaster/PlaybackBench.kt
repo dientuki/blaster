@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.DocumentsContract
+import android.view.KeyEvent
 import androidx.datastore.preferences.core.edit
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -328,6 +329,26 @@ abstract class PlaybackBench {
         val future = buildController(app)
         await("the controller") { future.isDone }
         held = future.get()
+    }
+
+    protected fun startService(): BenchService {
+        val started = Robolectric.buildService(BenchService::class.java).create()
+        service = started
+        return started.get()
+    }
+
+    protected fun BenchService.press(code: Int, action: Int = KeyEvent.ACTION_DOWN, startId: Int = 1) {
+        val intent = Intent(Intent.ACTION_MEDIA_BUTTON).setClass(app, PlaybackService::class.java)
+            .putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(action, code))
+        onStartCommand(intent, 0, startId)
+        idle()
+    }
+
+    protected val running get() = service!!.get()
+
+    protected fun save(queue: SavedQueue) {
+        val saved = app.lastQueue.save(queue, false)!!
+        await("the queue to be saved") { saved.isCompleted }
     }
 
     protected fun savedQueue(): SavedQueue? = read { database ->

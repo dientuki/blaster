@@ -2,7 +2,7 @@
 title: External Controls
 spec_version: 0.3.0
 created_at: 2026-12-25
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: Approved
 ---
 
@@ -74,9 +74,9 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
       seconds behind.
 - [x] **NFR-3 (Quick)**: With the user's library of 5,942 songs, a play with Blaster closed must sound
       within 5 seconds.
-- [ ] **NFR-4 (No crash)**: No key from outside, whichever it is, may crash or freeze the app or leave a notification
+- [x] **NFR-4 (No crash)**: No key from outside, whichever it is, may crash or freeze the app or leave a notification
       behind, also a minute later; this includes a play that ends in silence (REQ-8). Widened on 2026-12-27 for BUG-3.
-- [ ] **NFR-7 (The notification of a start)**: Android 11 demands a notification from a service it starts for a key. Until the
+- [x] **NFR-7 (The notification of a start)**: Android 11 demands a notification from a service it starts for a key. Until the
       music's own is there, it must be a silent one with Blaster's icon and name and nothing else. With a key that plays
       nothing it must go at once. Decided by the user on 2026-12-27.
 - [ ] **NFR-5 (001 still holds)**: Playback must not go on by itself after headphones are disconnected or
@@ -133,11 +133,12 @@ No new text. A failed song and a folder out of reach use the notices of specs `0
       stopped, when play is pressed on the headphones, then nothing sounds, the log says that the play was
       dropped, and a minute later no crash is logged and no notification stays. *As written it cannot be seen: Android
       does not hand the play to an app that never played. Seen on 2026-12-27 with no song left instead.*
-- [ ] **AC-12 (failure)**: Given a queue loaded and the process ended without stopping the service, when `MEDIA_PAUSE`,
+- [x] **AC-12 (failure)**: Given a queue loaded and the process ended without stopping the service, when `MEDIA_PAUSE`,
       `MEDIA_NEXT`, `MEDIA_PREVIOUS`, `MEDIA_STOP`, or `MEDIA_PLAY` with no song left to resume, is sent, then nothing sounds, and
       a minute later there is no "isn't responding", no notification, and no `startForegroundService() did not then call` in
-      the log. Given the same with songs left, `MEDIA_PLAY` sounds within 5 seconds.
-- [ ] **AC-13**: `bin/test` passes a test of each of those keys on a service just started.
+      the log. Given the same with songs left, `MEDIA_PLAY` sounds within 5 seconds. *Seen on 2026-12-28 on Soundwave with `adb`'s
+      keys; "no song left" by taking the folder of the queue off Soundwave.*
+- [x] **AC-13**: `bin/test` passes a test of each of those keys on a service just started.
 - [x] **AC-10**: `bin/test` passes tests of REQ-7 and REQ-8: songs left out, the current one gone, and none
       left.
 - [x] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no
@@ -180,7 +181,7 @@ No new text. A failed song and a folder out of reach use the notices of specs `0
   ignored. Seen working in Soundwave on 2026-12-25 with `bin/adb shell cmd media_session dispatch pause`: before, it
   closed the app. Remove it once Media3 handles that sender. What is left to check is in `docs/pending.md`, where this
   was until 2026-12-26.
-- **BUG-3** — **2026-12-27: a key that is not play can freeze the app after its process ended.**
+- **BUG-3** — **Fixed on 2026-12-28. 2026-12-27: a key that is not play can freeze the app after its process ended.**
   - Steps: with a queue loaded, end the process without stopping the service (here, `bin/install` over it), and send
     `bin/adb shell input keyevent MEDIA_PAUSE`.
   - Seen: "Soundwave isn't responding" some 20 seconds later; the log says `Context.startForegroundService() did not
@@ -198,4 +199,7 @@ No new text. A failed song and a folder out of reach use the notices of specs `0
     `startForegroundService() did not then call`, with `MEDIA_PAUSE`, `MEDIA_NEXT`, `MEDIA_PREVIOUS` and `MEDIA_STOP`, and
     with `MEDIA_PLAY` and no song left to resume; no notification stays; and a play with a queue still sounds within 5
     seconds (NFR-3).
+  - Seen fixed on 2026-12-28 on Soundwave, after `bin/install` over a running app: each of those keys, and `MEDIA_PLAY` with
+    no song left, waited for more than a minute with no freeze, no notification and no service left. `MEDIA_PLAY` with a
+    queue sounded in about 2.3 seconds, and the buttons of the media notification still pause, play and skip.
 

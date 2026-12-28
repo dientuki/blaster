@@ -210,9 +210,4 @@ class PlaybackQueueTest : PlaybackBench() {
         controller.playRadio(many.take(7).map(::song), RadioOrigin.OfSong(song(many[0]).id))
         await("the radio") { app.nowPlaying.value?.radio == true && soundingSongs().size == 1 }
     }
-
-    private fun save(queue: SavedQueue) {
-        val saved = app.lastQueue.save(queue, false)!!
-        await("the queue to be saved") { saved.isCompleted }
-    }
 }
