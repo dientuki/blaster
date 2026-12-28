@@ -1,7 +1,7 @@
 ---
 title: Playlist Covers — Tasks
 last_updated: 2026-12-28
-status: In Progress
+status: Done
 ---
 
 # TASKS: Playlist Covers (`tasks.md`)
@@ -110,25 +110,25 @@ no tag.
 
 All on Soundwave, installed once. Only what each check put in `music dev` or in Soundwave's private storage is changed or removed.
 
-- [ ] **T017** `[phone]` Step 1 of "Verification" in `plan.md`: the first part again, with the pieces and with the saved picture (AC-1 to AC-7). → T016
+- [x] **T017** `[phone]` Step 1 of "Verification" in `plan.md`: the first part again, with the pieces and with the saved picture (AC-1 to AC-7). → T016
       *Done when:* each was seen beside the mockup, with screenshots of both ways.
-- [ ] **T018** `[phone]` Steps 2 to 4: the cards and the sheet of a mix, no picture made twice, one for two playlists, one made only when the covers change, there and in Favorites, and only those in use left
+- [x] **T018** `[phone]` Steps 2 to 4: the cards and the sheet of a mix, no picture made twice, one for two playlists, one made only when the covers change, there and in Favorites, and only those in use left
       (AC-11 to AC-14). → T017
       *Done when:* the screenshots, the log and the list of the folder show it.
-- [ ] **T019** `[phone]` Step 5, the failures: the folder emptied, a cover that cannot be read and put back, and a folder that cannot be written (AC-15, AC-16; NFR-5). → T018
+- [x] **T019** `[phone]` Step 5, the failures: the folder emptied, a cover that cannot be read and put back, and a folder that cannot be written (AC-15, AC-16; NFR-5). → T018
       *Done when:* every cover was seen each time, nothing crashed, and what was changed with `run-as` is as it was.
-- [ ] **T020** `[phone]` Step 6: the order in the log with the row still and moved at once, and the change to the saved picture frame by frame in a screen recording, on a card, in Playlists and on a header
+- [x] **T020** `[phone]` Step 6: the order in the log with the row still and moved at once, and the change to the saved picture frame by frame in a screen recording, on a card, in Playlists and on a header
       (AC-19, AC-20). → T018
       *Done when:* the log gives the order of REQ-14, and no frame shows a gap, a shift or another colour. If the colours change, PNG in place of JPEG, as the risks of `plan.md` say, and look again.
-- [ ] **T021** `[phone]` Step 7: fifty playlists and Home, scrolled as in T007 and T010 (AC-17). Delete those playlists when done. → T019, T020
+- [x] **T021** `[phone]` Step 7: fifty playlists and Home, scrolled as in T007 and T010 (AC-17). Delete those playlists when done. → T019, T020
       *Done when:* Playlists is no worse than the 23 to 24% of T007 and Home no worse than T010, or the numbers are under Blocked for the user to decide.
 
 ### Group 9 — closing the second part
 
-- [ ] **T022** `[docs]` In `CLAUDE.md`, add `SavedCovers.kt` to the table of files and bring the lines of `PlaylistCovers.kt` and of this spec up to date. In `docs/pending.md`, leave for the user: that the music
+- [x] **T022** `[docs]` In `CLAUDE.md`, add `SavedCovers.kt` to the table of files and bring the lines of `PlaylistCovers.kt` and of this spec up to date. In `docs/pending.md`, leave for the user: that the music
       does not cut while pictures are made, by ear; the SD card taken out, for a playlist and for a mix; and Home and Playlists by eye on a release build. → T021
       *Done when:* both agree with the code.
-- [ ] **T023** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick `016`, REQ-4, and what is seen of `002`, REQ-58.
+- [x] **T023** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick `016`, REQ-4, and what is seen of `002`, REQ-58.
       Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T022
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
@@ -145,6 +145,16 @@ T010, `master` at `810299d`, on 2026-12-28: 60 made-up silent MP3s in `music dev
 mixes in For you. Home opened from a force-stop, then six swipes each way of the row, and six of the screen, with `dumpsys gfxinfo` reset before each. Six
 runs, janky frames: row 11, 21, 14, 36, 18 and 33% (median 20%, 90th percentile 17 to 23 ms); screen 3, 15, 3, 17, 11 and 15% (median 13%, 13 to 19 ms).
 The runs differ too much for one of them to say anything: T021 compares medians of six.
+
+T017 to T020, on the branch on 2026-12-28, with the same songs: every check passed. A move inside a playlist and a mix that holds
+an unavailable song were not repeated. In AC-19 no frame showed a blink, a gap, a shift or another colour; the edges of a small
+cover are a little smoother in the saved picture than in the pieces.
+
+T021, same day. A first six runs of Home gave 32% of the row's frames late against T010's 20%, so both builds were then measured
+again, the two APKs installed in turns over the same data, three rounds of three runs each. Median janky frames: row 3.9% on
+`master` and 2.9% on the branch; screen 0.5% and 7.4%, where each run gave either about 0% or about 8% on both builds, the 8%
+three times in nine on `master` and five in nine on the branch. Both are under T010. Playlists with 51 rows, six runs: 7, 9, 16,
+7, 24 and 14% (median 11%), against 23 to 24% in T007.
 
 ## Blocked
 

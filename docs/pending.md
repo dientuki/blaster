@@ -314,11 +314,19 @@ available). On Soundwave the radio of the largest genre (Rock, 2,197 of 5,941 so
 
 ### 036 Playlist covers
 
-Checked on 2026-12-28 on Soundwave over Wi-Fi, with made-up songs in `music dev`: AC-1 to AC-10.
+Checked on 2026-12-28 on Soundwave over Wi-Fi, with made-up songs in `music dev`: AC-1 to AC-10, and, with the saved pictures,
+AC-1 to AC-7, AC-11 to AC-16 and AC-20.
 
-- [ ] NFR-1: on a release build, by eye, that Playlists and a long playlist open and scroll with no stutter. The debug build had about a
-      quarter of the frames of Playlists late, as a list of tracks does.
-- [ ] REQ-4: take the SD card out; the covers of the playlists do not change.
+- [ ] NFR-1: on a release build, by eye, that Home, Playlists and a long playlist open and scroll with no stutter. On the debug
+      build the frame counts of Home and Playlists were no worse than before the pictures.
+- [ ] AC-17 and NFR-4, by ear: the music does not cut while the pictures are made for the first time (after clearing Soundwave's
+      cache, or with new playlists).
+- [ ] AC-19 and REQ-13, by eye: that the change to the saved picture is not noticed. Frame by frame there was no blink, gap, shift
+      or other colour, but the edges of a small cover are a little smoother in the saved picture than in the pieces.
+- [ ] REQ-4 and REQ-8: take the SD card out; the covers of the playlists do not change, and those of the mixes are made of the
+      songs each mix still holds.
+- [ ] REQ-14: turn the phone on Home and on Playlists with no pictures saved; every cover is there with no wait. The order in the
+      log was read on Home, upright.
 - [ ] Not a criterion: your own playlists and Favorites by eye. On a red cover the red heart is hard to see.
 
 ### 037 Eye candy

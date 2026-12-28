@@ -47,7 +47,7 @@ widens the scope on purpose.
 - [x] **REQ-3 (Size)**: A mix must hold as many songs as its rule gives, up to 50. With fewer than 10 it must
       not be shown, and nothing is said about it. With none to show, the whole row must not be there, title
       included.
-- [ ] **REQ-4 (Picture)**: Each card must show a cover made of those of the songs in the mix, as spec `036` says
+- [x] **REQ-4 (Picture)**: Each card must show a cover made of those of the songs in the mix, as spec `036` says
       (REQ-8). Until 2026-12-28 it was that of one album.
 - [x] **REQ-15 (Options)**: Play next, Add to queue and Add to playlist in the sheet of a mix must do with
       its songs, in the mix's order, what they do with those of an album (002, REQ-53; 008, REQ-4 and REQ-5).
