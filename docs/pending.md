@@ -321,6 +321,19 @@ Checked on 2026-12-28 on Soundwave over Wi-Fi, with made-up songs in `music dev`
 - [ ] REQ-4: take the SD card out; the covers of the playlists do not change.
 - [ ] Not a criterion: your own playlists and Favorites by eye. On a red cover the red heart is hard to see.
 
+### 037 Eye candy
+
+Checked on 2026-12-28 on Soundwave over Wi-Fi with made-up songs in `music dev` (Now playing in both orientations, the page,
+the frame counts), and on the emulator with Android 11 (the battery saver, the animations, the widget, Blaster's lock screen).
+
+- [ ] AC-1 and AC-8, **phone locked**: with Settings, Lock screen set to Blaster, the comet crosses there, and with Visualizer off
+      there are no bars. Seen on the emulator, in both themes.
+- [ ] AC-13: Blaster's lock screen in landscape, with auto-rotate on. Seen on the emulator.
+- [ ] AC-1 and NFR-5, by eye: that the comet looks as in the sketch, over your own covers, and that the text reads with it under
+      it, in both themes. Over a white part of a cover in the light theme it is grey.
+- [ ] NFR-2, by eye: that the bars and the scroll do not suffer. The frame counts with the comet were as without it.
+- [ ] AC-6 with the phone's own battery saver (Article XV): the comet leaves and the bars fall, and both come back.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone

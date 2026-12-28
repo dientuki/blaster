@@ -1,7 +1,7 @@
 ---
 title: Eye Candy — Tasks
 last_updated: 2026-12-28
-status: In Progress
+status: Done
 ---
 
 # TASKS: Eye Candy (`tasks.md`)
@@ -70,20 +70,20 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 4 — the checks
 
-- [ ] **T009** `[phone]` On the emulator with 30, the four steps of "On the emulator" in "Verification" of `plan.md` (AC-6, AC-7, AC-10, AC-12, and Blaster's lock
+- [x] **T009** `[phone]` On the emulator with 30, the four steps of "On the emulator" in "Verification" of `plan.md` (AC-6, AC-7, AC-10, AC-12, and Blaster's lock
       screen of AC-13), and AC-1 in the theme the phone does not have. → T004, T008
       *Done when:* each was seen, in recordings, screenshots or the log.
-- [ ] **T010** `[phone]` On Soundwave, on the phone, the six steps of "On the phone" in "Verification" of `plan.md` (AC-1 to AC-5, AC-8, AC-9, AC-11, and Now playing of AC-13; NFR-1,
+- [x] **T010** `[phone]` On Soundwave, on the phone, the six steps of "On the phone" in "Verification" of `plan.md` (AC-1 to AC-5, AC-8, AC-9, AC-11, and Now playing of AC-13; NFR-1,
       NFR-2). The phone is locked only over USB. Take away the files added to `music dev` and leave the rotation as it was. → T004, T008
       *Done when:* each was seen, and what could not be is in `docs/pending.md` with its reason.
 
 ### Group 5 — closing
 
-- [ ] **T011** `[docs]` In `CLAUDE.md`, add `EyeCandy.kt`, `Comet.kt` and `CometDrawing.kt` to the table of files, correct the row of `BatterySaver.kt`, and add the current state. In
+- [x] **T011** `[docs]` In `CLAUDE.md`, add `EyeCandy.kt`, `Comet.kt` and `CometDrawing.kt` to the table of files, correct the row of `BatterySaver.kt`, and add the current state. In
       `docs/pending.md`, leave for the user: that the comet looks as in the sketch and the text reads over it, that bars and scroll do not suffer, Blaster's lock
       screen in landscape with auto-rotate on, and the phone's own battery saver. → T009, T010
       *Done when:* both agree with the code.
-- [ ] **T012** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` once more (AC-14, AC-15), walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented`
+- [x] **T012** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` once more (AC-14, AC-15), walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented`
       on `spec.md` and `plan.md` and `status: Done` here. → T011
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
