@@ -86,7 +86,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `History.kt`, `HomeRows.kt`, `HomeScreen.kt` | What was heard, kept in `playlists`; the rules of Recently played, Recently added and Random, pure Kotlin; and Home |
 | `Listening.kt` | How long a song has sounded and when it counts as heard, pure Kotlin; and the record of it in `playlists` |
 | `Mixes.kt`, `MixCards.kt`, `DailyArtist.kt` | The mixes: their rules and renewal, pure Kotlin; the row of cards and when it is made again; and the artist of the day, kept in DataStore |
-| `Radio.kt` | Radio: what is similar to a song, album or artist, and the group of songs to add next, pure Kotlin |
+| `Radio.kt` | Radio: what is similar to a song, album, artist or genre, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
@@ -259,5 +259,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `032` (Battery saver) is built: with Android's battery saver on there is no visualizer, no cover fade and no moving
   title in the widget, and an album's options offer Shuffle. Shuffle was checked on the phone over `adb`, the rest on the
   emulator with Android 11. Left: the phone's own battery saver.
+- Spec `033` (Genre options and titles) is built and checked on the phone over `adb`, and on the emulator with Android 11:
+  each genre of the Genres tab has the options of an artist, with a genre radio, and Home and Library are headed by their
+  own names. Left: by ear, what the genre radio brings.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
