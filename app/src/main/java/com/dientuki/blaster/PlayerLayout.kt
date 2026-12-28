@@ -2,6 +2,7 @@ package com.dientuki.blaster
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -20,7 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 
-// Spec 002, REQ-13 REQ-22 REQ-40
+// Spec 002, REQ-13 REQ-22 REQ-40 REQ-72
 @Composable
 fun PlayerLayout(
     nowPlaying: NowPlaying?,
@@ -34,13 +35,12 @@ fun PlayerLayout(
     val song = nowPlaying?.song
     Column(modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.app_name), actions = barEnd)
-        Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Halo(song?.cover, Modifier.fillMaxWidth().aspectRatio(1f)) {
+        val cover: @Composable (Modifier) -> Unit = { place ->
+            Halo(song?.cover, place) {
                 FadingCover(song?.cover, Modifier.fillMaxSize().then(coverEdges), radius = 16.dp, empty = song == null)
             }
+        }
+        val details: @Composable ColumnScope.() -> Unit = {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     TextOrShape(song?.title, 220.dp, MaterialTheme.typography.headlineMedium, maxLines = 1)
@@ -58,6 +58,23 @@ fun PlayerLayout(
             }
             PositionBar(player, empty = nowPlaying == null, seconds = song?.seconds, onTop = true)
             buttons()
+        }
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp)) {
+            if (maxWidth > maxHeight) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    cover(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true))
+                    Column(
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        content = details,
+                    )
+                }
+            } else {
+                Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    cover(Modifier.fillMaxWidth().aspectRatio(1f))
+                    details()
+                }
+            }
         }
     }
 }

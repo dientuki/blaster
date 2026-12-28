@@ -7,6 +7,7 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 
 | Status | Spec | Bug | Breaks | What happens |
 | :-- | :-- | :-- | :-- | :-- |
+| Open | [`002` Navigable interface](spec/features/002-navigable-interface/spec.md) | BUG-1 | REQ-13 | In landscape Now playing shows only the cover, over the bars. Fixed in the code on 2026-12-28 and seen on the emulator; to be seen on the phone |
 | Open | [`006` Library scan](spec/features/006-library-scan/spec.md) | BUG-1 | — | One scan of two folders found no file. Seen once, on 2026-12-24, and not explained |
 | Fixed, 2026-12-27 | [`010` Player](spec/features/010-player/spec.md) | BUG-1 | REQ-5 | "Previous" cannot get past a song that fails |
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-1 | — | The widget works badly, as the user reports; what fails is still to be described |

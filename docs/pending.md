@@ -34,6 +34,8 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
       The theme is changed by the user (Article XV). Its preview in Settings was seen in the light theme.
 - [ ] AC-15: the widget when the theme changes, with spec `011`. Light with no song and dark with one were seen.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
+- [ ] BUG-1 (REQ-72): with the phone in landscape, Now playing and Soundwave's lock screen show the cover at the left
+      and every control at its right. Seen only on the emulator, on 2026-12-28.
 
 ### 020 Gapless albums
 
