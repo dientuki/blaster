@@ -355,6 +355,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       paused, and the widget must show its current song, also after the playback service has stopped. There
       must be no current song and no queue only when there is nothing to remember. Changed by the user on
       2026-12-25, for spec `018`; before that nothing was remembered (spec `010`).
+- [ ] **REQ-72 (Landscape player)**: With the phone in landscape, Now playing and Blaster's lock screen must keep
+      the title bar across the top and show under it the cover at the left, as tall as the room there is, and at its
+      right everything else of REQ-13 and REQ-22, in the same order, all of it in sight without scrolling. Added on
+      2026-12-28 to fix BUG-1.
 - [ ] **REQ-40 (Nothing playing)**: With no current song, Now playing must be a skeleton
       of itself: the same layout, with still, plain shapes of the same size and place where the
       cover, title, artists, genres, times and position go, and every button in its place, dimmed and
@@ -834,6 +838,14 @@ REQ-67 is checked by the acceptance criteria of spec `022`.
 REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Export by those of
 specs `023` and `024`.
+
+## Bugs found
+
+- **BUG-1** — **In landscape Now playing shows only the cover (REQ-13).** The cover is as wide as the screen and square,
+  so in landscape it is taller than the screen: it lies over the title bar and the bottom bar, the controls have no room,
+  and nothing scrolls. Seen on the phone on 2026-12-28 during spec `032`, and reproduced on the emulator with Android 11
+  the same day. Blaster's lock screen has the same layout. Fixed on 2026-12-28 (REQ-72) and seen on the emulator, on both
+  screens, with portrait unchanged; to be seen on the phone.
 
 ## Out of Scope
 
