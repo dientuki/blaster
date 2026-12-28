@@ -264,6 +264,15 @@ Checked on 2026-12-28 on Soundwave over Wi-Fi and on the emulator with Android 1
 - [ ] REQ-4, on two phones with Android 12 or later: a transfer from one to the other brings the playlists, Favorites and
       settings, and no history.
 
+### 032 Battery saver
+
+Checked on 2026-12-28: Shuffle in an album's options on Soundwave, and the battery saver on the emulator with Android 11.
+
+- [ ] AC-1 to AC-5 by eye with the phone's own battery saver (Article XV), turned on and off while a song plays: Now playing
+      (the bars go and come back, the cover changes with no fade) and the widget's long title (still, then moving).
+      `bin/adb shell settings get global low_power` says 1 while it is on; if it says 0, the phone's saver does not tell
+      Android's.
+
 ### 030 Spanish translation
 
 The user changes the phone's language (Article XV).

@@ -32,22 +32,24 @@ private val quietCap = Color(0xFFA3A7B1)
 
 // Spec 002, REQ-63
 // Spec 028, REQ-1 REQ-2 NFR-3
+// Spec 032, REQ-2
 @Composable
 fun Visualizer(modifier: Modifier = Modifier, behindText: Boolean = false) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val heard by app.spectrum.collectAsState()
     val nowPlaying by app.nowPlaying.collectAsState()
     val playing = nowPlaying?.playing == true
+    val saving by app.batterySaver.collectAsState()
     val lifecycle = LocalLifecycleOwner.current
-    val peaks = remember { Peaks() }
+    val peaks = remember(saving) { Peaks() }
     var inSight by remember { mutableStateOf(false) }
     var drawn by remember { mutableLongStateOf(0L) }
     LaunchedEffect(inSight, lifecycle) {
         if (inSight) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { app.spectrumWatch.count() }
     }
-    LaunchedEffect(heard, playing, inSight) {
+    LaunchedEffect(heard, playing, inSight, saving) {
         var last = 0L
-        while (inSight && (playing || !peaks.flat)) {
+        while (!saving && inSight && (playing || !peaks.flat)) {
             val now = withFrameNanos { it }
             val seconds = if (last == 0L) 0f else ((now - last) / 1e9f).coerceAtMost(SLOWEST_STEP)
             last = now
@@ -61,6 +63,7 @@ fun Visualizer(modifier: Modifier = Modifier, behindText: Boolean = false) {
     val cap = if (quiet) quietCap else colors.secondary
     Canvas(modifier.onGloballyPositioned { inSight = !it.boundsInWindow().isEmpty }) {
         drawn.hashCode()
+        if (saving) return@Canvas
         val gap = 3.dp.toPx()
         val width = (size.width - gap * (peaks.bands - 1)) / peaks.bands
         val top = 2.dp.toPx()

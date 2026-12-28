@@ -39,23 +39,23 @@ spec says how they behave.
 
 **Battery saver**
 
-- [ ] **REQ-1 (When)**: The effects of 002, REQ-69 must be off while Android's battery saver is on, whoever turned it
+- [x] **REQ-1 (When)**: The effects of 002, REQ-69 must be off while Android's battery saver is on, whoever turned it
       on, and only then. The battery level alone changes nothing.
-- [ ] **REQ-2 (At once)**: With Blaster open, turning the battery saver on or off must change the visualizer without
+- [x] **REQ-2 (At once)**: With Blaster open, turning the battery saver on or off must change the visualizer without
       leaving the screen or changing song, and apply to the next change of cover. A fade under way may finish.
-- [ ] **REQ-3 (Widget)**: While music plays, the widget's title must stop or move again as the battery saver changes.
+- [x] **REQ-3 (Widget)**: While music plays, the widget's title must stop or move again as the battery saver changes.
       With Blaster's process ended, Android does not tell it of the change: the title follows at the widget's next update.
 
 **Album options**
 
-- [ ] **REQ-4 (Shuffle)**: Shuffle in an album's options must do what the shuffle button of the album's screen does,
+- [x] **REQ-4 (Shuffle)**: Shuffle in an album's options must do what the shuffle button of the album's screen does,
       with its available songs.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (No analysis)**: While the battery saver is on, the sound must not be analysed for the visualizer, not only
+- [x] **NFR-1 (No analysis)**: While the battery saver is on, the sound must not be analysed for the visualizer, not only
       left undrawn.
-- [ ] **NFR-2 (The music does not notice)**: Turning the battery saver on or off must not stop, cut or change what sounds.
+- [x] **NFR-2 (The music does not notice)**: Turning the battery saver on or off must not stop, cut or change what sounds.
 
 ## Android Surface Delta
 
@@ -75,23 +75,23 @@ None.
 The battery saver is a setting of the phone, which Article XV does not let an agent change. AC-1 to AC-6 are seen on the
 emulator with Android 11 that spec `031` brings; on the phone, the user turns it on and off.
 
-- [ ] **AC-1**: Given a song playing on Now playing, when the user turns the battery saver on, then the bars go away,
+- [x] **AC-1**: Given a song playing on Now playing, when the user turns the battery saver on, then the bars go away,
       nothing else on the screen moves from its place and the music does not cut; when it is turned off, they come back by
       themselves.
-- [ ] **AC-2**: Given the battery saver on and a song playing, when Tracks and Blaster's lock screen are looked at, then
+- [x] **AC-2**: Given the battery saver on and a song playing, when Tracks and Blaster's lock screen are looked at, then
       neither has bars, and `bin/logcat` shows that the sound is not analysed.
-- [ ] **AC-3**: Given the battery saver on and two songs with different covers, when next is tapped, then the cover, the
+- [x] **AC-3**: Given the battery saver on and two songs with different covers, when next is tapped, then the cover, the
       halo and the background change at once on Now playing, and the cover in the mini player.
-- [ ] **AC-4**: Given the widget with a title that does not fit and music playing, when the battery saver is turned on,
+- [x] **AC-4**: Given the widget with a title that does not fit and music playing, when the battery saver is turned on,
       then the title stays still, cut at its end; when it is turned off, it moves again.
-- [ ] **AC-5 (failure)**: Given the battery saver turned on after Blaster's process ended, when music is started from the
+- [x] **AC-5 (failure)**: Given the battery saver turned on after Blaster's process ended, when music is started from the
       widget, then it sounds and the title stays still.
-- [ ] **AC-6**: Given the battery saver on and the crossfade on, when a song ends, then the two songs still mix.
-- [ ] **AC-7**: Given an album in Random, in Recently added and in Albums, when its options are opened, then Shuffle is
+- [x] **AC-6**: Given the battery saver on and the crossfade on, when a song ends, then the two songs still mix.
+- [x] **AC-7**: Given an album in Random, in Recently added and in Albums, when its options are opened, then Shuffle is
       under Play, and tapping it plays the album shuffled. In the options opened from the album's screen it is not there.
-- [ ] **AC-8 (failure)**: Given an album with some songs unavailable, when Shuffle is chosen, then only the available
+- [x] **AC-8 (failure)**: Given an album with some songs unavailable, when Shuffle is chosen, then only the available
       ones play, with no notice of a failed song.
-- [ ] **AC-9**: `bin/test` passes a test where the visualizer is in sight and the battery saver is on: nothing is analysed
+- [x] **AC-9**: `bin/test` passes a test where the visualizer is in sight and the battery saver is on: nothing is analysed
       and the sound comes out with the same bytes; with it off, the analysis starts.
 
 ## Out of Scope

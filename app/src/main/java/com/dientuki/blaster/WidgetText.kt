@@ -15,21 +15,29 @@ import androidx.glance.layout.fillMaxWidth
 private const val GAP = "\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0"
 
 // Spec 011, REQ-3
+// Spec 032, REQ-3
 @Composable
-fun MovingText(text: String, sizeSp: Float, width: Dp, atStart: Boolean = false) {
-    AndroidRemoteViews(textViews(LocalContext.current, text, sizeSp, width, atStart), GlanceModifier.fillMaxWidth())
+fun MovingText(text: String, sizeSp: Float, width: Dp, moves: Boolean, atStart: Boolean = false) {
+    AndroidRemoteViews(textViews(LocalContext.current, text, sizeSp, width, moves, atStart), GlanceModifier.fillMaxWidth())
 }
 
-private fun textViews(context: Context, text: String, sizeSp: Float, width: Dp, atStart: Boolean): RemoteViews {
+private fun textViews(
+    context: Context,
+    text: String,
+    sizeSp: Float,
+    width: Dp,
+    moves: Boolean,
+    atStart: Boolean,
+): RemoteViews {
     val metrics = context.resources.displayMetrics
     val paint = Paint().apply {
         textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, metrics)
         typeface = Typeface.DEFAULT_BOLD
     }
-    val fits = paint.measureText(text) <= width.value * metrics.density
+    val still = !moves || paint.measureText(text) <= width.value * metrics.density
     val layout = when {
-        fits && atStart -> R.layout.widget_text_still_start
-        fits -> R.layout.widget_text_still
+        still && atStart -> R.layout.widget_text_still_start
+        still -> R.layout.widget_text_still
         else -> when (scrollOf(paint.measureText(text + GAP) / metrics.density)) {
             Scroll.Short -> R.layout.widget_text
             Scroll.Medium -> R.layout.widget_text_slow
@@ -37,7 +45,7 @@ private fun textViews(context: Context, text: String, sizeSp: Float, width: Dp, 
         }
     }
     return RemoteViews(context.packageName, layout).apply {
-        setTextViewText(R.id.widget_text, if (fits) text else text + GAP + text + GAP)
+        setTextViewText(R.id.widget_text, if (still) text else text + GAP + text + GAP)
         setTextViewTextSize(R.id.widget_text, TypedValue.COMPLEX_UNIT_SP, sizeSp)
         setContentDescription(R.id.widget_text, text)
     }

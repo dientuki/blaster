@@ -8,8 +8,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 
 // Spec 002, REQ-53
+// Spec 032, REQ-4
 @Composable
-fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, Song) -> Unit)? = null): (Album) -> Unit {
+fun rememberAlbumOptions(
+    navigate: (Route, String) -> Unit,
+    play: ((List<Song>, Song) -> Unit)? = null,
+    shuffle: ((List<Song>) -> Unit)? = null,
+): (Album) -> Unit {
     var chosen by remember { mutableStateOf<Album?>(null) }
     val close = { chosen = null }
     val radio = LocalRadio.current
@@ -27,6 +32,7 @@ fun rememberAlbumOptions(navigate: (Route, String) -> Unit, play: ((List<Song>, 
             favorite = album.songs,
         ) {
             if (play != null) PlayOption(album.songs, play, close)
+            if (shuffle != null) ShuffleOption(album.songs, shuffle, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_album_radio)) {
                 close()
                 radio.play(RadioOrigin.OfAlbum(album.id))
@@ -54,10 +60,7 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
             onDismiss = close,
         ) {
             PlayOption(songs, play, close)
-            Option(R.drawable.ic_shuffle, stringResource(R.string.action_shuffle)) {
-                close()
-                shuffle(songs)
-            }
+            ShuffleOption(songs, shuffle, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_artist_radio)) {
                 close()
                 radio.play(RadioOrigin.OfArtist(artist.name))
@@ -88,6 +91,14 @@ private fun PlayOption(songs: List<Song>, play: (List<Song>, Song) -> Unit, clos
     Option(R.drawable.ic_play, stringResource(R.string.option_play)) {
         close()
         songs.firstOrNull { it.available }?.let { play(songs, it) }
+    }
+}
+
+@Composable
+private fun ShuffleOption(songs: List<Song>, shuffle: (List<Song>) -> Unit, close: () -> Unit) {
+    Option(R.drawable.ic_shuffle, stringResource(R.string.action_shuffle)) {
+        close()
+        shuffle(songs)
     }
 }
 
