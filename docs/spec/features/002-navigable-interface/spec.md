@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.59.0
+spec_version: 0.60.0
 created_at: 2026-12-24
 last_updated: 2026-12-28
 status: Approved
@@ -51,10 +51,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       - **Recently played**: up to 10 songs of History (REQ-32), newest first, each once, as small
         tiles (cover, title, artist and options button) in two rows that scroll sideways together. Tapping one plays it; its options button opens the sheet of REQ-51 and
         it offers nothing else. With nothing heard yet, the row is not there.
-      - **For you**: cards of mixes, drawn like those of Random but with the mix's name alone, in up
+      - **For you**: cards of mixes, drawn like those of Random but with a cover made of several (REQ-73), the mix's name alone, in up
         to two lines, and an options button. In order: Because you played a song, Never played, a
         genre, a decade, Artist of the day, Together (songs by more than one artist), Not heard in a
-        while, and On repeat. Tapping one plays its mix; the button opens a sheet with Play, Play
+        while, and On repeat. Tapping one plays its mix; the button opens a sheet headed by the same cover, with Play, Play
         next, Add to queue and Add to playlist. A mix with fewer than 10 songs is not there. What each mix
         holds, and the record of what was heard that some of them need, are in spec `016`.
       - **Recently added**: up to 7 albums, those last added to the library, newest first.
@@ -420,7 +420,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       the centre, like those of a peace symbol: one up and two down to the sides, at equal angles; the first at the left, the second at the right and the
       third at the bottom. With 2, the same with one vertical line: the left half of the first and the right half of the second. With 1, that cover.
       With none, the drawn cover of REQ-47. Favorites has the same under its heart, which is centered, red and always on top, with nothing between it and
-      the covers; with no cover, the heart is on a plain square. Which covers are taken is in spec `036`. Added by the user on 2026-12-28.
+      the covers; with no cover, the heart is on a plain square. A mix of For you (REQ-58) has the same, with no heart. Which covers are taken is in spec `036`. Added by the user on
+      2026-12-28, and that day for the mixes too.
 - [x] **REQ-61 (Add to playlist)**: "Add to playlist" must replace the options sheet with one that lists the
       playlists, each with a box to tick, "New playlist" first and, always in sight, an Add button, dimmed with
       nothing ticked. A playlist that holds the song, or all the songs being sent, is ticked, says "Already
