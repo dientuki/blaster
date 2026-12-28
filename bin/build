@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/lib.sh"
 
+if [ "${1:-}" = --release ]; then
+    run_gradle :app:minifyReleaseWithR8
+    check_release_code
+    exit
+fi
+[ $# -eq 0 ] || die "Usage: bin/build [--release]"
+
 run_gradle :app:assembleDebug :app:processReleaseMainManifest
 check_release_manifest
 

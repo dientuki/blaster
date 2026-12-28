@@ -102,7 +102,7 @@ None.
 - **BUG-4** — **Fixed, 2026-12-27**: at two columns by one row (123 x 104dp, nearly square on that launcher) the widget had
   the buttons alone. The user expects the cover there; spec `002`, REQ-24, changed with it. Seen on the phone.
 
-- **BUG-5** — **Open.** **2026-12-27**: the user reports that Blaster's widget, once placed on the home screen, shows the
+- **BUG-5** — **Open**, fixed in the code on 2026-12-28, waits for AC-9. **2026-12-27**: the user reports that Blaster's widget, once placed on the home screen, shows the
   loading spinner for ever, while Soundwave's works. It breaks REQ-1, only in the release build.
   - Cause, read in the reports of R8 for the release build of 2026-12-26 and in the libraries, not seen in the phone's log:
     `usage.txt` lists the constructor of `androidx.work.OverwritingInputMerger` among what R8 removed. WorkManager 2.7.1, which
@@ -110,7 +110,7 @@ None.
     constructor. The work fails with "Could not create Input Merger", and the widget is drawn by that work. Soundwave does
     not go through R8.
   - Every check of this spec was made on Soundwave, so none could show it.
-- **BUG-6** — **Open.** **2026-12-27**: in the release build the widget's buttons would do nothing. Found with BUG-5, in the
+- **BUG-6** — **Open**, fixed in the code on 2026-12-28, waits for AC-9. **2026-12-27**: in the release build the widget's buttons would do nothing. Found with BUG-5, in the
   same report, and hidden by it: R8 also removed the constructor of `PlayerAction`, which Glance creates by its name on each
   tap. It breaks spec `002`, REQ-24.
 
