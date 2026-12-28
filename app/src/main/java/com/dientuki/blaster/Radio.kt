@@ -9,6 +9,8 @@ private const val LEFT_TO_ADD = 5
 private const val MOST_PER_ARTIST = 5
 private const val MOST_OWN_OF_ALBUM = 25
 private val OWN_OF_ARTIST = 20..25
+private val OWN_OF_GENRE = 20..25
+private const val GENRES_WITH_A_GENRE = 5
 
 private val PLACE_WEIGHTS = listOf(1.0, 0.8, 0.6)
 private const val LATER_PLACE_WEIGHT = 0.5
@@ -25,12 +27,14 @@ sealed interface RadioOrigin {
     data class OfSong(val id: String) : RadioOrigin
     data class OfAlbum(val id: String) : RadioOrigin
     data class OfArtist(val name: String) : RadioOrigin
+    data class OfGenre(val name: String) : RadioOrigin
 
     val text: String
         get() = when (this) {
             is OfSong -> "song:$id"
             is OfAlbum -> "album:$id"
             is OfArtist -> "artist:$name"
+            is OfGenre -> "genre:$name"
         }
 }
 
@@ -41,6 +45,7 @@ fun radioOriginOf(text: String?): RadioOrigin? {
         "song" -> RadioOrigin.OfSong(value)
         "album" -> RadioOrigin.OfAlbum(value)
         "artist" -> RadioOrigin.OfArtist(value)
+        "genre" -> RadioOrigin.OfGenre(value)
         else -> null
     }
 }
@@ -56,6 +61,7 @@ class RadioSeed(
         is RadioOrigin.OfSong -> false
         is RadioOrigin.OfAlbum -> song.albumId == origin.id
         is RadioOrigin.OfArtist -> origin.name in song.artists
+        is RadioOrigin.OfGenre -> origin.name in song.genres
     }
 }
 
@@ -67,6 +73,7 @@ fun Library.seedOf(origin: RadioOrigin, unnamed: Set<String>): RadioSeed? {
         is RadioOrigin.OfSong -> listOfNotNull(song(origin.id))
         is RadioOrigin.OfAlbum -> album(origin.id)?.songs.orEmpty()
         is RadioOrigin.OfArtist -> artist(origin.name)?.songs.orEmpty()
+        is RadioOrigin.OfGenre -> genre(origin.name)?.songs.orEmpty()
     }
     if (songs.isEmpty()) return null
     val genres = songs
@@ -75,12 +82,20 @@ fun Library.seedOf(origin: RadioOrigin, unnamed: Set<String>): RadioSeed? {
         .mapValues { (_, weights) -> weights.sum() / songs.size }
     return RadioSeed(
         origin = origin,
-        genres = genres,
+        genres = if (origin is RadioOrigin.OfGenre) goingWith(origin.name, genres) else genres,
         artists = songs.flatMap { it.artists }.toSet() - unnamed,
         years = songs.mapNotNull { album(it.albumId)?.year }.toSet(),
         unnamed = unnamed,
     )
 }
+
+// Spec 033, REQ-3
+private fun goingWith(genre: String, genres: Map<String, Double>): Map<String, Double> =
+    genres.entries
+        .filterNot { it.key == genre }
+        .sortedByDescending { it.value }
+        .take(GENRES_WITH_A_GENRE)
+        .associate { it.key to it.value }
 
 private fun Library.genreWeights(song: Song): Map<String, Double> =
     song.genres.distinct().withIndex().associate { (place, name) ->
@@ -126,9 +141,14 @@ fun Library.radioGroup(seed: RadioSeed, queue: List<Song>, folders: Set<String>,
         is RadioOrigin.OfSong -> 0
         is RadioOrigin.OfAlbum -> minOf((own.size + 1) / 2, MOST_OWN_OF_ALBUM)
         is RadioOrigin.OfArtist -> OWN_OF_ARTIST.random(random)
+        is RadioOrigin.OfGenre -> OWN_OF_GENRE.random(random)
     }
     val ownLeft = own.filterNot { it.id in queued }
-    val ownChosen = ownLeft.shuffled(random).take(ownCount)
+    // Spec 033, REQ-4
+    val taken = HashMap<String, Int>()
+    val ownChosen = ownLeft.shuffled(random).let {
+        if (seed.origin is RadioOrigin.OfGenre) withinArtistLimit(it, ownCount, seed.unnamed, taken) else it.take(ownCount)
+    }
     val alike = others
         .filterNot { it.id in queued }
         .mapNotNull { song ->
@@ -136,14 +156,18 @@ fun Library.radioGroup(seed: RadioSeed, queue: List<Song>, folders: Set<String>,
         }
         .sortedByDescending { it.second }
         .map { it.first }
-    val chosen = ownChosen + withinArtistLimit(alike, GROUP_SIZE - ownChosen.size, seed.unnamed)
+    val chosen = ownChosen + withinArtistLimit(alike, GROUP_SIZE - ownChosen.size, seed.unnamed, taken)
     return RadioGroup(ordered(chosen, seed, queue.lastOrNull(), random), ownLeft.size + alike.size - chosen.size)
 }
 
 private fun Song.canSound(folders: Set<String>): Boolean = available && folder in folders
 
-private fun withinArtistLimit(songs: List<Song>, count: Int, unnamed: Set<String>): List<Song> {
-    val taken = HashMap<String, Int>()
+private fun withinArtistLimit(
+    songs: List<Song>,
+    count: Int,
+    unnamed: Set<String>,
+    taken: MutableMap<String, Int>,
+): List<Song> {
     return songs.asSequence()
         .filter { song ->
             val artists = song.artists.toSet() - unnamed
@@ -159,7 +183,9 @@ private class Placed(val song: Song, val marks: Set<String>)
 
 private fun placed(song: Song, seed: RadioSeed): Placed {
     val artists = song.artists.toSet() - seed.unnamed
-    return Placed(song, if (seed.isOwn(song)) artists + OWN_MARK else artists)
+    // Spec 033, REQ-4
+    val apart = seed.origin !is RadioOrigin.OfGenre && seed.isOwn(song)
+    return Placed(song, if (apart) artists + OWN_MARK else artists)
 }
 
 // Spec 009, REQ-2 REQ-10

@@ -150,6 +150,20 @@ class LastQueueTest {
         assertNull(libraryOf(one).savedOrigin(RadioOrigin.OfSong("99")))
     }
 
+    // Spec 033, AC-7
+    @Test
+    fun `brings back a genre radio, and an ordinary queue when the genre is gone`() {
+        val ska = one.copy(genres = listOf("Ska"))
+        val (kind, origin) = libraryOf(ska).savedOrigin(RadioOrigin.OfGenre("Ska"))!!
+        val queue = saved(listOf(ska), kind = kind, origin = origin)
+        val after = libraryOf(ska.copy(id = "10"))
+
+        assertEquals(QueueKind.GenreRadio, kind)
+        assertEquals(RadioOrigin.OfGenre("Ska"), restored(queue, sources(after))!!.radio)
+        assertNull(restored(queue, sources(libraryOf(one)))!!.radio)
+        assertEquals(listOf("1"), restored(queue, sources(libraryOf(one)))!!.played())
+    }
+
     // Spec 017, AC-13
     @Test
     fun `brings back an album queue as that album, plain and shuffled, in a library with other ids`() {

@@ -136,6 +136,7 @@
     <string name="info_duration">DURACIÓN</string>
     <string name="info_size">TAMAÑO</string>
     <string name="option_play_artist_radio">Reproducir radio del artista</string>
+    <string name="option_play_genre_radio">Reproducir radio del género</string>
     <string name="radio_nothing_similar">No se encontraron canciones parecidas.</string>
     <string name="home_recently_played">Escuchado hace poco</string>
     <string name="home_for_you">Para vos</string>

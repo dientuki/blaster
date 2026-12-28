@@ -90,7 +90,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Library**
 
-- [ ] **REQ-70 (Titles)**: Home and Library must be headed by the app's icon and their own name, `nav_home` and
+- [x] **REQ-70 (Titles)**: Home and Library must be headed by the app's icon and their own name, `nav_home` and
       `nav_library`, as Playlists and Settings are. The app's name stays on Now playing and on Blaster's lock screen. Added by
       the user on 2026-12-28.
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
@@ -295,7 +295,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       sheet of REQ-61 with those songs; an artist with no available song opens no sheet. Added by the
       user on 2026-12-24.
 
-- [ ] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, and holding it
+- [x] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, and holding it
       opens the same sheet, headed by its cover, name and counts, with no favorite and no information: Play, Shuffle, Play
       genre radio, Play next, Add to queue and Add to playlist. It has no Go to artist or Go to album. They take the genre's
       available songs in the order chosen in the Tracks tab of a genre. Play genre radio starts the radio of the genre (spec

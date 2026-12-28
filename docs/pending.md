@@ -284,6 +284,14 @@ The user changes the phone's language (Article XV).
       holds it. Left on Soundwave: the playlist "Favoritos" with two songs and two Favorites.
 - [ ] After them, delete that file and the playlist "Favoritos" (tasks T012).
 
+### 033 Genre options
+
+Checked on 2026-12-28 on Soundwave over Wi-Fi, and on the emulator with Android 11 (no folders, and a genre with nothing
+available). On Soundwave the radio of the largest genre (Rock, 2,197 of 5,941 songs) started in 179 ms.
+
+- [ ] Not a criterion: listen to the radio of some genres of your own library, a wide one and a small one, to tell
+      whether it brings other music that goes with them.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
