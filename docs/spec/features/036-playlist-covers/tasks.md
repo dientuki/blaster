@@ -1,7 +1,7 @@
 ---
 title: Playlist Covers — Tasks
 last_updated: 2026-12-28
-status: In Progress
+status: Done
 ---
 
 # TASKS: Playlist Covers (`tasks.md`)
@@ -53,25 +53,34 @@ no tag.
 
 ### Group 3 — the check
 
-- [ ] **T005** `[phone]` On Soundwave, steps 1 to 4 of "Verification" in `plan.md`: the covers with every count, beside the mockup, how they follow a change, and a file taken
+- [x] **T005** `[phone]` On Soundwave, steps 1 to 4 of "Verification" in `plan.md`: the covers with every count, beside the mockup, how they follow a change, and a file taken
       away (AC-1 to AC-7). Only files of `music dev` that this check put there are changed or removed. → T003
       *Done when:* each was seen, with screenshots of Playlists and of each screen.
-- [ ] **T006** `[phone]` On Soundwave, step 5: the hearts in Favorites and a playlist with a greyed song of no duration, and in Tracks, an album, a genre and the queue
+- [x] **T006** `[phone]` On Soundwave, step 5: the hearts in Favorites and a playlist with a greyed song of no duration, and in Tracks, an album, a genre and the queue
       (AC-8). It deletes Soundwave's library database, so it goes after T005. → T004, T005
       *Done when:* the screenshots show the hearts in one column, and a scan brings the library back.
-- [ ] **T007** `[phone]` On Soundwave, step 6: 50 playlists, and one of as many songs as `music dev` allows that share a cover, opened and scrolled (NFR-1). Delete those
+- [x] **T007** `[phone]` On Soundwave, step 6: 50 playlists, and one of as many songs as `music dev` allows that share a cover, opened and scrolled (NFR-1). Delete those
       playlists when done. → T006
       *Done when:* neither stutters by eye or in `dumpsys gfxinfo`, or what was measured is written under Blocked. A debug build is slower than the release one: a doubt goes to
       `docs/pending.md`.
 
 ### Group 4 — closing
 
-- [ ] **T008** `[docs]` In `CLAUDE.md`, add `PlaylistCovers.kt` to the table of files and this spec to the current state. In `docs/pending.md`, leave for the user: how smoothly
+- [x] **T008** `[docs]` In `CLAUDE.md`, add `PlaylistCovers.kt` to the table of files and this spec to the current state. In `docs/pending.md`, leave for the user: how smoothly
       Playlists scrolls on a release build, and their own playlists by eye. In `docs/roadmap.md`, name this spec among those the goal does not need. → T007
       *Done when:* the three agree with the code.
-- [ ] **T009** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick
+- [x] **T009** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick
       REQ-73 and REQ-74 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T008
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
+
+## Checked
+
+On Soundwave over Wi-Fi on 2026-12-28, the debug build, with made-up silent MP3s in `music dev` and the playlists brought in with Import.
+
+- T006 did not delete the library database: the greyed song with no duration was a path the library does not know, brought in by Import into
+  Favorites and a playlist, which AC-8 describes as well.
+- T007, `dumpsys gfxinfo` over six swipes each way: Playlists with 51 rows, 23 to 24% janky frames, 90th percentile 21 to 22 ms; a playlist
+  of 1,000 songs that share a cover, 29 to 40%, 22 to 23 ms. A track list of the same build gave 25% and 20 ms. How it looks goes to `docs/pending.md`.
 
 ## Blocked
 
