@@ -1,7 +1,7 @@
 ---
 title: Import a Copy of Favorites and Playlists — Tasks
 last_updated: 2026-12-28
-status: In Progress
+status: Done
 ---
 
 # TASKS: Import a Copy of Favorites and Playlists (`tasks.md`)
@@ -70,20 +70,20 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 One install for both, on Soundwave, with the songs and the copies in `music dev`. The steps are those of "Verification" in `plan.md`.
 
-- [ ] **T007** `[phone]` Steps 1 to 5: the copy there and back, "Road" joined, the songs moved, the import before the scan and a song that is nowhere
+- [x] **T007** `[phone]` Steps 1 to 5: the copy there and back, "Road" joined, the songs moved, the import before the scan and a song that is nowhere
       (AC-1 to AC-5). → T006
       *Done when:* each was seen.
-- [ ] **T008** `[phone]` Steps 6 to 11: the files refused, format 2, the music that goes on, the picker closed, `copy.txt`, 2,000 songs in under 3 seconds and
+- [x] **T008** `[phone]` Steps 6 to 11: the files refused, format 2, the music that goes on, the picker closed, `copy.txt`, 2,000 songs in under 3 seconds and
       the process ended with the picker open (AC-6 to AC-9, NFR-7). At the end, take out of `music dev` every file put there by T007 and T008. → T007
       *Done when:* each was seen, and `music dev` is as it was.
 
 ### Group 5 — closing
 
-- [ ] **T009** `[docs]` In `CLAUDE.md`, add `ImportCopy.kt` and `ImportFile.kt` to the table of files, and the state of `035`; tick the line of
+- [x] **T009** `[docs]` In `CLAUDE.md`, add `ImportCopy.kt` and `ImportFile.kt` to the table of files, and the state of `035`; tick the line of
       `docs/roadmap.md`. In `docs/pending.md`, leave for the user: AC-10, with the SD card out; and an import in Blaster with the whole library, from Drive
       or WhatsApp, looking at how long it takes (NFR-7). → T008
       *Done when:* the three agree with the code.
-- [ ] **T010** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding (AC-12 with T001 to T004), set `status: Implemented` on
+- [x] **T010** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding (AC-12 with T001 to T004), set `status: Implemented` on
       `spec.md` and `plan.md` and `status: Done` here. → T009
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
