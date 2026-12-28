@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.56.0
+spec_version: 0.57.0
 created_at: 2026-12-24
 last_updated: 2026-12-28
 status: Approved
@@ -311,6 +311,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       the sheet open. A change that cannot be saved closes the sheet and shows a notice, and the heart
       goes on showing what is saved. An artist's sheet has none (REQ-55). Added by the user on
       2026-12-24, for spec `015`.
+- [ ] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
+      the same column, whatever the length of the duration beside them. A song with no known duration, as a greyed one may be, must leave the place of
+      the duration empty, and its heart must not move into it. Added by the user on 2026-12-28.
 
 **Playback**
 
@@ -857,7 +860,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73, by those of `036`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 
