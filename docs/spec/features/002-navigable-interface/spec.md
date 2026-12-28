@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.60.0
+spec_version: 0.61.0
 created_at: 2026-12-24
 last_updated: 2026-12-28
 status: Approved
@@ -203,11 +203,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       else stays the same. How it behaves is in specs `032` and `037`. Added by the user on 2026-12-27, and changed on
       2026-12-28.
 - [ ] **REQ-75 (Comet)**: While music plays, a comet must cross the ambilight (REQ-34) of Now playing and of Blaster's lock screen from time to
-      time, from one side to the other, on a curve: a bright tip and a tail that thins out, in the colours it passes over. It must be under everything
+      time, going through its colours, from one to the next: a bright tip and a tail that thins out, in the colours it passes over. It must be under everything
       else: the text, the buttons, the visualizer, the bottom bar and the cover, which hides its tail and lets the glow of its tip be faintly
       seen: 30% in the dark theme and 75% in the light one. In portrait it climbs at most behind the lowest quarter of the cover; in landscape (REQ-72)
-      it goes all over the screen, from top to bottom, also behind the whole cover. When it enters and what makes it
-      leave is in spec `037`. `docs/mockup/shooting-star.html` shows it moving. Added by the user on 2026-12-28.
+      it goes all over the screen, from top to bottom, also behind the whole cover. Its way, when it enters and what makes it
+      leave are in spec `037`. `docs/mockup/shooting-star.html` shows it moving. Added by the user on 2026-12-28.
 - [ ] **REQ-68 (Cover fade)**: When the current song changes to one with another cover, the cover of Now playing,
       of Blaster's lock screen and of the mini player must fade from one to the other, and so must the halo and the
       colours of REQ-34. How long it takes, and when it does not happen, is in spec `025`. Added by the user on 2026-12-26.

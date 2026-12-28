@@ -280,6 +280,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `037` (Eye candy) is built: a comet crosses the ambilight of Now playing and of Blaster's lock screen, and Settings, Eye
   candy turns it, the visualizer and every moving effect on and off. Checked on the phone over `adb`, and the battery saver,
   Android's animations, the widget and Blaster's lock screen on the emulator with Android 11. Left: Blaster's lock screen on the
-  phone, the phone's own battery saver, and by eye.
+  phone, the phone's own battery saver, and by eye. On 2026-12-28 REQ-2 changed: the colours decide the way of the comet. The app
+  still has the old way, from side to side; `docs/mockup/shooting-star.html` shows the new one.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
