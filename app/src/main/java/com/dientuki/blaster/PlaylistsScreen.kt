@@ -1,9 +1,6 @@
 package com.dientuki.blaster
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,9 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,10 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -57,20 +49,23 @@ fun PlaylistsScreen(onOpenFavorites: () -> Unit, onOpen: (Long) -> Unit) {
                     subtitle = pluralStringResource(R.plurals.song_count, count, count),
                     onClick = onOpenFavorites,
                 ) {
-                    PlaylistIcon(R.drawable.ic_favorite_filled)
+                    val covers = remember(favorites, library) {
+                        firstCovers(favorites.orEmpty().asSequence().map { library.songAt(it) })
+                    }
+                    PlaylistCover(covers, Modifier.size(48.dp), heart = 24.dp)
                 }
             }
             items(playlists.orEmpty(), key = { it.id }) { playlist ->
                 val count = playlist.paths.size
-                val cover = remember(playlist, library) {
-                    playlist.paths.firstNotNullOfOrNull { library.songAt(it)?.cover }
+                val covers = remember(playlist, library) {
+                    firstCovers(playlist.paths.asSequence().map { library.songAt(it) })
                 }
                 ListRow(
                     title = playlist.name,
                     subtitle = pluralStringResource(R.plurals.song_count, count, count),
                     onClick = { onOpen(playlist.id) },
                 ) {
-                    Cover(cover, Modifier.size(48.dp))
+                    PlaylistCover(covers, Modifier.size(48.dp))
                 }
             }
             if (playlists?.isEmpty() == true) {
@@ -88,23 +83,6 @@ fun PlaylistsScreen(onOpenFavorites: () -> Unit, onOpen: (Long) -> Unit) {
                 app.playlists.send(emptyList(), emptyList(), it)
             },
             onDismiss = { creating = false },
-        )
-    }
-}
-
-@Composable
-private fun PlaylistIcon(@DrawableRes icon: Int) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(8.dp)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.primary,
         )
     }
 }

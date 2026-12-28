@@ -75,6 +75,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
+| `PlaylistCovers.kt` | Spec `036`: which covers make that of a playlist, pure Kotlin, and the composable that draws it, with the heart of Favorites |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
 | `BatterySaver.kt` | Spec `032`: Android's battery saver as a state, which turns off the visualizer, the cover fade and the widget's moving title |
 | `BackupCopy.kt` | Spec `031`: what Android's automatic backup takes, a copy of `playlists` without what was heard; and what is done on restoring it |
@@ -271,5 +272,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   by ear the joins.
 - Spec `035` (Import a copy) is built and checked on the phone over `adb`: Settings, Backup, Import brings a copy back,
   joining it with what there is and finding songs that moved. Left: the SD card, and an import with the whole library.
+- Spec `036` (Playlist covers) is built and checked on the phone over `adb`: the cover of a playlist and of Favorites is made of up
+  to four covers of its songs, and the hearts of a list are in one column. Left: the SD card, by eye on a release build that Playlists
+  and a long playlist scroll smoothly, and a picture that cannot be read.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

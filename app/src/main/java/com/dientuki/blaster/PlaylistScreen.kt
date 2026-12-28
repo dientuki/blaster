@@ -230,7 +230,8 @@ fun UserPlaylistScreen(
         library = library,
         emptyText = R.string.playlist_no_songs,
         cover = { songs ->
-            Cover(songs.firstNotNullOfOrNull { it.cover }, Modifier.size(132.dp), radius = 10.dp)
+            val covers = remember(songs) { firstCovers(songs.asSequence()) }
+            PlaylistCover(covers, Modifier.size(132.dp), radius = 10.dp)
         },
         onBack = onBack,
         navigate = navigate,

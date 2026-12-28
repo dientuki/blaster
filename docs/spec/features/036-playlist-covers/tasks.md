@@ -1,7 +1,7 @@
 ---
 title: Playlist Covers — Tasks
 last_updated: 2026-12-28
-status: Draft
+status: Done
 ---
 
 # TASKS: Playlist Covers (`tasks.md`)
@@ -35,43 +35,52 @@ no tag.
 
 ### Group 1 — which covers
 
-- [ ] **T001** `[app]` In the new `PlaylistCovers.kt`, write `firstCovers`: the first 4 different covers of the songs, in order, reading no further than it needs (REQ-1 to
+- [x] **T001** `[app]` In the new `PlaylistCovers.kt`, write `firstCovers`: the first 4 different covers of the songs, in order, reading no further than it needs (REQ-1 to
       REQ-4). With it, `PlaylistCoversTest.kt`, headed by the class of bug it defends against.
       *Done when:* `bin/test` passes `PlaylistCoversTest` for every case that "Tests" of `plan.md` lists (AC-9).
 
 ### Group 2 — the screens
 
-- [ ] **T002** `[app]` In `PlaylistCovers.kt`, write `PlaylistCover` with its masks: 4, 3, 2, 1 and no cover, and the heart over them or on a plain square, as "Approach" of
+- [x] **T002** `[app]` In `PlaylistCovers.kt`, write `PlaylistCover` with its masks: 4, 3, 2, 1 and no cover, and the heart over them or on a plain square, as "Approach" of
       `plan.md` says (REQ-3, NFR-2, NFR-3; `002`, REQ-73). → T001
       *Done when:* `bin/build` and `bin/lint` exit 0, each piece is drawn by the existing `Cover`, and nothing is drawn between the heart and the covers.
-- [ ] **T003** `[app]` Use both in the rows of `PlaylistsScreen.kt` and in the headers of `PlaylistScreen.kt` and `FavoritesScreen.kt`, worked out inside a `remember`, and
+- [x] **T003** `[app]` Use both in the rows of `PlaylistsScreen.kt` and in the headers of `PlaylistScreen.kt` and `FavoritesScreen.kt`, worked out inside a `remember`, and
       delete `PlaylistIcon` and `HeartCover` (REQ-5, REQ-6, NFR-1). → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and neither old drawing is left in `app/src/main`.
-- [ ] **T004** `[app] [P]` In `Components.kt`, make `Duration` always take the width of `00:00` at the phone's font size, with its text at the right and nothing for
+- [x] **T004** `[app] [P]` In `Components.kt`, make `Duration` always take the width of `00:00` at the phone's font size, with its text at the right and nothing for
       TalkBack to read when there is no duration (REQ-7; `002`, REQ-74).
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and no list was changed for it.
 
 ### Group 3 — the check
 
-- [ ] **T005** `[phone]` On Soundwave, steps 1 to 4 of "Verification" in `plan.md`: the covers with every count, beside the mockup, how they follow a change, and a file taken
+- [x] **T005** `[phone]` On Soundwave, steps 1 to 4 of "Verification" in `plan.md`: the covers with every count, beside the mockup, how they follow a change, and a file taken
       away (AC-1 to AC-7). Only files of `music dev` that this check put there are changed or removed. → T003
       *Done when:* each was seen, with screenshots of Playlists and of each screen.
-- [ ] **T006** `[phone]` On Soundwave, step 5: the hearts in Favorites and a playlist with a greyed song of no duration, and in Tracks, an album, a genre and the queue
+- [x] **T006** `[phone]` On Soundwave, step 5: the hearts in Favorites and a playlist with a greyed song of no duration, and in Tracks, an album, a genre and the queue
       (AC-8). It deletes Soundwave's library database, so it goes after T005. → T004, T005
       *Done when:* the screenshots show the hearts in one column, and a scan brings the library back.
-- [ ] **T007** `[phone]` On Soundwave, step 6: 50 playlists, and one of as many songs as `music dev` allows that share a cover, opened and scrolled (NFR-1). Delete those
+- [x] **T007** `[phone]` On Soundwave, step 6: 50 playlists, and one of as many songs as `music dev` allows that share a cover, opened and scrolled (NFR-1). Delete those
       playlists when done. → T006
       *Done when:* neither stutters by eye or in `dumpsys gfxinfo`, or what was measured is written under Blocked. A debug build is slower than the release one: a doubt goes to
       `docs/pending.md`.
 
 ### Group 4 — closing
 
-- [ ] **T008** `[docs]` In `CLAUDE.md`, add `PlaylistCovers.kt` to the table of files and this spec to the current state. In `docs/pending.md`, leave for the user: how smoothly
+- [x] **T008** `[docs]` In `CLAUDE.md`, add `PlaylistCovers.kt` to the table of files and this spec to the current state. In `docs/pending.md`, leave for the user: how smoothly
       Playlists scrolls on a release build, and their own playlists by eye. In `docs/roadmap.md`, name this spec among those the goal does not need. → T007
       *Done when:* the three agree with the code.
-- [ ] **T009** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick
+- [x] **T009** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick
       REQ-73 and REQ-74 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T008
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
+
+## Checked
+
+On Soundwave over Wi-Fi on 2026-12-28, the debug build, with made-up silent MP3s in `music dev` and the playlists brought in with Import.
+
+- T006 did not delete the library database: the greyed song with no duration was a path the library does not know, brought in by Import into
+  Favorites and a playlist, which AC-8 describes as well.
+- T007, `dumpsys gfxinfo` over six swipes each way: Playlists with 51 rows, 23 to 24% janky frames, 90th percentile 21 to 22 ms; a playlist
+  of 1,000 songs that share a cover, 29 to 40%, 22 to 23 ms. A track list of the same build gave 25% and 20 ms. How it looks goes to `docs/pending.md`.
 
 ## Blocked
 

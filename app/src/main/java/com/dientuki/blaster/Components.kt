@@ -81,6 +81,8 @@ import kotlinx.coroutines.delay
 // Spec 002, REQ-48
 const val SONG_TITLE_LINES = 2
 
+private const val LONGEST_SECONDS = 99L * 60 + 59
+
 val LocalLibrary = compositionLocalOf<Library> { error("No library provided") }
 
 val LocalPlayer = compositionLocalOf<Player?> { null }
@@ -384,14 +386,17 @@ fun ListRow(
     }
 }
 
+// Spec 002, REQ-74
+// Spec 036, REQ-7
 @Composable
 fun Duration(seconds: Int?) {
-    if (seconds == null) return
-    Text(
-        text = formatTime(seconds.toLong()),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+    val style = MaterialTheme.typography.bodySmall
+    Box(contentAlignment = Alignment.CenterEnd) {
+        Text(formatTime(LONGEST_SECONDS), Modifier.alpha(0f).clearAndSetSemantics {}, style = style)
+        if (seconds != null) {
+            Text(formatTime(seconds.toLong()), style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 @OptIn(UnstableApi::class)

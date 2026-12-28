@@ -5,7 +5,7 @@
 This file holds the order and nothing else; the detail stays in the document each line links to. Tick a line when it is done and
 merged into `master`, and move "Next" with it. A line marked *no spec* starts with `/specify`.
 
-**Next:** implement [`036`](spec/features/036-playlist-covers/spec.md), already planned.
+**Next:** implement [`037`](spec/features/037-eye-candy/spec.md), already planned.
 
 **Meanwhile:** look for the 12 testers of stage 4. It takes longest and depends on nothing else here.
 
@@ -42,7 +42,8 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 - [ ] Spanish seen on the phone. [`030`](spec/features/030-spanish-translation/tasks.md) is built; check it once the texts above are in.
 
 Also approved, though the goal does not need them: [`032`](spec/features/032-battery-saver/spec.md) (battery saver, and Shuffle for an album) and
-[`033`](spec/features/033-genre-options/spec.md) (options of a genre).
+[`033`](spec/features/033-genre-options/spec.md) (options of a genre). The same goes for
+[`036`](spec/features/036-playlist-covers/spec.md) (covers of a playlist), built.
 
 ## Stage 3: it works on new Android
 

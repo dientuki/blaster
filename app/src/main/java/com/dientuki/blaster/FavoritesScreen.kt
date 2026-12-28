@@ -1,18 +1,12 @@
 package com.dientuki.blaster
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
@@ -33,27 +27,13 @@ fun FavoritesScreen(
         paths = saved ?: return,
         library = library,
         emptyText = R.string.favorites_empty,
-        cover = { HeartCover() },
+        cover = { songs ->
+            val covers = remember(songs) { firstCovers(songs.asSequence()) }
+            PlaylistCover(covers, Modifier.size(132.dp), radius = 10.dp, heart = 64.dp)
+        },
         onBack = onBack,
         navigate = navigate,
         play = play,
         shuffle = shuffle,
     )
-}
-
-@Composable
-private fun HeartCover() {
-    Box(
-        modifier = Modifier
-            .size(132.dp)
-            .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(10.dp)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_favorite_filled),
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-    }
 }

@@ -312,6 +312,15 @@ available). On Soundwave the radio of the largest genre (Rock, 2,197 of 5,941 so
 - [ ] By ear: nothing cuts on a drop in the queue, nor at the join with a brought album.
 - [ ] REQ-11: tapping a greyed song in the queue does nothing.
 
+### 036 Playlist covers
+
+Checked on 2026-12-28 on Soundwave over Wi-Fi, with made-up songs in `music dev`: AC-1 to AC-10.
+
+- [ ] NFR-1: on a release build, by eye, that Playlists and a long playlist open and scroll with no stutter. The debug build had about a
+      quarter of the frames of Playlists late, as a list of tracks does.
+- [ ] REQ-4: take the SD card out; the covers of the playlists do not change.
+- [ ] Not a criterion: your own playlists and Favorites by eye. On a red cover the red heart is hard to see.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone

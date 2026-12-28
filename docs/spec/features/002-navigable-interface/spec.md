@@ -318,7 +318,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       the sheet open. A change that cannot be saved closes the sheet and shows a notice, and the heart
       goes on showing what is saved. An artist's sheet has none (REQ-55). Added by the user on
       2026-12-24, for spec `015`.
-- [ ] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
+- [x] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
       the same column, whatever the length of the duration beside them, up to 99:59. A song with no known duration, as a greyed one may be, must leave the place of
       the duration empty, and its heart must not move into it. Added by the user on 2026-12-28.
 
@@ -414,7 +414,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       played, Play and shuffle are dimmed and do nothing. Delete asks for confirmation in a dialog that names
       the playlist and says that the music files are not touched; then the screen is left, and what sounds goes
       on. It belongs to Playlists. Added on 2026-12-25, for spec `008`.
-- [ ] **REQ-73 (Cover of a playlist)**: The cover of a playlist, in Playlists and on its screen, must be a square made of up to 4 different
+- [x] **REQ-73 (Cover of a playlist)**: The cover of a playlist, in Playlists and on its screen, must be a square made of up to 4 different
       covers of its songs, with no gap between them: where two meet, one fades into the other over 6% of the side of the square. With 4, each takes a quarter, whole and scaled down: first and second on
       top, third and fourth under them. With 3, each is as large as the square and only a part of it is seen, cut by three lines from
       the centre, like those of a peace symbol: one up and two down to the sides, at equal angles; the first at the left, the second at the right and the
