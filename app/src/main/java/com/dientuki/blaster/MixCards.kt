@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
@@ -32,13 +33,14 @@ import kotlinx.coroutines.withContext
 
 private const val CENTURY = 100
 
-class MixCard(val title: String, val cover: File?, val songs: List<Song>)
+class MixCard(val title: String, val covers: List<File>, val songs: List<Song>)
 
 // Spec 016, REQ-3 REQ-4 NFR-3
+// Spec 036, REQ-8
 fun Library.mixCards(mixes: MixSet?, resources: Resources): List<MixCard> =
     mixes?.mixes.orEmpty().mapNotNull { mix ->
         val songs = shownSongs(mix)
-        if (songs.isEmpty()) null else MixCard(titleOf(mix, resources), coverOf(mix), songs)
+        if (songs.isEmpty()) null else MixCard(titleOf(mix, resources), firstCovers(songs.asSequence()), songs)
     }
 
 private fun titleOf(mix: Mix, resources: Resources): String = when (mix.kind) {
@@ -53,13 +55,17 @@ private fun titleOf(mix: Mix, resources: Resources): String = when (mix.kind) {
 }
 
 // Spec 002, REQ-58
+// Spec 036, REQ-14
 @Composable
 fun MixRow(cards: List<MixCard>, cardWidth: Dp, edge: Dp, onPlay: (MixCard) -> Unit, onOptions: (MixCard) -> Unit) {
-    LazyRow(contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    val list = rememberLazyListState()
+    SavePictures(list, cards) { cards.map { it.covers } }
+    LazyRow(state = list, contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         items(cards) { card ->
             Box(Modifier.width(cardWidth)) {
                 CoverEntry(
-                    cover = card.cover,
+                    cover = null,
+                    covers = card.covers,
                     title = card.title,
                     subtitle = null,
                     asGrid = true,

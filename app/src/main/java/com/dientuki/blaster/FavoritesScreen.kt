@@ -29,6 +29,7 @@ fun FavoritesScreen(
         emptyText = R.string.favorites_empty,
         cover = { songs ->
             val covers = remember(songs) { firstCovers(songs.asSequence()) }
+            SavePicture(covers)
             PlaylistCover(covers, Modifier.size(132.dp), radius = 10.dp, heart = 64.dp)
         },
         onBack = onBack,

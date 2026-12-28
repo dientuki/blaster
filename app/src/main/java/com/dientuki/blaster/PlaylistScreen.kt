@@ -231,6 +231,7 @@ fun UserPlaylistScreen(
         emptyText = R.string.playlist_no_songs,
         cover = { songs ->
             val covers = remember(songs) { firstCovers(songs.asSequence()) }
+            SavePicture(covers)
             PlaylistCover(covers, Modifier.size(132.dp), radius = 10.dp)
         },
         onBack = onBack,

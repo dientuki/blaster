@@ -48,17 +48,19 @@ fun drawableBitmap(context: Context, @DrawableRes drawable: Int, pixels: Int): B
 }
 
 // Spec 007, NFR-9
-suspend fun coverBitmap(context: Context, cover: File?, pixels: Int): Bitmap {
-    val picture = cover?.let { file ->
-        val request = ImageRequest.Builder(context)
-            .data(file)
-            .size(pixels)
-            .scale(Scale.FILL)
-            .precision(Precision.INEXACT)
-            .allowHardware(false)
-            .build()
-        (context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
-    } ?: return drawableBitmap(context, R.drawable.cover_missing, pixels)
+suspend fun coverBitmap(context: Context, cover: File?, pixels: Int): Bitmap =
+    cover?.let { readCover(context, it, pixels) } ?: drawableBitmap(context, R.drawable.cover_missing, pixels)
+
+// Spec 036, NFR-3 NFR-5
+suspend fun readCover(context: Context, cover: File, pixels: Int): Bitmap? {
+    val request = ImageRequest.Builder(context)
+        .data(cover)
+        .size(pixels)
+        .scale(Scale.FILL)
+        .precision(Precision.INEXACT)
+        .allowHardware(false)
+        .build()
+    val picture = (context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap() ?: return null
     val side = minOf(picture.width, picture.height)
     val left = (picture.width - side) / 2
     val top = (picture.height - side) / 2

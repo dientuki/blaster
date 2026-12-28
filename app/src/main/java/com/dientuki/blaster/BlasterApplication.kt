@@ -54,6 +54,7 @@ open class BlasterApplication : Application() {
         crossfade.current
         followLanguage()
         followEffects()
+        savedCovers
         showLastQueue()
     }
 
@@ -115,6 +116,8 @@ open class BlasterApplication : Application() {
     private val libraryDatabase by lazy { openLibraryDatabase(this) }
     val libraryDao by lazy { libraryDatabase.dao() }
     val coverFiles by lazy { CoverFiles(File(filesDir, "covers")) }
+    // Spec 036, NFR-5
+    val savedCovers by lazy { SavedCovers(this, scope, File(cacheDir, "playlist-covers")) }
     val scanner by lazy { LibraryScanner(this, scope, libraryFolders, libraryDao, coverFiles) }
     // Spec 009, REQ-11
     val unnamedArtists by lazy { unknownArtists + inEveryLanguage(R.string.various_artists) }

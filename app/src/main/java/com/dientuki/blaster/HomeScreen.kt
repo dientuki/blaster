@@ -26,6 +26,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -39,9 +40,10 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val EDGE = 12.dp
-private val CARD = 150.dp
 private val TILE_HEIGHT = 52.dp
 private val TILE_GAP = 8.dp
 private const val TILE_ROWS = 2
@@ -63,6 +65,8 @@ fun HomeScreen(
     val chosen by app.homeChoice.current.collectAsStateWithLifecycle()
     val notices = remember { SnackbarHostState() }
     val pickFolder = rememberFolderPicker(app, notices)
+    val favorites by app.favorites.paths.collectAsStateWithLifecycle()
+    val playlists by app.playlists.all.collectAsStateWithLifecycle()
     val scroll = rememberScrollState()
     val library = loaded
     val sections = chosen
@@ -80,6 +84,7 @@ fun HomeScreen(
             val random = remember(library, randomAlbums) { randomAlbums.mapNotNull(library::album) }
             val resources = LocalResources.current
             val cards = remember(library, mixes, resources) { library.mixCards(mixes, resources) }
+            DeleteUnusedPictures(app, library, favorites, playlists, mixes, cards)
             val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
             val showMixOptions = rememberMixOptions(play)
 
@@ -111,6 +116,26 @@ fun HomeScreen(
             }
         }
         SnackbarHost(notices, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+// Spec 036, NFR-6
+@Composable
+private fun DeleteUnusedPictures(
+    app: BlasterApplication,
+    library: Library,
+    favorites: List<String>?,
+    playlists: List<Playlist>?,
+    mixes: MixSet?,
+    cards: List<MixCard>,
+) {
+    LaunchedEffect(library, favorites, playlists, mixes) {
+        if (favorites == null || playlists == null || mixes == null) return@LaunchedEffect
+        val used = withContext(Dispatchers.Default) {
+            val lists = listOf(favorites) + playlists.map { it.paths }
+            lists.map { paths -> firstCovers(paths.asSequence().map { library.songAt(it) }) } + cards.map { it.covers }
+        }
+        app.savedCovers.deleteUnused(used)
     }
 }
 

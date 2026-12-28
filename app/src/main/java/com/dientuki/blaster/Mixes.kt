@@ -77,9 +77,6 @@ fun MixSet?.stillGood(now: Long, day: Long, entering: Boolean): MixSet? = when {
 fun Library.shownSongs(mix: Mix): List<Song> =
     mix.songs.mapNotNull(::song).filter { it.available }.takeIf { it.size >= SHORTEST }.orEmpty()
 
-// Spec 016, REQ-4
-fun Library.coverOf(mix: Mix): java.io.File? = mix.songs.firstNotNullOfOrNull { song(it)?.cover }
-
 private fun Song.canBeMixed(from: MixSources): Boolean = available && folder in from.folders
 
 private fun mixOf(kind: MixKind, songs: List<Song>, name: String = "", decade: Int = 0): Mix? {

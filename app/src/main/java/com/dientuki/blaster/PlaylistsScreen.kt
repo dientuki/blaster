@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -32,12 +33,19 @@ fun PlaylistsScreen(onOpenFavorites: () -> Unit, onOpen: (Long) -> Unit) {
     val library = LocalLibrary.current
     var creating by rememberSaveable { mutableStateOf(false) }
 
+    val list = rememberLazyListState()
+    SavePictures(list, Triple(favorites, playlists, library)) {
+        val lists = listOf(favorites.orEmpty()) + playlists.orEmpty().map { it.paths }
+        lists.map { paths -> firstCovers(paths.asSequence().map { library.songAt(it) }) }
+    }
+
     Column(Modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.nav_playlists)) {
             IconAction(R.drawable.ic_add, stringResource(R.string.playlist_new)) { creating = true }
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = list,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {

@@ -181,6 +181,7 @@ fun OptionsSheet(
     onDismiss: () -> Unit,
     onInfo: (() -> Unit)? = null,
     favorite: List<Song>? = null,
+    covers: List<File>? = null,
     options: @Composable ColumnScope.() -> Unit = {},
 ) {
     ModalBottomSheet(
@@ -194,7 +195,11 @@ fun OptionsSheet(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Cover(cover, Modifier.size(48.dp))
+                if (covers != null) {
+                    PlaylistCover(covers, Modifier.size(48.dp))
+                } else {
+                    Cover(cover, Modifier.size(48.dp))
+                }
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES)
                 Row {
                     if (favorite != null) FavoriteButton(favorite, onFailed = onDismiss)

@@ -768,6 +768,7 @@ fun CoverEntry(
     favorite: Boolean = false,
     sounding: Boolean = false,
     onOptions: (() -> Unit)? = null,
+    covers: List<File>? = null,
     onClick: (() -> Unit)?,
 ) {
     val options: @Composable () -> Unit = {
@@ -792,7 +793,11 @@ fun CoverEntry(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             FavoriteCover(favorite) {
-                Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+                if (covers != null) {
+                    PlaylistCover(covers, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp)
+                } else {
+                    Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+                }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = titleLines)

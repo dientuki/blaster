@@ -1,7 +1,7 @@
 ---
 title: Playlist Covers — Tasks
 last_updated: 2026-12-28
-status: Draft
+status: Done
 ---
 
 # TASKS: Playlist Covers (`tasks.md`)
@@ -78,31 +78,31 @@ no tag.
 
 ### Group 5 — before the code of the second part
 
-- [ ] **T010** `[phone]` On Soundwave, with the debug build of `master` and no code of this part: the share of late frames of Home with its mixes, with `dumpsys gfxinfo` over six swipes each way of
+- [x] **T010** `[phone]` On Soundwave, with the debug build of `master` and no code of this part: the share of late frames of Home with its mixes, with `dumpsys gfxinfo` over six swipes each way of
       the row For you and of the whole screen (AC-17). It cannot be measured once the code is in.
       *Done when:* the numbers, the build's commit and how many mixes there were are under "Checked".
 
 ### Group 6 — the rules
 
-- [ ] **T011** `[app]` In the new `SavedCovers.kt`, write the pure rules: the name of a picture, from the side and the covers in order; `nextToMake`; and which saved ones are unused (REQ-10, REQ-11, REQ-12,
+- [x] **T011** `[app]` In the new `SavedCovers.kt`, write the pure rules: the name of a picture, from the side and the covers in order; `nextToMake`; and which saved ones are unused (REQ-10, REQ-11, REQ-12,
       REQ-14, NFR-6). `coverHash` in `SongRows.kt` is no longer private. With them, `SavedCoversTest.kt`, headed by the class of bug it defends against.
       *Done when:* `bin/test` passes `SavedCoversTest` for every case that "Tests" of `plan.md` lists (AC-18). No fixture is needed: no tag is read.
 
 ### Group 7 — the covers
 
-- [ ] **T012** `[app] [P]` Give the mixes their covers, put together on the spot: `MixCard` holds those that `firstCovers` gives, `CoverEntry` and `OptionsSheet` take several, and `Library.coverOf(mix)` is
+- [x] **T012** `[app] [P]` Give the mixes their covers, put together on the spot: `MixCard` holds those that `firstCovers` gives, `CoverEntry` and `OptionsSheet` take several, and `Library.coverOf(mix)` is
       deleted (REQ-8, REQ-9; `016`, REQ-4). → T010
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, the card and the sheet of a mix draw `PlaylistCover` with no heart, and no other caller of the two was changed.
-- [ ] **T013** `[app]` In `PlaylistCovers.kt`, turn `Quarters` and `Slices` into one list of parts, and draw it on the screen as today and on a bitmap with `CanvasDrawScope` (REQ-13). → T010
+- [x] **T013** `[app]` In `PlaylistCovers.kt`, turn `Quarters` and `Slices` into one list of parts, and draw it on the screen as today and on a bitmap with `CanvasDrawScope` (REQ-13). → T010
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and where each part goes and what is erased of it is written once.
-- [ ] **T014** `[app]` In `SavedCovers.kt`, write `SavedCovers`: the names listed at the start, making one at a time off the main thread, saving through `CoverFiles` in `cacheDir`, forgetting, and
+- [x] **T014** `[app]` In `SavedCovers.kt`, write `SavedCovers`: the names listed at the start, making one at a time off the main thread, saving through `CoverFiles` in `cacheDir`, forgetting, and
       deleting the unused, with a line in the log for each picture made, deleted or failed. Split `coverBitmap` in `Covers.kt` so that a cover that cannot be read is told apart. Put it in the container
       (REQ-10, REQ-11, NFR-3 to NFR-6). → T011, T013
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, nothing is saved when a cover cannot be read, and a name that failed is not tried again in the same process.
-- [ ] **T015** `[app]` In `PlaylistCover`, draw the saved picture when there is one: alone if it was there from the start, over the pieces until it is drawn if it comes later, and the pieces again if it fails
+- [x] **T015** `[app]` In `PlaylistCover`, draw the saved picture when there is one: alone if it was there from the start, over the pieces until it is drawn if it comes later, and the pieces again if it fails
       to load (REQ-13, NFR-2, NFR-5). → T012, T014
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the heart is drawn apart, on top of both.
-- [ ] **T016** `[app]` Have the pictures made and cleaned: the loop on `nextToMake` in the row of For you and in Playlists, the one cover of the headers of a playlist and of Favorites after half a second with no
+- [x] **T016** `[app]` Have the pictures made and cleaned: the loop on `nextToMake` in the row of For you and in Playlists, the one cover of the headers of a playlist and of Favorites after half a second with no
       change, and the cleaning each time the mixes settle on Home (REQ-5, REQ-12, REQ-14, NFR-4, NFR-6). → T015
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the loop and the cleaning work out the covers of all the playlists off the main thread.
 
@@ -110,25 +110,25 @@ no tag.
 
 All on Soundwave, installed once. Only what each check put in `music dev` or in Soundwave's private storage is changed or removed.
 
-- [ ] **T017** `[phone]` Step 1 of "Verification" in `plan.md`: the first part again, with the pieces and with the saved picture (AC-1 to AC-7). → T016
+- [x] **T017** `[phone]` Step 1 of "Verification" in `plan.md`: the first part again, with the pieces and with the saved picture (AC-1 to AC-7). → T016
       *Done when:* each was seen beside the mockup, with screenshots of both ways.
-- [ ] **T018** `[phone]` Steps 2 to 4: the cards and the sheet of a mix, no picture made twice, one for two playlists, one made only when the covers change, there and in Favorites, and only those in use left
+- [x] **T018** `[phone]` Steps 2 to 4: the cards and the sheet of a mix, no picture made twice, one for two playlists, one made only when the covers change, there and in Favorites, and only those in use left
       (AC-11 to AC-14). → T017
       *Done when:* the screenshots, the log and the list of the folder show it.
-- [ ] **T019** `[phone]` Step 5, the failures: the folder emptied, a cover that cannot be read and put back, and a folder that cannot be written (AC-15, AC-16; NFR-5). → T018
+- [x] **T019** `[phone]` Step 5, the failures: the folder emptied, a cover that cannot be read and put back, and a folder that cannot be written (AC-15, AC-16; NFR-5). → T018
       *Done when:* every cover was seen each time, nothing crashed, and what was changed with `run-as` is as it was.
-- [ ] **T020** `[phone]` Step 6: the order in the log with the row still and moved at once, and the change to the saved picture frame by frame in a screen recording, on a card, in Playlists and on a header
+- [x] **T020** `[phone]` Step 6: the order in the log with the row still and moved at once, and the change to the saved picture frame by frame in a screen recording, on a card, in Playlists and on a header
       (AC-19, AC-20). → T018
       *Done when:* the log gives the order of REQ-14, and no frame shows a gap, a shift or another colour. If the colours change, PNG in place of JPEG, as the risks of `plan.md` say, and look again.
-- [ ] **T021** `[phone]` Step 7: fifty playlists and Home, scrolled as in T007 and T010 (AC-17). Delete those playlists when done. → T019, T020
+- [x] **T021** `[phone]` Step 7: fifty playlists and Home, scrolled as in T007 and T010 (AC-17). Delete those playlists when done. → T019, T020
       *Done when:* Playlists is no worse than the 23 to 24% of T007 and Home no worse than T010, or the numbers are under Blocked for the user to decide.
 
 ### Group 9 — closing the second part
 
-- [ ] **T022** `[docs]` In `CLAUDE.md`, add `SavedCovers.kt` to the table of files and bring the lines of `PlaylistCovers.kt` and of this spec up to date. In `docs/pending.md`, leave for the user: that the music
+- [x] **T022** `[docs]` In `CLAUDE.md`, add `SavedCovers.kt` to the table of files and bring the lines of `PlaylistCovers.kt` and of this spec up to date. In `docs/pending.md`, leave for the user: that the music
       does not cut while pictures are made, by ear; the SD card taken out, for a playlist and for a mix; and Home and Playlists by eye on a release build. → T021
       *Done when:* both agree with the code.
-- [ ] **T023** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick `016`, REQ-4, and what is seen of `002`, REQ-58.
+- [x] **T023** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-10 by a last run of `bin/build`, `bin/test` and `bin/lint`; tick `016`, REQ-4, and what is seen of `002`, REQ-58.
       Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T022
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
@@ -140,6 +140,21 @@ On Soundwave over Wi-Fi on 2026-12-28, the debug build, with made-up silent MP3s
   Favorites and a playlist, which AC-8 describes as well.
 - T007, `dumpsys gfxinfo` over six swipes each way: Playlists with 51 rows, 23 to 24% janky frames, 90th percentile 21 to 22 ms; a playlist
   of 1,000 songs that share a cover, 29 to 40%, 22 to 23 ms. A track list of the same build gave 25% and 20 ms. How it looks goes to `docs/pending.md`.
+
+T010, `master` at `810299d`, on 2026-12-28: 60 made-up silent MP3s in `music dev` (ten albums with a cover each, three songs with none) and five
+mixes in For you. Home opened from a force-stop, then six swipes each way of the row, and six of the screen, with `dumpsys gfxinfo` reset before each. Six
+runs, janky frames: row 11, 21, 14, 36, 18 and 33% (median 20%, 90th percentile 17 to 23 ms); screen 3, 15, 3, 17, 11 and 15% (median 13%, 13 to 19 ms).
+The runs differ too much for one of them to say anything: T021 compares medians of six.
+
+T017 to T020, on the branch on 2026-12-28, with the same songs: every check passed. A move inside a playlist and a mix that holds
+an unavailable song were not repeated. In AC-19 no frame showed a blink, a gap, a shift or another colour; the edges of a small
+cover are a little smoother in the saved picture than in the pieces.
+
+T021, same day. A first six runs of Home gave 32% of the row's frames late against T010's 20%, so both builds were then measured
+again, the two APKs installed in turns over the same data, three rounds of three runs each. Median janky frames: row 3.9% on
+`master` and 2.9% on the branch; screen 0.5% and 7.4%, where each run gave either about 0% or about 8% on both builds, the 8%
+three times in nine on `master` and five in nine on the branch. Both are under T010. Playlists with 51 rows, six runs: 7, 9, 16,
+7, 24 and 14% (median 11%), against 23 to 24% in T007.
 
 ## Blocked
 
