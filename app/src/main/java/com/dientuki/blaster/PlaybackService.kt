@@ -455,6 +455,7 @@ open class PlaybackService : MediaSessionService() {
     }
 
     // Spec 034, REQ-12 NFR-1
+    @OptIn(UnstableApi::class)
     private fun fill(player: QueuePlayer, asked: Long, songs: Int) {
         filling?.cancel()
         filling = scope.launch {
