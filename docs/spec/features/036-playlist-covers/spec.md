@@ -3,7 +3,7 @@ title: Playlist Covers
 spec_version: 0.1.0
 created_at: 2026-12-28
 last_updated: 2026-12-28
-status: Draft
+status: Approved
 ---
 
 # SPEC: Playlist Covers (`spec.md`)
@@ -19,13 +19,12 @@ its heart, unchanged, on top.
 It is part of the "Playlists" item of the "Scope" of `docs/discovery.md`, which is not widened, and it is not a line of `docs/roadmap.md`. It
 changes what spec `008`, REQ-7, says of the cover of a playlist.
 
-By the user's decision on 2026-12-28 it also takes two small changes that have nothing to do with covers. The time on Blaster's lock screen, always
-shown today, is there or not as the phone's settings say (REQ-7). And the heart of a favorite song with no known duration, such as a greyed one
-the library does not know, no longer moves into the place of the duration (REQ-8).
+By the user's decision on 2026-12-28 it also takes a small change that has nothing to do with covers: the heart of a favorite song with no known
+duration, such as a greyed one the library does not know, no longer moves into the place of the duration (REQ-7).
 
 ## Requirements
 
-What the screens show is in spec `002`: REQ-73 (how the covers are arranged), REQ-18, REQ-57 and REQ-60, as Article XIV asks. The mockup draws
+What the screens show is in spec `002`: REQ-73 (how the covers are arranged), REQ-18, REQ-57, REQ-60 and REQ-74, as Article XIV asks. The mockup draws
 every case under "Playlist covers". This spec says which covers are taken and when they change. The rule of the covers, the heart, the
 arrangement and the fade between covers were decided by the user on 2026-12-28.
 
@@ -43,15 +42,8 @@ arrangement and the fade between covers were decided by the user on 2026-12-28.
       Playlists and on the playlist's screen.
 - [ ] **REQ-6 (Same in both places)**: A playlist must show the same covers, in the same places, in Playlists and on its own screen.
 
-- [ ] **REQ-7 (Time on the lock screen)**: Blaster's lock screen must show the time or leave it out as the phone's own settings say, and go on
-      showing it in the phone's 12 or 24 hour format. If the phone has no such setting, or an app cannot read it, the time must be shown, as today.
-
-- [ ] **REQ-8 (Hearts in one column)**: The hearts of a list of songs must be in one column, as `002`, REQ-74, says: in Tracks and the tracks of a
+- [ ] **REQ-7 (Hearts in one column)**: The hearts of a list of songs must be in one column, as `002`, REQ-74, says: in Tracks and the tracks of a
       genre, an album, a playlist, Favorites and the queue.
-
-REQ-7 changes the interface and is not in spec `002` yet. `/plan-feature` must write it there, in REQ-22, and in
-the mockup if it changes what is drawn (Article XIV). It must also find out which setting that is on the phone of record, and whether Android 11
-lets an app read it with no new permission.
 
 ### Non-Functional & Operational Requirements
 
@@ -89,13 +81,11 @@ On the phone, everything is done on Soundwave, with test songs in `music dev` (A
       the cover of the playlist does not change.
 - [ ] **AC-7 (failure)**: Given a playlist where no song has a cover, then it shows the drawn cover, whole; when one song with a cover is added,
       then that cover alone takes its place.
-- [ ] **AC-8**: Given Blaster's lock screen chosen and music playing, when the phone's setting hides the time, then Blaster's lock screen has none;
-      when it shows it, then the time is there, in the phone's format. The setting is changed by the user (Article XV).
-- [ ] **AC-9 (failure)**: Given Favorites with songs that can be played and a greyed one with no duration, then its heart is right under the others
+- [ ] **AC-8 (failure)**: Given Favorites with songs that can be played and a greyed one with no duration, then its heart is right under the others
       and the place of its duration is empty; the same in a playlist that holds them. With songs of 3:47 and 12:05, the hearts are in line too.
-- [ ] **AC-10**: `bin/test` passes tests of REQ-1 to REQ-4: the order, the limit of 4, a picture repeated by the same album and by another, a repeated
+- [ ] **AC-9**: `bin/test` passes tests of REQ-1 to REQ-4: the order, the limit of 4, a picture repeated by the same album and by another, a repeated
       one before a new one far down the playlist, songs with no cover, unavailable songs, and a playlist with none.
-- [ ] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [ ] **AC-10**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 
@@ -105,3 +95,5 @@ On the phone, everything is done on Soundwave, with test songs in `music dev` (A
 - **Artists, genres and mixes.** They keep the covers they have.
 - **The sheet of Add to playlist.** It lists names, with no covers.
 - **A cover for the playlist in the queue, the widget, the lock screen or the notification.** They show the cover of the song.
+- **Hiding the time on Blaster's lock screen when the phone hides it.** Taken out by the user on 2026-12-28: each maker does it its own way, and no
+  setting that Blaster can read in every phone was found. The 12 or 24 hour format goes on following the phone (`002`, REQ-22).

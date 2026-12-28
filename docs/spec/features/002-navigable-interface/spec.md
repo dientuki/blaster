@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.57.0
+spec_version: 0.58.0
 created_at: 2026-12-24
 last_updated: 2026-12-28
 status: Approved
@@ -312,7 +312,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       goes on showing what is saved. An artist's sheet has none (REQ-55). Added by the user on
       2026-12-24, for spec `015`.
 - [ ] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
-      the same column, whatever the length of the duration beside them. A song with no known duration, as a greyed one may be, must leave the place of
+      the same column, whatever the length of the duration beside them, up to 99:59. A song with no known duration, as a greyed one may be, must leave the place of
       the duration empty, and its heart must not move into it. Added by the user on 2026-12-28.
 
 **Playback**
