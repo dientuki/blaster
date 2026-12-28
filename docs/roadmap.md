@@ -5,7 +5,7 @@
 This file holds the order and nothing else; the detail stays in the document each line links to. Tick a line when it is done and
 merged into `master`, and move "Next" with it. A line marked *no spec* starts with `/specify`.
 
-**Next:** implement `018` (BUG-3), already planned.
+**Next:** implement [`034`](spec/features/034-queue-controls/spec.md), already planned.
 
 **Meanwhile:** look for the 12 testers of stage 4. It takes longest and depends on nothing else here.
 
@@ -20,7 +20,7 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 
 - [ ] The widget works in the release build: today it never stops loading. [`011`](spec/features/011-widget/tasks.md), BUG-5 and BUG-6,
       T015 to T017.
-- [ ] No key freezes the app. [`018`](spec/features/018-external-controls/tasks.md), BUG-3, T021 to T024.
+- [x] No key freezes the app. [`018`](spec/features/018-external-controls/tasks.md), BUG-3, fixed on 2026-12-28.
 - [x] The bars of the visualizer move smoothly. `028`, BUG-1 and BUG-2, seen by the user on 2026-12-27.
 - [ ] The checks that need the user, in as few sittings as possible. [`pending.md`](pending.md) lists them all:
   - [ ] the SD card taken out and put back
@@ -33,8 +33,9 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 
 ## Stage 2: it is useful to anyone
 
-- [ ] The choices of "When the queue ends" work: today only "Similar songs" does anything. *No spec.*
-- [ ] Shuffle the whole library: today a queue started from Tracks cannot be shuffled. *No spec.*
+- [ ] The choices of "When the queue ends" work: today only "Similar songs" does anything.
+      [`034`](spec/features/034-queue-controls/spec.md).
+- [ ] Shuffle the whole library: today a queue started from Tracks cannot be shuffled. `034` too, with dragging and tapping in the queue.
 - [ ] Bring back the copy that [`024`](spec/features/024-export-playlists/spec.md) exports. *No spec.*
 - [ ] A clear first use: choosing a folder, and knowing what the first scan is doing, which took 6 to 8 minutes with 5,941 songs. *No spec.*
 - [ ] Songs with poor tags look right: no genre, no cover or no artist. Look at it first; it needs a spec only if something changes.

@@ -65,8 +65,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
 - Album detail: Play and shuffle in a header that stays in place, and a heading per disc when there
   are several, which stays below it.
-- Now playing: a position bar that can be tapped or dragged, shuffle and the choice of what happens when the queue ends, both limited for queues
-  that are not an album or a playlist.
+- Now playing: a position bar that can be tapped or dragged, shuffle, dimmed only during a radio, and the choice of what happens when the queue
+  ends (spec `034`).
+- Tracks has a shuffle button, for the whole library, where the other tabs have grid or list.
 - Folders: connected, unavailable or access lost (tapping it opens
   the system's picker at that folder); an animation takes the place of a song count not
   known yet. The empty list, the notices and the dialog that confirms removing are not drawn.
@@ -81,4 +82,4 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 
 ## Open
 
-- What the choices of "When the queue ends" do.
+Nothing.

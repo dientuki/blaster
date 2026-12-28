@@ -35,8 +35,8 @@ widens the scope on purpose.
 - [x] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
       the first and stay on Home (002, REQ-66). No song is there twice, and only songs that can be played at that moment
       go in (007, REQ-7). It ends with its last song, and "Similar songs" can carry it on. Nothing is
-      saved: it is not a playlist. Shuffle stays disabled, as 002, REQ-29 says for any queue that is not an
-      album or a playlist.
+      saved: it is not a playlist. Shuffle can be turned on, as 002, REQ-29 says for any queue
+      but a radio (changed on 2026-12-28 for spec `034`).
 - [x] **REQ-2 (Renewal)**: The mixes must be made again each time the app is opened, in the sense of
       019, REQ-9 (closed from recents and opened, also when music went on playing meanwhile), and every 12 hours
       after that while the app goes on, for whoever listens all day without closing it. Between renewals a mix

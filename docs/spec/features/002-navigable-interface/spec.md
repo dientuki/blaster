@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.53.0
+spec_version: 0.54.0
 created_at: 2026-12-24
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: Approved
 ---
 
@@ -95,9 +95,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       name since 2026-12-28, by the user's decision. Added by
       the user on 2026-12-28.
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
-      right of its title sort, list or grid (not on Tracks) and search. Sort works as
-      REQ-64 says, and search as REQ-67. The queue's handles move a row without
-      changing what plays, until its own spec says otherwise. Changed by the user on 2026-12-26.
+      right of its title sort, list or grid and search. Tracks has shuffle in the place of list or grid: it plays
+      the whole library shuffled (spec `034`), and is dimmed when no song can be played. Sort works as
+      REQ-64 says, and search as REQ-67. Changed by the user on 2026-12-26, and on 2026-12-28 for spec `034`.
 - [x] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
       albums, never loose tracks; tapping a genre, the screen of REQ-27. An artist's cover must be
@@ -316,16 +316,16 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-29 (Shuffle)**: The album detail must offer a shuffle button next to Play, and Now playing
       one left of previous. Shuffle plays the queue in a random order that starts at the current song,
-      and the queue shows that order. In Now playing it is enabled only when the queue is an album or a
-      playlist, also after Play next or Add to queue, not for a queue from Tracks or History, nor during
-      a radio (spec `009`), which is already mixed. Added by the user on 2026-12-24.
-- [x] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
+      and the queue shows that order. In Now playing it is enabled for any queue of two songs or more, except during
+      a radio (spec `009`), which is already mixed. Added by the user on 2026-12-24; until 2026-12-28 it was only for
+      an album or a playlist (changed for spec `034`).
+- [ ] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
       Continue with the album, Similar songs, Random album and Repeat the queue. The button shows
-      the chosen one, Stop at first. Random album is enabled only when shuffle is. Choosing Similar songs
+      the chosen one, Stop at first, and all can always be chosen. Choosing Similar songs
       turns what is playing into the radio of the current song, at once (spec `009`, REQ-6), and it is
-      shown as chosen during any radio, however it was started. The other choices change nothing in
-      playback yet, except that they stop a radio from adding songs; playing anything else ends the
-      radio and the button shows Stop again. Added by the user on 2026-12-24.
+      shown as chosen during any radio, however it was started. The other choices stop a radio from
+      adding songs, and act when the last song ends, as spec `034` says. Playing anything else shows Stop
+      again. Added by the user on 2026-12-24, and changed on 2026-12-28 for spec `034`; until then only Similar songs acted.
 - [x] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
       must make it the current song and start it from the beginning. The list
       it was chosen from becomes the queue; Play starts at the first song.
@@ -347,10 +347,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       spec `010`.
 - [ ] **REQ-14 (Previous and next)**: They must move through the queue and start the song from the
       beginning. Previous on the first song restarts it; next on the last song does nothing. When
-      a song ends, the next one starts; after the last one, playback stops. Previous over a song
+      a song ends, the next one starts; after the last one, playback stops, or goes on as REQ-30 says, and then next goes on too. Previous over a song
       that cannot be played goes on backwards, as spec `010`, REQ-5, says (added on 2026-12-27 for
       spec `026`).
-- [x] **REQ-15 (Queue)**: It must show the current song and the ones that follow it.
+- [ ] **REQ-15 (Queue)**: It must show the current song and the ones that follow it. Each of these has a handle to drag it
+      to another place, which changes the order they sound in, and tapping one jumps to it (spec `034`). Changed by the user on 2026-12-28.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause
       state, whichever of them changed it.
@@ -797,7 +798,7 @@ None.
       song just played first, and switches between list and grid.
 
 - [x] **AC-23**: Given a queue started from Tracks, then shuffle and Random album are disabled; given
-      an album, then both are enabled, and the chosen menu option shows on the button.
+      an album, then both are enabled, and the chosen menu option shows on the button. *Seen before spec `034`, which enables both.*
 
 - [x] **AC-24**: When the user chooses System in Settings, locks the phone while music plays and
       turns the screen on, then only the system's media card shows, with the cover; the choice holds
@@ -839,7 +840,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Export by those of
 specs `023` and `024`.
 
