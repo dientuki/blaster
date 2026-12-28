@@ -11,7 +11,6 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -71,7 +70,11 @@ class PlaybackKeysTest : PlaybackBench() {
         val service = startService()
 
         service.press(KeyEvent.KEYCODE_MEDIA_PLAY)
-        assertNotNull(shadowOf(service).lastForegroundNotification)
+        val waiting = shadowOf(service).lastForegroundNotification!!
+        assertEquals(waitingTitle(), waiting.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertNull(waiting.extras.getCharSequence(Notification.EXTRA_TEXT))
+        assertEquals(R.drawable.ic_notification, waiting.smallIcon.resId)
+        assertNull(waiting.actions)
         shadowOf(Looper.getMainLooper()).idleFor(9, TimeUnit.SECONDS)
 
         assertDropped(service)
