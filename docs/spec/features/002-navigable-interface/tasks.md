@@ -181,6 +181,15 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
 - [ ] **T035** `[phone]` The lock screen in the light and dark themes. → T034
       *Done when:* the user confirms its half of AC-15.
 
+### Group 9 — the round play button
+
+- [x] **T036** `[app]` The large play button stays round where its row has little height (BUG-2, REQ-72).
+      *Done when:* `bin/build` exits 0.
+- [ ] **T037** `[phone]` Install (`bin/build`, `bin/install`) and look at the play button with the phone in landscape and
+      in portrait, on Now playing and on Blaster's lock screen. → T036
+      *Done when:* `bin/test` and `bin/lint` exit 0 (T036 ran neither), and the user confirms that the button is round on
+      both screens in landscape and as before in portrait. Then BUG-2 is Fixed in `spec.md` and in `docs/bugs.md`.
+
 ## Blocked
 
 Anything stopped on rather than worked around. Empty is the normal state; a non-empty entry is a

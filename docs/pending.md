@@ -25,7 +25,7 @@ Many can be done together: everything that needs the SD card out, everything tha
 ### 002 Navigable interface
 
 Checked on 2026-12-27 on Soundwave over Wi-Fi, in the light theme: the screens beside the mockup, the queue's rows, and
-next in the app and the notification. T011, T013, T016, T019 and T035 stay open for what follows.
+next in the app and the notification. T011, T013, T016, T019, T035 and T037 stay open for what follows.
 
 - [ ] AC-11: unlocking by pattern and by fingerprint. Swiping on Blaster's lock screen was seen to lead to the
       phone's own unlock.
@@ -36,6 +36,8 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
 - [ ] BUG-1 (REQ-72): with the phone in landscape, Soundwave's lock screen shows the cover at the left and every control
       at its right. Seen only on the emulator, on 2026-12-28; Now playing was seen on the phone that day.
+- [ ] BUG-2 (REQ-72) and T037: with the phone in landscape, the play button is round on Now playing and on Soundwave's
+      lock screen, and in portrait it is as before. `bin/test` and `bin/lint` are to be run too.
 
 ### 020 Gapless albums
 
