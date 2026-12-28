@@ -1,8 +1,8 @@
 ---
 title: Playlists
-spec_version: 0.4.1
+spec_version: 0.4.2
 created_at: 2026-12-24
-last_updated: 2026-12-25
+last_updated: 2026-12-28
 status: Approved
 ---
 
@@ -52,7 +52,7 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
 - [x] **REQ-6 (List)**: Playlists must list the user's playlists by name, each with its cover and song
       count, under Favorites (015, REQ-6), and say so when there are none. No made-up playlist remains.
 - [x] **REQ-7 (Contents)**: Opening a playlist must show its songs in the playlist's order. Its cover
-      must be that of its first song that has one.
+      was that of its first song that has one until spec `036`, which says how it is made now.
 - [x] **REQ-8 (Play)**: Tapping a song must play the playlist from it, and Play from its first song
       that can be played; the playlist, in its order and without its unavailable songs, becomes the
       queue.

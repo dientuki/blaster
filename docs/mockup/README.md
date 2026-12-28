@@ -34,10 +34,12 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   progress.
 - The visualizer is in Now playing and on Blaster's lock screen, and lower and faint behind the row of the song
   that plays in Tracks, an album, a playlist and Favorites, and behind its album and artists shown as a list.
-- Favorites is the first entry in Playlists, with a heart, and opens a screen headed like an album.
+- Favorites is the first entry in Playlists, with a heart over its cover, and opens a screen headed like an album.
   The heart in a sheet is filled and in the accent colour when marked (the sheet opened from an album
   shows it so). Its empty state and the sheet of a greyed song are not drawn.
 - Under Favorites, the user's playlists by name, with a button in the title bar to create one; with none, it says so.
+- The cover of a playlist is made of its first covers, up to 4 and none repeated (spec `036`): "Playlist covers" draws each case, with
+  four drawings made for the mockup. With no cover at all, Favorites keeps the heart on a plain square; the drawn cover of the others is not drawn.
 - A playlist is headed like an album, with a delete button, and each song has a handle to drag it. A song's sheet there
   adds "Remove from playlist"; a greyed song's has that entry alone.
 - Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
@@ -77,8 +79,11 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
   drawing made for the mockup, to show the effect with a picture.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
-  as tall as the cover.
+  as tall as the cover. Blaster's lock screen is the same with its own buttons. There the comet goes all over the screen.
 - The ambilight of Now playing is behind the bottom bar too.
+- A comet crosses the ambilight of Now playing and of Blaster's lock screen, drawn still here. `shooting-star.html` shows it moving, with the switches of
+  Eye candy working (spec `037`); its other controls were there only to find the values.
+- Settings: Eye candy has a switch for all of it, Battery saver, a switch for the visualizer and one for the comet with the time between comets.
 
 ## Open
 
