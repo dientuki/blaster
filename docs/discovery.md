@@ -52,8 +52,8 @@ In:
   2026-12-26 by spec `028`).
 - Search by name in Library and in a genre, each tab searching what it lists (added on 2026-12-26 by spec `022`).
 - The sections of Home shown, and their order, chosen in Settings (added on 2026-12-26 by spec `023`).
-- A copy of Favorites and the playlists, in one file sent through Android's share sheet; bringing it back is left out
-  (added on 2026-12-26 by spec `024`).
+- A copy of Favorites and the playlists, in one file sent through Android's share sheet (added on 2026-12-26 by spec
+  `024`), and bringing it back (added on 2026-12-28 by spec `035`).
 - Covers that fade from one song to the next (added on 2026-12-26 by spec `025`).
 - Favorites, the playlists and the choices in Android's automatic backup, without what was heard (added on 2026-12-27 by
   spec `031`).

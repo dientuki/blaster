@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.54.0
+spec_version: 0.55.0
 created_at: 2026-12-24
 last_updated: 2026-12-28
 status: Approved
@@ -417,15 +417,17 @@ which controls appear. Where it and this spec differ, the spec wins.
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
       add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
 - [ ] **REQ-20 (Settings)**: Settings must be grouped as Appearance (Home screen, Lock screen),
-      Playback (Crossfade) and Library (Folders, History, Rescan library, Errors, Export, About), with
+      Playback (Crossfade) and Library (Folders, History, Rescan library, Errors, Backup, About), with
       red icons. Rescan library shows under it the progress of the scan while one runs, and otherwise
       the time of the last one, that none has finished, or that it failed. Errors lists the files that
       could not be read, in connected folders, and is dimmed when there are none. Home screen offers each section of Home
-      with a switch and a handle to order them, and under its row says how many are shown (spec `023`). Export says how
-      many songs Favorites has and how many playlists there are, and its button opens Android's share sheet with
-      the copy; with no favorites and no playlists the button is dimmed (spec `024`). Lock screen shows a preview of each
+      with a switch and a handle to order them, and under its row says how many are shown (spec `023`). Backup says how
+      many songs Favorites has and how many playlists there are, and has two buttons: Export opens Android's share sheet with
+      the copy, and is dimmed with no favorites and no playlists (spec `024`); Import, under it and with its own explanation, opens
+      Android's file picker to bring a copy back, and a notice says how it went (spec `035`). Lock screen shows a preview of each
       choice; Crossfade holds the controls of REQ-59. About shows the version, the library's counts,
-      the formats, the licence and the source. Changed by the user on 2026-12-26.
+      the formats, the licence and the source. Changed by the user on 2026-12-26, and on 2026-12-28 for spec `035`: until
+      then Backup was called Export and had only that button.
 - [x] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
       the seconds of spec `017`, with the chosen value beside its name, and a switch "Off for albums".
       Both are dimmed, still showing their values, and cannot be changed while Crossfade is off. What they
@@ -641,10 +643,18 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `home_drag_hint` | `Drag a section to change its order on Home.` | Home screen |
 | `settings_errors` | `Errors` | Settings row and screen title |
 | `errors_none` | `No errors` | Under the Errors row |
-| `settings_export` | `Export` | Settings row, screen title and button |
-| `export_summary` | `Playlists and Favorites` | Under the Export row |
-| `export_text` | `Save a copy of your Favorites and playlists outside Blaster. Your music is not included.` | Export |
+| `settings_backup` | `Backup` | Settings row and screen title |
+| `settings_export` | `Export` | Button of Backup |
+| `export_summary` | `Playlists and Favorites` | Under the Backup row |
+| `export_text` | `Save a copy of your Favorites and playlists outside Blaster. Your music is not included.` | Backup, over Export |
 | `export_failed` | `The copy could not be made.` | Failure: the phone could not write the copy |
+| `settings_import` | `Import` | Button of Backup |
+| `import_text` | `Bring back a copy. It adds what is missing and deletes nothing. On a new phone, add your music folders and wait for the scan first.` | Backup, over Import |
+| `import_done` | `Copy imported.` | Notice: every song of the copy was found |
+| `import_done_missing` | `Copy imported. %d song was not found.` / `Copy imported. %d songs were not found.` | Notice: some songs were not (plural) |
+| `import_not_a_copy` | `This file is not a Blaster copy, or it is damaged.` | Failure: notice after choosing another file |
+| `import_newer` | `This copy was made by a newer Blaster. Update the app to import it.` | Failure: notice after choosing a copy of a later format |
+| `import_failed` | `The copy could not be imported.` | Failure: the file could not be read, or the changes not saved |
 | `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet. In Library with no songs, during a scan |
 | `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |
 | `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
@@ -728,7 +738,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 
 The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`),
 a song that cannot be played (spec `010`), a folder out of reach (spec `007`), a change to
-Favorites (spec `015`) or to a playlist (spec `008`) that cannot be saved, a copy that cannot be made (spec `024`), a playlist name already taken and a radio with nothing similar (spec `009`).
+Favorites (spec `015`) or to a playlist (spec `008`) that cannot be saved, a copy that cannot be made (spec `024`) or imported (spec `035`), a playlist name already taken and a radio with nothing similar (spec `009`).
 
 ## Data Model Changes
 
@@ -841,8 +851,8 @@ REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
 REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`.
-REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Export by those of
-specs `023` and `024`.
+REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
+specs `023`, `024` and `035`.
 
 ## Bugs found
 

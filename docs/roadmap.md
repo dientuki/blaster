@@ -36,7 +36,7 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 - [ ] The choices of "When the queue ends" work: today only "Similar songs" does anything.
       [`034`](spec/features/034-queue-controls/spec.md).
 - [ ] Shuffle the whole library: today a queue started from Tracks cannot be shuffled. `034` too, with dragging and tapping in the queue.
-- [ ] Bring back the copy that [`024`](spec/features/024-export-playlists/spec.md) exports. *No spec.*
+- [ ] Bring back the copy that [`024`](spec/features/024-export-playlists/spec.md) exports. [`035`](spec/features/035-import-copy/spec.md), planned.
 - [ ] A clear first use: choosing a folder, and knowing what the first scan is doing, which took 6 to 8 minutes with 5,941 songs. *No spec.*
 - [ ] Songs with poor tags look right: no genre, no cover or no artist. Look at it first; it needs a spec only if something changes.
 - [ ] Spanish seen on the phone. [`030`](spec/features/030-spanish-translation/tasks.md) is built; check it once the texts above are in.
