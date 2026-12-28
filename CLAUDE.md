@@ -76,6 +76,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
+| `BatterySaver.kt` | Spec `032`: Android's battery saver as a state, which turns off the visualizer, the cover fade and the widget's moving title |
 | `BackupCopy.kt` | Spec `031`: what Android's automatic backup takes, a copy of `playlists` without what was heard; and what is done on restoring it |
 | `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
 | `Language.kt` | Spec `030`: a text in every language of Blaster, the new name of the queued songs with no artist, and the notification channels |
@@ -255,5 +256,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   Android 13 or later, and Android's backup holds Favorites, the playlists and the settings, never what was heard. Checked
   on the phone over `adb`, and on the emulator with Android 11 and 17 (backup and restore on both; the permission and play
   with Blaster closed on 17). Left: headphones and the watch on Android 17, and a transfer from one phone to another.
+- Spec `032` (Battery saver) is built: with Android's battery saver on there is no visualizer, no cover fade and no moving
+  title in the widget, and an album's options offer Shuffle. Shuffle was checked on the phone over `adb`, the rest on the
+  emulator with Android 11. Left: the phone's own battery saver.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

@@ -1,7 +1,7 @@
 ---
 title: Battery Saver — Tasks
-last_updated: 2026-12-27
-status: In Progress
+last_updated: 2026-12-28
+status: Done
 ---
 
 # TASKS: Battery Saver (`tasks.md`)
@@ -56,19 +56,19 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 3 — the checks
 
-- [ ] **T007** `[phone]` On Soundwave, on the phone: the two steps of "On the phone" in "Verification" of `plan.md` (AC-7, AC-8). Take away the
+- [x] **T007** `[phone]` On Soundwave, on the phone: the two steps of "On the phone" in "Verification" of `plan.md` (AC-7, AC-8). Take away the
       files added to `music dev` when done. → T006
       *Done when:* each was seen.
-- [ ] **T008** `[phone]` On the emulator with 30, the six steps of "On the emulator" in "Verification" of `plan.md` (AC-1 to AC-6). → T003, T004, T005
+- [x] **T008** `[phone]` On the emulator with 30, the six steps of "On the emulator" in "Verification" of `plan.md` (AC-1 to AC-6). → T003, T004, T005
       *Done when:* each was seen, with screenshots or the log, or they are in `docs/pending.md` because there is no `bin/emulator`.
 
 ### Group 4 — closing
 
-- [ ] **T009** `[docs]` In `CLAUDE.md`, add `BatterySaver.kt` to the table of files and the current state. In `docs/pending.md`, leave for the user the
+- [x] **T009** `[docs]` In `CLAUDE.md`, add `BatterySaver.kt` to the table of files and the current state. In `docs/pending.md`, leave for the user the
       phone's own battery saver, on and off, on Now playing and with the widget, with `bin/adb shell settings get global low_power` saying 1 while it is
       on. → T007, T008
       *Done when:* both agree with the code.
-- [ ] **T010** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on `spec.md` and
+- [x] **T010** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on `spec.md` and
       `plan.md` and `status: Done` here. → T009
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
