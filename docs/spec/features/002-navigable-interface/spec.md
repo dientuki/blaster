@@ -181,7 +181,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       same colours spread down to the bottom of the screen, dimmed so the text stays readable. Now
       playing and the lock screen follow the system theme. On the lock screen the edges of the cover fade
       into the background over 8% of each side. It covers the whole screen, behind the system's bars and, on Now
-      playing, behind the bottom bar, which has no background of its own there. Changed by the user on 2026-12-26,
+      playing, behind the bottom bar, which has no background of its own there, nor a line above it. Changed by the user on 2026-12-26,
       2026-12-27 and 2026-12-28.
 - [ ] **REQ-63 (Visualizer)**: Above the position bar of Now playing and of Blaster's lock screen, a row
       of bars must follow the sound that plays, growing from the bar, each with a cap that stays at its

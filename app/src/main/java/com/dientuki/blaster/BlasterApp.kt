@@ -158,7 +158,7 @@ fun BlasterApp() {
                             }
                         }
                     }
-                    BottomBar(places.highlighted) {
+                    BottomBar(places.highlighted, lined = !onPlayer) {
                         val next = places.go(it)
                         if (next != places) visit++
                         moveTo(next)
@@ -402,8 +402,8 @@ private fun MiniPlayer(nowPlaying: NowPlaying?, player: Player?, onOpen: () -> U
 }
 
 @Composable
-private fun BottomBar(current: Section?, onOpen: (Section) -> Unit) {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+private fun BottomBar(current: Section?, lined: Boolean, onOpen: (Section) -> Unit) {
+    HorizontalDivider(color = if (lined) MaterialTheme.colorScheme.outlineVariant else Color.Transparent)
     Row(Modifier.fillMaxWidth().padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Section.entries.forEach { section ->
             val (icon, label) = when (section) {
