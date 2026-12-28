@@ -254,6 +254,16 @@ the sheet with music playing, and the dimmed button. Nothing was sent to any app
 - [ ] AC-4: export with the SD card out and a playlist with songs on it. A file deleted from the card was in the copy,
       with its title, artists and album.
 
+### 031 Store readiness
+
+Checked on 2026-12-28 on Soundwave over Wi-Fi and on the emulator with Android 11 and 17.
+
+- [ ] Not a check: whoever never chose a lock screen now gets the system's. Choose Blaster's again in Settings, Lock
+      screen, if you want it.
+- [ ] REQ-1, on a phone with Android 17: play from headphones and from the watch with Blaster closed.
+- [ ] REQ-4, on two phones with Android 12 or later: a transfer from one to the other brings the playlists, Favorites and
+      settings, and no history.
+
 ### 030 Spanish translation
 
 The user changes the phone's language (Article XV).

@@ -1,7 +1,7 @@
 ---
 title: Store Readiness — Tasks
 last_updated: 2026-12-27
-status: In Progress
+status: Done
 ---
 
 # TASKS: Store Readiness (`tasks.md`)
@@ -73,26 +73,26 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 4 — the checks
 
-- [ ] **T008** `[phone]` On Soundwave, on the phone (AC-7, NFR-5). → T004, T007
+- [x] **T008** `[phone]` On Soundwave, on the phone (AC-7, NFR-5). → T004, T007
       1. With a favorite, a playlist, a folder, a changed order and a queue made with the version of `master`, run `bin/install`: all are there.
       2. Clear Soundwave's data. Settings, Lock screen: System is chosen. Choose Blaster: nothing is asked and no notice shows. Close
          the app and open it: Blaster is still chosen.
 
       *Done when:* each was seen.
-- [ ] **T009** `[phone]` On the emulator with 30 and again with 37, make and restore a copy, with the commands of "Verification" in
+- [x] **T009** `[phone]` On the emulator with 30 and again with 37, make and restore a copy, with the commands of "Verification" in
       `plan.md` (AC-1, AC-2; REQ-4, REQ-5, NFR-2). Make the copy while music plays. → T002, T007
       *Done when:* in both, `bmgr` says `Success`; the copy holds the copy of `playlists` and the settings and neither `library` nor `covers`; after
       uninstalling and installing, the favorite, the playlist and the choice are there, the folder says "Access lost. Add it again", History
       is empty and no time of a scan shows; with the folder added again the playlist plays, and Recently added follows the dates of the files.
-- [ ] **T010** `[phone]` On the emulator with 37, the permission: steps 1 to 3 of its list in "Verification" (AC-4, AC-5). → T002, T004
+- [x] **T010** `[phone]` On the emulator with 37, the permission: steps 1 to 3 of its list in "Verification" (AC-4, AC-5). → T002, T004
       *Done when:* each step was seen, with screenshots.
-- [ ] **T011** `[phone]` On the emulator with 37, play with Blaster closed: step 4 of that list (AC-3, REQ-1). → T002
+- [x] **T011** `[phone]` On the emulator with 37, play with Blaster closed: step 4 of that list (AC-3, REQ-1). → T002
       *Done when:* from the widget, the notification and `MEDIA_PLAY` the position advances and there is no `AudioHardening` line for
       Blaster. If one is silenced, record it under "Blocked" with the log: how to fix it is not decided.
 
 ### Group 5 — closing
 
-- [ ] **T012** `[docs]` Bring the documents in line. → T008
+- [x] **T012** `[docs]` Bring the documents in line. → T008
       - `CLAUDE.md`: `bin/emulator`, `Dockerfile.emulator`, `BackupCopy.kt` and the current state.
       - `.claude/skills/VENDORED.md`: the emulator among what was searched with nothing vendored.
       - `README.md`: Android's own backup may carry Favorites, the playlists and the settings, and never what was heard.
@@ -101,7 +101,7 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
       - `docs/pending.md`: headphones and the watch on Android 17; and that whoever never chose a lock screen now gets the system's.
 
       *Done when:* each agrees with the code.
-- [ ] **T013** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on `spec.md` and
+- [x] **T013** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented` on `spec.md` and
       `plan.md` and `status: Done` here. → T009, T010, T011, T012
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 

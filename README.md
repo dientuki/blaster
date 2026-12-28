@@ -36,7 +36,8 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 ### What it will never do
 
 - **Touch your files.** Blaster only asks for read access. It cannot edit, move or delete your music.
-- **Go online.** It has no internet permission, so nothing about what you listen to can leave the phone.
+- **Go online.** It has no internet permission. Android's own backup, if you have it on, may carry your favorites,
+  playlists and settings, and never what you have listened to.
 
 ## Status
 
@@ -128,6 +129,7 @@ bin/install
 | `bin/lint` | Runs Android lint |
 | `bin/logcat` | Shows the app's log from the phone |
 | `bin/adb` | Runs `adb`, for example to pair a phone over Wi-Fi |
+| `bin/emulator` | Runs an emulator with Android 11 or 17 in the container |
 
 ## About me
 

@@ -22,15 +22,13 @@ It opens through `USE_FULL_SCREEN_INTENT`. Google grants that permission by defa
 other has to ask the user for it and explain why, and is told not to use it for features that are not core. No rule
 was found that forbids it to a music player, but approval is not guaranteed.
 
-Blaster checks the permission and never asks for it: without it, `LockScreenNotifier.kt` returns and nothing is shown.
-Nor does it ask for `POST_NOTIFICATIONS`, needed since Android 13. On a new install on Android 13 or later the lock
-screen would never appear, although it is the default choice. Android 11 does not show the problem.
+Since spec `031` it is optional: the system's lock screen is the one at first, and choosing Blaster's asks for
+`POST_NOTIFICATIONS` on Android 13 or later, with a notice if it is refused. The full-screen permission is still checked
+and never asked for.
 
-- [ ] Choose one, with its spec (it touches the manifest or what the user sees):
-  - Remove it and leave the system's controls. The permission, its declaration and its risk go away. The safest choice
-    for Play.
-  - Keep it, off by default, and ask for both permissions when the user turns it on, saying why.
-- [ ] If it stays: try it on Android 14 or later, with the permissions granted and denied.
+- [ ] Decide whether it goes to the store. Android 14 and later may want the full-screen permission given by hand, and
+      asking for it needs a spec of its own.
+- [ ] If it stays: try it on Android 14 or later, with the full-screen permission granted and denied.
 
 ### Crashes and ANRs (medium risk)
 
@@ -50,9 +48,10 @@ Android 17 silences, with no error, audio started in the background without an a
 targets API 37, as Blaster does, the foreground service must also have been started by the user or with the app in
 sight. `MediaSessionService`, already in use, is what Google recommends.
 
-- [ ] Fix play with Blaster closed (spec `018`, BUG-1).
-- [ ] On Android 17, with the app closed: play from the widget, the notification, headphones and the watch. If it is
-      silent, look for `AudioHardening` in the log.
+- [x] Play with Blaster closed (spec `018`, BUG-1).
+- [x] On the emulator with Android 17, on 2026-12-28, with audio hardening enforced: the widget, the media notification
+      and `MEDIA_PLAY` started playback with the app closed, with no `AudioHardening` line.
+- [ ] On a phone with Android 17: headphones and the watch.
 
 ### Memory (low risk, not measured)
 
@@ -96,7 +95,8 @@ Only the user can do this.
 - [ ] Icon, a PNG of 512x512. `docs/icon.png` is 288x288.
 - [ ] Feature graphic, 1024x500.
 - [ ] At least two phone screenshots, with music and covers we may show: commercial covers can bring a claim.
-- [ ] Privacy policy at a public URL, required even though no data is collected.
+- [ ] Privacy policy at a public URL, required even though no data is collected. It has to mention Android's automatic
+      backup: Favorites, the playlists and the settings, to the user's own Google account, never what was heard.
 
 ### 4. Declarations ("App content" in Play Console)
 

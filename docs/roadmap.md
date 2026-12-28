@@ -5,7 +5,7 @@
 This file holds the order and nothing else; the detail stays in the document each line links to. Tick a line when it is done and
 merged into `master`, and move "Next" with it. A line marked *no spec* starts with `/specify`.
 
-**Next:** implement `011` (BUG-5, BUG-6), `018` (BUG-3) and `031`, already planned.
+**Next:** implement `018` (BUG-3), already planned.
 
 **Meanwhile:** look for the 12 testers of stage 4. It takes longest and depends on nothing else here.
 
@@ -46,7 +46,7 @@ Also approved, though the goal does not need them: [`032`](spec/features/032-bat
 ## Stage 3: it works on new Android
 
 - [x] An emulator is allowed, in the container, for what the phone cannot show. Constitution 1.7.0, Article XV.
-- [ ] [`031`](spec/features/031-store-readiness/tasks.md): the emulator, music started with the app closed on Android 17, the notification
+- [x] [`031`](spec/features/031-store-readiness/tasks.md): the emulator, music started with the app closed on Android 17, the notification
       permission, the system's lock screen as the one at first, and what Android's automatic backup copies.
 - [ ] Decide whether Blaster's own lock screen goes to the store. Android 14 and later may want a second permission for it, and Google may
       refuse it. See "Lock screen" in [`play-store.md`](play-store.md).

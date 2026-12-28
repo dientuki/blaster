@@ -35,17 +35,18 @@ runs in the container (constitution 1.7.0, Article XV). This spec brings it.
 
 - [ ] **REQ-1 (Heard on Android 17)**: On Android 17, with the app closed, a play from the widget, the media
       notification or headphones must sound, as it does on Android 11. Nothing is known to fail: if it sounds as it is,
-      there is nothing to change.
+      there is nothing to change. *Seen with the widget, the notification and the play key; headphones are
+      pending (`docs/pending.md`).*
 
 **Permission for the lock screen**
 
 Android's own media notification does not need the notification permission; only Blaster's lock screen does.
 
-- [ ] **REQ-2 (Asked for)**: The system's lock screen must be the one at first, on every version of Android; whoever chose one
+- [x] **REQ-2 (Asked for)**: The system's lock screen must be the one at first, on every version of Android; whoever chose one
       keeps it. On Android 13 or later, Blaster must ask for the notification permission when the user chooses Blaster's in
       Settings, Lock screen, and at no other moment. Blaster's stays chosen whatever the answer. Decided by the user on
       2026-12-27.
-- [ ] **REQ-3 (Refused)**: If the user refuses, music must play the same and the system's controls must show on the
+- [x] **REQ-3 (Refused)**: If the user refuses, music must play the same and the system's controls must show on the
       lock screen. Blaster must not ask again by itself. While Blaster's is chosen and the permission is missing, Settings, Lock screen must say that Blaster's cannot show and
       offer to open Android's settings for it. With the permission given there, the notice must go away.
 
@@ -55,22 +56,23 @@ Android's own media notification does not need the notification permission; only
       It must not hold what the user heard (History, the record of each listen, the last queue), nor the library, the saved
       covers or the export file. The same goes for a transfer from one phone to another. Decided by the user on 2026-12-27:
       what they hear does not leave the phone, so on a new one Recently played and the mixes made from listens start empty.
-- [ ] **REQ-5 (Restored)**: On a new install with a restored copy, the playlists, Favorites and choices must be there.
+      *The backup was seen; a transfer between phones is pending (`docs/pending.md`).*
+- [x] **REQ-5 (Restored)**: On a new install with a restored copy, the playlists, Favorites and choices must be there.
       Android does not restore the access to the folders, so each must show "Access lost. Add it again", as in `005`.
       Once added again, its music must be scanned in full, as on a first scan: Recently added must follow the dates of the files,
       and Settings must not show the time of a scan made on another phone. The songs of Favorites and the playlists must play.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Under the limit)**: With the user's library of 5,941 songs, what is copied must stay well under the 25 MB
+- [x] **NFR-1 (Under the limit)**: With the user's library of 5,941 songs, what is copied must stay well under the 25 MB
       from which Android copies nothing: 5 MB at most.
-- [ ] **NFR-2 (No half copies)**: A copy made while music plays or a playlist is being saved must not restore a damaged
+- [x] **NFR-2 (No half copies)**: A copy made while music plays or a playlist is being saved must not restore a damaged
       database.
-- [ ] **NFR-3 (Still offline)**: Blaster must declare no network permission (Article III). The copy is made by Android,
+- [x] **NFR-3 (Still offline)**: Blaster must declare no network permission (Article III). The copy is made by Android,
       not by the app.
-- [ ] **NFR-4 (Android 11 the same)**: On the phone of record nothing the user sees may change but one thing: whoever never chose a
+- [x] **NFR-4 (Android 11 the same)**: On the phone of record nothing the user sees may change but one thing: whoever never chose a
       lock screen gets the system's. Besides that, only what is backed up changes.
-- [ ] **NFR-5 (Upgrade)**: Installing this over the previous version must keep Favorites, the playlists, the folders, the
+- [x] **NFR-5 (Upgrade)**: Installing this over the previous version must keep Favorites, the playlists, the folders, the
       choices made and the last queue.
 
 ## Android Surface Delta
@@ -102,32 +104,32 @@ None. What is left out of the copy is left out while making it: the database doe
 
 It is never tried on the phone: choosing where the copy goes is a setting of the phone (Article XV).
 
-- [ ] **AC-1**: Given a playlist, a favorite, a changed choice and a song heard, when a copy is made with Android's own
+- [x] **AC-1**: Given a playlist, a favorite, a changed choice and a song heard, when a copy is made with Android's own
       backup command, the app is uninstalled, installed and restored, then the first three are there, the folder says "Access
       lost. Add it again", History is empty and Settings does not show the time of a scan. With the folder added again, the
       playlist plays.
-- [ ] **AC-2**: That copy holds neither the `library` database nor `covers`, and `bin/test` passes a test where the copy
+- [x] **AC-2**: That copy holds neither the `library` database nor `covers`, and `bin/test` passes a test where the copy
       of 5,941 favorites, all of them in a playlist too, is under 5 MB, has no table with rows but those of Favorites and the
       playlists, and names nowhere a song that was only heard.
 
 **The permission and Android 17, on the emulator with Android 17**
 
-- [ ] **AC-3**: Given a queue paused and Blaster closed, when play is pressed on the widget, on the media notification and
+- [x] **AC-3**: Given a queue paused and Blaster closed, when play is pressed on the widget, on the media notification and
       with `MEDIA_PLAY`, then the position advances each time and the log has no `AudioHardening` line for Blaster.
-- [ ] **AC-4**: Given a new install, when music plays, then nothing is asked and the system's controls show on the lock
+- [x] **AC-4**: Given a new install, when music plays, then nothing is asked and the system's controls show on the lock
       screen. When Blaster's is chosen in Settings, then Android asks for the permission, and with it given Blaster's lock
       screen shows. The full-screen permission is given by hand first.
-- [ ] **AC-5 (failure)**: Given the same, when the user refuses, then music goes on, Settings shows the notice, and
+- [x] **AC-5 (failure)**: Given the same, when the user refuses, then music goes on, Settings shows the notice, and
       closing and opening the app does not ask again. With notifications allowed in Android's settings, the notice goes.
 
 **On the phone of record**
 
-- [ ] **AC-7**: Given Soundwave with its data cleared, when Settings, Lock screen is opened, then System is chosen. With
+- [x] **AC-7**: Given Soundwave with its data cleared, when Settings, Lock screen is opened, then System is chosen. With
       Blaster chosen, nothing is asked, no notice shows, and the choice is there after closing and opening the app.
 
 **In the build**
 
-- [ ] **AC-6**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no permission and
+- [x] **AC-6**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains no permission and
       names the agent and the two backup rules.
 
 ## Out of Scope
