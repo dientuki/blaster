@@ -5,16 +5,23 @@ data class NowPlaying(
     val index: Int,
     val playing: Boolean,
     val shuffled: Boolean = false,
-    val fromPlaylist: Boolean = false,
     val radio: Boolean = false,
+    // Spec 034, REQ-10 REQ-11
+    val order: List<Int> = queue.indices.toList(),
+    val repeats: Boolean = false,
 ) {
     val song: Song get() = queue[index]
 
     // Spec 002, REQ-29
     // Spec 015, REQ-10
     // Spec 009, REQ-7
+    // Spec 034, REQ-2
     val canShuffle: Boolean
-        get() = !radio && (fromPlaylist || queue.size > 1 && queue.all { it.albumId == song.albumId })
+        get() = !radio && queue.size > 1
+
+    // Spec 034, REQ-6
+    val upNext: List<Int>
+        get() = (index + 1 until queue.size).toList().ifEmpty { if (repeats) (0 until index).toList() else emptyList() }
 }
 
 // Spec 007, REQ-10

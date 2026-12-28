@@ -160,7 +160,7 @@ fun Library.radioGroup(seed: RadioSeed, queue: List<Song>, folders: Set<String>,
     return RadioGroup(ordered(chosen, seed, queue.lastOrNull(), random), ownLeft.size + alike.size - chosen.size)
 }
 
-private fun Song.canSound(folders: Set<String>): Boolean = available && folder in folders
+fun Song.canSound(folders: Set<String>): Boolean = available && folder in folders
 
 private fun withinArtistLimit(
     songs: List<Song>,

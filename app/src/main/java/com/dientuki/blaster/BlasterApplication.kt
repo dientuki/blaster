@@ -177,6 +177,9 @@ open class BlasterApplication : Application() {
     }
 
     // Spec 018, REQ-3 NFR-6
+    // Spec 034, REQ-12
+    val loadSpeeds by lazy { LoadSpeeds(playlistDatabase.loadSpeed(), scope) }
+
     val lastQueue by lazy {
         LastQueue(
             dao = playlistDatabase.queue(),

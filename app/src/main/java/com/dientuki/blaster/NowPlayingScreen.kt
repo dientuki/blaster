@@ -83,7 +83,7 @@ fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, navigate: (Route,
                 }
             }
             TransportButtons(player, nowPlaying, large = true, spacing = 12.dp)
-            AfterQueueMenu(canShuffle, nowPlaying?.radio == true, player, enabled = nowPlaying != null)
+            AfterQueueMenu(nowPlaying?.radio == true, player, enabled = nowPlaying != null)
         }
     }
 }

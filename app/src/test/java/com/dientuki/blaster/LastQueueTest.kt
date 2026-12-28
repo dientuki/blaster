@@ -43,7 +43,8 @@ class LastQueueTest {
         shuffled: Boolean = false,
         kind: QueueKind = QueueKind.Ordinary,
         origin: String? = null,
-    ) = SavedQueue(songs.map { it.path }, turnsOf(order), place, 9_000, shuffled, kind, origin)
+        atEnd: AfterQueue = AfterQueue.Stop,
+    ) = SavedQueue(songs.map { it.path }, turnsOf(order), place, 9_000, shuffled, kind, origin, atEnd)
 
     private fun sources(library: Library, outOfReach: Set<String> = emptySet()) = QueueSources(library, outOfReach)
 
@@ -63,6 +64,7 @@ class LastQueueTest {
         assertEquals(2, plain.place)
         assertEquals(9_000L, plain.positionMs)
         assertEquals(true, plain.fromPlaylist)
+        assertEquals(AfterQueue.Stop, plain.atEnd)
         assertEquals(0, plain.left)
         assertEquals(songs, shuffled.songs)
         assertEquals(listOf("2", "3", "1"), shuffled.played())
@@ -238,6 +240,21 @@ class LastQueueTest {
         assertEquals(1, dao.replaced)
         assertEquals(1, read.place)
         assertEquals(4_000L, read.positionMs)
+    }
+
+    // Spec 034, REQ-8
+    @Test
+    fun `brings back the choice, and saves a change of nothing but the choice`() = runBlocking {
+        val dao = FakeQueueDao()
+        val queue = lastQueue(dao, libraryOf(one, two))
+
+        queue.save(saved(listOf(one, two)), playing = true)
+        queue.save(saved(listOf(one, two), atEnd = AfterQueue.Repeat), playing = true)
+        val read = queue.restored().await()!!
+
+        assertEquals(2, dao.replaced)
+        assertEquals(AfterQueue.Repeat, read.atEnd)
+        assertEquals(true, read.nowPlaying().repeats)
     }
 
     // Spec 018, AC-10

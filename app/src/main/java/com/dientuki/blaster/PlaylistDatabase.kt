@@ -120,6 +120,7 @@ data class QueueStateEntity(
     val shuffled: Boolean,
     val kind: QueueKind,
     val origin: String?,
+    @ColumnInfo(defaultValue = "Stop") val atEnd: AfterQueue = AfterQueue.Stop,
     @PrimaryKey val id: Int = 0,
 )
 
@@ -183,6 +184,19 @@ interface ListenDao {
     fun since(since: Long): Flow<List<ListenEntity>>
 }
 
+// Spec 034, REQ-12
+@Entity(tableName = "load_speed")
+data class LoadSpeedEntity(val songs: Int, val millis: Long, @PrimaryKey val id: Int = 0)
+
+@Dao
+interface LoadSpeedDao {
+    @Query("SELECT * FROM load_speed")
+    suspend fun speed(): LoadSpeedEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(speed: LoadSpeedEntity)
+}
+
 // Spec 015, NFR-4
 // Spec 008, NFR-3
 // Spec 018, NFR-1
@@ -197,13 +211,16 @@ interface ListenDao {
         QueueStateEntity::class,
         HeardEntity::class,
         ListenEntity::class,
+        LoadSpeedEntity::class,
     ],
-    version = 5,
+    version = 7,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7),
     ],
 )
 abstract class PlaylistDatabase : RoomDatabase() {
@@ -216,6 +233,8 @@ abstract class PlaylistDatabase : RoomDatabase() {
     abstract fun history(): HistoryDao
 
     abstract fun listens(): ListenDao
+
+    abstract fun loadSpeed(): LoadSpeedDao
 }
 
 fun openPlaylistDatabase(context: Context): PlaylistDatabase =

@@ -23,6 +23,7 @@ data class SavedQueue(
     val shuffled: Boolean,
     val kind: QueueKind,
     val origin: String? = null,
+    val atEnd: AfterQueue = AfterQueue.Stop,
 ) {
     fun sameSongsAs(other: SavedQueue): Boolean =
         copy(place = other.place, positionMs = other.positionMs) == other
@@ -39,14 +40,16 @@ class RestoredQueue(
     val album: String?,
     val left: Int,
     val library: Library,
+    val atEnd: AfterQueue,
 ) {
     fun nowPlaying(): NowPlaying = NowPlaying(
         queue = order.map { songs[it] },
         index = order.indexOf(place),
         playing = false,
         shuffled = shuffled,
-        fromPlaylist = fromPlaylist,
         radio = radio != null,
+        order = order,
+        repeats = atEnd == AfterQueue.Repeat && radio == null,
     )
 }
 
@@ -101,6 +104,7 @@ fun restored(saved: SavedQueue, sources: QueueSources): RestoredQueue? {
         album = saved.origin?.takeIf { saved.kind == QueueKind.Album }?.let { sources.library.albumAt(it) },
         left = saved.paths.size - kept.size,
         library = sources.library,
+        atEnd = saved.atEnd,
     )
 }
 
@@ -171,6 +175,7 @@ class LastQueue(
             shuffled = state.shuffled,
             kind = state.kind,
             origin = state.origin,
+            atEnd = state.atEnd,
         )
     }
 
@@ -189,7 +194,14 @@ class LastQueue(
                     } else {
                         dao.replace(
                             queue.paths.mapIndexed { place, path -> QueueSongEntity(place, path, queue.turns[place]) },
-                            QueueStateEntity(queue.place, queue.positionMs, queue.shuffled, queue.kind, queue.origin),
+                            QueueStateEntity(
+                                queue.place,
+                                queue.positionMs,
+                                queue.shuffled,
+                                queue.kind,
+                                queue.origin,
+                                queue.atEnd,
+                            ),
                         )
                     }
                     written = queue
