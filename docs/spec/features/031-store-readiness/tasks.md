@@ -1,7 +1,7 @@
 ---
 title: Store Readiness — Tasks
 last_updated: 2026-12-27
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Store Readiness (`tasks.md`)
@@ -34,12 +34,12 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 1 — the emulator
 
-- [ ] **T001** `[build]` Write `Dockerfile.emulator`, on top of the build image and with the Android version as a build
+- [x] **T001** `[build]` Write `Dockerfile.emulator`, on top of the build image and with the Android version as a build
       argument, and the service `emulator` in `compose.yaml`, in a profile of its own: `/dev/kvm`, the repository read-only, its
       own network and `adb` server, no published port. It does not run as root.
       *Done when:* the images of 30 and of 37 build, `emulator -accel-check` in each says that KVM is usable, and
       `docker compose config` without the profile gives the same `build` and `adb` services as before.
-- [ ] **T002** `[build]` Write `bin/emulator`: `start 30` or `start 37` waits until Android has started, `install` installs the debug
+- [x] **T002** `[build]` Write `bin/emulator`: `start 30` or `start 37` waits until Android has started, `install` installs the debug
       APK, `adb …` passes its arguments, `stop` removes the container. Each start is empty. → T001
       *Done when:* with each version, `start`, `install` and opening Soundwave work, and a screenshot shows Home;
       `bin/emulator adb devices` lists only the emulator, `bin/adb devices` never lists it, and after `stop` no container is left.
@@ -47,25 +47,25 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 2 — the permission
 
-- [ ] **T003** `[app]` In `LockStyle.kt`, make System the one at first, both for nothing saved and before reading, and add
+- [x] **T003** `[app]` In `LockStyle.kt`, make System the one at first, both for nothing saved and before reading, and add
       `lacksNotifications(context)`, `false` below Android 13; use it in `LockScreenNotifier.kt` (REQ-2, NFR-4).
       *Done when:* `bin/test` passes `LockPermissionTest` on Android 11 and 13: missing only on 13 and until given; System with
       nothing saved; a saved choice kept.
-- [ ] **T004** `[app]` In `SettingsPages.kt`, ask for the permission when Blaster's is tapped and it is missing, and show
+- [x] **T004** `[app]` In `SettingsPages.kt`, ask for the permission when Blaster's is tapped and it is missing, and show
       `lock_blocked` with `lock_open_settings` while Blaster's is chosen and it is missing, looking again on each resume, as the mockup's
       `settings-lock-screen-blocked`. Add both strings in English and Spanish (REQ-2, REQ-3). → T003
       *Done when:* `bin/build` and `bin/lint` exit 0, and nothing else in the code asks for a permission.
 
 ### Group 3 — the backup
 
-- [ ] **T005** `[app]` In a new `BackupCopy.kt`, write `copyForBackup` as "Approach" of `plan.md` says: `VACUUM INTO`, every table but those
+- [x] **T005** `[app]` In a new `BackupCopy.kt`, write `copyForBackup` as "Approach" of `plan.md` says: `VACUUM INTO`, every table but those
       on the list emptied, their rows of `sqlite_sequence` too, and `VACUUM` (REQ-4, NFR-1, NFR-2).
       *Done when:* `bin/test` passes `BackupCopyTest` for everything that "Tests" of `plan.md` lists for it (AC-2).
-- [ ] **T006** `[app]` In `BackupCopy.kt`, write what is done on restoring: the copy moved to the place of `playlists`, the `-wal`, `-shm` and
+- [x] **T006** `[app]` In `BackupCopy.kt`, write what is done on restoring: the copy moved to the place of `playlists`, the `-wal`, `-shm` and
       `-journal` beside it removed, and `last_scan` and `scanned_library_version` forgotten in the settings (REQ-5). → T005
       *Done when:* `bin/test` passes `BackupCopyTest` for a restore over an existing database with a `-wal`, which Room then opens with the
       restored favorites; for settings that keep the other choices and lose those two; and for a restore with no copy, which changes nothing.
-- [ ] **T007** `[app]` Add the agent to `BackupCopy.kt`, the two files of rules in `res/xml/`, and in `AndroidManifest.xml`
+- [x] **T007** `[app]` Add the agent to `BackupCopy.kt`, the two files of rules in `res/xml/`, and in `AndroidManifest.xml`
       `backupAgent`, `fullBackupOnly`, `fullBackupContent` and `dataExtractionRules`. The agent never casts its context to
       `BlasterApplication` (REQ-4, REQ-5, NFR-3). → T006
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0; the merged release manifest names the agent and both rules, and its

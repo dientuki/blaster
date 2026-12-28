@@ -87,6 +87,8 @@
     <string name="action_after_queue">Al terminar la cola</string>
     <string name="lock_swipe">Deslizá para desbloquear</string>
     <string name="lock_channel_name">Pantalla de bloqueo</string>
+    <string name="lock_blocked">Blaster no puede mostrar su pantalla de bloqueo: las notificaciones están desactivadas.</string>
+    <string name="lock_open_settings">Abrir ajustes</string>
     <string name="widget_description">Portada y controles de reproducción</string>
     <string name="widget_name">Reproductor</string>
     <string name="action_previous">Anterior</string>
