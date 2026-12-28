@@ -92,16 +92,16 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 6 — the way that the colours decide (spec 0.2.0)
 
-- [ ] **T013** `[app]` In `Comet.kt`, work out once for each cover how its colours change over the screen: in which direction, how much and how clear it is; and
+- [x] **T013** `[app]` In `Comet.kt`, work out once for each cover how its colours change over the screen: in which direction, how much and how clear it is; and
       whether the cover is orderly, plain or neither (REQ-2).
       *Done when:* `bin/test` passes `CometTest` for it: across at the border of two halves side by side, down at that of two halves one over the other, orderly with four squares, plain
       with one colour, with black and with one colour and a little noise, and neither with colours in many directions.
-- [ ] **T014** `[app]` In `Comet.kt`, write the new `cometWay`, with `CometRoom` and `CometWay` as the plan says, take the old road by columns away, and replace its three tests
+- [x] **T014** `[app]` In `Comet.kt`, write the new `cometWay`, with `CometRoom` and `CometWay` as the plan says, take the old road by columns away, and replace its three tests
       (REQ-2, REQ-3). Until T015, `CometDrawing.kt` changes only what it needs to build. → T013
       *Done when:* `bin/test` passes `CometTest` for the way, in portrait and in landscape: straight, across or down, with four squares; curved with many colours; straight with a plain cover; from
       inside to an edge and then the other way round, lit from nothing at the end that is inside; never above its limit in portrait; most of the width in landscape, unless the colours
       only change down; never along an edge; different twice in a row; and never none (AC-14).
-- [ ] **T015** `[app]` In `CometDrawing.kt`, give the room the place of the cover, dim the tail and the tip at the ends that are inside, over the cover too, treat no way as a comet
+- [x] **T015** `[app]` In `CometDrawing.kt`, give the room the place of the cover, dim the tail and the tip at the ends that are inside, over the cover too, treat no way as a comet
       refused, and log how long each way takes to work out (REQ-2, REQ-6, NFR-2, NFR-4). → T014
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0 (AC-15), and the position is still read only while drawing.
 - [ ] **T016** `[phone]` "For the new way" in "Verification" of `plan.md`: Now playing on Soundwave, on the phone, and Blaster's lock screen on the emulator with 30, in both themes and both

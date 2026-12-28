@@ -52,8 +52,6 @@ private const val MOST_STEPS = 120
 private const val PORTRAIT_BEHIND_COVER = 0.75f
 private const val PORTRAIT_BOTTOM_DP = 18f
 private const val LANDSCAPE_EDGE_DP = 22f
-private const val PORTRAIT_TURNS = 0.7f
-private const val LANDSCAPE_TURNS = 1.1f
 private const val TIP_THROUGH_DARK = 0.3f
 private const val TIP_THROUGH_LIGHT = 0.75f
 private const val WHITE = 0xFFFFFF
@@ -96,6 +94,7 @@ class Comet {
     private var way by mutableStateOf<CometWay?>(null)
     private var share by mutableFloatStateOf(0f)
     private val past = mutableListOf<CometWay>()
+    private var fieldOf: Triple<CometRoom, IntArray, CometField>? = null
 
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val place = RectF()
@@ -108,20 +107,27 @@ class Comet {
         if (size == IntSize.Zero || cover.isEmpty) return null
         val width = size.width.toFloat()
         val height = size.height.toFloat()
-        return if (landscape) {
-            CometRoom(width, height, LANDSCAPE_EDGE_DP * dp, height - LANDSCAPE_EDGE_DP * dp, LANDSCAPE_TURNS, dp)
-        } else {
-            val top = cover.top - origin.y + cover.height * PORTRAIT_BEHIND_COVER
-            CometRoom(width, height, top, height - PORTRAIT_BOTTOM_DP * dp, PORTRAIT_TURNS, dp)
-        }
+        val left = cover.left - origin.x
+        val above = cover.top - origin.y
+        val top = if (landscape) LANDSCAPE_EDGE_DP * dp else above + cover.height * PORTRAIT_BEHIND_COVER
+        val bottom = height - (if (landscape) LANDSCAPE_EDGE_DP else PORTRAIT_BOTTOM_DP) * dp
+        return CometRoom(width, height, top, bottom, landscape, left, above, cover.width, cover.height, dp)
     }
 
-    suspend fun prepare(room: CometRoom, pixels: IntArray) {
-        val next = withContext(Dispatchers.Default) { cometWay(room, pixels, past.toList(), Random.Default) }
+    suspend fun prepare(room: CometRoom, pixels: IntArray): Boolean {
+        val started = System.nanoTime()
+        val next = withContext(Dispatchers.Default) {
+            val field = fieldOf?.takeIf { it.first == room && it.second === pixels }?.third ?: CometField(room, pixels)
+            fieldOf = Triple(room, pixels, field)
+            cometWay(room, field, past.toList(), Random.Default)
+        }
+        Log.i(COMET_LOG, "Comet: way in ${(System.nanoTime() - started) / 1_000_000} ms")
+        if (next == null) return false
         past.add(next)
         if (past.size > 2) past.removeAt(0)
         share = 0f
         way = next
+        return true
     }
 
     fun move(to: Float) {
@@ -146,8 +152,9 @@ class Comet {
                 val present = colors(point[0], point[1], rgb)
                 val color = CometColors.vivid(rgb, dark)
                 val life = (1 - back).pow(1.8f)
-                dot(canvas.nativeCanvas, point[0], point[1], 2 + 8 * life, color, life * (if (dark) 0.45f else 0.4f) * present)
-                if (step == 0) tip(canvas.nativeCanvas, point[0], point[1], color, present, dark)
+                val lit = way.litAt(at)
+                dot(canvas.nativeCanvas, point[0], point[1], 2 + 8 * life, color, lit * life * (if (dark) 0.45f else 0.4f) * present)
+                if (step == 0) tip(canvas.nativeCanvas, point[0], point[1], color, lit * present, dark)
             }
             paint.xfermode = null
         }
@@ -160,7 +167,8 @@ class Comet {
         val at = share
         if (at > 1f) return
         way.pointAt(at, point)
-        val present = colors(point[0], point[1], rgb) * if (dark) TIP_THROUGH_DARK else TIP_THROUGH_LIGHT
+        val through = if (dark) TIP_THROUGH_DARK else TIP_THROUGH_LIGHT
+        val present = colors(point[0], point[1], rgb) * through * way.litAt(at)
         drawIntoCanvas { canvas ->
             val x = point[0] + origin.x - cover.left
             val y = point[1] + origin.y - cover.top
@@ -247,9 +255,9 @@ private suspend fun fly(context: Context, comet: Comet, pilot: CometPilot, told:
                 if (still || room == null || wash == null) {
                     pilot.refused(now)
                 } else {
-                    comet.prepare(room, wash.pixels)
+                    val found = comet.prepare(room, wash.pixels)
                     now = System.nanoTime() / 1_000_000
-                    pilot.entered(now)
+                    if (found) pilot.entered(now) else pilot.refused(now)
                 }
             }
             is CometStep.Crossing -> {
