@@ -251,7 +251,7 @@ fun LibraryScreen(
 ) {
     val library = LocalLibrary.current
     Browser(
-        title = stringResource(R.string.app_name),
+        title = stringResource(R.string.nav_library),
         tabs = Tab.entries,
         artists = library.artists,
         albums = library.albums,
@@ -358,6 +358,7 @@ private fun Browser(
     val state = (results ?: scroll)[tab.ordinal]
     val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
     val showArtistOptions = rememberArtistOptions(play, shuffle)
+    val showGenreOptions = rememberGenreOptions(play, shuffle)
     val headerState = rememberTopAppBarState()
     val header = TopAppBarDefaults.enterAlwaysScrollBehavior(
         state = headerState,
@@ -478,7 +479,14 @@ private fun Browser(
                         }
                     }
                     Tab.Genres -> Catalog(foundGenres, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
-                        CoverEntry(group.cover, group.name, albumAndSongCounts(group), asGrid, greyed = !group.available) {
+                        CoverEntry(
+                            cover = group.cover,
+                            title = group.name,
+                            subtitle = albumAndSongCounts(group),
+                            asGrid = asGrid,
+                            greyed = !group.available,
+                            onOptions = { showGenreOptions(group) },
+                        ) {
                             navigate(Route.GenreAlbums, group.name)
                         }
                     }

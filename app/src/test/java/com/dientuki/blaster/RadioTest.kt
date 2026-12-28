@@ -108,7 +108,7 @@ class RadioTest {
 
     @Test
     fun `reads back the text of every origin, a colon in a name included`() {
-        listOf(RadioOrigin.OfSong("12"), RadioOrigin.OfAlbum("none:Nina"), RadioOrigin.OfArtist("Re: Stacks"))
+        listOf(RadioOrigin.OfSong("12"), RadioOrigin.OfAlbum("none:Nina"), RadioOrigin.OfArtist("Re: Stacks"), RadioOrigin.OfGenre("Drum: and bass"))
             .forEach { assertEquals(it, radioOriginOf(it.text)) }
         assertNull(radioOriginOf(null))
     }
@@ -249,6 +249,104 @@ class RadioTest {
         val library = libraryOf(List(8) { song("s$it", artist = "Nina") })
 
         assertEquals(5, library.group(RadioOrigin.OfSong("s0"), "s0").size)
+    }
+
+    // Spec 033, REQ-2 REQ-5
+    @Test
+    fun `gives 20 to 25 songs of a genre, and all of them when there are fewer`() {
+        listOf(5 to 4..4, 120 to 20..25).forEach { (size, expected) ->
+            val own = List(size) { song("own$it", "Ska", "Dub") }
+            val library = libraryOf(own + List(80) { song("dub$it", "Dub") })
+            val radio = library.start(RadioOrigin.OfGenre("Ska"))
+            val count = radio.drop(1).count { "Ska" in it.genres }
+
+            assertTrue("Ska" in radio.first().genres)
+            assertTrue("$count of $size", count in expected)
+        }
+    }
+
+    // Spec 033, REQ-3
+    @Test
+    fun `takes besides a genre the songs of the genres that go with it, and no other`() {
+        val library = libraryOf(
+            listOf(song("origin", "Ska", "Dub"), song("alike", "Dub"), song("other", "Jazz")),
+        )
+
+        assertEquals(listOf("alike"), library.group(RadioOrigin.OfGenre("Ska"), "origin").map { it.id })
+    }
+
+    // Spec 033, REQ-3
+    @Test
+    fun `finds other songs for a genre that goes with a hundred`() {
+        val wide = List(100) { song("own$it", "Rock", "Style$it") } + List(30) { song("often$it", "Rock", "Grunge") }
+        val library = libraryOf(wide + List(20) { song("grunge$it", "Grunge") })
+
+        val group = library.group(RadioOrigin.OfGenre("Rock"), "own0")
+
+        assertTrue(group.any { "Rock" !in it.genres })
+    }
+
+    // Spec 033, REQ-4
+    @Test
+    fun `holds at most five songs of an artist, those of the genre included`() {
+        val own = List(10) { song("own$it", "Ska", "Dub", artist = "Crowd") }
+        val others = List(10) { song("dub$it", "Dub", artist = "Crowd") }
+        val library = libraryOf(own + others + List(10) { song("more$it", "Dub") })
+
+        val group = library.group(RadioOrigin.OfGenre("Ska"), "own0")
+
+        assertEquals(5, group.count { it.artists == listOf("Crowd") })
+        assertEquals(15, group.size)
+    }
+
+    // Spec 033, REQ-4
+    @Test
+    fun `keeps two songs of an artist apart in a genre radio`() {
+        val own = List(5) { song("own$it", "Ska", "Dub", artist = "Nina") }
+        val library = libraryOf(own + List(20) { song("ska$it", "Ska", "Dub") } + List(40) { song("dub$it", "Dub") })
+        val seed = library.seed(RadioOrigin.OfGenre("Ska"))
+
+        repeat(20) { attempt ->
+            val group = library.radioGroup(seed, listOf(library.song("own0")!!), folders, Random(attempt)).songs
+
+            assertTrue(group.zipWithNext().none { (first, next) -> first.artists == next.artists })
+        }
+    }
+
+    // Spec 033, REQ-5
+    @Test
+    fun `never repeats a song of a genre radio and ends when none is left`() {
+        val own = List(60) { song("own$it", "Ska", "Dub") }
+        val library = libraryOf(own + List(60) { song("dub$it", "Dub") })
+        val queue = mutableListOf(library.song("own0")!!)
+        val seed = library.seed(RadioOrigin.OfGenre("Ska"))
+
+        repeat(10) { queue += library.radioGroup(seed, queue, folders, Random(it)).songs }
+
+        assertEquals(120, queue.size)
+        assertEquals(120, queue.distinctBy { it.id }.size)
+    }
+
+    // Spec 033, REQ-3
+    @Test
+    fun `takes the other songs of its artists for a genre that goes with no other`() {
+        val library = libraryOf(
+            listOf(
+                song("origin", "Ska", artist = "Nina"),
+                song("theirs", "Jazz", artist = "Nina"),
+                song("other", "Jazz"),
+            ),
+        )
+
+        assertEquals(listOf("theirs"), library.group(RadioOrigin.OfGenre("Ska"), "origin").map { it.id })
+    }
+
+    // Spec 033, AC-6
+    @Test
+    fun `starts no radio from a genre of one song with nothing similar`() {
+        val library = libraryOf(listOf(song("origin", "Ska"), song("other", "Jazz")))
+
+        assertTrue(library.start(RadioOrigin.OfGenre("Ska")).isEmpty())
     }
 
     private fun Library.seed(origin: RadioOrigin) = seedOf(origin, setOf(UNKNOWN, VARIOUS))!!

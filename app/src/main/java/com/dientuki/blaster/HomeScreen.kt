@@ -71,7 +71,7 @@ fun HomeScreen(
         // Spec 023, NFR-2
         if (library == null || library.tracks.isEmpty() || sections == null) {
             Column(Modifier.fillMaxSize()) {
-                TitleBar(stringResource(R.string.app_name))
+                TitleBar(stringResource(R.string.nav_home))
                 if (library != null && library.tracks.isEmpty()) EmptyLibrary(app, onAdd = { pickFolder(null) })
             }
         } else {
@@ -84,7 +84,7 @@ fun HomeScreen(
             val showMixOptions = rememberMixOptions(play)
 
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-                TitleBar(stringResource(R.string.app_name))
+                TitleBar(stringResource(R.string.nav_home))
                 // Spec 023, REQ-1 REQ-2 REQ-5
                 sections.shown.forEach { section ->
                     key(section) {

@@ -144,6 +144,7 @@
     <string name="info_duration">DURATION</string>
     <string name="info_size">SIZE</string>
     <string name="option_play_artist_radio">Play artist radio</string>
+    <string name="option_play_genre_radio">Play genre radio</string>
     <string name="radio_nothing_similar">No similar songs found.</string>
     <string name="home_recently_played">Recently played</string>
     <string name="home_for_you">For you</string>

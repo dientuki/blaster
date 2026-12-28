@@ -71,6 +71,35 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
     return { artist -> if (artist.available) chosen = artist }
 }
 
+// Spec 002, REQ-71
+// Spec 033, REQ-1
+@Composable
+fun rememberGenreOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>) -> Unit): (Group) -> Unit {
+    var chosen by remember { mutableStateOf<Group?>(null) }
+    val close = { chosen = null }
+    val radio = LocalRadio.current
+    val addToPlaylist = rememberAddToPlaylist()
+    val (order) = rememberSort(SortPlace.GenreTracks)
+    chosen?.let { genre ->
+        val songs = remember(genre, order) { genre.songs.songsIn(order) }
+        OptionsSheet(
+            cover = genre.cover,
+            title = genre.name,
+            subtitle = albumAndSongCounts(genre),
+            onDismiss = close,
+        ) {
+            PlayOption(songs, play, close)
+            ShuffleOption(songs, shuffle, close)
+            Option(R.drawable.ic_radio, stringResource(R.string.option_play_genre_radio)) {
+                close()
+                radio.play(RadioOrigin.OfGenre(genre.name))
+            }
+            QueueOptions(songs, close, addToPlaylist)
+        }
+    }
+    return { genre -> if (genre.available) chosen = genre }
+}
+
 // Spec 016, REQ-1 REQ-15
 @Composable
 fun rememberMixOptions(play: (List<Song>, Song) -> Unit): (MixCard) -> Unit {
