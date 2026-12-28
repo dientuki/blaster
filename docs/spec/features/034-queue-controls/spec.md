@@ -1,6 +1,6 @@
 ---
 title: Queue Controls
-spec_version: 0.1.0
+spec_version: 0.2.0
 created_at: 2026-12-28
 last_updated: 2026-12-28
 status: Approved
@@ -60,6 +60,9 @@ menu), as Article XIV asks. This spec says how they behave. All that is marked a
 
 **The queue**
 
+- [ ] **REQ-12 (A long queue in parts)**: A queue longer than what the phone can start within 0.75 seconds must start with the part around
+      the chosen song, and get the rest while it sounds, without cutting it. The size of the part must come from what that phone took the
+      last times, kept in its database. Decided on 2026-12-28.
 - [ ] **REQ-10 (Reorder)**: Dropping a song in another place must change the order in which the songs sound, without cutting the one that
       sounds. With shuffle on it must change only the shuffled order: turning shuffle off leaves the songs as they were before it. Decided.
 - [ ] **REQ-11 (Jump)**: Tapping a song that follows must start it at once from its beginning, and leave the user in the queue. The songs
@@ -89,6 +92,7 @@ handle uses `playlist_move_song`, and songs that fail use the notices of `010`.
 | Entity | Change | Nullable / default | Survives an upgrade? |
 | :-- | :-- | :-- | :-- |
 | `queue_state`, in `PlaylistDatabase` | The choice of "When the queue ends" for the last queue | Not null, Stop | Yes. The database goes from version 5 to 6, with its migration and its test (Article VIII) |
+| `load_speed`, in `PlaylistDatabase` | How many songs the last load had and the milliseconds it took | One row, or none | Yes, version 7. Left out of Android's backup: it is of that phone |
 
 ## Acceptance Criteria
 

@@ -1,6 +1,6 @@
 ---
 title: Queue Controls — Implementation Plan
-spec_version: 0.1.0
+spec_version: 0.2.0
 last_updated: 2026-12-28
 status: Approved
 ---
@@ -50,6 +50,17 @@ private); `moved` (`Playlists.kt`, made generic); `Reorder`; `mediaItem`; `LastQ
 radio after the album; a change of choice, also with the next song already loaded; two rounds of a shuffled queue; one song repeated
 with the crossfade; a queue where all fail; a last song that fails; the move with shuffle on and off; the last queue brought back; and the
 migration. All gave what the spec asks.
+
+### A long queue in parts (REQ-12, added on 2026-12-28)
+
+NFR-1 failed: 5,941 songs took 1.9 to 3.7 seconds. `onSetMediaItems` resolves only a first part, around the chosen song, and
+`QueuePlayer` adds the rest once it sounds: what follows at the end, what precedes at the start, so that nothing moves under the current song.
+With shuffle on, what is not yet heard is shuffled again after each addition. `QueueParts.kt` holds the rules: the part is
+`songs * 750 / millis` of the last measure, 1,000 with none and never under 100. While parts are missing the queue is not saved and nothing is
+brought after it. A song added at the end, or a crossfade, adds them all first; removing to the end or from the start drops those of that side.
+
+`load_speed` is a new table of `PlaylistDatabase`, version 7 (`AutoMigration(6, 7)`). Android's backup already empties every table it does
+not list.
 
 ### Details that are easy to get wrong
 

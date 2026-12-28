@@ -107,6 +107,15 @@ feature reads no tag. "Details that are easy to get wrong" in `plan.md` applies 
       and `status: Done` here. → T014
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
+### Group 6 — the block of NFR-1 (decided on 2026-12-28)
+
+- [ ] **T016** `[app]` The table `load_speed`, version 7, and `QueueParts.kt`: the size of a part and where the first one starts (REQ-12).
+      *Done when:* `bin/test` passes `QueuePartsTest` and `PlaylistMigrationTest` with version 7.
+- [ ] **T017** `[app]` Load in parts in `PlaybackService.kt` and `QueuePlayer.kt`, and measure each load (REQ-12, NFR-1). → T016
+      *Done when:* `bin/test` passes `PlaybackEndTest` for a long queue: all of it in its order, shuffled or not, with a song added meanwhile.
+- [ ] **T018** `[phone]` Shuffle from Tracks with the whole library, twice: under a second the second time (AC-1, NFR-1). → T017
+      *Done when:* the log shows it.
+
 ## Blocked
 
 Anything stopped on rather than worked around. Empty is the normal state; a non-empty entry is a

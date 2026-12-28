@@ -16,7 +16,13 @@ class QueuePlayer(
     private val player: ExoPlayer,
     private val end: QueueEnd,
     private val onLoaded: (QueuePlayer) -> Unit,
+    private val onAsked: (QueuePlayer, Long, Int) -> Unit,
 ) : ForwardingPlayer(player) {
+    private class Asked(val items: List<MediaItem>, val at: Long, val rest: QueueRest?)
+
+    // Spec 034, REQ-12
+    private var asked: Asked? = null
+    private var rest: QueueRest? = null
     private var expected: Pair<RestoredQueue, List<MediaItem>>? = null
 
     var loading = false
@@ -64,16 +70,59 @@ class QueuePlayer(
         expected = queue to items
     }
 
+    // Spec 034, REQ-12
+    fun ask(items: List<MediaItem>, at: Long, rest: QueueRest?) {
+        asked = Asked(items, at, rest)
+    }
+
+    // Spec 034, REQ-12
+    fun addPart(): Boolean {
+        val waiting = rest ?: return false
+        if (!waiting.isEmpty) {
+            val current = player.currentMediaItemIndex
+            val order = if (player.shuffleModeEnabled) player.playOrder() else null
+            val (at, items) = waiting.next(player.mediaItemCount)
+            player.addMediaItems(at, items)
+            if (order != null) reshuffle(order, current, at, items.size)
+        }
+        if (!waiting.isEmpty) return true
+        rest = null
+        loading = false
+        onLoaded(this)
+        return false
+    }
+
+    fun finishLoading() {
+        while (addPart()) Unit
+    }
+
+    private fun reshuffle(order: List<Int>, current: Int, at: Int, added: Int) {
+        val shift = { index: Int -> if (index >= at) index + added else index }
+        val heard = order.take(order.indexOf(current) + 1).map(shift)
+        val done = heard.toHashSet()
+        val others = (0 until player.mediaItemCount).filter { it !in done }.shuffled()
+        player.setShuffleOrder(DefaultShuffleOrder((heard + others).toIntArray(), System.nanoTime()))
+    }
+
     // Spec 018, REQ-6
     override fun setMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long) {
         goingBack = false
         val queue = expected
             ?.takeIf { (_, items) -> items.size == mediaItems.size && items.first() === mediaItems.first() }
             ?.first
+        val sent = asked?.takeIf {
+            it.items.size == mediaItems.size && it.items.firstOrNull() === mediaItems.firstOrNull()
+        }
+        asked = null
+        rest = null
+        loading = false
         end.load(queue?.atEnd ?: AfterQueue.Stop)
         if (queue == null) {
             expected = null
+            rest = sent?.rest
+            loading = rest != null
             player.setMediaItems(mediaItems, startIndex, startPositionMs)
+            sent?.let { onAsked(this, it.at, mediaItems.size) }
             return
         }
         loading = true
@@ -100,6 +149,7 @@ class QueuePlayer(
 
     override fun seekToNext() {
         goingBack = false
+        if (!hasNextMediaItem()) finishLoading()
         if (!hasNextMediaItem()) return
         seekToNextMediaItem()
         prepare()
@@ -107,6 +157,8 @@ class QueuePlayer(
     }
 
     override fun setMediaItems(mediaItems: List<MediaItem>, resetPosition: Boolean) {
+        rest = null
+        loading = false
         end.load(AfterQueue.Stop)
         player.setMediaItems(mediaItems, resetPosition)
     }
@@ -127,6 +179,8 @@ class QueuePlayer(
 
     override fun removeMediaItems(fromIndex: Int, toIndex: Int) {
         end.takeBack(this)
+        if (toIndex >= player.mediaItemCount) rest?.dropAfter()
+        if (fromIndex == 0) rest?.dropBefore()
         player.removeMediaItems(fromIndex, toIndex)
     }
 
@@ -153,6 +207,7 @@ class QueuePlayer(
     override fun addMediaItem(mediaItem: MediaItem) = addMediaItems(listOf(mediaItem))
 
     override fun addMediaItems(mediaItems: List<MediaItem>) {
+        finishLoading()
         end.takeBack(this)
         insert(player.mediaItemCount, mediaItems, next = false)
     }
@@ -160,8 +215,13 @@ class QueuePlayer(
     override fun addMediaItem(index: Int, mediaItem: MediaItem) = addMediaItems(index, listOf(mediaItem))
 
     override fun addMediaItems(index: Int, mediaItems: List<MediaItem>) {
+        val next = index == player.currentMediaItemIndex + 1
+        if (!next && index >= player.mediaItemCount) {
+            addMediaItems(mediaItems)
+            return
+        }
         end.takeBack(this)
-        insert(index.coerceAtMost(player.mediaItemCount), mediaItems, next = index == player.currentMediaItemIndex + 1)
+        insert(index.coerceAtMost(player.mediaItemCount), mediaItems, next)
     }
 
     // Spec 002, REQ-51

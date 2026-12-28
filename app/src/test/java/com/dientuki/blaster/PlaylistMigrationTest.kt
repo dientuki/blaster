@@ -69,6 +69,7 @@ private fun data(origin: String?): Map<Int, List<Rows>> = mapOf(
         ),
     ),
     6 to emptyList(),
+    7 to emptyList(),
 )
 
 @RunWith(RobolectricTestRunner::class)

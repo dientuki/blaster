@@ -44,6 +44,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import kotlin.random.Random
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -51,6 +52,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.withContext
 
 const val PLAYBACK_LOG = "BlasterPlayback"
@@ -61,6 +65,9 @@ private val SILENT_EVENTS = setOf(Player.EVENT_VOLUME_CHANGED, Player.EVENT_AUDI
 
 private val PLAY_KEYS =
     setOf(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK)
+
+private const val HEARD_WITHIN_MS = 5_000L
+private const val MEASURED_SONGS = 500
 
 private class AlbumInOrder {
     @Volatile
@@ -81,6 +88,8 @@ open class PlaybackService : MediaSessionService() {
     private val ejected = mutableSetOf<String>()
     private var adding: Job? = null
     private var ticking: Job? = null
+    // Spec 034, REQ-12
+    private var filling: Job? = null
     // Spec 018, NFR-4
     private var settled = false
     private var answering: Job? = null
@@ -117,6 +126,37 @@ open class PlaybackService : MediaSessionService() {
         ): ListenableFuture<List<MediaItem>> =
             Futures.immediateFuture(mediaItems.mapNotNull { app.library.value?.song(it.mediaId)?.let(::mediaItem) })
 
+        // Spec 034, REQ-12 NFR-1
+        @OptIn(UnstableApi::class)
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: List<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val at = SystemClock.elapsedRealtime()
+            val player = crossfader?.active?.player
+            val library = app.library.value
+            if (player == null || library == null) {
+                return super.onSetMediaItems(mediaSession, controller, mediaItems, startIndex, startPositionMs)
+            }
+            val itemOf = { id: String -> app.library.value?.song(id)?.let(::mediaItem) }
+            val ids = mediaItems.map { it.mediaId }.filter { library.song(it) != null }
+            val size = partSize(app.loadSpeeds.last)
+            val start = startIndex.coerceIn(0, (ids.size - 1).coerceAtLeast(0))
+            val part = if (ids.size > size) firstPart(ids.size, start, size) else ids.indices
+            val items = part.mapNotNull { itemOf(ids[it]) }
+            val rest = if (items.size == ids.size) {
+                null
+            } else {
+                QueueRest(ids.subList(0, part.first), ids.subList(part.last + 1, ids.size), size, itemOf)
+            }
+            player.ask(items, at, rest)
+            val place = if (startIndex == C.INDEX_UNSET) startIndex else start - part.first
+            return Futures.immediateFuture(MediaSession.MediaItemsWithStartPosition(items, place, startPositionMs))
+        }
+
         // Spec 018, REQ-4 REQ-8
         @OptIn(UnstableApi::class)
         override fun onPlaybackResumption(
@@ -149,6 +189,7 @@ open class PlaybackService : MediaSessionService() {
         val thread = HandlerThread("BlasterAudio", Process.THREAD_PRIORITY_AUDIO).apply { start() }
         playback = thread
         app.lockStyle
+        app.loadSpeeds
         lockScreen = LockScreenNotifier(this)
         val first = deck(audioAttributes, thread.looper, sounds = true)
         app.spectrum.value = first.heard
@@ -214,10 +255,15 @@ open class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-        val player = QueuePlayer(exo, queueEnd) {
-            queueEnd.follow(it)
-            keep(it)
-        }
+        val player = QueuePlayer(
+            exo,
+            queueEnd,
+            onLoaded = {
+                queueEnd.follow(it)
+                keep(it)
+            },
+            onAsked = ::fill,
+        )
         exo.addListener(shuffleFromCurrent(exo))
         exo.addListener(skipFailed(exo, player))
         exo.addListener(followEnd(exo, player))
@@ -405,6 +451,32 @@ open class PlaybackService : MediaSessionService() {
             player.setMediaItems(expect(restored), restored.place, restored.positionMs)
             app.lingerAgain()
         }
+    }
+
+    // Spec 034, REQ-12 NFR-1
+    private fun fill(player: QueuePlayer, asked: Long, songs: Int) {
+        filling?.cancel()
+        filling = scope.launch {
+            val heard = withTimeoutOrNull(HEARD_WITHIN_MS) { player.awaitPlaying() } != null
+            if (heard && (player.loading || songs >= MEASURED_SONGS)) {
+                val took = SystemClock.elapsedRealtime() - asked
+                app.loadSpeeds.measured(songs, took)
+                Log.i(PLAYBACK_LOG, "Loaded $songs songs in $took ms")
+            }
+            while (player.addPart()) yield()
+        }
+    }
+
+    private suspend fun Player.awaitPlaying() = suspendCancellableCoroutine { continuation ->
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (!isPlaying) return
+                removeListener(this)
+                continuation.resume(Unit)
+            }
+        }
+        addListener(listener)
+        continuation.invokeOnCancellation { removeListener(listener) }
     }
 
     private fun expect(restored: RestoredQueue): List<MediaItem> {

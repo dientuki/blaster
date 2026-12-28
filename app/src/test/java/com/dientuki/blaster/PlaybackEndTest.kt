@@ -350,4 +350,51 @@ class PlaybackEndTest : PlaybackBench() {
         advance(500)
         assertEquals(order[1], current())
     }
+
+    private fun long(): Array<Made> {
+        val songs = Array(350) { Made("song %03d".format(it)) }
+        app.loadSpeeds.measured(100, PART_BUDGET_MS)
+        start(*songs)
+        return songs
+    }
+
+    private fun names(songs: Array<Made>) = songs.map { it.name }
+
+    @Test
+    fun `loads a long queue in parts and ends with all of it in its order`() {
+        val songs = long()
+
+        play(*songs, from = songs[200])
+        advanceUntil("the whole queue") { controller.mediaItemCount == songs.size }
+
+        assertEquals(names(songs), queued())
+        assertEquals("song 200", current())
+        advanceUntil("the queue to be saved", 30_000) { savedQueue()?.paths == songs.map { it.path } }
+    }
+
+    @Test
+    fun `shuffles the whole of a long queue`() {
+        val songs = long()
+
+        play(*songs, from = songs[5], shuffled = true)
+        advanceUntil("the whole queue") { controller.mediaItemCount == songs.size }
+
+        assertEquals("song 005", queued().first())
+        assertEquals(names(songs).toSet(), queued().toSet())
+        assertEquals(songs.size, queued().size)
+        controller.shuffleModeEnabled = false
+        advance(500)
+        assertEquals(names(songs), queued())
+    }
+
+    @Test
+    fun `keeps a song added while the queue is loading after all of it`() {
+        val songs = long()
+
+        controller.playQueue(songs.map(::song), song(songs[0]))
+        controller.addToQueue(listOf(song(songs[7])))
+        advanceUntil("the whole queue") { app.nowPlaying.value?.queue?.size == songs.size + 1 }
+
+        assertEquals(names(songs) + "song 007", queued())
+    }
 }

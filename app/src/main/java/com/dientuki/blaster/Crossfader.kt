@@ -92,6 +92,7 @@ class Crossfader(
         val left = length - exo.currentPosition
         val early = left - chosen.seconds * 1_000L - LOAD_AHEAD_MS
         if (early > 0) return early.coerceAtMost(POLL_MS)
+        if (active.player.loading) return SOON_MS
         val nextIndex = exo.nextMediaItemIndex
         if (nextIndex == C.INDEX_UNSET) {
             tell(NoCrossfade.LastSong)
