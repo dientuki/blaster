@@ -919,6 +919,10 @@ specs `023`, `024` and `035`.
   the same day. Blaster's lock screen has the same layout. Fixed on 2026-12-28 (REQ-72) and seen on the emulator, on both
   screens, with portrait unchanged, and seen on the
   phone on Now playing. Blaster's lock screen is to be seen on the phone.
+- **BUG-2** — **In landscape the play button of Now playing is not round (REQ-72).** The row of controls is the last of
+  its column, and on the phone only about 70 dp of height are left for a button of 80 dp: it keeps its width and loses
+  height. Seen on 2026-12-28 in screenshots of the phone. Fixed in the code the same day: the button is always as wide as
+  it is tall, and smaller where there is no room. To be seen on the phone.
 
 ## Out of Scope
 

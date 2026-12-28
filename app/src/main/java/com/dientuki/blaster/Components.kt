@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -432,7 +433,10 @@ fun TransportButtons(
             icon = if (playing) R.drawable.ic_pause else R.drawable.ic_play,
             description = stringResource(if (playing) R.string.action_pause else R.string.action_play),
             modifier = if (large) {
-                Modifier.background(MaterialTheme.colorScheme.primary, CircleShape)
+                Modifier
+                    .heightIn(max = 80.dp)
+                    .aspectRatio(1f, matchHeightConstraintsFirst = true)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
             } else {
                 Modifier
             },

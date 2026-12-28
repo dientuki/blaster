@@ -25,7 +25,7 @@ Many can be done together: everything that needs the SD card out, everything tha
 ### 002 Navigable interface
 
 Checked on 2026-12-27 on Soundwave over Wi-Fi, in the light theme: the screens beside the mockup, the queue's rows, and
-next in the app and the notification. T011, T013, T016, T019 and T035 stay open for what follows.
+next in the app and the notification. T011, T013, T016, T019, T035 and T037 stay open for what follows.
 
 - [ ] AC-11: unlocking by pattern and by fingerprint. Swiping on Blaster's lock screen was seen to lead to the
       phone's own unlock.
@@ -36,6 +36,8 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
 - [ ] BUG-1 (REQ-72): with the phone in landscape, Soundwave's lock screen shows the cover at the left and every control
       at its right. Seen only on the emulator, on 2026-12-28; Now playing was seen on the phone that day.
+- [ ] BUG-2 (REQ-72) and T037: with the phone in landscape, the play button is round on Now playing and on Soundwave's
+      lock screen, and in portrait it is as before. `bin/test` and `bin/lint` are to be run too.
 
 ### 020 Gapless albums
 
@@ -332,13 +334,15 @@ AC-1 to AC-7, AC-11 to AC-16 and AC-20.
 ### 037 Eye candy
 
 Checked on 2026-12-28 on Soundwave over Wi-Fi with made-up songs in `music dev` (Now playing in both orientations, the page,
-the frame counts), and on the emulator with Android 11 (the battery saver, the animations, the widget, Blaster's lock screen).
+the frame counts; again that day for the new way of the comet, with covers of four squares, one colour and many), and on the emulator with Android 11 (the battery saver, the animations, the widget, Blaster's lock screen).
 
 - [ ] AC-1 and AC-8, **phone locked**: with Settings, Lock screen set to Blaster, the comet crosses there, and with Visualizer off
       there are no bars. Seen on the emulator, in both themes.
 - [ ] AC-13: Blaster's lock screen in landscape, with auto-rotate on. Seen on the emulator.
 - [ ] AC-1 and NFR-5, by eye: that the comet looks as in the sketch, over your own covers, and that the text reads with it under
       it, in both themes. Over a white part of a cover in the light theme it is grey.
+- [ ] AC-1 and AC-16, by eye, over your own covers: that the way follows the colours. Straight and curved ways were seen with
+      three test covers only.
 - [ ] NFR-2, by eye: that the bars and the scroll do not suffer. The frame counts with the comet were as without it.
 - [ ] AC-6 with the phone's own battery saver (Article XV): the comet leaves and the bars fall, and both come back.
 

@@ -129,9 +129,9 @@ seen on the emulator with Android 11, or by the user.
 - [ ] **AC-13**: Given the phone in landscape, when Now playing and Blaster's lock screen are looked at, then the comets go all over the screen, near its top and
       near its bottom, behind the cover too; turned back to portrait, the next comet stays under its limit. Blaster's lock screen turns only if
       Android turns it: on the phone it needs auto-rotate on, which only the user changes. *Pending: the lock screen on the phone; seen there on Now playing, and both on the emulator.*
-- [ ] **AC-14**: `bin/test` passes tests of: the way (straight with a cover of four squares, curved with one of colours in many directions, straight with one of a single colour, from inside to an edge and
+- [x] **AC-14**: `bin/test` passes tests of: the way (straight with a cover of four squares, curved with one of colours in many directions, straight with one of a single colour, from inside to an edge and
       the other way round, never above its limit in portrait, mostly from side to side in landscape, never along an edge, different twice in a row), the colour half way through a fade, when a comet enters or not (REQ-1, REQ-4, REQ-5, REQ-10), and no analysis with the visualizer off.
-- [ ] **AC-16**: Given a cover of four squares, then every comet goes straight, across or down. Given one with colours in many directions, then they curve, and
+- [x] **AC-16**: Given a cover of four squares, then every comet goes straight, across or down. Given one with colours in many directions, then they curve, and
       each takes a way of its own. In landscape, most cross the screen from side to side.
 - [x] **AC-15**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
