@@ -29,6 +29,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | Path | Holds |
 | :-- | :-- |
 | `app/` | The single Gradle module |
+| `app/proguard-rules.pro` | What R8 must keep in the release build, because it is created by its name (spec `011`) |
 | `gradle/libs.versions.toml` | Every dependency and version |
 | `bin/` | The only way to run anything (Article I); `lib.sh` is shared by the wrappers |
 | `Dockerfile`, `compose.yaml` | The image with JDK 17, the Android SDK and Gradle, and its `build` and `adb` services |
@@ -102,7 +103,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 
 | Wrapper | Does |
 | :-- | :-- |
-| `bin/build` | Builds the APK in the container |
+| `bin/build` | Builds the APK in the container; with `--release`, runs R8 with no key and fails if it removes a class that is created by name |
 | `bin/test` | Runs the JVM tests |
 | `bin/lint` | Runs Android lint |
 | `bin/release <version>` | Builds the R8 release APK, signs it with the release key named in `.env` and leaves it in `apk/`, which git ignores |
@@ -201,7 +202,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   holds document paths, so it outlives a wiped library (checked). Left: the SD card and a restart.
 - Spec `008` (Playlists) is built. Left: the SD card.
 - Spec `011` (Widget) is built and checked on the phone over `adb`: six sizes, the moving title, the buttons and the
-  app closed. It is added at 4x1. Left: a restart and the theme changing.
+  app closed. It is added at 4x1. Left: a restart and the theme changing. In the release build it did not draw
+  (BUG-5, BUG-6): fixed in the code on 2026-12-28, and not yet seen working there.
 - Spec `012` (MP3) is implemented and checked on the phone.
 - Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
   are left.
