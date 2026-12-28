@@ -148,6 +148,7 @@ class Crossfader(
             to.setShuffleOrder(DefaultShuffleOrder(from.playOrder().toIntArray(), System.nanoTime()))
         }
         to.playlistMetadata = from.playlistMetadata
+        to.repeatMode = from.repeatMode
         to.prepare()
         loaded = true
     }

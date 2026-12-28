@@ -50,8 +50,8 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
 **The last queue**
 
 - [x] **REQ-3 (Remembered)**: Blaster must remember the last queue: its songs, their order, the current
-      song and its position, whether it is shuffled, and whether it comes from a playlist or is a radio.
-      Only the last one is kept: starting another queue replaces it.
+      song and its position, whether it is shuffled, and whether it comes from a playlist or is a radio. Since
+      spec `034`, also the choice of "When the queue ends". Only the last one is kept: starting another queue replaces it.
 - [x] **REQ-4 (Play with Blaster closed)**: A play that Android delivers to Blaster while it is closed,
       from headphones, a watch or another control, must start the remembered queue at its current song
       and position, without opening the app.

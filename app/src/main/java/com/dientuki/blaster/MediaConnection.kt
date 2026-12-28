@@ -70,6 +70,13 @@ fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false, k
     play()
 }
 
+// Spec 034, REQ-11
+fun Player.jumpTo(place: Int) {
+    seekTo(place, 0)
+    prepare()
+    play()
+}
+
 // Spec 009, REQ-7
 val Player.radio: RadioOrigin?
     get() = playlistMetadata

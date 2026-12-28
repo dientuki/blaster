@@ -68,6 +68,7 @@ private fun data(origin: String?): Map<Int, List<Rows>> = mapOf(
             listOf(listOf(1L, AWKWARD, 1_700_000_000_000L), listOf(2L, AWKWARD, 1_800_000_000_000L)),
         ),
     ),
+    6 to emptyList(),
 )
 
 @RunWith(RobolectricTestRunner::class)
@@ -223,6 +224,24 @@ class PlaylistMigrationTest {
         SQLiteDatabase.openDatabase(context.getDatabasePath(NAME).path, null, SQLiteDatabase.OPEN_READONLY).use {
             assertEquals(99, it.version)
             assertEquals(before, it.read(rows))
+        }
+    }
+
+    // Spec 034, NFR-5
+    @Test
+    fun `a last queue of an earlier version keeps its songs and gets Stop, and every choice is kept`() = runBlocking {
+        (3..5).forEach { from ->
+            create(from, "artist:x")
+            val database = openPlaylistDatabase(context)
+            val queue = database.queue()
+
+            assertEquals("From version $from", AfterQueue.Stop, queue.state()!!.atEnd)
+            assertEquals("From version $from", listOf(AWKWARD, PLAIN, QUOTED), queue.songs().map { it.path })
+            AfterQueue.entries.forEach {
+                queue.setState(queue.state()!!.copy(atEnd = it))
+                assertEquals(it, queue.state()!!.atEnd)
+            }
+            database.close()
         }
     }
 

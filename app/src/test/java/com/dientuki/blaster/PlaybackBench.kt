@@ -354,7 +354,7 @@ abstract class PlaybackBench {
     protected fun savedQueue(): SavedQueue? = read { database ->
         val state = database.queue().state() ?: return@read null
         val songs = database.queue().songs()
-        SavedQueue(songs.map { it.path }, songs.map { it.turn }, state.place, state.positionMs, state.shuffled, state.kind, state.origin)
+        SavedQueue(songs.map { it.path }, songs.map { it.turn }, state.place, state.positionMs, state.shuffled, state.kind, state.origin, state.atEnd)
     }
 
     protected fun <T> read(query: suspend (PlaylistDatabase) -> T): T {

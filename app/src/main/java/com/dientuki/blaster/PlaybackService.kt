@@ -88,6 +88,16 @@ open class PlaybackService : MediaSessionService() {
     private val scope = MainScope()
     private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
+    // Spec 034, NFR-2
+    private val queueEnd by lazy {
+        QueueEnd(
+            choice = app.afterQueue,
+            scope = scope,
+            library = { app.library.value ?: restoredFrom },
+            folders = { app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() } },
+            itemOf = ::mediaItem,
+        )
+    }
     // Spec 018, NFR-3
     private val lastRead by lazy { app.lastQueue.restored() }
     private val listening = Listening(
@@ -176,8 +186,22 @@ open class PlaybackService : MediaSessionService() {
             onEnd = { app.crossfading.value = null },
         )
         // Spec 030, REQ-5 NFR-1
-        scope.launch { app.library.collect { renameUnnamed() } }
+        // Spec 034, NFR-2
+        scope.launch {
+            app.library.collect {
+                renameUnnamed()
+                crossfader?.active?.player?.let(queueEnd::follow)
+            }
+        }
         restore(first.player)
+        // Spec 034, REQ-6 REQ-8
+        scope.launch {
+            app.afterQueue.collect {
+                val player = crossfader?.active?.player ?: return@collect
+                queueEnd.follow(player)
+                keep(player)
+            }
+        }
     }
 
     // Spec 017, REQ-9 NFR-7
@@ -190,9 +214,13 @@ open class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
-        val player = QueuePlayer(exo, ::keep)
+        val player = QueuePlayer(exo, queueEnd) {
+            queueEnd.follow(it)
+            keep(it)
+        }
         exo.addListener(shuffleFromCurrent(exo))
         exo.addListener(skipFailed(exo, player))
+        exo.addListener(followEnd(exo, player))
         exo.addListener(publisher(exo))
         exo.addListener(countListens(exo))
         exo.addListener(followAlbum(exo, album))
@@ -284,6 +312,19 @@ open class PlaybackService : MediaSessionService() {
 
     private fun isActive(exo: ExoPlayer) = crossfader?.active?.exo.let { it == null || it === exo }
 
+    // Spec 034, REQ-6 REQ-7
+    private fun followEnd(exo: ExoPlayer, queuePlayer: QueuePlayer) = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            val changed = events.containsAny(
+                Player.EVENT_MEDIA_ITEM_TRANSITION,
+                Player.EVENT_TIMELINE_CHANGED,
+                Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED,
+                Player.EVENT_PLAYLIST_METADATA_CHANGED,
+            )
+            if (changed && isActive(exo)) queueEnd.follow(queuePlayer)
+        }
+    }
+
     // Spec 002, REQ-16
     private fun publisher(exo: ExoPlayer) = object : Player.Listener {
         @OptIn(UnstableApi::class)
@@ -333,8 +374,9 @@ open class PlaybackService : MediaSessionService() {
             index = order.indexOf(player.currentMediaItemIndex),
             playing = !Util.shouldShowPlayButton(player),
             shuffled = player.shuffleModeEnabled,
-            fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST,
             radio = player.radio != null,
+            order = order,
+            repeats = player.repeatMode == Player.REPEAT_MODE_ALL,
         )
         publish(nowPlaying)
         lockScreen?.update(nowPlaying)
@@ -346,6 +388,7 @@ open class PlaybackService : MediaSessionService() {
     private fun show(deck: Deck) {
         app.spectrum.value = deck.heard
         session?.player = deck.player
+        queueEnd.follow(deck.player)
         listening.start(deck.player.currentMediaItem?.let { songOf(it).path })
         listen(deck.player)
         refresh(deck.player, reordered = true)
@@ -380,14 +423,17 @@ open class PlaybackService : MediaSessionService() {
         val album = player.albumPlayed?.let { library?.albumPath(it) }?.let { QueueKind.Album to it }
         val origin = radio ?: album
         val fromPlaylist = player.playlistMetadata.mediaType == MediaMetadata.MEDIA_TYPE_PLAYLIST
+        // Spec 034, REQ-8
+        val own = queueEnd.ownSongs(player)
         val queue = SavedQueue(
-            paths = paths,
-            turns = turns,
+            paths = paths.take(own),
+            turns = turns.take(own),
             place = player.currentMediaItemIndex,
             positionMs = if (player.playbackState == Player.STATE_ENDED) 0 else player.currentPosition,
             shuffled = player.shuffleModeEnabled,
             kind = origin?.first ?: if (fromPlaylist) QueueKind.Playlist else QueueKind.Ordinary,
             origin = origin?.second,
+            atEnd = app.afterQueue.value,
         )
         app.lastQueue.save(queue, player.isPlaying)
     }
@@ -450,6 +496,9 @@ open class PlaybackService : MediaSessionService() {
                     return@launch
                 }
                 app.notices.trySend(Notice.SongFailed)
+                // Spec 034, REQ-6
+                queueEnd.ready()
+                if (player.playerError !== error) return@launch
                 queuePlayer.skipFailed()
             }
         }

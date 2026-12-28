@@ -138,7 +138,7 @@ None.
   albums played in order.
 - **Softening the jump between songs with and without a gain.** The user chose the original level for
   songs with no gain, so one with a gain may sound much quieter beside it.
-- **When the queue ends.** The choices of 002's REQ-30 still change nothing.
+- **When the queue ends.** The choices of 002's REQ-30. Spec `034` says what each one does.
 
 ## Bugs found
 

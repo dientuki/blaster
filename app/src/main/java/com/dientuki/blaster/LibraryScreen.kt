@@ -384,7 +384,17 @@ private fun Browser(
                     TitleBar(title, onBack) {
                         val (order, sort) = sorts[tab.ordinal]
                         SortButton(placeOf(tab), order, sort)
-                        if (tab != Tab.Tracks) ViewToggle(asGrid, toggleGrid)
+                        if (tab != Tab.Tracks) {
+                            ViewToggle(asGrid, toggleGrid)
+                        } else if (onBack == null) {
+                            // Spec 034, REQ-1
+                            IconAction(
+                                icon = R.drawable.ic_shuffle,
+                                description = stringResource(R.string.action_shuffle),
+                                enabled = sortedTracks.any { it.available },
+                                onClick = { shuffle(sortedTracks) },
+                            )
+                        }
                         IconAction(R.drawable.ic_search, stringResource(R.string.action_search)) {
                             typed = ""
                             askForKeyboard = true

@@ -196,7 +196,7 @@ fun BlasterApp() {
                         }
                         Route.Folders -> FoldersScreen(back)
                         Route.NowPlaying -> NowPlayingScreen(nowPlaying, player, navigate) { navigate(Route.Queue, "") }
-                        Route.Queue -> QueueScreen(nowPlaying, back)
+                        Route.Queue -> QueueScreen(nowPlaying, player, back)
                         Route.Playlists -> {
                             val playlists by app.playlists.all.collectAsState()
                             if (playlists != null && favorites != null) {
@@ -267,7 +267,6 @@ private fun rememberRadio(app: BlasterApplication, player: Player?): RadioAction
                         return@launch
                     }
                     player.playRadio(songs, origin)
-                    app.afterQueue.value = AfterQueue.Stop
                     val took = SystemClock.elapsedRealtime() - tapped
                     Log.i(PLAYBACK_LOG, "Radio ${origin.text}: started with ${songs.size}, $took ms")
                 }

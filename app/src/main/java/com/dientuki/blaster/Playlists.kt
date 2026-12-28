@@ -14,12 +14,12 @@ data class Playlist(val id: Long, val name: String, val paths: List<String>)
 fun withAdded(saved: List<String>, paths: List<String>): List<String> = (saved + paths).distinct()
 
 // Spec 008, REQ-10
-fun without(saved: List<String>, path: String): List<String> = saved.filterNot { it == path }
+fun <T> without(saved: List<T>, entry: T): List<T> = saved.filterNot { it == entry }
 
 // Spec 008, REQ-11
-fun moved(saved: List<String>, path: String, to: Int): List<String> {
-    if (path !in saved) return saved
-    return without(saved, path).toMutableList().apply { add(to.coerceIn(0, size), path) }
+fun <T> moved(saved: List<T>, entry: T, to: Int): List<T> {
+    if (entry !in saved) return saved
+    return without(saved, entry).toMutableList().apply { add(to.coerceIn(0, size), entry) }
 }
 
 enum class NameCheck { Fine, Blank, Taken }

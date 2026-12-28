@@ -175,7 +175,7 @@ class PlaybackCrossfadeTest : PlaybackBench() {
     }
 
     private fun shape(): List<Any> = app.nowPlaying.value!!.let {
-        listOf(queued(), it.shuffled, it.fromPlaylist, it.radio, controller.playlistMetadata)
+        listOf(queued(), it.shuffled, it.radio, controller.playlistMetadata)
     }
 
     @Test

@@ -27,33 +27,48 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.Player
 
 private const val ROWS_BEFORE_NEXT = 3
 
+private class Row(val key: String, val place: Int, val song: Song)
+
 // Spec 002, REQ-15
 @Composable
-fun QueueScreen(nowPlaying: NowPlaying?, onBack: () -> Unit) {
+fun QueueScreen(nowPlaying: NowPlaying?, player: Player?, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.queue_title), onBack)
         if (nowPlaying == null) return@Column
         val library = LocalLibrary.current
         val greyed: (Song) -> Boolean = { library.song(it.id)?.available != true }
-        var upNext by remember(nowPlaying.queue, nowPlaying.index) {
-            mutableStateOf(nowPlaying.queue.drop(nowPlaying.index + 1).mapIndexed { at, song -> "next:$at:${song.id}" to song })
+        // Spec 034, REQ-6 REQ-10 REQ-11
+        val listed = remember(nowPlaying.queue, nowPlaying.order, nowPlaying.index, nowPlaying.repeats) {
+            nowPlaying.upNext.map {
+                val place = nowPlaying.order[it]
+                val song = nowPlaying.queue[it]
+                Row("next:$place:${song.id}", place, song)
+            }
         }
+        var upNext by remember(listed) { mutableStateOf(listed) }
         val list = rememberLazyListState()
         // Spec 002, REQ-15
         val reorder = rememberReorder(
             list = list,
-            indexOf = { key -> upNext.indexOfFirst { it.first == key } + ROWS_BEFORE_NEXT },
+            indexOf = { key -> upNext.indexOfFirst { it.key == key } + ROWS_BEFORE_NEXT },
             onMove = { key, to ->
-                val from = upNext.indexOfFirst { it.first == key }
+                val from = upNext.indexOfFirst { it.key == key }
                 val place = to - ROWS_BEFORE_NEXT
                 if (from >= 0 && place in upNext.indices) {
                     upNext = upNext.toMutableList().apply { add(place, removeAt(from)) }
                 }
             },
-            onDrop = {},
+            onDrop = { key ->
+                val moved = listed.find { it.key == key }
+                val replaced = listed.getOrNull(upNext.indexOfFirst { it.key == key })
+                if (moved != null && replaced != null && moved != replaced) {
+                    player?.moveMediaItem(moved.place, replaced.place)
+                }
+            },
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -71,7 +86,9 @@ fun QueueScreen(nowPlaying: NowPlaying?, onBack: () -> Unit) {
             if (upNext.isNotEmpty()) {
                 item(key = "next-heading", contentType = "heading") { QueueHeading(R.string.queue_up_next) }
             }
-            items(upNext, key = { it.first }, contentType = { "song" }) { (key, song) ->
+            items(upNext, key = { it.key }, contentType = { "song" }) { row ->
+                val key = row.key
+                val song = row.song
                 val spoken = stringResource(R.string.playlist_move_song, song.title)
                 ListRow(
                     title = song.title,
@@ -85,6 +102,7 @@ fun QueueScreen(nowPlaying: NowPlaying?, onBack: () -> Unit) {
                     ),
                     greyed = greyed(song),
                     titleLines = SONG_TITLE_LINES,
+                    onClick = { player?.jumpTo(row.place) ?: Unit }.takeUnless { greyed(song) },
                     trailing = {
                         FavoriteMark(song)
                         Duration(song.seconds)
