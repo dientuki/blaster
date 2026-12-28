@@ -40,8 +40,9 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 `PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackFailureTest`,
-`PlaybackQueueTest` and `PlaybackStateTest` (spec `026`). `BlasterApplication` and `PlaybackService` are `open` only for it:
-it replaces the loop that guards the main thread, which never ends in a test, and the builder of each player.
+`PlaybackKeysTest`, `PlaybackQueueTest` and `PlaybackStateTest` (specs `026` and `018`). `BlasterApplication` and
+`PlaybackService` are `open` only for it: it replaces the loop that guards the main thread, which never ends in a test,
+and the builder of each player.
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
 five seconds of two songs as Perceptor filed them, a copy of one with R128 gains, and `real_end.opus`, the last
@@ -215,8 +216,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
   mark is there. "Similar songs" is the only choice of `AfterQueue.kt` that acts.
 - Spec `018` (External controls) is built: play with Blaster closed brings the last queue back (checked with `adb`'s
-  play key on 2026-12-27). BUG-3: a pause or next key after the process ended without stopping the service freezes the
-  app. Left: the watch, the SD card, a restart, and real headphones. A `<queries>` element lets Media3 trust apps with
+  play key on 2026-12-27). BUG-3, a key that froze the app after its process ended, was fixed and checked on 2026-12-28.
+  Left: the watch, the SD card, a restart, and real headphones. A `<queries>` element lets Media3 trust apps with
   access to notifications. `nowPlaying` holds the last queue, paused, from the start of the process.
 - Spec `017` (Crossfade) is built; it held for 20 minutes with the phone locked, across every format. Left: a call, a
   restart, the SD card, and by ear that the first song fades out.

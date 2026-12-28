@@ -1,6 +1,6 @@
 ---
 title: External Controls — Tasks
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 status: In Progress
 ---
 
@@ -195,11 +195,11 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
       points, and let `PlaybackBench.kt` start the service with a key (NFR-4, NFR-7). → T021
       *Done when:* `bin/test` passes `PlaybackKeysTest` for every case that "Tests" of `plan.md` lists for it (AC-13), the other
       playback tests still pass, and `bin/build` and `bin/lint` exit 0.
-- [ ] **T023** `[phone]` On Soundwave, step 11 of "Verification" in `plan.md` (AC-12, NFR-3). Then, with music playing, pause, next and play from
+- [x] **T023** `[phone]` On Soundwave, step 11 of "Verification" in `plan.md` (AC-12, NFR-3). Then, with music playing, pause, next and play from
       the media notification still work. → T022
       *Done when:* each key was sent and waited for a minute, with no "isn't responding", no notification left, no
       `startForegroundService() did not then call` in the log, and play sounding within 5 seconds.
-- [ ] **T024** `[docs]` Close BUG-3 in `spec.md` and `docs/bugs.md`, with the date; update the current state in `CLAUDE.md`; tick NFR-4, NFR-7, AC-12
+- [x] **T024** `[docs]` Close BUG-3 in `spec.md` and `docs/bugs.md`, with the date; update the current state in `CLAUDE.md`; tick NFR-4, NFR-7, AC-12
       and AC-13 if seen holding. The spec stays `Approved` while the checks of T003, T012, T013 and T014 are open in `docs/pending.md`. → T023
       *Done when:* nothing says that the bug is open.
 
