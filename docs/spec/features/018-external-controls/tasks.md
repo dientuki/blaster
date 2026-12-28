@@ -188,10 +188,10 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in
 
 ### Group 8 — a key that starts the service (BUG-3)
 
-- [ ] **T021** `[app]` Move the wait for the last queue, 8 seconds at most, and its two log lines from `PlayButtonReceiver.kt` to one function in
+- [x] **T021** `[app]` Move the wait for the last queue, 8 seconds at most, and its two log lines from `PlayButtonReceiver.kt` to one function in
       `LastQueue.kt` (NFR-6).
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `PlayButtonReceiver` does what it did.
-- [ ] **T022** `[app]` Override `onStartCommand` in `PlaybackService.kt` as "A key that starts the service (BUG-3)" in `plan.md` says, all six
+- [x] **T022** `[app]` Override `onStartCommand` in `PlaybackService.kt` as "A key that starts the service (BUG-3)" in `plan.md` says, all six
       points, and let `PlaybackBench.kt` start the service with a key (NFR-4, NFR-7). → T021
       *Done when:* `bin/test` passes `PlaybackKeysTest` for every case that "Tests" of `plan.md` lists for it (AC-13), the other
       playback tests still pass, and `bin/build` and `bin/lint` exit 0.

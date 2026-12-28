@@ -1,17 +1,21 @@
 package com.dientuki.blaster
 
+import android.app.Notification
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import android.util.Log
+import android.view.KeyEvent
 import androidx.annotation.OptIn
+import androidx.core.app.NotificationCompat
 import androidx.glance.appwidget.updateAll
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -55,6 +59,9 @@ private const val POSITION_SAVE_MS = 5_000L
 
 private val SILENT_EVENTS = setOf(Player.EVENT_VOLUME_CHANGED, Player.EVENT_AUDIO_ATTRIBUTES_CHANGED)
 
+private val PLAY_KEYS =
+    setOf(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK)
+
 private class AlbumInOrder {
     @Volatile
     var id: String? = null
@@ -74,6 +81,10 @@ open class PlaybackService : MediaSessionService() {
     private val ejected = mutableSetOf<String>()
     private var adding: Job? = null
     private var ticking: Job? = null
+    // Spec 018, NFR-4
+    private var settled = false
+    private var answering: Job? = null
+    private var lastStartId = 0
     private val scope = MainScope()
     private var ejection: BroadcastReceiver? = null
     private val app get() = application as BlasterApplication
@@ -185,8 +196,57 @@ open class PlaybackService : MediaSessionService() {
         exo.addListener(publisher(exo))
         exo.addListener(countListens(exo))
         exo.addListener(followAlbum(exo, album))
+        exo.addListener(noteSettled())
         player.addListener(keepRadioGoing(exo))
         return Deck(exo, player, heardBy(exo, feed))
+    }
+
+    // Spec 018, NFR-4 NFR-7
+    @OptIn(UnstableApi::class)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val key = intent?.takeIf { it.action == Intent.ACTION_MEDIA_BUTTON }
+            ?.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+        if (settled || key == null) return super.onStartCommand(intent, flags, startId)
+        lastStartId = startId
+        startForeground(
+            DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID,
+            waitingNotification(),
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
+        )
+        if (answering?.isActive != true) answering = scope.launch { answer(intent, key, flags) }
+        return START_NOT_STICKY
+    }
+
+    // Spec 018, REQ-4 REQ-8 NFR-4 NFR-6
+    private suspend fun answer(intent: Intent, key: KeyEvent, flags: Int) {
+        if (key.action == KeyEvent.ACTION_DOWN && key.keyCode in PLAY_KEYS) {
+            val ready = lastRead.isReadyToPlay { Log.i(PLAYBACK_LOG, it) }
+            if (settled) return
+            if (ready) {
+                settled = true
+                super.onStartCommand(intent, flags, lastStartId)
+                return
+            }
+        } else {
+            Log.i(PLAYBACK_LOG, "Key dropped: ${KeyEvent.keyCodeToString(key.keyCode)} starts no music")
+        }
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf(lastStartId)
+    }
+
+    // Spec 018, NFR-7
+    @OptIn(UnstableApi::class)
+    private fun waitingNotification(): Notification =
+        NotificationCompat.Builder(this, DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(getString(R.string.app_name))
+            .setSilent(true)
+            .build()
+
+    private fun noteSettled() = object : Player.Listener {
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState != Player.STATE_IDLE) settled = true
+        }
     }
 
     // Spec 026, NFR-4

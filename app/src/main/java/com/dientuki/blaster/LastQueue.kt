@@ -7,8 +7,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val NANOS_PER_MS = 1_000_000
+private const val QUEUE_WAIT_MS = 8_000L
 
 enum class QueueKind { Ordinary, Playlist, Album, SongRadio, AlbumRadio, ArtistRadio }
 
@@ -98,6 +100,17 @@ fun restored(saved: SavedQueue, sources: QueueSources): RestoredQueue? {
         left = saved.paths.size - kept.size,
         library = sources.library,
     )
+}
+
+// Spec 018, REQ-8 NFR-6
+suspend fun Deferred<RestoredQueue?>.isReadyToPlay(onDropped: (String) -> Unit): Boolean {
+    val why = when {
+        withTimeoutOrNull(QUEUE_WAIT_MS) { join() } == null -> "the last queue is not ready"
+        await() == null -> "there is no last queue"
+        else -> return true
+    }
+    onDropped("Play dropped: $why")
+    return false
 }
 
 // Spec 018, REQ-3 REQ-7 NFR-1
