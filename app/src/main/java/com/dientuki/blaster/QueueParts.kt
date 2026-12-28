@@ -3,7 +3,8 @@ package com.dientuki.blaster
 import androidx.media3.common.MediaItem
 
 const val PART_BUDGET_MS = 750L
-const val UNMEASURED_PART = 1_000
+const val UNMEASURED_PART = 300
+const val REST_PART = 1_000
 const val SMALLEST_PART = 100
 
 // Spec 034, REQ-12 NFR-1

@@ -56,7 +56,7 @@ migration. All gave what the spec asks.
 NFR-1 failed: 5,941 songs took 1.9 to 3.7 seconds. `onSetMediaItems` resolves only a first part, around the chosen song, and
 `QueuePlayer` adds the rest once it sounds: what follows at the end, what precedes at the start, so that nothing moves under the current song.
 With shuffle on, what is not yet heard is shuffled again after each addition. `QueueParts.kt` holds the rules: the part is
-`songs * 750 / millis` of the last measure, 1,000 with none and never under 100. While parts are missing the queue is not saved and nothing is
+`songs * 750 / millis` of the last measure, 300 with none and never under 100; the rest is added 1,000 or more at a time. While parts are missing the queue is not saved and nothing is
 brought after it. A song added at the end, or a crossfade, adds them all first; removing to the end or from the start drops those of that side.
 
 `load_speed` is a new table of `PlaylistDatabase`, version 7 (`AutoMigration(6, 7)`). Android's backup already empties every table it does

@@ -45,6 +45,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import kotlin.random.Random
 import kotlin.coroutines.resume
+import kotlin.math.max
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
@@ -150,7 +151,7 @@ open class PlaybackService : MediaSessionService() {
             val rest = if (items.size == ids.size) {
                 null
             } else {
-                QueueRest(ids.subList(0, part.first), ids.subList(part.last + 1, ids.size), size, itemOf)
+                QueueRest(ids.subList(0, part.first), ids.subList(part.last + 1, ids.size), max(size, REST_PART), itemOf)
             }
             player.ask(items, at, rest)
             val place = if (startIndex == C.INDEX_UNSET) startIndex else start - part.first
@@ -463,7 +464,9 @@ open class PlaybackService : MediaSessionService() {
                 app.loadSpeeds.measured(songs, took)
                 Log.i(PLAYBACK_LOG, "Loaded $songs songs in $took ms")
             }
+            if (!player.loading) return@launch
             while (player.addPart()) yield()
+            Log.i(PLAYBACK_LOG, "Queue of ${player.mediaItemCount} songs complete in ${SystemClock.elapsedRealtime() - asked} ms")
         }
     }
 
