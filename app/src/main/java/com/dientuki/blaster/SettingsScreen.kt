@@ -49,6 +49,7 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val lockStyle by app.lockStyle.current.collectAsState()
     val crossfade by app.crossfade.current.collectAsState()
+    val eyeCandy by app.eyeCandy.current.collectAsState()
     val errors = unreadableCount(app)
     val home by app.homeChoice.current.collectAsStateWithLifecycle()
 
@@ -70,6 +71,9 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
             ) { navigate(Route.HomeSettings, "") }
             SettingsRow(R.drawable.ic_lock, stringResource(R.string.settings_lock_screen), stringResource(lockStyle.label)) {
                 navigate(Route.LockSettings, "")
+            }
+            SettingsRow(R.drawable.ic_comet, stringResource(R.string.settings_eye_candy), eyeCandySummary(eyeCandy)) {
+                navigate(Route.EyeCandySettings, "")
             }
             SettingsHeading(R.string.settings_playback)
             SettingsRow(R.drawable.ic_crossfade, stringResource(R.string.settings_crossfade), crossfadeSummary(crossfade)) {
@@ -116,6 +120,13 @@ private fun crossfadeSummary(choices: CrossfadeChoices): String = when {
     else -> stringResource(R.string.crossfade_seconds, choices.seconds)
 }
 
+// Spec 037, REQ-11
+@Composable
+private fun eyeCandySummary(choices: EyeCandyChoices?): String? {
+    val count = choices?.effectsOn ?: return null
+    return if (count == 0) stringResource(R.string.eye_candy_off) else pluralStringResource(R.plurals.eye_candy_on, count, count)
+}
+
 // Spec 006, REQ-1 REQ-9
 @Composable
 private fun RescanRow() {
@@ -137,7 +148,13 @@ fun CrossfadeSettingsScreen(onBack: () -> Unit) {
         TitleBar(stringResource(R.string.settings_crossfade), onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
             SwitchRow(stringResource(R.string.crossfade_use), checked = choices.on, onChange = setting::turn)
-            DurationRow(choices, setting::last)
+            SecondsRow(
+                name = stringResource(R.string.settings_crossfade_duration),
+                range = CROSSFADE_SECONDS,
+                seconds = choices.seconds,
+                enabled = choices.on,
+                onChosen = setting::last,
+            )
             SwitchRow(
                 title = stringResource(R.string.settings_crossfade_albums),
                 subtitle = stringResource(R.string.crossfade_albums_text),
@@ -145,6 +162,46 @@ fun CrossfadeSettingsScreen(onBack: () -> Unit) {
                 enabled = choices.on,
                 onChange = setting::leaveAlbumsOut,
             )
+        }
+    }
+}
+
+// Spec 002, REQ-76
+// Spec 037, REQ-7 REQ-11
+@Composable
+fun EyeCandyScreen(onBack: () -> Unit) {
+    val setting = (LocalContext.current.applicationContext as BlasterApplication).eyeCandy
+    val saved by setting.current.collectAsState()
+
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(stringResource(R.string.settings_eye_candy), onBack)
+        val choices = saved ?: return@Column
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            SwitchRow(stringResource(R.string.eye_candy_use), checked = choices.on) { on -> setting.change { it.copy(on = on) } }
+            SwitchRow(
+                title = stringResource(R.string.eye_candy_saver),
+                subtitle = stringResource(R.string.eye_candy_saver_text),
+                checked = choices.saver,
+                enabled = choices.on,
+            ) { saver -> setting.change { it.copy(saver = saver) } }
+            SwitchRow(
+                title = stringResource(R.string.eye_candy_visualizer),
+                subtitle = stringResource(R.string.eye_candy_visualizer_text),
+                checked = choices.visualizer,
+                enabled = choices.on,
+            ) { visualizer -> setting.change { it.copy(visualizer = visualizer) } }
+            SwitchRow(
+                title = stringResource(R.string.eye_candy_comet),
+                subtitle = stringResource(R.string.eye_candy_comet_text),
+                checked = choices.comet,
+                enabled = choices.on,
+            ) { comet -> setting.change { it.copy(comet = comet) } }
+            SecondsRow(
+                name = stringResource(R.string.eye_candy_comet_rest),
+                range = COMET_REST_SECONDS,
+                seconds = choices.restSeconds,
+                enabled = choices.on && choices.comet,
+            ) { seconds -> setting.change { it.copy(restSeconds = seconds) } }
         }
     }
 }
@@ -178,19 +235,18 @@ private fun SwitchRow(
     }
 }
 
-// Spec 002, REQ-59
+// Spec 002, REQ-59 REQ-76
 @Composable
-private fun DurationRow(choices: CrossfadeChoices, onChosen: (Int) -> Unit) {
+private fun SecondsRow(name: String, range: IntRange, seconds: Int, enabled: Boolean, onChosen: (Int) -> Unit) {
     val slider = rememberSliderState(
-        value = choices.seconds.toFloat(),
-        steps = CROSSFADE_SECONDS.count() - 2,
-        trackRange = CROSSFADE_SECONDS.first.toFloat()..CROSSFADE_SECONDS.last.toFloat(),
+        value = seconds.toFloat(),
+        steps = range.count() - 2,
+        trackRange = range.first.toFloat()..range.last.toFloat(),
     )
-    LaunchedEffect(choices.seconds) { slider.value = choices.seconds.toFloat() }
-    val name = stringResource(R.string.settings_crossfade_duration)
+    LaunchedEffect(seconds) { slider.value = seconds.toFloat() }
 
     Column(Modifier.padding(vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().dimmedUnless(choices.on), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().dimmedUnless(enabled), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(name, style = MaterialTheme.typography.bodyLarge)
             Text(
                 text = stringResource(R.string.crossfade_seconds, slider.value.roundToInt()),
@@ -203,7 +259,7 @@ private fun DurationRow(choices: CrossfadeChoices, onChosen: (Int) -> Unit) {
             onValueChange = { slider.value = it },
             onValueChangeFinished = { onChosen(slider.value.roundToInt()) },
             modifier = Modifier.semantics { contentDescription = name },
-            enabled = choices.on,
+            enabled = enabled,
         )
     }
 }

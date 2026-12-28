@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
@@ -26,6 +27,8 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -43,13 +46,13 @@ private const val GLOW_PASSES = 3
 // Spec 002, REQ-34
 // Spec 025, REQ-1 REQ-2 REQ-6
 @Composable
-fun Ambilight(cover: File?) {
+fun Ambilight(cover: File?, comet: Comet? = null) {
     val context = LocalContext.current
     val pile = rememberFadingPile(cover)
     val washes = pile.layers.map { layer ->
         key(layer.key) {
-            produceState<ImageBitmap?>(null) {
-                value = layer.picture?.let { coverBitmap(context, it, 6).scale(24, 24).scale(96, 96).asImageBitmap() }
+            produceState<Wash?>(null) {
+                value = layer.picture?.let { washOf(context, it) }
                 layer.ready = true
             }
         }
@@ -61,7 +64,7 @@ fun Ambilight(cover: File?) {
         Modifier.fillMaxSize().clipToBounds().drawBehind {
             val side = maxOf(size.width, size.height).toInt()
             val at = IntOffset((size.width.toInt() - side) / 2, (size.height.toInt() - side) / 2)
-            drawAdded(Rect(Offset.Zero, size), strength, pile, washes) { image, weight ->
+            drawAdded(Rect(Offset.Zero, size), strength, pile, washes, { it.image }) { image, weight ->
                 drawImage(image, dstOffset = at, dstSize = IntSize(side, side), alpha = weight, blendMode = BlendMode.Plus)
             }
         },
@@ -75,6 +78,40 @@ fun Ambilight(cover: File?) {
             ),
         ),
     )
+    if (comet != null) CometLayer(comet, cover, pile, washes, dark)
+}
+
+// Spec 037, REQ-3 REQ-4
+@Composable
+private fun CometLayer(comet: Comet, cover: File?, pile: CoverPile<File?>, washes: List<State<Wash?>>, dark: Boolean) {
+    SideEffect {
+        comet.colorsAt = { x, y, out ->
+            val size = comet.size
+            CometColors.at(washes.map { it.value?.pixels }, pile.weights(), x, y, size.width.toFloat(), size.height.toFloat(), out)
+        }
+    }
+    val newest = washes.lastOrNull()?.value?.pixels
+    val newestCover = pile.layers.last().picture
+    SideEffect { comet.wash = if (newest != null && newestCover != null) CoverWash(newestCover, newest) else null }
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clipToBounds()
+            .onGloballyPositioned {
+                comet.size = it.size
+                comet.origin = it.positionInWindow()
+            }
+            .drawBehind { with(comet) { tail(dark) } },
+    )
+}
+
+private class Wash(val image: ImageBitmap, val pixels: IntArray)
+
+private suspend fun washOf(context: Context, file: File): Wash {
+    val small = coverBitmap(context, file, 6).scale(WASH_SIDE, WASH_SIDE)
+    val pixels = IntArray(WASH_SIDE * WASH_SIDE)
+    small.getPixels(pixels, 0, WASH_SIDE, 0, 0, WASH_SIDE, WASH_SIDE)
+    return Wash(small.scale(96, 96).asImageBitmap(), pixels)
 }
 
 // Spec 002, REQ-34
@@ -95,7 +132,7 @@ fun Halo(cover: File?, modifier: Modifier = Modifier, content: @Composable BoxSc
         modifier.drawBehind {
             val side = size.width * GLOW_SIDE / GLOW_COVER
             val start = ((size.width - side) / 2).toInt()
-            drawAdded(Rect(Offset(start.toFloat(), start.toFloat()), Size(side, side)), 1f, pile, glows) { image, weight ->
+            drawAdded(Rect(Offset(start.toFloat(), start.toFloat()), Size(side, side)), 1f, pile, glows, { it }) { image, weight ->
                 drawImage(
                     image = image,
                     dstOffset = IntOffset(start, start),
@@ -123,18 +160,19 @@ private suspend fun glowOf(context: Context, file: File): ImageBitmap {
     }
 }
 
-private fun DrawScope.drawAdded(
+private fun <T : Any> DrawScope.drawAdded(
     bounds: Rect,
     alpha: Float,
     pile: CoverPile<File?>,
-    pictures: List<State<ImageBitmap?>>,
+    pictures: List<State<T?>>,
+    imageOf: (T) -> ImageBitmap,
     draw: DrawScope.(ImageBitmap, Float) -> Unit,
 ) {
     val weights = pile.weights()
     drawIntoCanvas { canvas ->
         canvas.saveLayer(bounds, Paint().apply { this.alpha = alpha })
         pictures.forEachIndexed { index, picture ->
-            val image = picture.value
+            val image = picture.value?.let(imageOf)
             if (image != null && index < weights.size) draw(image, weights[index])
         }
         canvas.restore()

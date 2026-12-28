@@ -53,7 +53,7 @@ open class BlasterApplication : Application() {
         homeChoice.current
         crossfade.current
         followLanguage()
-        followBatterySaver()
+        followEffects()
         showLastQueue()
     }
 
@@ -80,12 +80,20 @@ open class BlasterApplication : Application() {
         }
     }
 
+    val eyeCandy by lazy { EyeCandySetting(this, scope) }
+
     // Spec 032, REQ-1
-    val batterySaver by lazy { batterySaverOf(this, scope) }
+    private val batterySaver by lazy { batterySaverOf(this, scope) }
+
+    // Spec 037, REQ-7 REQ-9
+    val effects: StateFlow<Effects> by lazy {
+        combine(eyeCandy.current, batterySaver, ::effectsOf)
+            .stateIn(scope, SharingStarted.Eagerly, effectsOf(eyeCandy.current.value, batterySaver.value))
+    }
 
     // Spec 032, REQ-3
-    private fun followBatterySaver() {
-        val changes = batterySaver.drop(1)
+    private fun followEffects() {
+        val changes = effects.map { it.others }.distinctUntilChanged().drop(1)
         scope.launch { changes.collect { PlayerWidget().updateAll(this@BlasterApplication) } }
     }
 
@@ -122,7 +130,7 @@ open class BlasterApplication : Application() {
 
     // Spec 028, NFR-3
     val spectrumWatch by lazy {
-        SpectrumWatch(batterySaver) { watched ->
+        SpectrumWatch(effects.map { it.visualizer }) { watched ->
             Log.i(PLAYBACK_LOG, if (watched) "Spectrum: analysing" else "Spectrum: not analysing")
         }
     }

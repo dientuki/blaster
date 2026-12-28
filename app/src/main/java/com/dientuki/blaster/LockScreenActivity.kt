@@ -139,8 +139,9 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
 
 
     Surface(color = lockBackground(), contentColor = MaterialTheme.colorScheme.onBackground) {
-        Ambilight(song.cover)
-        CompositionLocalProvider(LocalLibrary provides (library ?: Library(emptyList()))) {
+        val comet = rememberComet()
+        Ambilight(song.cover, comet)
+        CompositionLocalProvider(LocalComet provides comet, LocalLibrary provides (library ?: Library(emptyList()))) {
             PlayerLayout(
                 nowPlaying = nowPlaying,
                 player = player,

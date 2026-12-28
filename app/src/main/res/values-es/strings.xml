@@ -204,4 +204,19 @@
     <string name="about_plays">Reproduce</string>
     <string name="about_license">Licencia</string>
     <string name="about_source">Código fuente</string>
+    <string name="settings_eye_candy">Efectos visuales</string>
+    <plurals name="eye_candy_on">
+        <item quantity="one">%d efecto activado</item>
+        <item quantity="many">%d de efectos activados</item>
+        <item quantity="other">%d efectos activados</item>
+    </plurals>
+    <string name="eye_candy_off">Desactivados</string>
+    <string name="eye_candy_use">Usar efectos visuales</string>
+    <string name="eye_candy_visualizer">Visualizador</string>
+    <string name="eye_candy_visualizer_text">Barras que se mueven con la música</string>
+    <string name="eye_candy_comet">Cometa</string>
+    <string name="eye_candy_comet_text">Cruza el fondo siguiendo los colores de la portada</string>
+    <string name="eye_candy_comet_rest">Tiempo entre cometas</string>
+    <string name="eye_candy_saver">Ahorro de batería</string>
+    <string name="eye_candy_saver_text">Desactiva los efectos con movimiento mientras el teléfono ahorra batería</string>
 </resources>

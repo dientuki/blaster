@@ -29,8 +29,8 @@ class Crossfading(val startedAt: Long, val ms: Long)
 
 // Spec 025, REQ-3 REQ-7
 // Spec 032, REQ-2
-fun fadeMs(crossfading: Crossfading?, now: Long, batterySaver: Boolean): Long {
-    if (batterySaver) return 0L
+fun fadeMs(crossfading: Crossfading?, now: Long, fades: Boolean): Long {
+    if (!fades) return 0L
     val left = crossfading?.let { it.startedAt + it.ms - now } ?: 0L
     return if (left > 0) left else FADE_MS
 }
@@ -84,7 +84,7 @@ fun <T> rememberFadingPile(picture: T): CoverPile<T> {
     val top = pile.layers.last()
     LaunchedEffect(top, top.ready, crossfading) {
         if (!top.ready || pile.layers.size == 1) return@LaunchedEffect
-        val ms = fadeMs(crossfading, SystemClock.elapsedRealtime(), app.batterySaver.value).toInt()
+        val ms = fadeMs(crossfading, SystemClock.elapsedRealtime(), app.effects.value.others).toInt()
         animate(top.share, 1f, animationSpec = tween(ms, easing = LinearEasing)) { share, _ -> top.share = share }
         pile.arrive()
     }

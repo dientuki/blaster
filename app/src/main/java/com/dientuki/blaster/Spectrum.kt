@@ -10,9 +10,10 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 
 const val SPECTRUM_BANDS = 38
 const val SPECTRUM_WINDOW = 1024
@@ -99,8 +100,9 @@ private fun transform(real: DoubleArray, imaginary: DoubleArray, table: Tables) 
 
 // Spec 028, NFR-3
 // Spec 032, NFR-1
+// Spec 037, NFR-3
 class SpectrumWatch(
-    private val batterySaver: StateFlow<Boolean> = MutableStateFlow(false),
+    private val on: Flow<Boolean> = flowOf(true),
     private val onChange: (Boolean) -> Unit = {},
 ) {
     private val inSight = AtomicInteger()
@@ -108,7 +110,7 @@ class SpectrumWatch(
     val watched: Boolean get() = inSight.get() > 0
 
     suspend fun count(): Nothing {
-        batterySaver.collectLatest { saving -> if (!saving) counted() }
+        on.distinctUntilChanged().collectLatest { if (it) counted() }
         awaitCancellation()
     }
 
@@ -176,6 +178,9 @@ class Peaks(val bands: Int = SPECTRUM_BANDS) {
     private val held = FloatArray(bands)
 
     val flat: Boolean get() = bars.all { it == 0f } && caps.all { it == 0f }
+
+    // Spec 037, REQ-10
+    fun moving(sounding: Boolean): Boolean = sounding || !flat
 
     fun step(heard: FloatArray?, seconds: Float) {
         for (band in 0 until bands) {

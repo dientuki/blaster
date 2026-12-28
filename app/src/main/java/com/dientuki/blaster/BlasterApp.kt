@@ -124,19 +124,23 @@ fun BlasterApp() {
     // Spec 028, REQ-2
     val currentSong = nowPlaying?.song?.let { library?.songAt(it.path) ?: it }
 
+    val onPlayer = screen.route == Route.NowPlaying
+    // Spec 002, REQ-75
+    val comet = if (onPlayer) rememberComet() else null
+
     CompositionLocalProvider(
+        LocalComet provides comet,
         LocalLibrary provides (library ?: noLibrary),
         LocalPlayer provides player,
         LocalCurrentSong provides currentSong,
         LocalRadio provides radio,
         LocalFavorites provides favorites.orEmpty().toSet(),
     ) {
-        val onPlayer = screen.route == Route.NowPlaying
         val bars = MaterialTheme.colorScheme.surfaceContainer
         // Spec 002, REQ-34
         if (onPlayer) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-                Ambilight(nowPlaying?.song?.cover)
+                Ambilight(nowPlaying?.song?.cover, comet)
             }
         }
         Scaffold(
@@ -233,6 +237,7 @@ fun BlasterApp() {
                         Route.HomeSettings -> HomeSettingsScreen(back)
                         Route.LockSettings -> LockSettingsScreen(back)
                         Route.CrossfadeSettings -> CrossfadeSettingsScreen(back)
+                        Route.EyeCandySettings -> EyeCandyScreen(back)
                         Route.Errors -> ErrorsScreen(back)
                         Route.Export -> ExportScreen(back)
                         Route.About -> AboutScreen(back)
