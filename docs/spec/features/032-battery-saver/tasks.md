@@ -1,7 +1,7 @@
 ---
 title: Battery Saver — Tasks
 last_updated: 2026-12-27
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Battery Saver (`tasks.md`)
@@ -33,24 +33,24 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 1 — the battery saver
 
-- [ ] **T001** `[app]` Write `BatterySaver.kt`, the state from Android, and hold it in `BlasterApplication` as `batterySaver` (REQ-1).
+- [x] **T001** `[app]` Write `BatterySaver.kt`, the state from Android, and hold it in `BlasterApplication` as `batterySaver` (REQ-1).
       *Done when:* `bin/test` passes `BatterySaverTest`: it starts as Android says, on and off, and follows the notice both ways.
-- [ ] **T002** `[app]` In `Spectrum.kt`, make `SpectrumWatch` count nobody while the battery saver is on, and hand it the state from
+- [x] **T002** `[app]` In `Spectrum.kt`, make `SpectrumWatch` count nobody while the battery saver is on, and hand it the state from
       `BlasterApplication` (NFR-1, NFR-2). → T001
       *Done when:* `bin/test` passes `SpectrumTest` with a visualizer in sight: on, nothing is analysed and the bytes come out the same; turned
       off, the analysis starts by itself; the callback of the log fires once for each change (AC-9).
-- [ ] **T003** `[app]` In `Visualizer.kt`, with it on, draw an empty space with the same `modifier` and stop the loop of frames (REQ-2). → T002
+- [x] **T003** `[app]` In `Visualizer.kt`, with it on, draw an empty space with the same `modifier` and stop the loop of frames (REQ-2). → T002
       *Done when:* `bin/build` and `bin/lint` exit 0.
-- [ ] **T004** `[app]` In `CoverFade.kt`, make `fadeMs` answer 0 with it on, and read the state when a fade starts, so that one under way
+- [x] **T004** `[app]` In `CoverFade.kt`, make `fadeMs` answer 0 with it on, and read the state when a fade starts, so that one under way
       finishes (REQ-2). → T001
       *Done when:* `bin/test` passes `CoverFadeTest`: 0 with it on, also during a crossfade; with it off, what it takes today.
-- [ ] **T005** `[app]` In `WidgetText.kt` and `PlayerWidget.kt`, use the still layouts with it on, add `android:ellipsize="end"` to both, and update
+- [x] **T005** `[app]` In `WidgetText.kt` and `PlayerWidget.kt`, use the still layouts with it on, add `android:ellipsize="end"` to both, and update
       the widget from `BlasterApplication` when the state changes (REQ-3). → T001
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ### Group 2 — Shuffle
 
-- [ ] **T006** `[app]` In `CollectionOptions.kt`, add Shuffle under Play in an album's options, with one `ShuffleOption` shared with the artist's, and hand
+- [x] **T006** `[app]` In `CollectionOptions.kt`, add Shuffle under Play in an album's options, with one `ShuffleOption` shared with the artist's, and hand
       `shuffleAlbum` down from `BlasterApp.kt` to Home, Library, a genre and an artist's albums. The album's own screen passes neither (REQ-4).
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and none of those screens passes its ordinary `shuffle` to an album's options.
 

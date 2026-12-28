@@ -8,6 +8,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -34,10 +35,12 @@ class SpectrumTest {
 
     private fun sound(frames: Int = rate / 10) = ByteArray(frames * 2 * Short.SIZE_BYTES) { (it * 31).toByte() }
 
+    private suspend fun settle() = repeat(5) { yield() }
+
     private fun watched(test: (SpectrumWatch) -> Unit) = runBlocking {
         val watch = SpectrumWatch()
         val seen = launch { watch.count() }
-        yield()
+        settle()
         test(watch)
         seen.cancelAndJoin()
     }
@@ -86,13 +89,37 @@ class SpectrumTest {
         assertArrayEquals(sound(), tap.pass(sound()))
         assertEquals(0, calls)
         val seen = launch { watch.count() }
-        yield()
+        settle()
         assertArrayEquals(sound(), tap.pass(sound()))
         assertTrue(calls > 0)
         seen.cancelAndJoin()
         val analysed = calls
         assertArrayEquals(sound(), tap.pass(sound()))
         assertEquals(analysed, calls)
+    }
+
+    @Test
+    fun theBatterySaverStopsTheAnalysisAndLeavesTheSoundAsItWas() = runBlocking {
+        var calls = 0
+        val changes = mutableListOf<Boolean>()
+        val saving = MutableStateFlow(true)
+        val watch = SpectrumWatch(saving) { changes.add(it) }
+        val tap = started(SpectrumProcessor(SpectrumFeed(), watch, analyse = { _, _ -> calls++; FloatArray(SPECTRUM_BANDS) }))
+        val seen = launch { watch.count() }
+        settle()
+        assertArrayEquals(sound(), tap.pass(sound()))
+        assertEquals(0, calls)
+        saving.value = false
+        settle()
+        assertArrayEquals(sound(), tap.pass(sound()))
+        assertTrue(calls > 0)
+        saving.value = true
+        settle()
+        val analysed = calls
+        assertArrayEquals(sound(), tap.pass(sound()))
+        assertEquals(analysed, calls)
+        seen.cancelAndJoin()
+        assertEquals(listOf(true, false), changes)
     }
 
     @Test
@@ -196,12 +223,12 @@ class SpectrumTest {
             FloatArray(SPECTRUM_BANDS)
         }
         var seen = launch { watch.count() }
-        yield()
+        settle()
         tap.pass(sound(rate))
         seen.cancelAndJoin()
         tap.pass(sound(rate))
         seen = launch { watch.count() }
-        yield()
+        settle()
         tap.pass(ByteArray(735 * 2 * Short.SIZE_BYTES))
         assertEquals(0f, loudest)
         seen.cancelAndJoin()

@@ -3,6 +3,7 @@
     android:id="@+id/widget_text"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:ellipsize="end"
     android:gravity="start"
     android:singleLine="true"
     android:textColor="#E2E6EE"

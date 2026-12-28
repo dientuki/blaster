@@ -10,6 +10,9 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 
 const val SPECTRUM_BANDS = 38
 const val SPECTRUM_WINDOW = 1024
@@ -95,12 +98,21 @@ private fun transform(real: DoubleArray, imaginary: DoubleArray, table: Tables) 
 }
 
 // Spec 028, NFR-3
-class SpectrumWatch(private val onChange: (Boolean) -> Unit = {}) {
+// Spec 032, NFR-1
+class SpectrumWatch(
+    private val batterySaver: StateFlow<Boolean> = MutableStateFlow(false),
+    private val onChange: (Boolean) -> Unit = {},
+) {
     private val inSight = AtomicInteger()
 
     val watched: Boolean get() = inSight.get() > 0
 
     suspend fun count(): Nothing {
+        batterySaver.collectLatest { saving -> if (!saving) counted() }
+        awaitCancellation()
+    }
+
+    private suspend fun counted(): Nothing {
         if (inSight.getAndIncrement() == 0) onChange(true)
         try {
             awaitCancellation()

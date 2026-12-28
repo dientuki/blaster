@@ -55,6 +55,7 @@ fun HomeScreen(
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
+    shuffleAlbum: (List<Song>) -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val loaded by app.library.collectAsStateWithLifecycle()
@@ -79,7 +80,7 @@ fun HomeScreen(
             val random = remember(library, randomAlbums) { randomAlbums.mapNotNull(library::album) }
             val resources = LocalResources.current
             val cards = remember(library, mixes, resources) { library.mixCards(mixes, resources) }
-            val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum)
+            val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
             val showMixOptions = rememberMixOptions(play)
 
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {

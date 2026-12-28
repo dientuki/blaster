@@ -247,6 +247,7 @@ fun LibraryScreen(
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
+    shuffleAlbum: (List<Song>) -> Unit,
 ) {
     val library = LocalLibrary.current
     Browser(
@@ -259,6 +260,7 @@ fun LibraryScreen(
         play = play,
         shuffle = shuffle,
         playAlbum = playAlbum,
+        shuffleAlbum = shuffleAlbum,
         visit = visit,
     )
 }
@@ -273,6 +275,7 @@ fun GenreScreen(
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
+    shuffleAlbum: (List<Song>) -> Unit,
 ) {
     val library = LocalLibrary.current
     Browser(
@@ -285,6 +288,7 @@ fun GenreScreen(
         play = play,
         shuffle = shuffle,
         playAlbum = playAlbum,
+        shuffleAlbum = shuffleAlbum,
         visit = visit,
         onBack = onBack,
     )
@@ -302,6 +306,7 @@ private fun Browser(
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
+    shuffleAlbum: (List<Song>) -> Unit,
     visit: Int,
     onBack: (() -> Unit)? = null,
 ) {
@@ -351,7 +356,7 @@ private fun Browser(
         Tab.entries.map { key(it) { rememberScroll(sorts[it.ordinal].first, query) } }
     }
     val state = (results ?: scroll)[tab.ordinal]
-    val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum)
+    val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
     val showArtistOptions = rememberArtistOptions(play, shuffle)
     val headerState = rememberTopAppBarState()
     val header = TopAppBarDefaults.enterAlwaysScrollBehavior(
@@ -603,8 +608,9 @@ fun ArtistAlbumsScreen(
     onBack: () -> Unit,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
+    shuffle: (List<Song>) -> Unit,
 ) {
-    val showAlbumOptions = rememberAlbumOptions(navigate, play)
+    val showAlbumOptions = rememberAlbumOptions(navigate, play, shuffle)
     val (asGrid, toggleGrid) = rememberGrid(GridView.Artist)
     val separator = stringResource(R.string.detail_separator)
     val (order, sort) = rememberSort(SortPlace.ArtistAlbums)

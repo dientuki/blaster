@@ -82,12 +82,18 @@ class CoverFadeTest {
 
     @Test
     fun aFadeTakesWhatIsLeftOfTheCrossfade() {
-        assertEquals(4_000L, fadeMs(Crossfading(startedAt = 10_000, ms = 6_000), now = 12_000))
+        assertEquals(4_000L, fadeMs(Crossfading(startedAt = 10_000, ms = 6_000), now = 12_000, batterySaver = false))
     }
 
     @Test
     fun aFadeTakesFourTenthsOfASecondWithNoCrossfadeUnderWay() {
-        assertEquals(400L, fadeMs(null, now = 12_000))
-        assertEquals(400L, fadeMs(Crossfading(startedAt = 1_000, ms = 6_000), now = 12_000))
+        assertEquals(400L, fadeMs(null, now = 12_000, batterySaver = false))
+        assertEquals(400L, fadeMs(Crossfading(startedAt = 1_000, ms = 6_000), now = 12_000, batterySaver = false))
+    }
+
+    @Test
+    fun aFadeTakesNothingWithTheBatterySaverOn() {
+        assertEquals(0L, fadeMs(null, now = 12_000, batterySaver = true))
+        assertEquals(0L, fadeMs(Crossfading(startedAt = 10_000, ms = 6_000), now = 12_000, batterySaver = true))
     }
 }

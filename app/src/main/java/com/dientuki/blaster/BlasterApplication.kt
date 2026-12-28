@@ -51,6 +51,7 @@ open class BlasterApplication : Application() {
         homeChoice.current
         crossfade.current
         followLanguage()
+        followBatterySaver()
         showLastQueue()
     }
 
@@ -75,6 +76,15 @@ open class BlasterApplication : Application() {
                 PlayerWidget().updateAll(this@BlasterApplication)
             }
         }
+    }
+
+    // Spec 032, REQ-1
+    val batterySaver by lazy { batterySaverOf(this, scope) }
+
+    // Spec 032, REQ-3
+    private fun followBatterySaver() {
+        val changes = batterySaver.drop(1)
+        scope.launch { changes.collect { PlayerWidget().updateAll(this@BlasterApplication) } }
     }
 
     // Spec 030, REQ-3 NFR-2
@@ -109,8 +119,10 @@ open class BlasterApplication : Application() {
     val crossfading = MutableStateFlow<Crossfading?>(null)
 
     // Spec 028, NFR-3
-    val spectrumWatch = SpectrumWatch { watched ->
-        Log.i(PLAYBACK_LOG, if (watched) "Spectrum: analysing" else "Spectrum: not analysing")
+    val spectrumWatch by lazy {
+        SpectrumWatch(batterySaver) { watched ->
+            Log.i(PLAYBACK_LOG, if (watched) "Spectrum: analysing" else "Spectrum: not analysing")
+        }
     }
 
     // Spec 002, REQ-16 REQ-17

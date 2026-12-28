@@ -175,15 +175,15 @@ fun BlasterApp() {
                                 mixes = it
                                 mixesSettled = true
                             }
-                            HomeScreen(randomAlbums, mixes, navigate, play, playAlbum)
+                            HomeScreen(randomAlbums, mixes, navigate, play, playAlbum, shuffleAlbum)
                         }
                         // Spec 029, NFR-4
-                        Route.Library -> library?.let { LibraryScreen(visit, navigate, play, shuffle, playAlbum) }
+                        Route.Library -> library?.let { LibraryScreen(visit, navigate, play, shuffle, playAlbum, shuffleAlbum) }
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
-                            ArtistAlbumsScreen(artist, back, navigate, playAlbum)
+                            ArtistAlbumsScreen(artist, back, navigate, playAlbum, shuffleAlbum)
                         }
                         Route.GenreAlbums -> Found(library, { it.genre(screen.argument) }, back) { genre ->
-                            GenreScreen(genre, visit, back, navigate, play, shuffle, playAlbum)
+                            GenreScreen(genre, visit, back, navigate, play, shuffle, playAlbum, shuffleAlbum)
                         }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
                             AlbumScreen(album, back, navigate, playAlbum, shuffleAlbum)
