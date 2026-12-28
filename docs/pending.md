@@ -294,6 +294,13 @@ available). On Soundwave the radio of the largest genre (Rock, 2,197 of 5,941 so
 - [ ] Not a criterion: listen to the radio of some genres of your own library, a wide one and a small one, to tell
       whether it brings other music that goes with them.
 
+### 034 Queue controls
+
+- [ ] NFR-2, **phone locked**: with the app closed from recents and the phone locked, the queue still goes on as
+      "When the queue ends" says. Seen with the app closed and the phone unlocked.
+- [ ] A restart with Repeat the queue chosen: it is still chosen. Seen after ending the process.
+- [ ] By ear: nothing cuts on a drop in the queue, nor at the join with a brought album.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
