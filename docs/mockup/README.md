@@ -79,8 +79,11 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
   drawing made for the mockup, to show the effect with a picture.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
-  as tall as the cover.
+  as tall as the cover. Blaster's lock screen is the same with its own buttons. There the comet goes all over the screen.
 - The ambilight of Now playing is behind the bottom bar too.
+- A comet crosses the ambilight of Now playing and of Blaster's lock screen, drawn still here. `shooting-star.html` shows it moving, with the switches of
+  Eye candy working (spec `037`); its other controls were there only to find the values.
+- Settings: Eye candy has a switch for all of it, Battery saver, a switch for the visualizer and one for the comet with the time between comets.
 
 ## Open
 

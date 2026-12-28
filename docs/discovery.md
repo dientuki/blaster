@@ -58,6 +58,7 @@ In:
 - Favorites, the playlists and the choices in Android's automatic backup, without what was heard (added on 2026-12-27 by
   spec `031`).
 - The effects that move turned off by Android's battery saver (added on 2026-12-27 by spec `032`).
+- A comet that crosses the ambilight, and a page in Settings to choose the effects that move (added on 2026-12-28 by spec `037`).
 
 Out:
 

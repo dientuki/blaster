@@ -40,9 +40,11 @@ spec says how they behave.
 **Battery saver**
 
 - [x] **REQ-1 (When)**: The effects of 002, REQ-69 must be off while Android's battery saver is on, whoever turned it
-      on, and only then. The battery level alone changes nothing.
+      on, and only then. The battery level alone changes nothing. *Spec `037` adds a choice in Settings, on at first, that lets
+      the user keep the effects.*
 - [x] **REQ-2 (At once)**: With Blaster open, turning the battery saver on or off must change the visualizer without
-      leaving the screen or changing song, and apply to the next change of cover. A fade under way may finish.
+      leaving the screen or changing song, and apply to the next change of cover. A fade under way may finish. *Since
+      spec `037` the bars fall and rise instead of vanishing and appearing.*
 - [x] **REQ-3 (Widget)**: While music plays, the widget's title must stop or move again as the battery saver changes.
       With Blaster's process ended, Android does not tell it of the change: the title follows at the widget's next update.
 
@@ -96,7 +98,7 @@ emulator with Android 11 that spec `031` brings; on the phone, the user turns it
 
 ## Out of Scope
 
-- **Switches in Settings.** The phone's battery saver is the switch. Turning off the visualizer for good was left out by
+- **Switches in Settings.** The phone's battery saver is the switch. (Added later by spec `037`.) Turning off the visualizer for good was left out by
   spec `028`.
 - **A battery level of Blaster's own.** The phone already lets the user choose when its battery saver starts.
 - **The crossfade, the halo and the background colours.** See the table above.
