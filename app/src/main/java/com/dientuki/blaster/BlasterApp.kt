@@ -147,7 +147,7 @@ fun BlasterApp() {
             bottomBar = {
                 Column(
                     Modifier
-                        .background(if (onPlayer) bars.copy(alpha = 0.6f) else bars)
+                        .background(if (onPlayer) Color.Transparent else bars)
                         .navigationBarsPadding(),
                 ) {
                     // Spec 002, REQ-4

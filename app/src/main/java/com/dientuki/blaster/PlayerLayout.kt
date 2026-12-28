@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
@@ -40,7 +41,7 @@ fun PlayerLayout(
                 FadingCover(song?.cover, Modifier.fillMaxSize().then(coverEdges), radius = 16.dp, empty = song == null)
             }
         }
-        val details: @Composable ColumnScope.() -> Unit = {
+        val details: @Composable ColumnScope.(Boolean) -> Unit = { rowOfBars ->
             Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     TextOrShape(song?.title, 220.dp, MaterialTheme.typography.headlineMedium, maxLines = 1)
@@ -54,7 +55,7 @@ fun PlayerLayout(
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
             )
             Box(Modifier.weight(1f).fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.BottomCenter) {
-                Visualizer(Modifier.fillMaxWidth().heightIn(max = 74.dp).fillMaxHeight())
+                if (rowOfBars) Visualizer(Modifier.fillMaxWidth().heightIn(max = 74.dp).fillMaxHeight())
             }
             PositionBar(player, empty = nowPlaying == null, seconds = song?.seconds, onTop = true)
             buttons()
@@ -63,16 +64,17 @@ fun PlayerLayout(
             if (maxWidth > maxHeight) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     cover(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true))
-                    Column(
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        content = details,
-                    )
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
+                        Visualizer(Modifier.matchParentSize().alpha(BEHIND_TEXT_ALPHA), behindText = true)
+                        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            details(false)
+                        }
+                    }
                 }
             } else {
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
                     cover(Modifier.fillMaxWidth().aspectRatio(1f))
-                    details()
+                    details(true)
                 }
             }
         }

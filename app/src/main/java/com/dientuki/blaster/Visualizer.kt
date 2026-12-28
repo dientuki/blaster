@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 
 private const val SLOWEST_STEP = 0.1f
+const val BEHIND_TEXT_ALPHA = 0.55f
 private const val BAR_ALPHA = 0.18f
 private const val QUIET_BAR_ALPHA = 0.08f
 

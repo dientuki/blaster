@@ -75,6 +75,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   be read. That none has finished, or that it failed, is not drawn.
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
   drawing made for the mockup, to show the effect with a picture.
+- Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
+  as tall as the cover.
+- The ambilight of Now playing is behind the bottom bar too.
 
 ## Open
 

@@ -355,7 +355,7 @@ fun ListRow(
         // Spec 002, REQ-63
         // Spec 028, REQ-2
         if (sounding) {
-            Visualizer(Modifier.matchParentSize().padding(top = 14.dp).alpha(0.55f), behindText = true)
+            Visualizer(Modifier.matchParentSize().padding(top = 14.dp).alpha(BEHIND_TEXT_ALPHA), behindText = true)
         }
         Row(
             modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).greyedWhen(greyed),

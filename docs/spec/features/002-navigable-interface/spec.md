@@ -179,7 +179,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       background, a halo around the cover, each side with the colours of that edge of the cover, and the
       same colours spread down to the bottom of the screen, dimmed so the text stays readable. Now
       playing and the lock screen follow the system theme. On the lock screen the edges of the cover fade
-      into the background over 8% of each side. Changed by the user on 2026-12-26 and on 2026-12-27.
+      into the background over 8% of each side. It covers the whole screen, behind the system's bars and, on Now
+      playing, behind the bottom bar, which has no background of its own there. Changed by the user on 2026-12-26,
+      2026-12-27 and 2026-12-28.
 - [ ] **REQ-63 (Visualizer)**: Above the position bar of Now playing and of Blaster's lock screen, a row
       of bars must follow the sound that plays, growing from the bar, each with a cap that stays at its
       highest point for a moment before falling. The same bars, lower and faint, must be behind the row of:
@@ -358,7 +360,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-72 (Landscape player)**: With the phone in landscape, Now playing and Blaster's lock screen must keep
       the title bar across the top and show under it the cover at the left, as tall as the room there is, and at its
       right everything else of REQ-13 and REQ-22, in the same order, all of it in sight without scrolling. Added on
-      2026-12-28 to fix BUG-1.
+      2026-12-28 to fix BUG-1. The visualizer (REQ-63) is no row of its own there: its bars are behind everything at
+      the right, as tall as the cover, faint as those behind a row of a list. Changed by the user on 2026-12-28.
 - [ ] **REQ-40 (Nothing playing)**: With no current song, Now playing must be a skeleton
       of itself: the same layout, with still, plain shapes of the same size and place where the
       cover, title, artists, genres, times and position go, and every button in its place, dimmed and
@@ -846,8 +849,7 @@ specs `023` and `024`.
   and nothing scrolls. Seen on the phone on 2026-12-28 during spec `032`, and reproduced on the emulator with Android 11
   the same day. Blaster's lock screen has the same layout. Fixed on 2026-12-28 (REQ-72) and seen on the emulator, on both
   screens, with portrait unchanged, and seen on the
-  phone on Now playing, where the visualizer (REQ-63) has no height left and no bar is seen. Blaster's lock screen is
-  to be seen on the phone.
+  phone on Now playing. Blaster's lock screen is to be seen on the phone.
 
 ## Out of Scope
 
