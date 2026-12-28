@@ -1,7 +1,7 @@
 ---
 title: Playlist Covers — Tasks
 last_updated: 2026-12-28
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Playlist Covers (`tasks.md`)
@@ -35,19 +35,19 @@ no tag.
 
 ### Group 1 — which covers
 
-- [ ] **T001** `[app]` In the new `PlaylistCovers.kt`, write `firstCovers`: the first 4 different covers of the songs, in order, reading no further than it needs (REQ-1 to
+- [x] **T001** `[app]` In the new `PlaylistCovers.kt`, write `firstCovers`: the first 4 different covers of the songs, in order, reading no further than it needs (REQ-1 to
       REQ-4). With it, `PlaylistCoversTest.kt`, headed by the class of bug it defends against.
       *Done when:* `bin/test` passes `PlaylistCoversTest` for every case that "Tests" of `plan.md` lists (AC-9).
 
 ### Group 2 — the screens
 
-- [ ] **T002** `[app]` In `PlaylistCovers.kt`, write `PlaylistCover` with its masks: 4, 3, 2, 1 and no cover, and the heart over them or on a plain square, as "Approach" of
+- [x] **T002** `[app]` In `PlaylistCovers.kt`, write `PlaylistCover` with its masks: 4, 3, 2, 1 and no cover, and the heart over them or on a plain square, as "Approach" of
       `plan.md` says (REQ-3, NFR-2, NFR-3; `002`, REQ-73). → T001
       *Done when:* `bin/build` and `bin/lint` exit 0, each piece is drawn by the existing `Cover`, and nothing is drawn between the heart and the covers.
-- [ ] **T003** `[app]` Use both in the rows of `PlaylistsScreen.kt` and in the headers of `PlaylistScreen.kt` and `FavoritesScreen.kt`, worked out inside a `remember`, and
+- [x] **T003** `[app]` Use both in the rows of `PlaylistsScreen.kt` and in the headers of `PlaylistScreen.kt` and `FavoritesScreen.kt`, worked out inside a `remember`, and
       delete `PlaylistIcon` and `HeartCover` (REQ-5, REQ-6, NFR-1). → T002
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and neither old drawing is left in `app/src/main`.
-- [ ] **T004** `[app] [P]` In `Components.kt`, make `Duration` always take the width of `00:00` at the phone's font size, with its text at the right and nothing for
+- [x] **T004** `[app] [P]` In `Components.kt`, make `Duration` always take the width of `00:00` at the phone's font size, with its text at the right and nothing for
       TalkBack to read when there is no duration (REQ-7; `002`, REQ-74).
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and no list was changed for it.
 
