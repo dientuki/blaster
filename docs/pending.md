@@ -256,6 +256,16 @@ the sheet with music playing, and the dimmed button. Nothing was sent to any app
 - [ ] AC-4: export with the SD card out and a playlist with songs on it. A file deleted from the card was in the copy,
       with its title, artists and album.
 
+### 035 Import a copy
+
+Checked on 2026-12-28 on Soundwave over Wi-Fi, with made-up songs in `music dev`: AC-1 to AC-9, 2,000 songs in 294 ms, and the
+process ended with the picker open.
+
+- [ ] AC-10: with the SD card out, import a copy whose songs are on it. They come in greyed, the notice does not count them as not
+      found, and they recover when the card is back.
+- [ ] NFR-7 and REQ-3: in Blaster, with the whole library, import a copy kept in Drive or sent by WhatsApp. It takes less than
+      3 seconds (`bin/logcat` says the milliseconds), and Import is dimmed while it runs.
+
 ### 031 Store readiness
 
 Checked on 2026-12-28 on Soundwave over Wi-Fi and on the emulator with Android 11 and 17.

@@ -5,7 +5,7 @@
 This file holds the order and nothing else; the detail stays in the document each line links to. Tick a line when it is done and
 merged into `master`, and move "Next" with it. A line marked *no spec* starts with `/specify`.
 
-**Next:** implement [`035`](spec/features/035-import-copy/spec.md), already planned.
+**Next:** implement [`036`](spec/features/036-playlist-covers/spec.md), already planned.
 
 **Meanwhile:** look for the 12 testers of stage 4. It takes longest and depends on nothing else here.
 
@@ -36,7 +36,7 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 - [x] The choices of "When the queue ends" work.
       [`034`](spec/features/034-queue-controls/spec.md).
 - [x] Shuffle the whole library. `034` too, with dragging and tapping in the queue.
-- [ ] Bring back the copy that [`024`](spec/features/024-export-playlists/spec.md) exports. [`035`](spec/features/035-import-copy/spec.md), planned.
+- [x] Bring back the copy that [`024`](spec/features/024-export-playlists/spec.md) exports. [`035`](spec/features/035-import-copy/spec.md).
 - [ ] A clear first use: choosing a folder, and knowing what the first scan is doing, which took 6 to 8 minutes with 5,941 songs. *No spec.*
 - [ ] Songs with poor tags look right: no genre, no cover or no artist. Look at it first; it needs a spec only if something changes.
 - [ ] Spanish seen on the phone. [`030`](spec/features/030-spanish-translation/tasks.md) is built; check it once the texts above are in.

@@ -346,6 +346,12 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
         )
     Notice.PlaylistSaveFailed -> context.getString(R.string.playlist_save_failed)
     Notice.ExportFailed -> context.getString(R.string.export_failed)
+    is Notice.CopyImported -> if (notice.notFound == 0) {
+        context.getString(R.string.import_done)
+    } else {
+        context.resources.getQuantityString(R.plurals.import_done_missing, notice.notFound, notice.notFound)
+    }
+    is Notice.ImportFailed -> context.getString(notice.text)
 }
 
 // Spec 029, REQ-6

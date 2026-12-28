@@ -90,7 +90,7 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
                 modifier = Modifier.dimmedUnless(errors > 0),
                 onClick = { navigate(Route.Errors, "") }.takeIf { errors > 0 },
             )
-            SettingsRow(R.drawable.ic_export, stringResource(R.string.settings_export), stringResource(R.string.export_summary)) {
+            SettingsRow(R.drawable.ic_export, stringResource(R.string.settings_backup), stringResource(R.string.export_summary)) {
                 navigate(Route.Export, "")
             }
             SettingsRow(R.drawable.ic_info, stringResource(R.string.settings_about)) { navigate(Route.About, "") }

@@ -30,6 +30,20 @@ interface FavoriteDao {
     @Query("SELECT path FROM favorite ORDER BY id DESC")
     fun paths(): Flow<List<String>>
 
+    // Spec 035, NFR-1
+    @Query("SELECT path FROM favorite ORDER BY id DESC")
+    suspend fun read(): List<String>
+
+    @Query("DELETE FROM favorite")
+    suspend fun clear()
+
+    // Spec 035, REQ-6
+    @Transaction
+    suspend fun rewrite(paths: List<String>) {
+        clear()
+        insert(paths.asReversed().map { FavoriteEntity(it) })
+    }
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(favorites: List<FavoriteEntity>)
 
@@ -75,6 +89,11 @@ interface PlaylistDao {
     @Transaction
     @Query("SELECT * FROM playlist")
     fun playlists(): Flow<List<SavedPlaylist>>
+
+    // Spec 035, NFR-1
+    @Transaction
+    @Query("SELECT * FROM playlist")
+    suspend fun saved(): List<SavedPlaylist>
 
     @Query("SELECT path FROM playlist_song WHERE playlistId = :id ORDER BY position")
     suspend fun paths(id: Long): List<String>

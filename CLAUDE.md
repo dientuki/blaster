@@ -79,6 +79,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `BatterySaver.kt` | Spec `032`: Android's battery saver as a state, which turns off the visualizer, the cover fade and the widget's moving title |
 | `BackupCopy.kt` | Spec `031`: what Android's automatic backup takes, a copy of `playlists` without what was heard; and what is done on restoring it |
 | `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
+| `ImportCopy.kt`, `ImportFile.kt` | Bringing a copy back: how each song is found and how the lists are joined, pure Kotlin; and the reading of the file and its saving in one transaction |
 | `Language.kt` | Spec `030`: a text in every language of Blaster, the new name of the queued songs with no artist, and the notification channels |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `CoverFade.kt` | The fade of the cover when the song changes: the pile of pictures, how much of each is seen and how long it takes, pure Kotlin; and the composables that draw it |
@@ -268,5 +269,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   any queue and of the whole library from Tracks, dragging and tapping in the queue, and a long queue loaded in parts. Shuffling
   the 5,941 songs takes 0.75 s, and about 1.1 s the first time after opening. Left: a locked phone, a restart, a greyed song, and
   by ear the joins.
+- Spec `035` (Import a copy) is built and checked on the phone over `adb`: Settings, Backup, Import brings a copy back,
+  joining it with what there is and finding songs that moved. Left: the SD card, and an import with the whole library.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

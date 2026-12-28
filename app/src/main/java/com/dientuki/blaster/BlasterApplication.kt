@@ -30,6 +30,8 @@ sealed interface Notice {
     data object PlaylistSaveFailed : Notice
     data object NothingSimilar : Notice
     data object ExportFailed : Notice
+    data class CopyImported(val notFound: Int) : Notice
+    data class ImportFailed(val text: Int) : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
@@ -173,6 +175,27 @@ open class BlasterApplication : Application() {
             scope = scope,
             onAdded = { queue(Notice.SongsAdded(it)) },
             onSaveFailed = { queue(Notice.PlaylistSaveFailed) },
+        )
+    }
+
+    // Spec 035, REQ-12 REQ-13 REQ-14 REQ-15 NFR-6
+    val copyImport by lazy {
+        CopyImport(
+            database = playlistDatabase,
+            scope = scope,
+            library = { libraryStore.read() },
+            unknownArtists = unknownArtists,
+            favoritesName = { getString(R.string.playlist_favorites) },
+            onDone = { queue(Notice.CopyImported(it)) },
+            onRefused = { read ->
+                val text = when (read) {
+                    CopyRead.NotACopy -> R.string.import_not_a_copy
+                    CopyRead.Newer -> R.string.import_newer
+                    else -> R.string.import_failed
+                }
+                queue(Notice.ImportFailed(text))
+            },
+            log = { Log.i(PLAYBACK_LOG, it) },
         )
     }
 

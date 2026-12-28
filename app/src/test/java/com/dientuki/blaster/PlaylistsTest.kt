@@ -140,6 +140,8 @@ class PlaylistsTest {
 
         override fun playlists() = rows
 
+        override suspend fun saved() = rows.value
+
         override suspend fun paths(id: Long): List<String> =
             rows.value.first { it.playlist.id == id }.songs.sortedBy { it.position }.map { it.path }
 
