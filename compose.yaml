@@ -27,3 +27,22 @@ services:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5037"]
       interval: 1s
       retries: 10
+
+  emulator:
+    profiles: ["emulator"]
+    image: blaster-emulator:${BLASTER_EMULATOR_TAG:-unknown}-${ANDROID_API:-30}
+    build:
+      context: .
+      dockerfile: Dockerfile.emulator
+      args:
+        BUILD_IMAGE: blaster-build:${BLASTER_IMAGE_TAG:-unknown}
+        ANDROID_API: ${ANDROID_API:-30}
+    user: "${BLASTER_UID:-1000}:${BLASTER_GID:-1000}"
+    init: true
+    network_mode: none
+    devices:
+      - /dev/kvm
+    group_add:
+      - "${BLASTER_KVM_GID:-0}"
+    volumes:
+      - .:/workspace:ro

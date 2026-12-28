@@ -33,6 +33,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `gradle/libs.versions.toml` | Every dependency and version |
 | `bin/` | The only way to run anything (Article I); `lib.sh` is shared by the wrappers |
 | `Dockerfile`, `compose.yaml` | The image with JDK 17, the Android SDK and Gradle, and its `build` and `adb` services |
+| `Dockerfile.emulator` | On top of that image, the emulator with Android 11 or 17, one image each, built only when asked for (spec `031`) |
 | `.github/` | CI (`ci.yml`) and the signed release of a `v*` tag (`release.yml`); both call `bin/` |
 | `docs/releasing.md` | Branches, versions and the release key |
 | `docs/roadmap.md` | The four stages of version 2, up to Google Play, and what comes next; tick it when a line is done |
@@ -74,6 +75,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
+| `BackupCopy.kt` | Spec `031`: what Android's automatic backup takes, a copy of `playlists` without what was heard; and what is done on restoring it |
 | `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
 | `Language.kt` | Spec `030`: a text in every language of Blaster, the new name of the queued songs with no artist, and the notification channels |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
@@ -111,6 +113,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `bin/install` | Installs the APK on the phone through `adb` in the container |
 | `bin/logcat` | Streams the app's log from the phone |
 | `bin/adb` | Passes its arguments to the container's `adb`: pairing and connecting over Wi-Fi |
+| `bin/emulator` | `start 30` or `start 37` runs an empty emulator in the container, `install` and `adb …` act on it, `stop` removes it; it cannot reach the phone |
 | `bin/social-preview` | Renders `docs/social-preview.svg` to the PNG that GitHub shows for a shared link; the user uploads it in the repository settings |
 
 There is no `gradlew`: Gradle is installed in the image, which the wrappers rebuild only when the
@@ -120,7 +123,7 @@ between commands; `docker compose down` stops it.
 
 Article XV of the constitution says what may be done on the phone and what never: read it before using `bin/adb`.
 Testing happens on the real phone, over USB or wireless ADB (`bin/adb pair`, then, if it does not
-connect by itself, `bin/adb connect` with the other port). An emulator, in the container, is only for what the phone may not do or cannot show (Article XV); spec `031` brings its wrapper. Android Studio may be used as an editor (Compose previews,
+connect by itself, `bin/adb connect` with the other port). An emulator, in the container, is only for what the phone may not do or cannot show (Article XV), through `bin/emulator`. Android Studio may be used as an editor (Compose previews,
 debugger), never as the build of record.
 
 ## Conventions
@@ -247,5 +250,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   Left: by ear.
 - Spec `030` (Spanish) is built and checked in English on the phone over `adb`. On Android 11 a million songs reads
   without "de", and the user accepted it. Left: everything with the phone in Spanish, and the widget.
+- Spec `031` (Store readiness) is built: the system's lock screen is the one at first, Blaster's asks for notifications on
+  Android 13 or later, and Android's backup holds Favorites, the playlists and the settings, never what was heard. Checked
+  on the phone over `adb`, and on the emulator with Android 11 and 17 (backup and restore on both; the permission and play
+  with Blaster closed on 17). Left: headphones and the watch on Android 17, and a transfer from one phone to another.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

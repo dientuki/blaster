@@ -34,8 +34,8 @@ sealed interface ScanStatus {
 
 private const val TAG = "BlasterScan"
 private const val SQL_VARIABLES = 900
-private val lastScanKey = longPreferencesKey("last_scan")
-private val scannedVersionKey = intPreferencesKey("scanned_library_version")
+internal val lastScanKey = longPreferencesKey("last_scan")
+internal val scannedVersionKey = intPreferencesKey("scanned_library_version")
 
 private sealed interface Outcome {
     class Song(val row: SongRow, val cover: Cover?) : Outcome

@@ -46,5 +46,6 @@ One row per piece of the stack. A piece added later gets its row in the change t
 | `org.robolectric:robolectric` | None published. `robolectric/robolectric` has an `AGENTS.md`, for those who develop Robolectric itself | — |
 | `androidx.media3:media3-test-utils-robolectric` | github.com/android/skills: only `media3-cast-integration` | Left out: network (Article III) |
 | `androidx.room:room-testing` | github.com/android/skills: none for Room | The vendored `testing-setup` names Robolectric; its Hilt, JaCoCo and emulator are not followed (Article X) |
+| Android Emulator (in `Dockerfile.emulator`) | github.com/android/skills: none of its own; `android-cli` also drives emulators | Left out: it is a host install (Article I) |
 | GitHub Actions (`actions/*`, `docker/*-action`) | None of its own. `github/awesome-copilot` is in GitHub's organization, but it is a community-contributed collection | Left out: not official |
 | Eclipse Temurin (base image) | None published (`adoptium`) | — |

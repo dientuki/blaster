@@ -91,6 +91,8 @@
     <string name="action_after_queue">When the queue ends</string>
     <string name="lock_swipe">Swipe to unlock</string>
     <string name="lock_channel_name">Lock screen</string>
+    <string name="lock_blocked">Blaster can\'t show its lock screen: notifications are off.</string>
+    <string name="lock_open_settings">Open settings</string>
     <string name="widget_description">Cover and playback controls</string>
     <string name="widget_name">Player</string>
     <string name="widget_song" translatable="false">%1$s - %2$s</string>

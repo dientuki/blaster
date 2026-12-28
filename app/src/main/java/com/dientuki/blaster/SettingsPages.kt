@@ -1,5 +1,10 @@
 package com.dientuki.blaster
 
+import android.Manifest
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,6 +57,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.launch
@@ -141,6 +148,16 @@ fun LockSettingsScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val chosen by app.lockStyle.current.collectAsState()
     val nowPlaying by app.nowPlaying.collectAsState()
+    // Spec 031, REQ-2 REQ-3
+    val context = LocalContext.current
+    var blocked by remember { mutableStateOf(lacksNotifications(context)) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        blocked = lacksNotifications(context)
+    }
+    LifecycleResumeEffect(Unit) {
+        blocked = lacksNotifications(context)
+        onPauseOrDispose {}
+    }
 
     SettingsPage(R.string.settings_lock_screen, onBack) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -149,7 +166,12 @@ fun LockSettingsScreen(onBack: () -> Unit) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .selectable(selected, role = Role.RadioButton) { app.lockStyle.choose(style) },
+                        .selectable(selected, role = Role.RadioButton) {
+                            app.lockStyle.choose(style)
+                            if (style == LockStyle.Blaster && lacksNotifications(context)) {
+                                ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                        },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -169,6 +191,30 @@ fun LockSettingsScreen(onBack: () -> Unit) {
                     }
                     Text(stringResource(style.label), style = MaterialTheme.typography.bodyLarge)
                     RadioButton(selected = selected, onClick = null)
+                }
+            }
+        }
+        if (chosen == LockStyle.Blaster && blocked) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.lock_blocked),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                TextButton(
+                    onClick = {
+                        context.startActivity(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                        )
+                    },
+                ) {
+                    Text(stringResource(R.string.lock_open_settings))
                 }
             }
         }
