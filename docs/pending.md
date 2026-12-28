@@ -300,6 +300,7 @@ available). On Soundwave the radio of the largest genre (Rock, 2,197 of 5,941 so
       "When the queue ends" says. Seen with the app closed and the phone unlocked.
 - [ ] A restart with Repeat the queue chosen: it is still chosen. Seen after ending the process.
 - [ ] By ear: nothing cuts on a drop in the queue, nor at the join with a brought album.
+- [ ] REQ-11: tapping a greyed song in the queue does nothing.
 
 ## Loose ends
 

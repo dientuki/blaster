@@ -39,7 +39,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/roadmap.md` | The four stages of version 2, up to Google Play, and what comes next; tick it when a line is done |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
-`PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackFailureTest`,
+`PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
 `PlaybackKeysTest`, `PlaybackQueueTest` and `PlaybackStateTest` (specs `026` and `018`). `BlasterApplication` and
 `PlaybackService` are `open` only for it: it replaces the loop that guards the main thread, which never ends in a test,
 and the builder of each player.
@@ -55,7 +55,7 @@ even while upgrades may wipe it: Room refuses to open a changed schema under the
 `PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. `PlaylistMigrationTest`
 demands that migration and its test data for each new version. The debug APK carries the exported schemas, which the
 test reads from its assets; the release APK does not. It is at
-version 5 (spec `016`), and no APK built before it may be installed over it. Nor may one built before spec
+version 7 (spec `034`), and no APK built before it may be installed over it. Nor may one built before spec
 `017`: it cannot read a saved album queue.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
@@ -92,6 +92,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
 | `PlayButtonReceiver.kt` | The play button with Blaster closed: it starts the service only if there is a last queue |
 | `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
+| `QueueEnd.kt` | What follows the last song: the albums "When the queue ends" brings, and Repeat the queue |
+| `QueueParts.kt`, `LoadSpeeds.kt` | A long queue loaded in parts: how big a part is, by what the phone took the last times, and where the first one starts |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 gain, the album's in an album played in order and the track's elsewhere: from decibels to a volume, pure Kotlin, and the audio step that applies it |
 | `OpusEndExtractor.kt` | Wraps Media3's Ogg reader so that an Opus song ends where its file says: it reads the last pages first and hands Media3 the filler to drop |
@@ -215,7 +217,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built. Left: M4A files really downloaded from YouTube.
 - Spec `009` (Radio) is built. Left: the SD card.
   A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
-  mark is there. "Similar songs" is the only choice of `AfterQueue.kt` that acts.
+  mark is there.
 - Spec `018` (External controls) is built: play with Blaster closed brings the last queue back (checked with `adb`'s
   play key on 2026-12-27). BUG-3, a key that froze the app after its process ended, was fixed and checked on 2026-12-28.
   Left: the watch, the SD card, a restart, and real headphones. A `<queries>` element lets Media3 trust apps with
@@ -262,5 +264,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `033` (Genre options and titles) is built and checked on the phone over `adb`, and on the emulator with Android 11:
   each genre of the Genres tab has the options of an artist, with a genre radio, and Home and Library are headed by their
   own names. Left: by ear, what the genre radio brings.
+- Spec `034` (Queue controls) is built and checked on the phone over `adb`: the choices of "When the queue ends", shuffle of
+  any queue and of the whole library from Tracks, dragging and tapping in the queue, and a long queue loaded in parts. Shuffling
+  the 5,941 songs takes 0.75 s, and about 1.1 s the first time after opening. Left: a locked phone, a restart, a greyed song, and
+  by ear the joins.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

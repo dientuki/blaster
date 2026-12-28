@@ -1,7 +1,7 @@
 ---
 title: Queue Controls — Tasks
 last_updated: 2026-12-28
-status: Draft
+status: Done
 ---
 
 # TASKS: Queue Controls (`tasks.md`)
@@ -85,7 +85,7 @@ feature reads no tag. "Details that are easy to get wrong" in `plan.md` applies 
 - [x] **T011** `[phone]` On Soundwave, step 1 of "Verification" in `plan.md`, **before installing anything else of this feature**: with the version
       of `master` installed, a favorite, a playlist, a song heard and a queue halfway, then `bin/install` (NFR-5). → T008, T009, T010
       *Done when:* the four are there after the update, and the menu shows Stop.
-- [ ] **T012** `[phone]` Steps 2, 3 and 7: Tracks shuffled, with its time from the tap to the sound; shuffle in any queue; dragging and tapping in the
+- [x] **T012** `[phone]` Steps 2, 3 and 7: Tracks shuffled, with its time from the tap to the sound; shuffle in any queue; dragging and tapping in the
       queue (AC-1, AC-2, AC-8, AC-9, NFR-1). → T011
       *Done when:* each was seen, with screenshots, a recording or the log, and the whole library sounds in less than a second. If it takes
       more, it goes to Blocked.
@@ -96,13 +96,13 @@ feature reads no tag. "Details that are easy to get wrong" in `plan.md` applies 
 
 ### Group 5 — closing
 
-- [ ] **T014** `[docs]` Update `CLAUDE.md`: `QueueEnd.kt` in its table and what changed in the other rows, `PlaybackEndTest` among the tests that use
+- [x] **T014** `[docs]` Update `CLAUDE.md`: `QueueEnd.kt` in its table and what changed in the other rows, `PlaybackEndTest` among the tests that use
       `PlaybackBench.kt`, version 6 of `PlaylistDatabase` and that no older APK may be installed over it, "Similar songs" no longer the only choice that acts,
       and the current state. In `docs/roadmap.md`, tick the two lines of stage 2 and move "Next" once this is merged. In
       `docs/pending.md`, leave for the user: a restart with Repeat chosen, by ear that nothing cuts on a drop or at a join, and what T013
       could not check. → T012, T013
       *Done when:* they agree with the code.
-- [ ] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-12 and AC-13 by a last run of `bin/build`, `bin/test` and
+- [x] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding, including AC-12 and AC-13 by a last run of `bin/build`, `bin/test` and
       `bin/lint`; tick REQ-5, REQ-15, REQ-29 and REQ-30 in spec `002` if all they say was seen. Set `status: Implemented` on `spec.md` and `plan.md`
       and `status: Done` here. → T014
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
@@ -130,7 +130,10 @@ decision waiting for the user.
 | T012 | NFR-1 does not hold: shuffling the 5,941 songs from Tracks takes more than a second from the tap to the sound. On Soundwave the debug build took 3.4 to 3.7 s (about 0.5 s resolving the items in `onAddMediaItems`, 1.5 s in `ExoPlayer.setMediaItems` and 1.3 s more until the audio starts); the same code built as not debuggable, only for the measure, took 2.7, 2.1 and 1.9 s. The release build was not measured. | The user's choice: accept the delay and relax NFR-1 and AC-1, or change the plan so that the queue is loaded in parts. |
 
 Everything else in T012 was seen on the phone on 2026-12-28: AC-1 without its second, AC-2, AC-8 and AC-9. T013 saw
-AC-3 to AC-7, AC-10, AC-11 and NFR-2 with the app closed from recents. T014 and T015 wait for the block.
+AC-3 to AC-7, AC-10, AC-11 and NFR-2 with the app closed from recents.
+
+Still open, in `docs/pending.md`: REQ-8 after a restart, REQ-11 on a greyed song and NFR-2 with the phone locked. REQ-5, REQ-15,
+REQ-29 and REQ-30 of spec `002` are left unticked: not everything they say was seen.
 
 A permission, dependency, component or string that the spec does not list always lands here
 (the plan's Surface Freeze): it is never added from inside a task.
