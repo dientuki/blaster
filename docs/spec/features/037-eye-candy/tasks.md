@@ -1,7 +1,7 @@
 ---
 title: Eye Candy — Tasks
 last_updated: 2026-12-28
-status: In Progress
+status: Done
 ---
 
 # TASKS: Eye Candy (`tasks.md`)
@@ -104,10 +104,10 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 - [x] **T015** `[app]` In `CometDrawing.kt`, give the room the place of the cover, dim the tail and the tip at the ends that are inside, over the cover too, treat no way as a comet
       refused, and log how long each way takes to work out (REQ-2, REQ-6, NFR-2, NFR-4). → T014
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0 (AC-15), and the position is still read only while drawing.
-- [ ] **T016** `[phone]` "For the new way" in "Verification" of `plan.md`: Now playing on Soundwave, on the phone, and Blaster's lock screen on the emulator with 30, in both themes and both
+- [x] **T016** `[phone]` "For the new way" in "Verification" of `plan.md`: Now playing on Soundwave, on the phone, and Blaster's lock screen on the emulator with 30, in both themes and both
       orientations (AC-1, AC-2, AC-13, AC-16, NFR-2). Songs with the three test covers go in `music dev` and are taken away when done. → T015
       *Done when:* each was seen in recordings, no way took more than 100 ms on the phone, and what could not be seen is in `docs/pending.md` with its reason.
-- [ ] **T017** `[docs]` In `CLAUDE.md`, correct the current state of `037`, which says that the app has the old way. In `docs/pending.md`, leave for the user the comet by eye over
+- [x] **T017** `[docs]` In `CLAUDE.md`, correct the current state of `037`, which says that the app has the old way. In `docs/pending.md`, leave for the user the comet by eye over
       their own covers. Walk AC-1, AC-2, AC-13, AC-14, AC-15 and AC-16 in `spec.md`, tick those seen holding, and set `status: Done` here; `Implemented` on `spec.md` and `plan.md`
       only if no box is open. → T016
       *Done when:* they agree with the code, and each open box is in `docs/pending.md`.
