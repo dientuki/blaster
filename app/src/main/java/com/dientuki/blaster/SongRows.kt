@@ -44,5 +44,5 @@ private fun albumKey(tags: SongTags): AlbumKey? {
 }
 
 // Spec 007, REQ-13 REQ-17
-private fun coverHash(bytes: ByteArray): String =
+fun coverHash(bytes: ByteArray): String =
     MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

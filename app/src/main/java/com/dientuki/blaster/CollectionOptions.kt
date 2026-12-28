@@ -107,7 +107,7 @@ fun rememberMixOptions(play: (List<Song>, Song) -> Unit): (MixCard) -> Unit {
     val close = { chosen = null }
     val addToPlaylist = rememberAddToPlaylist()
     chosen?.let { mix ->
-        OptionsSheet(cover = mix.cover, title = mix.title, subtitle = "", onDismiss = close) {
+        OptionsSheet(cover = null, title = mix.title, subtitle = "", onDismiss = close, covers = mix.covers) {
             PlayOption(mix.songs, play, close)
             QueueOptions(mix.songs, close, addToPlaylist)
         }

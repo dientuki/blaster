@@ -121,6 +121,7 @@ fun Cover(
     empty: Boolean = false,
     greyed: Boolean = false,
     onReady: () -> Unit = {},
+    onFailed: () -> Unit = {},
 ) {
     if (empty) {
         val spoken = stringResource(R.string.player_empty)
@@ -135,7 +136,10 @@ fun Cover(
             error = missing,
             fallback = missing,
             onSuccess = { onReady() },
-            onError = { onReady() },
+            onError = {
+                onFailed()
+                onReady()
+            },
             contentScale = ContentScale.Crop,
             colorFilter = if (greyed) NoColour else null,
         )
