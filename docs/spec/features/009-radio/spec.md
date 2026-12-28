@@ -1,6 +1,6 @@
 ---
 title: Radio
-spec_version: 0.4.1
+spec_version: 0.4.2
 created_at: 2026-12-25
 last_updated: 2026-12-26
 status: Approved
@@ -161,7 +161,7 @@ folder made for the test, and only it is removed afterwards (Article II).
   playlist.
 - **The other choices for when the queue ends**: Continue with the album, Random album and Repeat the queue.
   They have nothing to do with likeness and need their own spec.
-- **Radio of a genre, a playlist or Favorites.** Their screens have no such entry in 002.
+- **Radio of a playlist or Favorites.** Their screens have no such entry in 002. That of a genre is in spec `033`.
 - **Likeness by how the music sounds.** Nothing analyses the audio. Perceptor gives genres per album or per
   artist, so a ballad on a metal album still counts as metal.
 - **Learning from what the user hears, skips or marks as favorite.** It needs a history that is kept, which

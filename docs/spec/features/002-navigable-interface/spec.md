@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.52.0
+spec_version: 0.53.0
 created_at: 2026-12-24
 last_updated: 2026-12-27
 status: Approved
@@ -47,7 +47,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       screen. The button of the current section must do nothing. What is opened from another section, or from
       Now playing, must not change the place of Library or Playlists. How long it lasts is in spec `029`.
       Added by the user on 2026-12-26.
-- [ ] **REQ-58 (Home)**: Home must show, under the app's name, four rows that scroll sideways:
+- [ ] **REQ-58 (Home)**: Home must show, under its title (REQ-70), four rows that scroll sideways:
       - **Recently played**: up to 10 songs of History (REQ-32), newest first, each once, as small
         tiles (cover, title, artist and options button) in two rows that scroll sideways together. Tapping one plays it; its options button opens the sheet of REQ-51 and
         it offers nothing else. With nothing heard yet, the row is not there.
@@ -90,6 +90,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 **Library**
 
+- [ ] **REQ-70 (Titles)**: Home and Library must be headed by the app's icon and their own name, `nav_home` and
+      `nav_library`, as Playlists and Settings are. The app's name stays on Now playing and on Blaster's lock screen. Added by
+      the user on 2026-12-28.
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
       right of its title sort, list or grid (not on Tracks) and search. Sort works as
       REQ-64 says, and search as REQ-67. The queue's handles move a row without
@@ -291,6 +294,13 @@ which controls appear. Where it and this spec differ, the spec wins.
       radio of the artist, as Play song radio does for a song (spec `009`); Add to playlist opens the
       sheet of REQ-61 with those songs; an artist with no available song opens no sheet. Added by the
       user on 2026-12-24.
+
+- [ ] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, and holding it
+      opens the same sheet, headed by its cover, name and counts, with no favorite and no information: Play, Shuffle, Play
+      genre radio, Play next, Add to queue and Add to playlist. It has no Go to artist or Go to album. They take the genre's
+      available songs in the order chosen in the Tracks tab of a genre. Play genre radio starts the radio of the genre (spec
+      `033`); Add to playlist opens the sheet of REQ-61 with those songs; a genre with no available song opens no sheet.
+      The screen of a genre (REQ-27) has no options button. Added by the user on 2026-12-28.
 
 - [x] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
       filled one, always red. In a song's sheet it is marked when the song is in Favorites, and
@@ -696,9 +706,10 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `info_bitrate` | `BITRATE` | Information, first row |
 | `info_kbps` | `%1$d kbps` | Information, first row |
 | `info_more` | `Info for geeks` | Information, unfolds the other tags |
-| `action_collection_options` | `Options for %s` | Spoken: an album's or artist's options button |
+| `action_collection_options` | `Options for %s` | Spoken: an album's, artist's or genre's options button |
 | `option_play_album_radio` | `Play album radio` | Sheet of REQ-53 |
 | `option_play_artist_radio` | `Play artist radio` | Sheet of REQ-55 |
+| `option_play_genre_radio` | `Play genre radio` | Sheet of REQ-71 |
 | `info_songs` | `SONGS` | Album information |
 | `info_discs` | `DISCS` | Album information |
 | `info_duration` | `DURATION` | Album information |
@@ -820,7 +831,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Export by those of
 specs `023` and `024`.
 

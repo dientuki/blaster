@@ -31,7 +31,7 @@ In:
 - Playlists.
 - Shuffle, a history of what was heard and a choice of what happens when the queue ends (added on
   2026-12-24 during spec `002`).
-- Radio: a queue of similar songs from a song, an album or an artist, that goes on while there are any
+- Radio: a queue of similar songs from a song, an album, an artist or a genre, that goes on while there are any
   (added on 2026-12-25 by spec `009`).
 - Measuring the loudness of the songs that carry no R128 gain, in the background, with the phone
   locked and charging (added on 2026-12-24 by spec `004`).
