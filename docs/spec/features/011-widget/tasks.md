@@ -104,11 +104,11 @@ home screen ("Verification" in `plan.md`). No fixture is needed: the feature rea
 
 "The release build", in `plan.md`, has the rules and the reasons. No key is needed, and the release app on the phone is never touched.
 
-- [ ] **T015** `[build]` Write `check_release_code` in `bin/lib.sh`, `bin/build --release`, which runs `:app:minifyReleaseWithR8` and calls it, and call it from
+- [x] **T015** `[build]` Write `check_release_code` in `bin/lib.sh`, `bin/build --release`, which runs `:app:minifyReleaseWithR8` and calls it, and call it from
       `bin/release` before signing.
       *Done when:* with no rule written yet, `bin/build --release` fails and names `OverwritingInputMerger` and `PlayerAction`; `bin/build` alone exits 0
       without running R8.
-- [ ] **T016** `[build]` Write `app/proguard-rules.pro` with the two rules, and name it in the `release` type of `app/build.gradle.kts` (BUG-5, BUG-6). → T015
+- [x] **T016** `[build]` Write `app/proguard-rules.pro` with the two rules, and name it in the `release` type of `app/build.gradle.kts` (BUG-5, BUG-6). → T015
       *Done when:* `bin/build --release` exits 0, `usage.txt` no longer lists those two constructors, and `bin/build`, `bin/test` and `bin/lint` exit 0.
 - [ ] **T017** `[docs]` In `docs/pending.md`, leave AC-9 for the user, with the next version: place Blaster's widget, see it draw, and tap previous, play and next.
       In `docs/bugs.md` and `spec.md`, say that both are fixed in the code and wait for AC-9. In `CLAUDE.md`, add `bin/build --release` to the wrappers,

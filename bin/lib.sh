@@ -33,6 +33,21 @@ check_release_manifest() {
     [ -z "$found" ] || die "Forbidden permission in the merged release manifest:"$'\n'"$found"
 }
 
+check_release_code() {
+    local usage=app/build/outputs/mapping/release/usage.txt
+    local class removed found=""
+    [ -f "$usage" ] || die "The report of R8 is missing: $usage"
+    for class in androidx.work.OverwritingInputMerger com.dientuki.blaster.PlayerAction; do
+        removed="$(awk -v class="$class" '
+            $0 == class { print "whole"; exit }
+            /^[^ ]/ { inside = ($0 == class ":") }
+            inside && /^ .* void <init>\(\)$/ { print "constructor"; exit }
+        ' "$usage")"
+        [ -z "$removed" ] || found+=$'\n'"$class ($removed)"
+    done
+    [ -z "$found" ] || die "R8 removes what is created by name:$found"
+}
+
 start_adb() {
     ensure_image
     docker compose up -d --wait adb > /dev/null 2>&1 \

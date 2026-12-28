@@ -18,6 +18,7 @@ export BLASTER_KEYSTORE_PASSWORD
 
 run_gradle :app:assembleRelease "-PappVersionName=$VERSION" "-PappVersionCode=$VERSION_CODE"
 check_release_manifest
+check_release_code
 
 mkdir -p apk
 docker compose run --rm -T -e BLASTER_KEYSTORE_PASSWORD \
