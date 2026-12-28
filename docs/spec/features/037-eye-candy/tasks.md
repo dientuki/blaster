@@ -1,0 +1,99 @@
+---
+title: Eye Candy — Tasks
+last_updated: 2026-12-28
+status: Draft
+---
+
+# TASKS: Eye Candy (`tasks.md`)
+
+## Legend
+
+| Marker | Meaning |
+| :-- | :-- |
+| `[build]` | The build itself: `bin/`, the Docker image, Gradle files, `gradle/libs.versions.toml`. |
+| `[app]` | Kotlin and resources under `app/`, with the tests that prove them. |
+| `[phone]` | A check on a running app: on the user's phone within Article XV, or on the emulator where the task says so. What only the user can do goes to `docs/pending.md`. |
+| `[docs]` | Prose only: `CLAUDE.md`, `docs/`, the feature's own files. |
+| `[P]` | Independent of the other `[P]` tasks in the same group: may be done in any order. |
+| `→ Tnnn` | Blocked by that task. |
+
+Exactly one tag per task. A task is one coherent change that can be finished **and verified** on
+its own; a task that cannot be checked off without also doing another is scoped wrong. An `[app]`
+task owed a test under Article IX includes that test: the code and the test that proves it land
+together.
+
+## Before starting
+
+Specs `002` (REQ-20, REQ-69, REQ-75, REQ-76) and `032`, the mockup and `docs/discovery.md` already say what this feature changes.
+`docs/mockup/shooting-star.html` shows the comet moving and holds the values it was approved with.
+
+This feature is not built at the same time as `034` or `035`: they touch some of the same files. No fixture is needed: the feature reads no tag.
+
+## Tasks
+
+The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/test/java/com/dientuki/blaster/`.
+
+### Group 1 — what may move
+
+- [ ] **T001** `[app]` Write `EyeCandy.kt`: `EyeCandyChoices`, `Effects` and `effectsOf`, pure Kotlin, and `EyeCandySetting`, kept in the `settings` DataStore
+      (REQ-7, REQ-8, REQ-9, REQ-11). Hold `eyeCandy` and `effects` in `BlasterApplication`, with everything still until the choices are read.
+      *Done when:* `bin/test` passes `EyeCandyTest`: every combination of the four switches and the battery saver; choices saved and read again; the ones at first
+      with nothing saved, and when reading fails.
+- [ ] **T002** `[app]` Make `SpectrumWatch` in `Spectrum.kt` take whether the visualizer is on, from `effects`, and make the bars of `Visualizer.kt` fall as in pause when it is
+      off, and rise when it is on again (REQ-8, REQ-10, NFR-3, NFR-4). → T001
+      *Done when:* `bin/test` passes `SpectrumTest` with a visualizer in sight: off, nothing is analysed, the bytes come out the same, and the bars reach nothing and ask for
+      no more frames; on again, the analysis starts by itself.
+- [ ] **T003** `[app]` Make `fadeMs` in `CoverFade.kt` and the title in `PlayerWidget.kt` follow `effects`, and turn `followBatterySaver` into `followEffects` (REQ-7, REQ-9). → T001
+      *Done when:* `bin/test` passes `CoverFadeTest` with the new argument, and `bin/build` and `bin/lint` exit 0.
+- [ ] **T004** `[app]` Add the page: `EyeCandyScreen` and the row with its summary in `SettingsScreen.kt`, `DurationRow` turned into `SecondsRow` for both pages,
+      `Route.EyeCandySettings`, `ic_comet.xml`, and the eleven resources in English and Spanish (`002`, REQ-20 and REQ-76). → T001
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the page has the order of the mockup: Use eye candy, Battery saver, Visualizer, Comet and its slider.
+
+### Group 2 — the rules of the comet
+
+- [ ] **T005** `[app] [P]` In a new `Comet.kt`, pure Kotlin, write `CometColors` and `cometWay` (REQ-2, REQ-3, REQ-4).
+      *Done when:* `bin/test` passes `CometTest` for the way (from side to side, never above its limit in portrait, near the top and the bottom in landscape, curved, different twice in a
+      row, and all of it with one colour and with black) and for the colour (each cover at the ends of a fade, and the mix half way).
+- [ ] **T006** `[app]` In `Comet.kt`, write `CometPilot`: when a comet enters, how far it has gone and how long to wait (REQ-1, REQ-4, REQ-5, REQ-6, REQ-10, NFR-1). → T005
+      *Done when:* `bin/test` passes `CometTest` for the pilot: 2 s and 8 s between two; pause and turning off let it finish and no other enters; going on, turning on and a change
+      of song make one enter at once, but not over one that crosses; with nothing crossing it asks for no frames.
+
+### Group 3 — the comet on the screen
+
+- [ ] **T007** `[app]` Write `CometDrawing.kt` and draw the comet in `Ambilight.kt`, for Now playing (`BlasterApp.kt`) and Blaster's lock screen (`LockScreenActivity.kt`), and not for the
+      preview in Settings (REQ-1 to REQ-6, NFR-1, NFR-2, NFR-4). → T002, T003, T006
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, the position is read only while drawing, and `grep -rn "batterySaver" app/src/main` names only
+      `BatterySaver.kt` and `BlasterApplication.kt`.
+- [ ] **T008** `[app]` In `PlayerLayout.kt`, tell the comet where the cover is and whether it is in landscape, and draw the glow of its tip over the cover, clipped to it, at 30% in
+      the dark theme and 75% in the light one (`002`, REQ-75). → T007
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and no comet enters until the place of the cover is known.
+
+### Group 4 — the checks
+
+- [ ] **T009** `[phone]` On the emulator with 30, the four steps of "On the emulator" in "Verification" of `plan.md` (AC-6, AC-7, AC-10, AC-12, and Blaster's lock
+      screen of AC-13), and AC-1 in the theme the phone does not have. → T004, T008
+      *Done when:* each was seen, in recordings, screenshots or the log.
+- [ ] **T010** `[phone]` On Soundwave, on the phone, the six steps of "On the phone" in "Verification" of `plan.md` (AC-1 to AC-5, AC-8, AC-9, AC-11, and Now playing of AC-13; NFR-1,
+      NFR-2). The phone is locked only over USB. Take away the files added to `music dev` and leave the rotation as it was. → T004, T008
+      *Done when:* each was seen, and what could not be is in `docs/pending.md` with its reason.
+
+### Group 5 — closing
+
+- [ ] **T011** `[docs]` In `CLAUDE.md`, add `EyeCandy.kt`, `Comet.kt` and `CometDrawing.kt` to the table of files, correct the row of `BatterySaver.kt`, and add the current state. In
+      `docs/pending.md`, leave for the user: that the comet looks as in the sketch and the text reads over it, that bars and scroll do not suffer, Blaster's lock
+      screen in landscape with auto-rotate on, and the phone's own battery saver. → T009, T010
+      *Done when:* both agree with the code.
+- [ ] **T012** `[docs]` Run `bin/build`, `bin/test` and `bin/lint` once more (AC-14, AC-15), walk the acceptance criteria in `spec.md`, tick each box seen holding, set `status: Implemented`
+      on `spec.md` and `plan.md` and `status: Done` here. → T011
+      *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
+
+## Blocked
+
+Anything stopped on rather than worked around. Empty is the normal state; a non-empty entry is a
+decision waiting for the user.
+
+| Task | What blocked it | Needs |
+| :-- | :-- | :-- |
+
+A permission, dependency, component or string that the spec does not list always lands here
+(the plan's Surface Freeze): it is never added from inside a task.
