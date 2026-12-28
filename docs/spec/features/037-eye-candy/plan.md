@@ -1,6 +1,6 @@
 ---
 title: Eye Candy — Implementation Plan
-spec_version: 0.1.0
+spec_version: 0.2.0
 last_updated: 2026-12-28
 status: Approved
 ---
@@ -8,6 +8,9 @@ status: Approved
 # PLAN: Eye Candy (`plan.md`)
 
 ## Approach
+
+Built once on 2026-12-28 with the way of version 0.1.0, from side to side. That day the user changed REQ-2, and this plan with it: what is left to do is under
+"The new way", at the end of Steps. The rest is built and stays.
 
 **One answer to "what may move", `effects`, in `BlasterApplication`.** Today each effect reads `batterySaver`. A pure function, `effectsOf(choices, saving)`,
 joins the choices of the page with Android's battery saver and answers three things: `visualizer`, `comet` and `others` (the fade of the covers and the
@@ -27,8 +30,18 @@ battery saver, so the analysis stops at once and the bars fall without it (NFR-3
 
 - `CometColors`: the colours of the ambilight at a point, from the 24 x 24 picture `Ambilight` already makes of the cover, and the mix of several with the weights of
   `CoverPile` during a fade. The same picture and the same weights as the background, so they cannot disagree.
-- `cometWay`: the way. The screen is cut into cells of 10 dp; the cheapest road from side to side is looked for, where a cell costs less the more the colour changes there.
-  A wave of its own, with a random start, keeps it curved over a cover with straight borders or of one colour, and the last two ways cost more. Then it is smoothed.
+- `cometWay`: the way, decided by the colours (REQ-2). At a point, the direction in which the colours change most, and how much, come from comparing
+  the points around it. From 60 points at random, a way is walked forwards and backwards in steps of 6 dp, turning little by little towards that direction, until it leaves the screen,
+  reaches the limit behind the cover, or, backwards only, comes to where the colour no longer changes. That gives the end that is inside. Of the 60, one is chosen by its marks: how much
+  colour it goes through, how far it is from the last two and, in landscape, how much of the width it covers. One that is hardly seen, because it is short, behind the cover or
+  within 24 dp of an edge, or that turns back on itself, is left out. Every second comet takes its way backwards.
+  - *Straight or curved.* If at least 70% of the change over the screen is across or down, as with four squares, the cover is orderly: a straight line that goes
+    along the change is preferred to any curve. In other covers every way turns with the colours. With hardly any change at all, a straight line in a direction at random.
+  - *Its ends.* `CometWay` says which of its ends are inside, and how lit the comet is at each point: it fades over the 70 dp next to them.
+  - *Its cost.* The sketch takes 40 to 170 ms for each way on a computer, as it compares colours again at every step. Here the change is worked out once for each cover, on a grid
+    of 48 x 48, and read from it. What is kept is the squares and the product of the differences, never the angle: angles cannot be averaged.
+  - *Rejected.* Only bending more the road from side to side: it cannot go from inside to an edge. Following the line where two colours meet: the comet would hardly change colour, and
+    the user chose going through them.
 - `CometPilot`: when one enters. It is told the time, whether the music plays, whether the comet is on, the song, and the seconds chosen, and answers how far the
   one that crosses has gone, or how long to wait. A crossing, once begun, always ends.
 
@@ -58,7 +71,8 @@ rejected: Android's battery saver may turn animators off by itself, and the come
 | `BlendMode.Plus` with a tinted stamp | A white picture coloured as it is drawn, and added to what is under it | `globalCompositeOperation = 'lighter'` and `drawImage` |
 | Reading state only while drawing | The position of the comet is read inside `drawBehind`, so a frame redraws and does not recompose | A canvas moved from `requestAnimationFrame` through a ref, with no `setState` |
 | `boundsInWindow` shared between two composables | The cover tells the ambilight where it is | `getBoundingClientRect()` kept in a ref given by context |
-| Dynamic programming (the way) | The cheapest road column by column, remembering where each came from | Not React: the same as "seam carving" in pictures |
+| Structure tensor (the way) | From the differences of colour around a point, the direction in which it changes most and how clear that direction is | Not React: what an edge detector does, as in `ctx.getImageData` filters |
+| Following a field (the way) | At each step, look at the direction there, turn a little and go on | The "flow field" lines of p5.js sketches |
 
 ## Files
 
@@ -104,6 +118,19 @@ not to be built at the same time as this one.
 
 2 needs 1. 3 needs nothing. 4 needs 1 and 3. 5 needs 4.
 
+### The new way
+
+Steps 1 to 8 are done. For version 0.2.0 of the spec:
+
+9. `Comet.kt`: the change of colour over the screen, and the new `cometWay`, `CometRoom` (it takes the place of the cover, and loses `turns`) and `CometWay` (its ends and how lit it is).
+   The old road by columns goes. The numbers of the sketch are the start, but its picture is finer than the 24 x 24 one of the app: they are set again with the tests. **Provable with `bin/test`.**
+10. `CometDrawing.kt`: the room with the cover, and tail and tip dimmed at the ends that are inside, over the cover too. If no way fits, none enters and it is tried again after the
+    rest, as when Android's animations are off. Provable with `bin/build` and `bin/lint`.
+11. The emulator and the phone: AC-1, AC-2, AC-13 and AC-16, with test covers of four squares, of one colour and of many colours, and NFR-2 again.
+12. The documents.
+
+`Comet.kt`, `CometDrawing.kt`, `CometTest.kt`, `CLAUDE.md` and `docs/pending.md` are the only files that change. The pilot, the colours, the page, the visualizer and the widget do not.
+
 ## Skills
 
 None: no dependency is added. Of those vendored, `jetpack-compose-performance` applies to steps 4 and 5, and `glance-appwidget-updates-and-memory` to step 1.
@@ -130,7 +157,11 @@ None.
 | The loop never sleeps | Silent: battery spent with nothing moving | `CometPilot` answers how long to wait, with a test; on the phone, `dumpsys gfxinfo` counts no new frames in pause |
 | The comet stutters, or makes the bars stutter | Seen only on the phone | One stamp made once, position read only while drawing, the way worked out off the main thread; `gfxinfo` with and without the comet |
 | Android's battery saver turns animators off | The comet goes away with Battery saver off | The setting is read, not the animators; AC-7 on the emulator |
-| A cover of one colour, or black | The way is straight, or the comet is not seen | The wave of its own and the brightening; a test with one colour and with black |
+| A cover of one colour, or black | There is no direction to follow, or the comet is not seen | A direction at random and the brightening; a test with one colour and with black |
+| Noise in an almost plain cover is taken for a change of colour | The comet trembles, or curves for no reason | Below a least change the cover counts as plain; a test with one colour and a little noise |
+| A way takes long to work out on the phone | A late comet after a change of song, or bars that stutter | The change is worked out once for each cover, off the main thread; the time is logged and looked at on the phone, with 100 ms as the most |
+| No way fits | Silent: no comet for that cover | A test asks for ways over covers of every kind and none may come back empty |
+| The colours change only from top to bottom, in landscape | Brief comets | Accepted by REQ-2: with 48 covers of the user, 9% of the ways in the sketch, nearly all from 4 covers |
 | The bounds of the cover are not known yet, or are those of before turning the phone | The comet climbs where it must not | No comet enters without them; turning the phone makes the screen again, and with it the `Comet` |
 | The choices are not read | Silent: everything still for good | On a failure the ones at first are used, and it is logged, as in `HomeChoice` |
 | The process ends in the background | The widget keeps the last title | As today (`032`, REQ-3) |
@@ -141,10 +172,12 @@ A call, the SD card out and a folder with no access pause the music or skip the 
 
 - `EyeCandyTest.kt` — defends against an effect that goes on when it was turned off, or never comes back. Every combination of the four switches and the battery saver; what the row says;
   with Robolectric, choices saved and read again, and the ones at first when nothing was saved.
-- `CometTest.kt` — defends against a comet that climbs over the limit, repeats its way, goes straight, or never stops asking for frames. The way: from side to side, inside its limits in
-  portrait, near the top and the bottom in landscape, curved, different twice in a row, and all of it again with one colour and with black. The colour: that of each cover at the ends of a fade and the mix
-  half way. The pilot: 2 s and 8 s between two; pause and turning off let it finish and no other enters; going on, turning on and a change of song make one enter at once, but not
-  over one that crosses.
+- `CometTest.kt` — defends against a comet that climbs over the limit, repeats its way, does not follow the colours, or never stops asking for frames. The way, in portrait and in landscape: straight, across
+  or down, with four squares; curved with colours in many directions; straight with one colour, with black and with one colour and a little noise; one end inside with the colour that
+  no longer changes, and lit from nothing there; the next one the other way round; never above its limit in portrait; most of the width in landscape; never along an edge; different twice in
+  a row; and never none. The colour: that of each cover at the ends of a fade and the mix half way. The pilot: 2 s and 8 s between two; pause and turning off let it finish and no other enters; going
+  on, turning on and a change of song make one enter at once, but not over one that crosses. The tests of the old way (`itGoesFromOneSideToTheOtherWithinItsLimits`,
+  `inLandscapeItReachesNearTheTopAndTheBottom`, `itIsNeverStraightAndNeverTwiceTheSame`) are replaced: they ask for what REQ-2 no longer says.
 - `SpectrumTest.kt` — the tests of the battery saver now turn the visualizer off and on: nothing is analysed and the sound comes out with the same bytes. One more: off, the bars reach
   nothing and stop asking for frames.
 - `CoverFadeTest.kt` — the same cases, with the new argument.
@@ -178,5 +211,8 @@ low_power 1`; the animations, `settings put global animator_duration_scale 0`.
 4. Choices changed, Soundwave force-stopped and opened: the page and its row (AC-9). A song with no cover from `music dev`, then one with a cover (AC-11).
 5. The phone turned, and turned back (AC-13).
 6. `dumpsys gfxinfo` in pause counts no new frames, and with the comet crossing few late ones (NFR-1, NFR-2).
+
+For the new way, on both: recordings of about ten comets with each test cover, in portrait and in landscape: straight with four squares, curved with many colours, from inside and
+towards inside, with no end that appears or vanishes at once, never above the limit (AC-1, AC-2, AC-13, AC-16); and `gfxinfo` with the comet crossing, against the numbers of the first round (NFR-2).
 
 By eye, for the user: that the comet looks as in the sketch, that text reads over it, and that the bars and the scroll do not suffer. Also Blaster's lock screen in landscape, with auto-rotate on, and the battery saver of the phone itself.

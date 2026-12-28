@@ -3,8 +3,8 @@
 `index.html` shows the interface of spec `002`
 (`docs/spec/features/002-navigable-interface/spec.md`), which is the only source of truth for it
 (Article XIV). It is updated from that spec in the same change; where the two differ, the spec wins.
-Open it in a browser; it needs no server. Artists, albums and covers are made up, and its text is in
-English.
+Open it in a browser; it needs no server. Artists and albums are made up, and its text is in
+English. The covers are nine works of art in the public domain, listed under "Covers".
 
 The first editable original, private to the author, predates these changes and is no longer kept:
 https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
@@ -39,7 +39,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   shows it so). Its empty state and the sheet of a greyed song are not drawn.
 - Under Favorites, the user's playlists by name, with a button in the title bar to create one; with none, it says so.
 - The cover of a playlist is made of its first covers, up to 4 and none repeated (spec `036`): "Playlist covers" draws each case, with
-  four drawings made for the mockup. With no cover at all, Favorites keeps the heart on a plain square; the drawn cover of the others is not drawn.
+  four of the covers. With no cover at all, Favorites keeps the heart on a plain square; the drawn cover of the others is not drawn.
 - A playlist is headed like an album, with a delete button, and each song has a handle to drag it. A song's sheet there
   adds "Remove from playlist"; a greyed song's has that entry alone.
 - Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
@@ -77,13 +77,30 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   Rescan library, with the scan's progress or the time of the last one, and the files that could not
   be read. That none has finished, or that it failed, is not drawn.
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
-  drawing made for the mockup, to show the effect with a picture.
+  painting, to show the effect with a picture.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
   as tall as the cover. Blaster's lock screen is the same with its own buttons. There the comet goes all over the screen.
 - The ambilight of Now playing is behind the bottom bar too.
 - A comet crosses the ambilight of Now playing and of Blaster's lock screen, drawn still here. `shooting-star.html` shows it moving, with the switches of
-  Eye candy working (spec `037`); its other controls were there only to find the values.
+  Eye candy working (spec `037`), and two test covers, of four colours and of one; its other controls were there only to find the values.
 - Settings: Eye candy has a switch for all of it, Battery saver, a switch for the visualizer and one for the comet with the time between comets.
+
+## Covers
+
+From the Open Access collection of The Metropolitan Museum of Art, which marks each of them as public domain and gives its picture under CC0. Cropped to a square
+and made smaller.
+
+| Cover of | Work | Met |
+| :-- | :-- | :-- |
+| Dark Lighthouse | Vincent van Gogh, *Wheat Field with Cypresses*, 1889 | [436535](https://www.metmuseum.org/art/collection/search/436535) |
+| Fourteen Floors | Winslow Homer, *The Gulf Stream*, 1899 | [11122](https://www.metmuseum.org/art/collection/search/11122) |
+| Into the Hills | Albert Bierstadt, *The Rocky Mountains, Lander's Peak*, 1863 | [10154](https://www.metmuseum.org/art/collection/search/10154) |
+| Apogee | Georges Seurat, *Circus Sideshow*, 1887–88 | [437654](https://www.metmuseum.org/art/collection/search/437654) |
+| Fog Harbor, Blue Bicycle | Vincent van Gogh, *Irises*, 1890 | [436528](https://www.metmuseum.org/art/collection/search/436528) |
+| Los Cuarzos | Frederic Edwin Church, *Heart of the Andes*, 1859 | [10481](https://www.metmuseum.org/art/collection/search/10481) |
+| Low Tide | Katsushika Hokusai, *Under the Wave off Kanagawa*, ca. 1830–32 | [45434](https://www.metmuseum.org/art/collection/search/45434) |
+| Paper Sun | Vincent van Gogh, *Self-Portrait with a Straw Hat*, 1887 | [436532](https://www.metmuseum.org/art/collection/search/436532) |
+| Night Bus | J. M. W. Turner, *Whalers*, ca. 1845 | [437854](https://www.metmuseum.org/art/collection/search/437854) |
 
 ## Open
 

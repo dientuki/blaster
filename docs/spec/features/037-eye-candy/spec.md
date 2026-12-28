@@ -1,6 +1,6 @@
 ---
 title: Eye Candy
-spec_version: 0.1.0
+spec_version: 0.2.0
 created_at: 2026-12-28
 last_updated: 2026-12-28
 status: Approved
@@ -11,7 +11,7 @@ status: Approved
 ## Context & Goal
 
 The ambilight of Now playing and of Blaster's lock screen changes only when the cover does. The user wants something alive in it: a comet that
-crosses it from time to time, bending where its colours change and taking the colour it passes over.
+crosses it from time to time, going from one colour to the next and taking the colour it passes over.
 
 With one more moving effect, the user also wants to choose. Today the visualizer cannot be turned off, and Android's battery saver always turns
 off the effects that move (spec `032`). Once this ships, Settings has an Eye candy page: a switch for everything at once, one that says whether the
@@ -31,8 +31,17 @@ What the screens show is in spec `002`: REQ-75 (comet), REQ-76 (Eye candy), REQ-
 
 - [ ] **REQ-1 (When)**: While music plays, a comet must cross the screen, and once it is gone the next must enter after the time chosen in Eye
       candy: from 2 to 8 seconds, in steps of 1, and 4 at first. A crossing takes about 3.5 seconds for its tip, and its tail follows it out.
-- [ ] **REQ-2 (Its way)**: It must enter by one side and leave by the other, on a curve and never a straight line, that bends towards the places
-      where the ambilight turns from one colour to another. Two comets in a row must not take the same way.
+- [ ] **REQ-2 (Its way)**: The colours of the ambilight must decide it: the comet goes through them, from one to the next, in the direction in which they change.
+      - From inside to an edge of the screen, or the other way round, one after the other. Any edge will do. An end that is inside the screen, or behind
+        the cover, must fade in or out, never appear or vanish at once.
+      - Where the colours change in a straight line, across or down, as with a cover of four squares, it must go straight. With a cover whose colours
+        change in many directions, it must curve with them.
+      - With a cover of one colour there is nothing to follow: it must cross in a straight line, in any direction.
+      - Two comets in a row must not take the same way, and none may go along the very edge of the screen, where it would hardly be seen.
+      - In landscape it must prefer the ways that cross the screen from side to side. One that enters by the top and leaves by the bottom, or the other way
+        round, is too brief: only where the colours leave no other.
+
+      Changed by the user on 2026-12-28, after seeing the first one on the phone: it went from side to side, and its colours hardly decided its way.
       How high it goes in portrait and in landscape is in `002`, REQ-75. If the phone is turned with a comet crossing, that comet may vanish; the next
       must take the way of the new position.
 - [ ] **REQ-3 (Its colour)**: Its colour must be that of the ambilight under it, brighter, and change along the way.
@@ -50,8 +59,7 @@ What the screens show is in spec `002`: REQ-75 (comet), REQ-76 (Eye candy), REQ-
 - [ ] **REQ-9 (Battery saver)**: With Battery saver on, Android's battery saver must turn off the visualizer and the comet, and also the
       fade of the covers and the moving title of the widget, as spec `032` does today. With it off, Android's battery saver must change none of them.
 - [ ] **REQ-10 (Smoothly)**: Whenever the visualizer or the comet is turned off, by its switch, by Use eye candy or by the battery saver, the bars must fall to
-      nothing as in pause, and a comet that is crossing must finish and leave. Turned on again, the bars must rise from nothing and a comet enter by
-      a side. Nothing may appear or vanish at once.
+      nothing as in pause, and a comet that is crossing must finish and leave. Turned on again, the bars must rise from nothing and a comet enter. Nothing may appear or vanish at once.
 - [ ] **REQ-11 (Kept)**: The choices must apply without leaving the screen, be kept between runs, and be in Android's backup with the other choices of
       Settings (`031`, REQ-4). At first the four switches are on, so an upgrade takes nothing away.
 
@@ -97,7 +105,7 @@ None. The choices are preferences, not rows.
 On the phone, everything is done on Soundwave (Article XV). The battery saver and Android's animations are settings of the phone: what needs them is
 seen on the emulator with Android 11, or by the user.
 
-- [ ] **AC-1**: Given a song with a cover of several colours playing, when Now playing is looked at, then a comet crosses on a curve, changes colour along the
+- [ ] **AC-1**: Given a song with a cover of several colours playing, when Now playing is looked at, then a comet goes through its colours, changes with them along the
       way and is seen under the text and the buttons; the next one takes another way. The same on Blaster's lock screen, in both themes. *Pending: the lock screen on the phone; seen there on Now playing, and the lock screen on the emulator.*
 - [x] **AC-2**: Given a comet that passes behind the cover, then the cover hides its tail and only the glow of its tip is faintly seen; it never
       climbs above the lowest quarter of the cover.
@@ -121,8 +129,10 @@ seen on the emulator with Android 11, or by the user.
 - [ ] **AC-13**: Given the phone in landscape, when Now playing and Blaster's lock screen are looked at, then the comets go all over the screen, near its top and
       near its bottom, behind the cover too; turned back to portrait, the next comet stays under its limit. Blaster's lock screen turns only if
       Android turns it: on the phone it needs auto-rotate on, which only the user changes. *Pending: the lock screen on the phone; seen there on Now playing, and both on the emulator.*
-- [x] **AC-14**: `bin/test` passes tests of: the way (from side to side, never above its limit in portrait, all over the screen in landscape, never straight, different twice in a row, also with a
-      cover of one colour), the colour half way through a fade, when a comet enters or not (REQ-1, REQ-4, REQ-5, REQ-10), and no analysis with the visualizer off.
+- [ ] **AC-14**: `bin/test` passes tests of: the way (straight with a cover of four squares, curved with one of colours in many directions, straight with one of a single colour, from inside to an edge and
+      the other way round, never above its limit in portrait, mostly from side to side in landscape, never along an edge, different twice in a row), the colour half way through a fade, when a comet enters or not (REQ-1, REQ-4, REQ-5, REQ-10), and no analysis with the visualizer off.
+- [ ] **AC-16**: Given a cover of four squares, then every comet goes straight, across or down. Given one with colours in many directions, then they curve, and
+      each takes a way of its own. In landscape, most cross the screen from side to side.
 - [x] **AC-15**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
