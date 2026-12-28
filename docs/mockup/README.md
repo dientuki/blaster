@@ -14,8 +14,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Bottom bar: Home, Library, Playlists, Settings, each drawn as a button. Now playing and the queue
   belong to none of them.
 - The app opens on Home.
-- Home, Library, Playlists and Settings are headed by the app's icon and their own name. Now playing and Blaster's lock screen
-  keep the app's name.
+- Home, Library, Playlists and Settings are headed by the app's icon and their own name. So is Now playing. Blaster's lock screen
+  keeps the app's name.
 - Home has four rows that scroll sideways: Recently played (songs as tiles in two rows, up to 10, absent with
   nothing heard), For you (eight mix cards, name and
   options only, with stand-in pictures), Recently added (up to 7 albums) and Random (up to 5). The mockup has fewer.

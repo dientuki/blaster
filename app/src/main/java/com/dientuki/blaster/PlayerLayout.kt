@@ -18,7 +18,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 
@@ -27,6 +26,7 @@ import androidx.media3.common.Player
 fun PlayerLayout(
     nowPlaying: NowPlaying?,
     player: Player?,
+    title: String,
     barEnd: @Composable RowScope.() -> Unit,
     songEnd: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
@@ -35,7 +35,7 @@ fun PlayerLayout(
 ) {
     val song = nowPlaying?.song
     Column(modifier.fillMaxSize()) {
-        TitleBar(stringResource(R.string.app_name), actions = barEnd)
+        TitleBar(title, actions = barEnd)
         val cover: @Composable (Modifier) -> Unit = { place ->
             Halo(song?.cover, place) {
                 FadingCover(song?.cover, Modifier.fillMaxSize().then(coverEdges), radius = 16.dp, empty = song == null)

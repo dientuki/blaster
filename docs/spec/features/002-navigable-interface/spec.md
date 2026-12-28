@@ -91,7 +91,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 **Library**
 
 - [x] **REQ-70 (Titles)**: Home and Library must be headed by the app's icon and their own name, `nav_home` and
-      `nav_library`, as Playlists and Settings are. The app's name stays on Now playing and on Blaster's lock screen. Added by
+      `nav_library`, as Playlists and Settings are. The app's name stays on Blaster's lock screen; Now playing is headed by its own
+      name since 2026-12-28, by the user's decision. Added by
       the user on 2026-12-28.
 - [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
       right of its title sort, list or grid (not on Tracks) and search. Sort works as
@@ -332,8 +333,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       shuffle, a song tapped in any list, a mix or a radio, from a button or from a sheet, which closes. The
       mini player (REQ-4) shows what sounds, and tapping it is the only way to open Now playing. Added by the user on
       2026-12-26, for spec `029`; until then all of them opened Now playing.
-- [ ] **REQ-13 (Now playing)**: Under a title bar with the app's icon and name, and the access to the
-      queue at its right, it must show the current song's cover, almost as wide as the screen; its title
+- [ ] **REQ-13 (Now playing)**: Under a title bar with the app's icon and its own name, `queue_now_playing`, and the
+      access to the queue at its right, it must show the current song's cover, almost as wide as the screen; its title
       and every artist, with the favorite button (REQ-56) and the options button (the sheet of REQ-51)
       at their right; on one row the album and, at the right, its genres; the visualizer (REQ-63), the
       real position and length of what sounds, and previous, play/pause and next. The album takes the

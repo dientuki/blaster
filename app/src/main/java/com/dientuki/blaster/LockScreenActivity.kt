@@ -144,6 +144,7 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
             PlayerLayout(
                 nowPlaying = nowPlaying,
                 player = player,
+                title = stringResource(R.string.app_name),
                 barEnd = { Clock() },
                 songEnd = {
                     if (allIn(listOf(song), saved.orEmpty())) {
