@@ -98,31 +98,32 @@ On the phone, everything is done on Soundwave (Article XV). The battery saver an
 seen on the emulator with Android 11, or by the user.
 
 - [ ] **AC-1**: Given a song with a cover of several colours playing, when Now playing is looked at, then a comet crosses on a curve, changes colour along the
-      way and is seen under the text and the buttons; the next one takes another way. The same on Blaster's lock screen, in both themes.
-- [ ] **AC-2**: Given a comet that passes behind the cover, then the cover hides its tail and only the glow of its tip is faintly seen; it never
+      way and is seen under the text and the buttons; the next one takes another way. The same on Blaster's lock screen, in both themes. *Pending: the lock screen on the phone; seen there on Now playing, and the lock screen on the emulator.*
+- [x] **AC-2**: Given a comet that passes behind the cover, then the cover hides its tail and only the glow of its tip is faintly seen; it never
       climbs above the lowest quarter of the cover.
-- [ ] **AC-3**: Given Time between comets at 2 s and then at 8 s, when a recording of the screen is timed, then that is the time between one comet gone and the
+- [x] **AC-3**: Given Time between comets at 2 s and then at 8 s, when a recording of the screen is timed, then that is the time between one comet gone and the
       next one entering.
-- [ ] **AC-4**: Given a comet crossing, when next is tapped, then it goes on without a jump and its colours turn to those of the new cover.
-- [ ] **AC-5**: Given a comet crossing, when the music is paused, then it finishes and no other enters; when the music goes on, one enters.
-- [ ] **AC-6**: Given Battery saver on and a comet crossing, when Android's battery saver is turned on, then the comet leaves, the bars fall, and nothing
+- [x] **AC-4**: Given a comet crossing, when next is tapped, then it goes on without a jump and its colours turn to those of the new cover.
+- [x] **AC-5**: Given a comet crossing, when the music is paused, then it finishes and no other enters; when the music goes on, one enters.
+- [x] **AC-6**: Given Battery saver on and a comet crossing, when Android's battery saver is turned on, then the comet leaves, the bars fall, and nothing
       vanishes at once; when it is turned off, the bars rise and a comet enters. The music does not cut.
-- [ ] **AC-7**: Given Battery saver off, when Android's battery saver is turned on, then the bars, the comet, the fade of the covers and the
+- [x] **AC-7**: Given Battery saver off, when Android's battery saver is turned on, then the bars, the comet, the fade of the covers and the
       moving title of the widget go on.
 - [ ] **AC-8**: Given Visualizer off, when Now playing, Blaster's lock screen and Tracks are looked at, then none has bars, and `bin/logcat` shows that the
-      sound is not analysed.
-- [ ] **AC-9**: Given the choices changed, when Soundwave is force-stopped and opened, then they are as they were left, and the row in Settings says how many
+      sound is not analysed. *Pending: the lock screen on the phone; Now playing, Tracks and the log were seen there, and the lock screen on the
+      emulator.*
+- [x] **AC-9**: Given the choices changed, when Soundwave is force-stopped and opened, then they are as they were left, and the row in Settings says how many
       effects are on, or Off. With Comet off, the slider is dimmed.
-- [ ] **AC-10**: Given Use eye candy turned off with a comet crossing, then the comet leaves, the bars fall, the next change of song changes the cover at once,
+- [x] **AC-10**: Given Use eye candy turned off with a comet crossing, then the comet leaves, the bars fall, the next change of song changes the cover at once,
       the title of the widget stays still, and the rest of the page is dimmed with its values. Turned on, everything is as it was.
-- [ ] **AC-11 (failure)**: Given a song with no cover playing, then there is no comet and nothing else changes; when a song with a cover follows, a comet enters.
-- [ ] **AC-12 (failure)**: Given Android's animations turned off, then there is no comet, and the switch stays as it was.
+- [x] **AC-11 (failure)**: Given a song with no cover playing, then there is no comet and nothing else changes; when a song with a cover follows, a comet enters.
+- [x] **AC-12 (failure)**: Given Android's animations turned off, then there is no comet, and the switch stays as it was.
 - [ ] **AC-13**: Given the phone in landscape, when Now playing and Blaster's lock screen are looked at, then the comets go all over the screen, near its top and
       near its bottom, behind the cover too; turned back to portrait, the next comet stays under its limit. Blaster's lock screen turns only if
-      Android turns it: on the phone it needs auto-rotate on, which only the user changes.
-- [ ] **AC-14**: `bin/test` passes tests of: the way (from side to side, never above its limit in portrait, all over the screen in landscape, never straight, different twice in a row, also with a
+      Android turns it: on the phone it needs auto-rotate on, which only the user changes. *Pending: the lock screen on the phone; seen there on Now playing, and both on the emulator.*
+- [x] **AC-14**: `bin/test` passes tests of: the way (from side to side, never above its limit in portrait, all over the screen in landscape, never straight, different twice in a row, also with a
       cover of one colour), the colour half way through a fade, when a comet enters or not (REQ-1, REQ-4, REQ-5, REQ-10), and no analysis with the visualizer off.
-- [ ] **AC-15**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-15**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

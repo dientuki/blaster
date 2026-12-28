@@ -214,4 +214,18 @@
     <string name="about_source">Source</string>
     <string name="about_source_url" translatable="false">github.com/dientuki/blaster</string>
     <string name="preview_time" translatable="false">9:14</string>
+    <string name="settings_eye_candy">Eye candy</string>
+    <plurals name="eye_candy_on">
+        <item quantity="one">%d effect on</item>
+        <item quantity="other">%d effects on</item>
+    </plurals>
+    <string name="eye_candy_off">Off</string>
+    <string name="eye_candy_use">Use eye candy</string>
+    <string name="eye_candy_visualizer">Visualizer</string>
+    <string name="eye_candy_visualizer_text">Bars that move with the music</string>
+    <string name="eye_candy_comet">Comet</string>
+    <string name="eye_candy_comet_text">Crosses the background, following the colors of the cover</string>
+    <string name="eye_candy_comet_rest">Time between comets</string>
+    <string name="eye_candy_saver">Battery saver</string>
+    <string name="eye_candy_saver_text">Turn off moving effects while the phone saves battery</string>
 </resources>

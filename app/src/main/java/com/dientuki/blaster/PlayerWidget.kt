@@ -84,7 +84,7 @@ class PlayerWidget : GlanceAppWidget() {
             val nowPlaying by app.nowPlaying.collectAsState()
             // Spec 030, REQ-5
             val language by app.languages.collectAsState()
-            val saving by app.batterySaver.collectAsState()
+            val effects by app.effects.collectAsState()
             val size = LocalSize.current
             val current = nowPlaying?.song
             val painted by produceState(first[size], current, size) {
@@ -97,7 +97,7 @@ class PlayerWidget : GlanceAppWidget() {
                 if (nowPlaying == null || drawn == null) {
                     EmptyWidget(layoutOf(size))
                 } else {
-                    SongWidget(drawn, nowPlaying?.playing == true, moves = !saving)
+                    SongWidget(drawn, nowPlaying?.playing == true, moves = effects.others)
                 }
             }
         }

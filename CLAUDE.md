@@ -77,7 +77,9 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `PlaylistCovers.kt` | Spec `036`: which covers make that of a playlist, pure Kotlin, and the composable that draws it, with the heart of Favorites |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
-| `BatterySaver.kt` | Spec `032`: Android's battery saver as a state, which turns off the visualizer, the cover fade and the widget's moving title |
+| `BatterySaver.kt` | Spec `032`: Android's battery saver as a state, which only `effects` in `BlasterApplication` reads |
+| `EyeCandy.kt` | Spec `037`: the choices of the Eye candy page, kept in DataStore, and what may move, which also counts the battery saver |
+| `Comet.kt`, `CometDrawing.kt` | Spec `037`: the comet of the ambilight: its colours, its way and when it enters, pure Kotlin; and its drawing, under everything and through the cover |
 | `BackupCopy.kt` | Spec `031`: what Android's automatic backup takes, a copy of `playlists` without what was heard; and what is done on restoring it |
 | `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
 | `ImportCopy.kt`, `ImportFile.kt` | Bringing a copy back: how each song is found and how the lists are joined, pure Kotlin; and the reading of the file and its saving in one transaction |
@@ -275,5 +277,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `036` (Playlist covers) is built and checked on the phone over `adb`: the cover of a playlist and of Favorites is made of up
   to four covers of its songs, and the hearts of a list are in one column. Left: the SD card, by eye on a release build that Playlists
   and a long playlist scroll smoothly, and a picture that cannot be read.
+- Spec `037` (Eye candy) is built: a comet crosses the ambilight of Now playing and of Blaster's lock screen, and Settings, Eye
+  candy turns it, the visualizer and every moving effect on and off. Checked on the phone over `adb`, and the battery saver,
+  Android's animations, the widget and Blaster's lock screen on the emulator with Android 11. Left: Blaster's lock screen on the
+  phone, the phone's own battery saver, and by eye.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

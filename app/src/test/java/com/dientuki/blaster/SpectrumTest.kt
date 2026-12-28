@@ -99,27 +99,42 @@ class SpectrumTest {
     }
 
     @Test
-    fun theBatterySaverStopsTheAnalysisAndLeavesTheSoundAsItWas() = runBlocking {
+    fun turningTheVisualizerOffStopsTheAnalysisAndLeavesTheSoundAsItWas() = runBlocking {
         var calls = 0
         val changes = mutableListOf<Boolean>()
-        val saving = MutableStateFlow(true)
-        val watch = SpectrumWatch(saving) { changes.add(it) }
+        val on = MutableStateFlow(false)
+        val watch = SpectrumWatch(on) { changes.add(it) }
         val tap = started(SpectrumProcessor(SpectrumFeed(), watch, analyse = { _, _ -> calls++; FloatArray(SPECTRUM_BANDS) }))
         val seen = launch { watch.count() }
         settle()
         assertArrayEquals(sound(), tap.pass(sound()))
         assertEquals(0, calls)
-        saving.value = false
+        on.value = true
         settle()
         assertArrayEquals(sound(), tap.pass(sound()))
         assertTrue(calls > 0)
-        saving.value = true
+        on.value = false
         settle()
         val analysed = calls
         assertArrayEquals(sound(), tap.pass(sound()))
         assertEquals(analysed, calls)
         seen.cancelAndJoin()
         assertEquals(listOf(true, false), changes)
+    }
+
+    @Test
+    fun turnedOffTheBarsFallToNothingAndAskForNoMoreFrames() {
+        val peaks = Peaks()
+        peaks.step(FloatArray(SPECTRUM_BANDS) { 1f }, 0f)
+        assertTrue(peaks.moving(sounding = false))
+        var frames = 0
+        while (peaks.moving(sounding = false) && frames < 600) {
+            peaks.step(null, 1f / 60)
+            frames++
+        }
+        assertTrue(frames in 30..599)
+        assertTrue(peaks.flat)
+        assertTrue(peaks.moving(sounding = true))
     }
 
     @Test
