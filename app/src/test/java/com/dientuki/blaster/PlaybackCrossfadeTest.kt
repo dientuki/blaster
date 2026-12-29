@@ -257,6 +257,7 @@ class PlaybackCrossfadeTest : PlaybackBench() {
             soundingSongs() == listOf(title)
         }
         assertEquals(setOf("one", title), heard)
+        advance(500)
         assertOnly(title)
     }
 
