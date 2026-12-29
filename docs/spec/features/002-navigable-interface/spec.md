@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.67.0
+spec_version: 0.68.0
 created_at: 2026-12-24
 last_updated: 2026-12-29
 status: Approved
@@ -308,14 +308,15 @@ which controls appear. Where it and this spec differ, the spec wins.
       available songs, album by album in the order of the artist's screen. Play artist radio starts the
       radio of the artist, as Play song radio does for a song (spec `009`); Add to playlist opens the
       sheet of REQ-61 with those songs; an artist with no available song opens no sheet. Added by the
-      user on 2026-12-24.
+      user on 2026-12-24. The last entry is New smart playlist, which opens REQ-82 with a first rule, that artist: 2026-12-29, for spec `042`.
 
 - [x] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, and holding it
       opens the same sheet, headed by its cover, name and counts, with no favorite and no information: Play, Shuffle, Play
       genre radio, Play next, Add to queue and Add to playlist. It has no Go to artist or Go to album. They take the genre's
       available songs in the order chosen in the Tracks tab of a genre. Play genre radio starts the radio of the genre (spec
       `033`); Add to playlist opens the sheet of REQ-61 with those songs; a genre with no available song opens no sheet.
-      The screen of a genre (REQ-27) has no options button. Added by the user on 2026-12-28.
+      The screen of a genre (REQ-27) has no options button. Added by the user on 2026-12-28. The last entry is New smart playlist, as for an
+      artist, with that genre: 2026-12-29, for spec `042`.
 
 - [x] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
       filled one, always red. In a song's sheet it is marked when the song is in Favorites, and
@@ -419,6 +420,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       Rename opens the dialog of REQ-61 for a name, with that of the playlist in it, and Rename to confirm: 2026-12-29, for spec `008`.
       Favorites added on 2026-12-24, for spec `015`; the user's playlists on 2026-12-25, for spec `008`, in
       place of the made-up ones.
+      The user's playlists include the smart ones, by name among the others. At the left of the song count, a brain marks a smart one and a hand one made by hand;
+      Favorites has neither. The same icon is there in the header of the sheet of options and on the playlist's own screen. A smart one has one more option, Edit
+      rules, before Rename. The button that creates one opens a bottom sheet, "New", with Playlist, which opens the dialog of REQ-61; Smart playlist, which opens
+      REQ-82 empty; and, under "Start from an example", those of spec `042`, each with its name and what it asks, which open REQ-82 filled in. Chosen by the user on 2026-12-29, for spec `042`.
 - [ ] **REQ-57 (Favorites screen)**: Favorites must open a screen headed like the album detail, fixed: its
       cover (REQ-73), the name, the song count, and Play and shuffle. Under it, its songs
       with cover, title, artists, duration and options button, in the order spec `015` says. With no
@@ -453,7 +458,27 @@ which controls appear. Where it and this spec differ, the spec wins.
       playlist with the songs, adds them to the ticked ones too and closes the sheet. A name that is blank
       cannot be confirmed; one already taken is explained in the dialog, which keeps what was typed. A notice
       says where the songs were added, and the sheet closes. When saving fails, the sheet closes and a notice
-      says so. Favorites is not listed. Added on 2026-12-25, for spec `008`.
+      says so. Favorites is not listed. Added on 2026-12-25, for spec `008`. Nor are smart playlists: 2026-12-29, for spec `042`.
+- [ ] **REQ-82 (Rules of a smart playlist)**: Creating or editing a smart playlist must open a screen that belongs to Playlists, with the mini player and the bottom
+      bar. From the top:
+      - **Title bar**: a button to close it, "New smart playlist" or "Edit rules", and Save, dimmed with no name or no rule. Save opens the playlist (REQ-83).
+        Closing with changes not saved, with the button or the back gesture, asks in a dialog, "Discard the changes?", with Discard and Keep editing.
+      - **Name**: a field. A name already taken is explained under it, as in REQ-61.
+      - **Rules**: one card for each, in the order they were added, with what it asks above and its condition under it, as "Genre" and "is any of Metal, Punk". "Is not", "is none of" and a No are in
+        the colour of errors. Tapping a card opens its sheet; a button at its right takes it out. Under them, "Add a rule"; with none, a text says what rules do.
+      - **Order and Limit**: two buttons side by side, each with its value, that open one sheet with both.
+      - **The count**: how many songs meet the rules, always in sight above the mini player while the rest scrolls. Tapping it opens a sheet with those songs; with none, it does nothing. With no rule it says so.
+
+      "Add a rule" opens a sheet with Genre, Artist, Year, Date added, Times heard, Last heard and Favorite, each with an icon. Choosing one replaces it with its own sheet, which has Cancel and Done:
+      - **Genre and Artist**: "Is any of" or "Is none of", a field to search, and the library's names with a box to tick and their song count, the ones ticked before first. Done is dimmed with nothing ticked.
+      - **Year, Date added, Times heard and Last heard**: the comparisons of spec `042` side by side; under them a number with a button to lower it and one to raise it; and usual values to tap.
+        "Never" has no number. Last heard says that songs never heard are in, with "Not in the last".
+      - **Favorite**: Yes or No.
+
+      Chosen by the user on 2026-12-29, for spec `042`.
+- [ ] **REQ-83 (A smart playlist)**: It must open a screen like that of REQ-60, but its songs have no handle, and their sheet is that of REQ-51 alone, with no "Remove from playlist". Under the
+      header, and fixed as it is, a box says its rules in words, up to two lines, with a pencil; tapping it opens REQ-82. With no song, the screen says that none meets the rules.
+      Chosen by the user on 2026-12-29, for spec `042`.
 - [ ] **REQ-77 (Importing a playlist)**: When the `.m3u8` file chosen is called as a playlist the user has, a dialog
       must name it and offer Cancel, Make a copy and Add. When the file comes from another app and its name is free, a dialog names it
       and offers Cancel and Import. Either is shown over Playlists. Added on 2026-12-28, for spec `038`.
@@ -468,7 +493,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       could not be read, in connected folders, and is dimmed when there are none. Home screen offers each section of Home
       with a switch and a handle to order them, and under its row says how many are shown (spec `023`). Backup says how
       many songs Favorites has and how many playlists there are, and has two buttons: Export opens Android's share sheet with
-      the copy, and is dimmed with no favorites and no playlists (spec `024`); Import, under it and with its own explanation, opens
+      the copy, and is dimmed with no favorites and no playlists, smart ones included (spec `024`); Import, under it and with its own explanation, opens
       Android's file picker to bring a copy back, and a notice says how it went (spec `035`). Lock screen shows a preview of each
       choice; Crossfade holds the controls of REQ-59, Eye candy those of REQ-76, and Fade on pause and play those of REQ-79. About shows the version, the library's counts,
       the formats, the licence and the source. Changed by the user on 2026-12-26, and on 2026-12-28 for spec `035`: until
@@ -683,6 +708,80 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `playlist_import_failed` | `The playlist could not be imported.` | Failure: the file could not be read, or the changes not saved |
 | `playlist_export_failed` | `The playlist could not be exported.` | Failure: the file could not be made |
 | `playlist_save_failed` | `The change could not be saved.` | Failure: the phone could not store it, such as with no space left |
+| `smart_new_sheet` | `New` | Heading of the sheet of "+" in Playlists |
+| `smart_kind_manual` | `Playlist` | That sheet: one made by hand |
+| `smart_kind_manual_text` | `You add the songs` | Under it |
+| `smart_kind_smart` | `Smart playlist` | That sheet: a smart one; and spoken: the brain |
+| `smart_kind_smart_text` | `You make rules, and it finds the songs` | Under it |
+| `smart_mark_manual` | `Made by hand` | Spoken: the hand |
+| `smart_examples` | `Start from an example` | That sheet: heading of the examples |
+| `smart_example_unheard` | `Not heard in a while` | Example, and the name it starts with |
+| `smart_example_unheard_text` | `Last heard not in the last 90 days` | Under it |
+| `smart_example_added` | `Added this month` | Example, and its name |
+| `smart_example_added_text` | `Date added in the last 30 days` | Under it |
+| `smart_example_most` | `The 50 most heard` | Example, and its name |
+| `smart_example_most_text` | `Most heard first, up to 50 songs` | Under it |
+| `smart_example_favorites` | `Favorites I forgot` | Example, and its name |
+| `smart_example_favorites_text` | `Favorite, and not heard in 90 days` | Under it |
+| `smart_new` | `New smart playlist` | Title, and option of an artist and a genre |
+| `smart_edit` | `Edit rules` | Title, option of a smart playlist, and spoken: the box with its rules |
+| `smart_save` | `Save` | Title bar |
+| `smart_add_rule` | `Add a rule` | Button, and heading of its sheet |
+| `smart_remove_rule` | `Remove rule` | Spoken: button of a card |
+| `smart_no_rules_text` | `Add a rule to say which songs you want. A song must meet all of them.` | With no rules |
+| `smart_no_rules` | `No rules yet` | In place of the count, with no rules |
+| `smart_count` | `%d song meets the rules` / `%d songs meet the rules` | The count (plural) |
+| `smart_genre` | `Genre` | What a rule asks |
+| `smart_artist` | `Artist` | The same |
+| `smart_times` | `Times heard` | The same |
+| `smart_heard` | `Last heard` | The same |
+| `smart_favorite` | `Favorite` | The same |
+| `smart_is` | `is %s` | A rule in words: one value |
+| `smart_is_any` | `is any of %s` | The same: several |
+| `smart_is_not` | `is not %s` | The same: one, left out |
+| `smart_is_none` | `is none of %s` | The same: several, left out |
+| `smart_before` | `before %d` | The same: year |
+| `smart_after` | `after %d` | The same: year |
+| `smart_in_last` | `in the last %d day` / `in the last %d days` | The same: date added and last heard (plural) |
+| `smart_not_in_last` | `not in the last %d day` / `not in the last %d days` | The same: last heard (plural) |
+| `smart_before_last` | `before the last %d day` / `before the last %d days` | The same: date added (plural) |
+| `smart_more_than` | `more than %d time` / `more than %d times` | The same: times heard (plural) |
+| `smart_fewer_than` | `fewer than %d time` / `fewer than %d times` | The same: times heard (plural) |
+| `smart_never` | `never` | The same: times heard |
+| `smart_yes` | `Yes` | Favorite |
+| `smart_no` | `No` | Favorite |
+| `smart_op_any` | `Is any of` | Sheet of a genre or an artist |
+| `smart_op_none` | `Is none of` | The same |
+| `smart_op_is` | `Is` | Sheet of the year |
+| `smart_op_before` | `Before` | The same |
+| `smart_op_after` | `After` | The same |
+| `smart_op_in_last` | `In the last` | Sheets of date added and last heard |
+| `smart_op_not_in_last` | `Not in the last` | Sheet of last heard |
+| `smart_op_before_last` | `Before the last` | Sheet of date added |
+| `smart_op_more` | `More than` | Sheet of times heard |
+| `smart_op_fewer` | `Fewer than` | The same |
+| `smart_op_never` | `Never` | The same |
+| `smart_days` | `day` / `days` | Beside the number (plural) |
+| `smart_times_unit` | `time` / `times` | The same (plural) |
+| `smart_a_year` | `A year` | Usual value: 365 days |
+| `smart_less` | `Less` | Spoken: button that lowers the number |
+| `smart_more` | `More` | Spoken: button that raises it |
+| `smart_never_included` | `Songs never heard are in too.` | Sheet of last heard, with "Not in the last" |
+| `smart_done` | `Done` | Sheets of a rule, and of order and limit |
+| `smart_order_limit` | `Order and limit` | Heading of the sheet |
+| `smart_order` | `Order` | Button |
+| `smart_limit` | `Limit` | Button and sheet |
+| `smart_no_limit` | `None` | Limit |
+| `smart_order_added` | `Last added first` | Order |
+| `smart_order_most` | `Most heard first` | Order |
+| `smart_order_unheard` | `Longest unheard first` | Order |
+| `smart_order_random` | `Random` | Order |
+| `smart_empty` | `No song meets these rules.` | A smart playlist with no songs |
+| `smart_discard_title` | `Discard the changes?` | Dialog: closing with changes not saved |
+| `smart_discard` | `Discard` | That dialog |
+| `smart_keep_editing` | `Keep editing` | That dialog |
+| `smart_save_failed` | `The rules could not be saved.` | Failure: notice of spec `042` |
+| `smart_heard_failed` | `What you have heard could not be read.` | Failure: notice of spec `042` |
 | `favorites_empty` | `No favorites yet. Tap the heart in the options of a song or album.` | Favorites with no songs |
 | `folders_title` | `Folders` | Folders title and button description |
 | `folder_connected` | `Connected` | Folder that can be read |
@@ -954,7 +1053,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 

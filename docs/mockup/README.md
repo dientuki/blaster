@@ -15,6 +15,7 @@ English. The covers are nine works of art in the public domain, listed under "Co
 | `lock-screen.html` | Blaster's lock screen |
 | `now-playing.html` | Now playing, upright and in landscape, its sleep timer, and the queue |
 | `widget.html` | The widget |
+| `smart-playlists.css`, `smart-playlists.js` | The phones of smart playlists in `playlists.html`, which work |
 | `mockup.css`, `mockup.js` | The two palettes, the covers and the styles; the choice of theme |
 
 Theme, at the top of every page, shows each screen dark, light or both side by side. A screen is drawn once, in the dark
@@ -56,6 +57,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   The heart in a sheet is filled and in the accent colour when marked (the sheet opened from an album
   shows it so). Its empty state and the sheet of a greyed song are not drawn.
 - Under Favorites, the user's playlists by name, with a button in the title bar to create one; with none, it says so.
+- A smart playlist (spec `042`) is among the others, with a brain beside its count where one made by hand has a hand. "+" opens a sheet with both kinds and four examples; the
+  options of an artist or a genre start one too. Its phones, under "Smart playlists", work, and are drawn by a script. The name already taken and the notices are not drawn there.
 - The cover of a playlist is made of its first covers, up to 4 and none repeated (spec `036`): "Playlist covers" draws each case, with
   four of the covers. With no cover at all, Favorites keeps the heart on a plain square; the drawn cover of the others is not drawn.
 - A playlist is headed like an album, with a delete button, and each song has a handle to drag it. A song's sheet there
