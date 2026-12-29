@@ -918,12 +918,13 @@ specs `023`, `024` and `035`.
   and nothing scrolls. Seen on the phone on 2026-12-28 during spec `032`, and reproduced on the emulator with Android 11
   the same day. Blaster's lock screen has the same layout. Fixed on 2026-12-28 (REQ-72) and seen on the emulator, on both
   screens, with portrait unchanged, and seen on the
-  phone on Now playing. Blaster's lock screen is to be seen on the phone.
+  phone on Now playing. On 2026-12-29 the user saw Blaster's lock screen look right in landscape on the phone.
 - **BUG-2** — **In landscape the play button of Now playing is not round (REQ-72).** The row of controls is the last of
   its column, and on the phone only about 70 dp of height are left for a button of 80 dp: it keeps its width and loses
   height. Seen on 2026-12-28 in screenshots of the phone. Fixed in the code the same day: the button is always as wide as
   it is tall, and smaller where there is no room. Seen on the phone the same day on Now playing: 199 by 199 pixels in
-  landscape, and 230 by 230 (80 dp) in portrait. Blaster's lock screen is to be seen on the phone.
+  landscape, and 230 by 230 (80 dp) in portrait. On 2026-12-29 the user saw Blaster's
+  lock screen look right on the phone, in landscape and in portrait.
 
 ## Out of Scope
 
