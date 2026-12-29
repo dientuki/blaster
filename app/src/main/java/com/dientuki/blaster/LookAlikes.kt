@@ -11,25 +11,30 @@ fun printOf(pixels: IntArray, width: Int, height: Int): ByteArray {
     val side = minOf(width, height)
     val left = (width - side) / 2
     val top = (height - side) / 2
+    val area = side.toLong() * side
     val print = ByteArray(PRINT_SIDE * PRINT_SIDE * CHANNELS)
+    val sums = LongArray(CHANNELS)
     for (row in 0 until PRINT_SIDE) {
         for (column in 0 until PRINT_SIDE) {
-            val xs = cell(column, side)
-            val ys = cell(row, side)
-            repeat(CHANNELS) { channel ->
-                var sum = 0
-                for (y in ys) for (x in xs) sum += pixels[(top + y) * width + left + x] shr (8 * channel) and 0xFF
-                print[(row * PRINT_SIDE + column) * CHANNELS + channel] = (sum / (xs.count() * ys.count())).toByte()
+            sums.fill(0)
+            for (y in under(row, side)) {
+                for (x in under(column, side)) {
+                    val weight = overlap(row, y, side) * overlap(column, x, side)
+                    val pixel = pixels[(top + y) * width + left + x]
+                    repeat(CHANNELS) { sums[it] += weight.toLong() * (pixel shr (8 * it) and 0xFF) }
+                }
             }
+            repeat(CHANNELS) { print[(row * PRINT_SIDE + column) * CHANNELS + it] = (sums[it] / area).toByte() }
         }
     }
     return print
 }
 
-private fun cell(at: Int, side: Int): IntRange {
-    val start = at * side / PRINT_SIDE
-    return start until maxOf((at + 1) * side / PRINT_SIDE, start + 1)
-}
+private fun under(cell: Int, side: Int): IntRange =
+    cell * side / PRINT_SIDE until ((cell + 1) * side + PRINT_SIDE - 1) / PRINT_SIDE
+
+private fun overlap(cell: Int, pixel: Int, side: Int): Int =
+    minOf((pixel + 1) * PRINT_SIDE, (cell + 1) * side) - maxOf(pixel * PRINT_SIDE, cell * side)
 
 private fun alike(a: ByteArray, b: ByteArray): Boolean =
     a.indices.sumOf { abs((a[it].toInt() and 0xFF) - (b[it].toInt() and 0xFF)) } <= ALIKE * a.size

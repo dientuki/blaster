@@ -25,6 +25,15 @@ class LookAlikesTest {
 
     // Spec 036, AC-21
     @Test
+    fun `knows a finely drawn artwork at a size its squares do not divide`() {
+        val checks = { x: Double, y: Double -> if (((x * 9).toInt() + (y * 9).toInt()) % 2 == 0) 0 else 255 }
+        val prints = mapOf("big" to picture(510, colour = checks), "small" to picture(257, colour = checks))
+
+        assertEquals(mapOf("big" to "big", "small" to "big"), lookAlikes(prints))
+    }
+
+    // Spec 036, AC-21
+    @Test
     fun `keeps two artworks apart`() {
         val prints = mapOf(
             "across" to picture(100) { _, y -> if (y < 0.5) 40 else 200 },

@@ -10,7 +10,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val TAG = "BlasterPlayback"
-private const val DECODED = PRINT_SIDE * 4
+private const val DECODED = PRINT_SIDE * 16
 
 // Spec 036, REQ-2 NFR-4 NFR-5
 class CoverLooks(private val directory: File, private val covers: CoverFiles) {
