@@ -62,7 +62,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   beside Play, Shuffle, Play next, Add to queue and, but for Favorites, Delete. The
   button beside "+" imports one: a dialog asks if its name is taken, or if the file comes from another app.
 - Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
-  Creating and deleting a playlist ask in a dialog. The notices and the empty playlist are not drawn.
+  Creating, renaming and deleting a playlist ask in a dialog; the one to rename starts with its name. The notices and the empty playlist are not drawn.
 - Music that cannot be played is greyed, cover included. Library with no folders invites the user to add
   one. The other empty states, the drawn cover of a file with none, the "#" heading and the names given
   to missing data are not drawn.

@@ -398,8 +398,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       under Favorites. Tapping Favorites opens it (REQ-57), and tapping a playlist opens it (REQ-60).
       Beside the button that creates one, another imports a `.m3u8` file with Android's file picker. Each row, that of Favorites too, has the
       options button of an artist (REQ-55), and holding it opens the same sheet, headed by its cover, name and song count: Play, Shuffle, Play
-      next, Add to queue, Export and Delete, which Favorites does not have. The first four take its available songs in its order, and are dimmed
+      next, Add to queue, Rename, Export and Delete; Favorites has neither Rename nor Delete. The first four take its available songs in its order, and are dimmed
       with none; Export takes all, and is dimmed with no song; Delete asks as in REQ-60. Both added on 2026-12-28, for spec `038`.
+      Rename opens the dialog of REQ-61 for a name, with that of the playlist in it, and Rename to confirm: 2026-12-29, for spec `008`.
       Favorites added on 2026-12-24, for spec `015`; the user's playlists on 2026-12-25, for spec `008`, in
       place of the made-up ones.
 - [ ] **REQ-57 (Favorites screen)**: Favorites must open a screen headed like the album detail, fixed: its
@@ -643,6 +644,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `playlist_delete_title` | `Delete %s?` | Dialog of REQ-60 |
 | `playlist_delete_text` | `Your music files are not touched.` | Dialog of REQ-60 |
 | `playlist_delete_confirm` | `Delete` | Dialog of REQ-60, and option in the sheet of REQ-18 |
+| `playlist_rename` | `Rename` | Option in the sheet of REQ-18, and its dialog: confirm |
+| `playlist_rename_title` | `Rename playlist` | Dialog title: renaming a playlist |
 | `playlist_export` | `Export` | Option in the sheet of REQ-18; and spoken: share button of REQ-57 and REQ-60 |
 | `playlist_import` | `Import a .m3u8 playlist` | Spoken: import button of Playlists |
 | `playlist_import_confirm_title` | `Import %s?` | Dialog of REQ-77: a file from another app |
@@ -919,12 +922,13 @@ specs `023`, `024` and `035`.
   and nothing scrolls. Seen on the phone on 2026-12-28 during spec `032`, and reproduced on the emulator with Android 11
   the same day. Blaster's lock screen has the same layout. Fixed on 2026-12-28 (REQ-72) and seen on the emulator, on both
   screens, with portrait unchanged, and seen on the
-  phone on Now playing. Blaster's lock screen is to be seen on the phone.
+  phone on Now playing. On 2026-12-29 the user saw Blaster's lock screen look right in landscape on the phone.
 - **BUG-2** — **In landscape the play button of Now playing is not round (REQ-72).** The row of controls is the last of
   its column, and on the phone only about 70 dp of height are left for a button of 80 dp: it keeps its width and loses
   height. Seen on 2026-12-28 in screenshots of the phone. Fixed in the code the same day: the button is always as wide as
   it is tall, and smaller where there is no room. Seen on the phone the same day on Now playing: 199 by 199 pixels in
-  landscape, and 230 by 230 (80 dp) in portrait. Blaster's lock screen is to be seen on the phone.
+  landscape, and 230 by 230 (80 dp) in portrait. On 2026-12-29 the user saw Blaster's
+  lock screen look right on the phone, in landscape and in portrait.
 
 ## Out of Scope
 

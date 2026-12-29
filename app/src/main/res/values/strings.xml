@@ -40,6 +40,8 @@
     <string name="playlist_delete_text">Your music files are not touched.</string>
     <string name="playlist_delete_confirm">Delete</string>
     <string name="playlist_save_failed">The change could not be saved.</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_rename_title">Rename playlist</string>
     <string name="playlist_export">Export</string>
     <string name="playlist_import">Import a .m3u8 playlist</string>
     <string name="playlist_import_confirm_title">Import %s?</string>

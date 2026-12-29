@@ -126,6 +126,7 @@ fun rememberPlaylistOptions(
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
     loaded: Boolean,
+    rename: (ChosenPlaylist) -> Unit,
     export: (ChosenPlaylist) -> Unit,
     delete: (ChosenPlaylist) -> Unit,
 ): (ChosenPlaylist) -> Unit {
@@ -149,6 +150,13 @@ fun rememberPlaylistOptions(
             PlayOption(songs, play, close, enabled)
             ShuffleOption(songs, shuffle, close, enabled)
             QueueOptions(playable, close, addToPlaylist = null, enabled = enabled)
+            // Spec 008, REQ-16
+            if (playlist.id != null) {
+                Option(R.drawable.ic_edit, stringResource(R.string.playlist_rename)) {
+                    close()
+                    rename(playlist)
+                }
+            }
             Option(R.drawable.ic_share, stringResource(R.string.playlist_export), enabled = loaded && count > 0) {
                 close()
                 export(playlist)

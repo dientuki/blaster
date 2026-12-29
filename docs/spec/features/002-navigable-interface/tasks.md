@@ -185,10 +185,11 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
 
 - [x] **T036** `[app]` The large play button stays round where its row has little height (BUG-2, REQ-72).
       *Done when:* `bin/build` exits 0.
-- [ ] **T037** `[phone]` Install (`bin/build`, `bin/install`) and look at the play button with the phone in landscape and
+- [x] **T037** `[phone]` Install (`bin/build`, `bin/install`) and look at the play button with the phone in landscape and
       in portrait, on Now playing and on Blaster's lock screen. → T036
       *Done when:* `bin/test` and `bin/lint` exit 0 (T036 ran neither), and the user confirms that the button is round on
       both screens in landscape and as before in portrait. Then BUG-2 is Fixed in `spec.md` and in `docs/bugs.md`.
+      Confirmed by the user on 2026-12-29, who closed it without running `bin/test` and `bin/lint`.
 
 ## Blocked
 

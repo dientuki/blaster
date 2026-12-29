@@ -1,8 +1,8 @@
 ---
 title: Playlists as .m3u8 Files
-spec_version: 0.2.0
+spec_version: 0.3.0
 created_at: 2026-12-28
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 status: Approved
 ---
 
@@ -75,9 +75,9 @@ an `#EXTINF` line before it with a length and a text, usually "Artist - Title". 
 - [ ] **REQ-12 (Share a playlist)**: The screen of a playlist, and that of Favorites, must have a button that makes a `.m3u8` with its songs and
       opens Android's share sheet with it, where the user chooses WhatsApp, mail or any other app. Each row of Playlists, that of Favorites too,
       must offer the same in its options. Decided. Closing the sheet must change nothing and show no notice.
-- [ ] **REQ-20 (Options of a playlist)**: Those options, which playlists did not have, must be Play, Shuffle, Play next, Add to queue, Export and
-      Delete. The first four take the available songs of the playlist in its order. Delete asks first, as in `008`, REQ-12, and Favorites does
-      not have it. Decided.
+- [ ] **REQ-20 (Options of a playlist)**: Those options, which playlists did not have, must be Play, Shuffle, Play next, Add to queue, Rename, Export
+      and Delete. The first four take the available songs of the playlist in its order. Delete asks first, as in `008`, REQ-12, and Favorites does
+      not have it. Decided. Rename is that of `008`, REQ-16, which Favorites does not have either: added by the user on 2026-12-29.
 - [ ] **REQ-13 (What it holds)**: The file must hold every song in the order of the screen, the greyed ones too, each with its length in
       seconds, its artists, its title and its path from the root of its storage, as in `Music/Artist/Album/01 Song.opus`. A song the
       library does not know carries its path, with its file name as the text and -1 as the length.
@@ -186,7 +186,7 @@ On the phone, everything is done on Soundwave, with the songs and the files in `
       notice says so and Blaster does not close.
 - [x] **AC-16**: In Playlists, Export in the options of a playlist and of Favorites shares the same file as the button of its screen. Play,
       Shuffle, Play next and Add to queue do with its songs what they do with an artist's.
-- [x] **AC-17 (failure)**: Given a playlist whose songs are all greyed, when its options are opened, then only Export and Delete can be used.
+- [x] **AC-17 (failure)**: Given a playlist whose songs are all greyed, when its options are opened, then only Rename, Export and Delete can be used.
 - [x] **AC-18**: When Delete is chosen in the options of a playlist, then the dialog asks; Cancel leaves it and Delete takes it out of the list.
       The options of Favorites have no Delete.
 

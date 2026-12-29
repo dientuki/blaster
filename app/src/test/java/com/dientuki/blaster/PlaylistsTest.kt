@@ -97,6 +97,20 @@ class PlaylistsTest {
         assertEquals(listOf(listOf("Chill", "Road", "Night")), added)
     }
 
+    // Spec 008, AC-16
+    @Test
+    fun `renames a playlist and keeps its songs`() = withPlaylists { playlists, dao, _, _ ->
+        playlists.send(listOf(two, one), listOf(1)).await()
+
+        assertTrue(playlists.rename(1, " Autumn ").await())
+
+        assertEquals(
+            listOf("Autumn", "Chill"),
+            playlists.all.first { lists -> lists?.any { it.name == "Autumn" } == true }?.map { it.name },
+        )
+        assertEquals(listOf(two.path, one.path), dao.paths(1))
+    }
+
     // Spec 008, AC-12
     @Test
     fun `raises the notice and keeps what is saved when saving fails`() = withPlaylists { playlists, dao, added, failures ->
@@ -109,9 +123,10 @@ class PlaylistsTest {
         assertFalse(playlists.send(listOf(three), listOf(1, 2), "Night").await())
         assertFalse(playlists.remove(1, one.path).await())
         assertFalse(playlists.move(1, two.path, 0).await())
+        assertFalse(playlists.rename(1, "Autumn").await())
         assertFalse(playlists.delete(1).await())
 
-        assertEquals(4, failures.size)
+        assertEquals(5, failures.size)
         assertEquals(before, playlists.all.value)
         assertEquals(sent, added.size)
     }
@@ -160,6 +175,13 @@ class PlaylistsTest {
         override suspend fun clear(id: Long) {
             check(!failing) { "No space left" }
             change(id) { emptyList() }
+        }
+
+        override suspend fun rename(id: Long, name: String) {
+            check(!failing) { "No space left" }
+            rows.value = rows.value.map {
+                if (it.playlist.id == id) it.copy(playlist = it.playlist.copy(name = name)) else it
+            }
         }
 
         override suspend fun delete(id: Long) {

@@ -37,6 +37,8 @@
     <string name="playlist_delete_text">Tus archivos de música no se tocan.</string>
     <string name="playlist_delete_confirm">Eliminar</string>
     <string name="playlist_save_failed">No se pudo guardar el cambio.</string>
+    <string name="playlist_rename">Renombrar</string>
+    <string name="playlist_rename_title">Renombrar lista</string>
     <string name="playlist_export">Exportar</string>
     <string name="playlist_import">Importar una lista .m3u8</string>
     <string name="playlist_import_confirm_title">¿Importar %s?</string>

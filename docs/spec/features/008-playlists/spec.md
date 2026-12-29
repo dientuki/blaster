@@ -1,8 +1,8 @@
 ---
 title: Playlists
-spec_version: 0.4.2
+spec_version: 0.5.0
 created_at: 2026-12-24
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 status: Approved
 ---
 
@@ -69,6 +69,9 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
       dragging it. Unavailable songs move too.
 - [x] **REQ-12 (Delete)**: The user must be able to delete a playlist, after confirming in a dialog that
       names it and says that the music files are not touched.
+- [ ] **REQ-16 (Rename)**: The user must be able to rename one of their playlists from its options in Playlists, in a
+      dialog that starts with its name. REQ-2 applies, but its own name is not a repeated one. Its songs and their
+      order must not change. Favorites cannot be renamed. Added by the user on 2026-12-29.
 - [x] **REQ-13 (Queue apart)**: Changing or deleting a playlist must not change a queue already made
       from it, nor stop what sounds.
 
@@ -169,6 +172,9 @@ Article VIII is on hold.
       missing songs are last, in the album's order, and the one it had is there once, in its place; when
       the album's options are used again, then the playlist appears as already holding it. When an artist
       is sent to a new playlist, then it holds their available songs, album by album.
+- [ ] **AC-16**: When "Road" is renamed to "Autumn" from its options, then it appears as "Autumn", in its place by name,
+      with the same songs in the same order; "road" is accepted for "Road", another playlist's name or "favorites" is
+      refused as taken, and Cancel changes nothing. The options of Favorites have no Rename.
 
 The test song of AC-10 goes in a folder made for the test, and only it is removed afterwards
 (Article II).
@@ -178,7 +184,6 @@ The test song of AC-10 goes in a folder made for the test, and only it is remove
 - **Perceptor's playlists.** Reading the `.m3u8` files is a roadmap entry of its own, by the user's
   decision on 2026-12-24.
 - **A playlist of songs similar to one.** 009, as the user confirmed on 2026-12-24.
-- **Renaming a playlist.** Offered to the user on 2026-12-24 and not chosen.
 - **Favorites.** `015`, built before this one. Songs are put in it with the heart, so Add to playlist does
   not list it.
 - **Marking several songs at once in a list.** It needs a selection mode in every list; it can be added
