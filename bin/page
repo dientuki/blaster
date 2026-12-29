@@ -43,7 +43,7 @@ fi
 rm -rf "$SITE"
 mkdir -p "$SITE/screenshots"
 cp docs/icon.png docs/social-preview.png "$SITE/"
-cp docs/screenshots/*.webp "$SITE/screenshots/"
+cp docs/screenshots/*.webp docs/screenshots/*.mp4 "$SITE/screenshots/"
 sed "${edits[@]}" docs/index.html > "$SITE/index.html"
 
 [ "$(grep -cF "href=\"$apk\"" "$SITE/index.html")" -eq 2 ] || die "The page does not have its two download buttons."

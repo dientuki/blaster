@@ -31,7 +31,7 @@ h3{font-size:20px;line-height:1.3;color:var(--yellow);font-weight:500}
 .btn.line{background:none;border:1px solid var(--line);color:var(--ink)}
 .btn.line:hover{background:var(--high)}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.phone{border-radius:32px;border:7px solid #05070a;outline:1px solid var(--line);box-shadow:0 30px 70px #0009;background:#05070a;width:100%;max-width:330px}
+.phone{display:block;height:auto;border-radius:32px;border:7px solid #05070a;outline:1px solid var(--line);box-shadow:0 30px 70px #0009;background:#05070a;width:100%;max-width:330px}
 
 nav{display:flex;align-items:center;gap:8px 24px;padding-bottom:clamp(32px,5vw,64px)}
 nav .logo{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700;text-decoration:none;margin-right:auto}
@@ -126,7 +126,7 @@ footer a{padding:4px 0}
         <p class="facts version" data-channel="any" data-es="Versión {version}." hidden>Version {version}.</p>
         <p class="facts version" data-channel="next" data-es="También podés probar <a href='{next-apk}'>la beta {next-version}</a>." hidden>You can also try <a href="{next-apk}">the beta {next-version}</a>.</p>
       </div>
-      <img class="phone" src="screenshots/now-playing.webp" width="540" height="1140" alt="Now playing in Blaster: the cover, its glow, a comet crossing it and the bars of the visualizer" data-es-alt="La pantalla de reproducción de Blaster: la tapa, su resplandor, un cometa que lo cruza y las barras del visualizador">
+      <video class="phone" id="playing" src="screenshots/now-playing.mp4" poster="screenshots/now-playing-still.webp" width="540" height="1170" muted loop playsinline preload="metadata" role="img" aria-label="Now playing in Blaster, moving: the bars of the visualizer follow the music, and a comet crosses the glow of the cover" data-es-aria-label="La pantalla de reproducción de Blaster en movimiento: las barras del visualizador siguen la música y un cometa cruza el resplandor de la tapa"></video>
     </div>
   </div>
   <canvas id="bars" aria-hidden="true"></canvas>
@@ -219,7 +219,7 @@ footer a{padding:4px 0}
 <script>
 {
   const texts = [...document.querySelectorAll('[data-es]')].map(el => ({ el, en: el.innerHTML, es: el.dataset.es }));
-  const attributes = ['alt', 'content'].flatMap(name => [...document.querySelectorAll(`[data-es-${name}]`)]
+  const attributes = ['alt', 'content', 'aria-label'].flatMap(name => [...document.querySelectorAll(`[data-es-${name}]`)]
     .map(el => ({ el, name, en: el.getAttribute(name), es: el.getAttribute(`data-es-${name}`) })));
   const buttons = { en: document.getElementById('lang-en'), es: document.getElementById('lang-es') };
   const show = lang => {
@@ -233,6 +233,13 @@ footer a{padding:4px 0}
   for (const key in buttons) buttons[key].addEventListener('click', () => { show(key); save(key); });
   const first = saved() ?? (navigator.language.startsWith('es') ? 'es' : 'en');
   if (first === 'es') show('es');
+}
+{
+  const video = document.getElementById('playing'), still = matchMedia('(prefers-reduced-motion:reduce)');
+  let seen = false;
+  const update = () => { if (seen && !still.matches) video.play().catch(() => {}); else video.pause(); };
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; update(); }).observe(video);
+  still.addEventListener('change', update);
 }
 {
   const canvas = document.getElementById('bars'), pen = canvas.getContext('2d');

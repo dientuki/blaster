@@ -1,7 +1,8 @@
 # Screenshots
 
-The pictures of the [README](../../README.md). They show the release build on the emulator with Android 11, in the dark theme, on
-2026-12-29. The artists, albums and songs are made up, and so is what was played. The covers are not those of real records: they are
+The pictures of the [README](../../README.md) and of the landing page. They show the release build on the emulator with Android 11, in the dark theme, on
+2026-12-29. `now-playing-*` is a recording of the debug build on the phone, without its sound, of a real song under a made-up
+name; its status bar and icon were replaced with those of the release build. The artists, albums and songs are made up, and so is what was played. The covers are not those of real records: they are
 works offered under [CC0](https://creativecommons.org/publicdomain/zero/1.0/), some of them cropped.
 
 | Cover of | Work | Source |

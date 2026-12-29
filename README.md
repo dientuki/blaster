@@ -8,7 +8,7 @@ See it at **[dientuki.github.io/blaster](https://dientuki.github.io/blaster/)**.
 
 <p align="center">
   <img src="docs/screenshots/home.webp" alt="Home, with what was played last, the mixes and the albums added last" width="30%">
-  <img src="docs/screenshots/now-playing.webp" alt="Now playing, with the cover, its glow and the visualizer" width="30%">
+  <img src="docs/screenshots/now-playing-moving.webp" alt="Now playing, with the cover, its glow and the visualizer" width="30%">
   <img src="docs/screenshots/albums.webp" alt="The albums of the library as a grid" width="30%">
 </p>
 
