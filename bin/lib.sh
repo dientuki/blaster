@@ -14,6 +14,12 @@ die() {
     exit 1
 }
 
+version_code() {
+    local number='(0|[1-9][0-9]?)'
+    [[ "$1" =~ ^$number\.$number\.$number(-beta\.([1-9][0-9]?))?$ ]] && [ "${BASH_REMATCH[5]:-1}" -le 98 ] || return 1
+    echo $((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 10000 + BASH_REMATCH[3] * 100 + ${BASH_REMATCH[5]:-99}))
+}
+
 ensure_image() {
     mkdir -p "$BLASTER_DATA"
     docker image inspect "blaster-build:$BLASTER_IMAGE_TAG" > /dev/null 2>&1 || docker compose build build

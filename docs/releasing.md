@@ -45,16 +45,37 @@ installed Blaster again, only uninstall it, which loses Favorites and the playli
 
 ## Publishing a version
 
-With the version's commit in `master` and pushed:
+With the version's commit in `master` and pushed, one of these:
 
 ```bash
-git tag v0.2.0-beta.1
+bin/publish beta
 ```
 
 ```bash
-git push origin v0.2.0-beta.1
+bin/publish prod
 ```
 
-`.github/workflows/release.yml` runs the checks, calls `bin/release` and publishes the APK with its SHA-256. The
-version comes from the tag alone; nothing in the code changes. `versionCode` grows with it, and a beta comes
-before its stable version. Each number goes up to 99, and betas from 1 to 98.
+`beta` takes the beta that follows the last version: `0.2.0-beta.5` after `0.2.0-beta.4`, `0.3.0-beta.1` after `0.2.0`.
+`prod` takes the stable version of the last beta: `0.2.0`. Another number goes after it: `bin/publish beta 1.0.0-beta.1`.
+It publishes what `master` holds on GitHub, never what is only on this computer, and only if CI passed there. It shows the
+version and what changed since the last one, and asks before it creates the tag. With `--dry-run` it stops before asking.
+
+The tag starts `.github/workflows/release.yml`, which runs the checks, calls `bin/release`, publishes the APK with its
+SHA-256 and then publishes the landing page again. The version comes from the tag alone; nothing in the code changes.
+`versionCode` grows with it, and a beta comes before its stable version. Each number goes up to 99, and betas from 1 to 98.
+
+A fix in a `release/X.Y` branch is the exception: its tag is created and pushed by hand.
+
+## The landing page
+
+`bin/page` makes it in `site/`, which git ignores, from `docs/index.html` and the versions published on GitHub, and
+`.github/workflows/pages.yml` publishes it. Nobody edits a version in it:
+
+| Published | The page offers |
+| :-- | :-- |
+| Only betas | The newest beta, and says that Blaster is in beta |
+| A stable version | The newest stable one, and no longer says it is in beta |
+| A beta newer than the stable version | The stable one, and a link to try the beta |
+
+In `docs/index.html`, `data-channel` marks the lines that depend on it. The README says that Blaster is in beta too: change
+that by hand with the first stable version.

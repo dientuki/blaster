@@ -67,8 +67,7 @@ nothing left. A bug goes to `docs/bugs.md`, not fixed. It commits `[docs] record
 - Each feature, with a link to its session: merged, blocked and the decision it waits for, or skipped and why.
 - The bugs that were fixed, and the new Kotlin or Android pieces with their TypeScript/React equivalent.
 - What the user has to check by hand, in one numbered list, from what this batch added to `docs/pending.md`.
-- If all that was queued is merged, the next beta version and the commands of `docs/releasing.md` to push `master` and the
-  tag. The user runs them.
+- If all that was queued is merged, the commands to push `master` and then, once CI passes, `bin/publish beta`. The user runs them.
 
 The same command, run again, carries on from step 1.
 

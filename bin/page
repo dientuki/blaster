@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/lib.sh"
+
+REPOSITORY=dientuki/blaster
+SITE=site
+
+published="$(gh api --paginate "repos/$REPOSITORY/releases?per_page=100" --jq '
+    .[] | select(.draft | not) | .tag_name as $tag | .assets[] | select(.name | endswith(".apk"))
+    | "\($tag | ltrimstr("v")) \(.browser_download_url)"')"
+
+stable="" stable_apk="" stable_code=0
+beta="" beta_apk="" beta_code=0
+while read -r version apk; do
+    code="$(version_code "$version")" || continue
+    if [[ "$version" == *-beta.* ]]; then
+        [ "$code" -le "$beta_code" ] || { beta="$version" beta_apk="$apk" beta_code="$code"; }
+    else
+        [ "$code" -le "$stable_code" ] || { stable="$version" stable_apk="$apk" stable_code="$code"; }
+    fi
+done <<< "$published"
+
+next="" next_apk=""
+if [ -n "$stable" ]; then
+    channel=stable other=beta version="$stable" apk="$stable_apk"
+    [ "$beta_code" -le "$stable_code" ] || next="$beta" next_apk="$beta_apk"
+elif [ -n "$beta" ]; then
+    channel=beta other=stable version="$beta" apk="$beta_apk"
+else
+    die "No published version has an APK."
+fi
+
+edits=(
+    -e "/data-channel=\"$other\"/d"
+    -e "/data-channel=\"$channel\"/{s| hidden>|>|;s|href=\"https://github.com/$REPOSITORY/releases\"|href=\"$apk\"|;}"
+    -e "/data-channel=\"any\"/{s| hidden>|>|;s|{version}|$version|g;}"
+)
+if [ -n "$next" ]; then
+    edits+=(-e "/data-channel=\"next\"/{s| hidden>|>|;s|{next-version}|$next|g;s|{next-apk}|$next_apk|g;}")
+else
+    edits+=(-e '/data-channel="next"/d')
+fi
+
+rm -rf "$SITE"
+mkdir -p "$SITE/screenshots"
+cp docs/icon.png docs/social-preview.png "$SITE/"
+cp docs/screenshots/*.webp docs/screenshots/*.mp4 "$SITE/screenshots/"
+sed "${edits[@]}" docs/index.html > "$SITE/index.html"
+
+[ "$(grep -cF "href=\"$apk\"" "$SITE/index.html")" -eq 2 ] || die "The page does not have its two download buttons."
+! grep -qE '\{(next-)?(version|apk)\}| hidden[ >]' "$SITE/index.html" \
+    || die "The page was left with something to fill in."
+
+echo "The page offers $version${next:+, and the beta $next}: $PWD/$SITE/index.html"
