@@ -48,7 +48,7 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 - **English and Spanish**, following the language of the phone.
 
 <p align="center">
-  <img src="docs/screenshots/artists.webp" alt="The artists of the library, each with its albums and songs" width="30%">
+  <img src="docs/screenshots/artists.webp" alt="The artists of the library as a grid, each with its count of albums and songs" width="30%">
   <img src="docs/screenshots/playlists.webp" alt="Favorites and the playlists, with covers made from their songs" width="30%">
   <img src="docs/screenshots/album.webp" alt="An album with its songs, some by several artists" width="30%">
 </p>
