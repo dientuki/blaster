@@ -51,6 +51,7 @@ class LibraryScanner(
     private val folders: LibraryFolders,
     private val dao: LibraryDao,
     private val covers: CoverFiles,
+    private val looks: CoverLooks,
 ) {
     private val files = FolderFiles(context)
     private val requests = Channel<Set<String>>(Channel.CONFLATED)
@@ -217,7 +218,10 @@ class LibraryScanner(
     // Spec 007, REQ-17 NFR-8
     private suspend fun sweepCovers() {
         val used = dao.coverHashes().toSet()
-        val deleted = withContext(Dispatchers.IO) { covers.deleteUnused(used) }
+        val deleted = withContext(Dispatchers.IO) {
+            looks.deleteUnused(used)
+            covers.deleteUnused(used)
+        }
         Log.i(TAG, "Covers: ${used.size} kept, $deleted deleted")
     }
 

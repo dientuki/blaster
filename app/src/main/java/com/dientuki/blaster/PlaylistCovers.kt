@@ -55,8 +55,20 @@ private val SLOPE = sqrt(3f) / 2
 val CARD = 150.dp
 
 // Spec 036, REQ-1 REQ-2 REQ-3 REQ-4
-fun firstCovers(songs: Sequence<Song?>): List<File> =
-    songs.mapNotNull { it?.cover }.distinct().take(PIECES).toList()
+fun firstCovers(songs: Sequence<Song?>): List<File> {
+    val albums = mutableSetOf<String>()
+    val looks = mutableSetOf<String>()
+    return songs.filterNotNull()
+        .mapNotNull { song ->
+            val cover = song.cover ?: return@mapNotNull null
+            val album = song.albumId.takeUnless { it.isEmpty() || it.startsWith(NO_ALBUM_PREFIX) }
+            if (album in albums || !looks.add(song.look ?: cover.name)) return@mapNotNull null
+            album?.let(albums::add)
+            cover
+        }
+        .take(PIECES)
+        .toList()
+}
 
 // Spec 002, REQ-73
 // Spec 036, REQ-13 NFR-2 NFR-3 NFR-5

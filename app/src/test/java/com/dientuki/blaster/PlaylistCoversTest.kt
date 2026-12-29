@@ -6,8 +6,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PlaylistCoversTest {
-    private fun song(cover: String?, available: Boolean = true) =
-        Song(id = cover.orEmpty(), title = "", artists = emptyList(), cover = cover?.let(::File), available = available)
+    private fun song(cover: String?, available: Boolean = true, look: String? = null, album: String = "") =
+        Song(
+            id = cover.orEmpty(),
+            title = "",
+            artists = emptyList(),
+            albumId = album,
+            cover = cover?.let(::File),
+            look = look,
+            available = available,
+        )
 
     private fun covers(vararg songs: Song?) = firstCovers(songs.asSequence()).map { it.name }
 
@@ -26,6 +34,32 @@ class PlaylistCoversTest {
         val album = song("a")
 
         assertEquals(listOf("a", "b"), covers(album, album, song("b"), song("a")))
+    }
+
+    // Spec 036, AC-21
+    @Test
+    fun `takes once two files that look the same`() {
+        assertEquals(
+            listOf("small", "b"),
+            covers(song("small", look = "big"), song("big", look = "big"), song("b", look = "b")),
+        )
+    }
+
+    // Spec 036, AC-22
+    @Test
+    fun `takes one cover of an album, whatever its other songs carry`() {
+        assertEquals(
+            listOf("a", "c"),
+            covers(song("a", album = "1"), song("b", album = "1"), song("c", album = "2")),
+        )
+    }
+
+    // Spec 036, AC-22
+    @Test
+    fun `does not take songs with no album as one album`() {
+        val none = "${NO_ALBUM_PREFIX}Artist"
+
+        assertEquals(listOf("a", "b"), covers(song("a", album = none), song("b", album = none)))
     }
 
     // Spec 036, AC-9

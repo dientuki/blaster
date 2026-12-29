@@ -1,6 +1,6 @@
 ---
 title: Playlist Covers
-spec_version: 0.2.0
+spec_version: 0.3.0
 created_at: 2026-12-28
 last_updated: 2026-12-28
 status: Approved
@@ -27,6 +27,10 @@ that of its first song with one. And a cover made of several is made once, as on
 it was drawn. That part is REQ-8 to REQ-14, NFR-4 to NFR-6 and AC-11 to AC-20. The boxes of the first part that are open again are those the new way of drawing
 has to prove once more.
 
+**Changed on 2026-12-28**, by the user, after seeing the mix "Never played" show one cover twice: it held the same artwork at two sizes, and the two
+counted as different. A cover must not be repeated as it looks, whatever its file (REQ-2, AC-21). That day too, by the user: an album gives one
+cover, also when its files carry different pictures (REQ-2, AC-22).
+
 ## Requirements
 
 What the screens show is in spec `002`: REQ-73 (how the covers are arranged), REQ-18, REQ-57, REQ-58, REQ-60 and REQ-74, as Article XIV asks. The mockup draws
@@ -37,7 +41,10 @@ arrangement and the fade between covers were decided by the user on 2026-12-28.
 
 - [x] **REQ-1 (Which covers)**: The cover of a playlist must be made of the first covers found going through its songs in the playlist's order,
       up to 4. Those of Favorites must be taken in the order Favorites is shown, last added first (`015`, REQ-8).
-- [x] **REQ-2 (None repeated)**: The same picture must not appear twice, whether its songs are of one album or of several. A song whose picture is
+- [ ] **REQ-2 (None repeated)**: The same picture must not appear twice, whether its songs are of one album or of several. Two covers that look the same
+      are the same picture, also when their files differ, as with one saved at another size or compressed again. And an album gives one cover: a song
+      of an album already taken, by its title and its album artist (`007`), is passed over whatever its picture. Songs with no album are not
+      one album. A song whose picture or album is
       already taken is passed over and the next one is looked at, down to the end of the playlist.
 - [x] **REQ-3 (Songs with no cover)**: A song with no cover must be passed over; the drawn cover never takes one of the places. Only a playlist
       where no song has a cover shows the drawn cover, whole, and Favorites its heart on a plain square, as today.
@@ -141,12 +148,16 @@ On the phone, everything is done on Soundwave, with test songs in `music dev` (A
       saved pictures; and in a screen recording, frame by frame, the change to the saved picture is not seen, in a card, in Playlists and in the header of a playlist.
 - [x] **AC-20**: Given the app closed from recents and more mixes than fit on the screen, when it is opened on Home and the row is not touched, then the log shows the pictures of the cards out of
       sight made first, in order, and those in sight after them; when the row is moved to its end as soon as it is there, then no card waits for its picture.
+- [ ] **AC-21**: Given a mix and a playlist whose songs carry the same artwork in two files of different sizes, and one other cover, then each shows two
+      covers, the repeated artwork once; `bin/test` passes tests of which covers look the same.
+- [ ] **AC-22**: Given a playlist with songs of one album that carry two different pictures, and songs of another album, then it shows two covers,
+      one of each album.
 
 ## Out of Scope
 
 - **Choosing the cover of a playlist by hand**, or a picture from the phone. The user asked for one that makes itself.
-- **Covers that look alike but are not the same picture**, such as one saved at another size. They count as different: Blaster tells pictures apart
-  by their content (`007`), not by how they look.
+- **Covers that are only similar**, such as two editions with a different title or colour, or the same artwork cropped in another way. They count
+  as different. In the library, albums and songs keep the cover of their own file.
 - **Artists and genres.** They keep the covers they have.
 - **The sheet of Add to playlist.** It lists names, with no covers.
 - **A cover for the playlist or the mix in the queue, the widget, the lock screen or the notification.** They show the cover of the song.

@@ -32,11 +32,12 @@ fun buildLibrary(
     folders: Map<String, Boolean>,
     names: UnknownNames,
     coverFile: (String) -> File,
+    looks: Map<String, String> = emptyMap(),
 ): Library {
     val (listed, removed) = songs.partition { it.file.folder in folders }
     fun albumsOf(scanned: List<ScannedSong>): List<Album> =
         scanned
-            .map { Entry(songOf(it, it.found && folders[it.file.folder] == true, names, coverFile), it) }
+            .map { Entry(songOf(it, it.found && folders[it.file.folder] == true, names, coverFile, looks), it) }
             .groupBy { it.song.albumId }
             .map { (id, members) -> albumOf(id, members.sortedWith(albumOrder), names) }
     return Library(
@@ -46,7 +47,13 @@ fun buildLibrary(
     )
 }
 
-private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames, coverFile: (String) -> File): Song {
+private fun songOf(
+    scanned: ScannedSong,
+    available: Boolean,
+    names: UnknownNames,
+    coverFile: (String) -> File,
+    looks: Map<String, String>,
+): Song {
     val row = scanned.row
     val artists = row.artists.ifEmpty { listOf(names.artist) }
     return Song(
@@ -62,6 +69,7 @@ private fun songOf(scanned: ScannedSong, available: Boolean, names: UnknownNames
         track = row.track,
         trackGainDb = row.trackGainDb,
         cover = row.coverHash?.let(coverFile),
+        look = row.coverHash?.let(looks::get),
         available = available,
         added = scanned.added,
         modified = scanned.file.modified,
