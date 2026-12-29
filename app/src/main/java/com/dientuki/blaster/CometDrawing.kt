@@ -49,11 +49,8 @@ private const val COMET_LOG = "BlasterComet"
 private const val STAMP_SIDE = 64
 private const val STEP_DP = 3f
 private const val MOST_STEPS = 120
-private const val PORTRAIT_BEHIND_COVER = 0.75f
-private const val PORTRAIT_BOTTOM_DP = 18f
-private const val LANDSCAPE_EDGE_DP = 22f
-private const val TIP_THROUGH_DARK = 0.3f
-private const val TIP_THROUGH_LIGHT = 0.75f
+private const val TIP_THROUGH_DARK = 0.4f
+private const val TIP_THROUGH_LIGHT = 0.8f
 private const val WHITE = 0xFFFFFF
 
 data class CoverWash(val cover: File, val pixels: IntArray)
@@ -85,7 +82,6 @@ private val stamp by lazy {
 // Spec 037, REQ-2 REQ-3 REQ-4 NFR-2
 class Comet {
     var cover by mutableStateOf<Rect?>(null)
-    var landscape by mutableStateOf(false)
     var size by mutableStateOf(IntSize.Zero)
     var origin by mutableStateOf(Offset.Zero)
     var wash by mutableStateOf<CoverWash?>(null)
@@ -109,9 +105,7 @@ class Comet {
         val height = size.height.toFloat()
         val left = cover.left - origin.x
         val above = cover.top - origin.y
-        val top = if (landscape) LANDSCAPE_EDGE_DP * dp else above + cover.height * PORTRAIT_BEHIND_COVER
-        val bottom = height - (if (landscape) LANDSCAPE_EDGE_DP else PORTRAIT_BOTTOM_DP) * dp
-        return CometRoom(width, height, top, bottom, landscape, left, above, cover.width, cover.height, dp)
+        return CometRoom(width, height, left, above, cover.width, cover.height, dp)
     }
 
     suspend fun prepare(room: CometRoom, pixels: IntArray): Boolean {

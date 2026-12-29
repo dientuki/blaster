@@ -1,6 +1,6 @@
 ---
 title: Eye Candy — Tasks
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 status: Done
 ---
 
@@ -111,6 +111,16 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
       their own covers. Walk AC-1, AC-2, AC-13, AC-14, AC-15 and AC-16 in `spec.md`, tick those seen holding, and set `status: Done` here; `Implemented` on `spec.md` and `plan.md`
       only if no box is open. → T016
       *Done when:* they agree with the code, and each open box is in `docs/pending.md`.
+
+## All over the screen (2026-12-29)
+
+The user tried it on the phone and kept it. It replaces what T008 and T014 say of the limit in portrait and of 30% and 75%.
+
+- [x] **T018** `[app]` In `Comet.kt` and `CometDrawing.kt`, take away the limit in portrait and the margins, so that the comet goes all over the screen in both
+      orientations, and let the glow of its tip through the cover at 40% in the dark theme and 80% in the light one (REQ-2; `002`, REQ-75). → T015
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and `CometTest` asks for ways near the top, near the bottom and behind the upper half of the cover, with covers of one colour and of many.
+- [x] **T019** `[phone]` Now playing on Soundwave in both orientations (AC-2, AC-13). → T018
+      *Done when:* each was seen in recordings, and what could not be seen is in `docs/pending.md`.
 
 ## Blocked
 

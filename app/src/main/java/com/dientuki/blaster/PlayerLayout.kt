@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -84,7 +83,6 @@ fun PlayerLayout(
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp)) {
             val landscape = maxWidth > maxHeight
-            SideEffect { comet?.landscape = landscape }
             if (landscape) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     cover(Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true))

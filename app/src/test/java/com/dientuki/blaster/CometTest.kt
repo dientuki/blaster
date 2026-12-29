@@ -1,4 +1,4 @@
-// A comet that climbs over its limit, repeats its way, does not follow the colours, takes the colour of another cover or
+// A comet that keeps to a part of the screen, repeats its way, does not follow the colours, takes the colour of another cover or
 // never stops asking for frames gives no error anywhere.
 package com.dientuki.blaster
 
@@ -36,8 +36,8 @@ class CometTest {
     private val plain = listOf(red, black, noisy)
     private val all = plain + listOf(beside, over, four, many)
 
-    private val portrait = CometRoom(390f, 844f, 345f, 826f, false, 12f, 70f, 366f, 366f, 1f)
-    private val landscape = CometRoom(844f, 352f, 22f, 330f, true, 12f, 50f, 296f, 296f, 1f)
+    private val portrait = CometRoom(390f, 844f, 12f, 70f, 366f, 366f, 1f)
+    private val landscape = CometRoom(844f, 352f, 12f, 50f, 296f, 296f, 1f)
     private val rooms = listOf(portrait, landscape)
 
     private fun ways(room: CometRoom, wash: IntArray, count: Int = 30): List<CometWay> {
@@ -94,7 +94,7 @@ class CometTest {
         for (room in rooms) for (wash in plain) {
             val found = ways(room, wash)
             assertTrue(found.all { it.bend() < 1f })
-            if (room.landscape) assertTrue(found.all { !it.startsInside && !it.endsInside })
+            assertTrue(found.all { !it.startsInside && !it.endsInside })
             assertTrue(found.any { !it.level() })
         }
     }
@@ -115,8 +115,27 @@ class CometTest {
     }
 
     @Test
-    fun itNeverClimbsOverItsLimitInPortrait() {
-        for (wash in all) assertTrue(ways(portrait, wash).all { way -> way.ys.all { it >= portrait.top } })
+    fun itGoesAllOverTheScreenInBothOrientations() {
+        for (room in rooms) for (wash in plain + listOf(many)) {
+            val found = ways(room, wash)
+            fun reached(rows: ClosedFloatingPointRange<Float>) =
+                found.any { way -> way.xs.indices.any { room.onScreen(way.xs[it], way.ys[it]) && way.ys[it] / room.height in rows } }
+            assertTrue(reached(0f..0.15f))
+            assertTrue(reached(0.85f..1f))
+        }
+    }
+
+    @Test
+    fun inPortraitItAlsoPassesBehindTheUpperPartOfTheCover() {
+        val middle = portrait.coverTop + portrait.coverHeight / 2
+        for (wash in plain + listOf(many)) {
+            val behind = ways(portrait, wash).count { way ->
+                way.xs.indices.any {
+                    way.xs[it] in portrait.coverLeft..portrait.coverLeft + portrait.coverWidth && way.ys[it] in portrait.coverTop..middle
+                }
+            }
+            assertTrue("$behind", behind > 0)
+        }
     }
 
     @Test
