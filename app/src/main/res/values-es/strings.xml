@@ -81,6 +81,19 @@
     <string name="settings_crossfade">Fundido entre canciones</string>
     <string name="settings_crossfade_duration">Duración</string>
     <string name="settings_crossfade_albums">Desactivado en álbumes</string>
+    <string name="settings_fades">Fundido al pausar y reproducir</string>
+    <string name="fades_off">Desactivados</string>
+    <string name="fades_out">Fundido de salida</string>
+    <string name="fades_out_text">La música se apaga de a poco al pausar</string>
+    <string name="fades_in">Fundido de entrada</string>
+    <string name="fades_in_text">La música sube de a poco al empezar</string>
+    <string name="fades_output">Fundido al cambiar de salida</string>
+    <string name="fades_output_text">Cuando el sonido pasa a auriculares, Bluetooth o el parlante</string>
+    <plurals name="fades_on">
+        <item quantity="one">%d fundido activado</item>
+        <item quantity="many">%d de fundidos activados</item>
+        <item quantity="other">%d fundidos activados</item>
+    </plurals>
     <string name="settings_rescan">Volver a escanear la biblioteca</string>
     <string name="scan_searching">Buscando canciones…</string>
     <string name="scan_progress">Leyendo %1$,d de %2$,d canciones</string>
@@ -88,6 +101,7 @@
     <string name="scan_never">Sin escanear todavía</string>
     <string name="player_empty">No suena nada</string>
     <string name="play_song_failed">No se pudo reproducir una canción.</string>
+    <string name="no_sound_waiting">El volumen está en cero. La música empezará cuando lo subas.</string>
     <string name="play_folder_unavailable">En pausa: la carpeta %s no está disponible.</string>
     <string name="unknown_artist">Artista desconocido</string>
     <string name="unknown_album">Álbum desconocido</string>

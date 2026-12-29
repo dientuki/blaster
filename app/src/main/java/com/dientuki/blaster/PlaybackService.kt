@@ -64,6 +64,8 @@ private const val POSITION_SAVE_MS = 5_000L
 
 private val SILENT_EVENTS = setOf(Player.EVENT_VOLUME_CHANGED, Player.EVENT_AUDIO_ATTRIBUTES_CHANGED)
 
+private val TOGGLE_KEYS = setOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK)
+
 private val PLAY_KEYS =
     setOf(KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK)
 
@@ -84,6 +86,7 @@ open class PlaybackService : MediaSessionService() {
     private var turns = emptyList<Int>()
     private var restoredFrom: Library? = null
     private var crossfader: Crossfader? = null
+    private var gate: SoundGate? = null
     private var playback: HandlerThread? = null
     private var seed: RadioSeed? = null
     private val ejected = mutableSetOf<String>()
@@ -126,6 +129,19 @@ open class PlaybackService : MediaSessionService() {
             mediaItems: List<MediaItem>,
         ): ListenableFuture<List<MediaItem>> =
             Futures.immediateFuture(mediaItems.mapNotNull { app.library.value?.song(it.mediaId)?.let(::mediaItem) })
+
+        // Spec 040, REQ-8
+        @OptIn(UnstableApi::class)
+        override fun onMediaButtonEvent(
+            session: MediaSession,
+            controllerInfo: MediaSession.ControllerInfo,
+            intent: Intent,
+        ): Boolean {
+            val key = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
+            if (gate?.waiting != true || key.keyCode !in TOGGLE_KEYS) return false
+            if (key.action == KeyEvent.ACTION_DOWN && key.repeatCount == 0) session.player.play()
+            return true
+        }
 
         // Spec 034, REQ-12 NFR-1
         @OptIn(UnstableApi::class)
@@ -192,6 +208,10 @@ open class PlaybackService : MediaSessionService() {
         app.lockStyle
         app.loadSpeeds
         lockScreen = LockScreenNotifier(this)
+        // Spec 040, REQ-5
+        gate = SoundGate(this, scope, crossfader = { crossfader }, choices = app.fades.current) {
+            app.notices.trySend(Notice.NoSound)
+        }
         val first = deck(audioAttributes, thread.looper, sounds = true)
         app.spectrum.value = first.heard
         ejection = releaseBeforeEjection()
@@ -259,6 +279,7 @@ open class PlaybackService : MediaSessionService() {
         val player = QueuePlayer(
             exo,
             queueEnd,
+            gate!!,
             onLoaded = {
                 queueEnd.follow(it)
                 keep(it)
@@ -268,10 +289,11 @@ open class PlaybackService : MediaSessionService() {
         exo.addListener(shuffleFromCurrent(exo))
         exo.addListener(skipFailed(exo, player))
         exo.addListener(followEnd(exo, player))
-        exo.addListener(publisher(exo))
         exo.addListener(countListens(exo))
         exo.addListener(followAlbum(exo, album))
         exo.addListener(noteSettled())
+        exo.addListener(gate!!.follow(exo))
+        player.addListener(publisher(exo))
         player.addListener(keepRadioGoing(exo))
         return Deck(exo, player, heardBy(exo, feed))
     }
@@ -581,6 +603,7 @@ open class PlaybackService : MediaSessionService() {
     }
 
     private fun pauseOutOfReach(player: Player, song: Song) {
+        gate?.cardGone()
         player.pause()
         val folder = app.libraryFolders.pathOf(song.folder)
         Log.w(PLAYBACK_LOG, "Paused, folder out of reach: ${song.title}, ${folder.volume}:${folder.path}")
@@ -700,10 +723,18 @@ open class PlaybackService : MediaSessionService() {
             .build()
     }
 
+    // Spec 040, NFR-1
+    @OptIn(UnstableApi::class)
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (gate?.waiting == true && isPlaybackOngoing) return
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     override fun onDestroy() {
         listening.start(null)
+        gate?.release()
         scope.cancel()
         ejection?.let(::unregisterReceiver)
         session?.run {
@@ -713,6 +744,7 @@ open class PlaybackService : MediaSessionService() {
         }
         session = null
         crossfader = null
+        gate = null
         app.crossfading.value = null
         app.spectrum.value = null
         playback?.quitSafely()

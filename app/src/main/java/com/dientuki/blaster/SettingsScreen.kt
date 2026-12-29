@@ -49,6 +49,7 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val lockStyle by app.lockStyle.current.collectAsState()
     val crossfade by app.crossfade.current.collectAsState()
+    val fades by app.fades.current.collectAsState()
     val eyeCandy by app.eyeCandy.current.collectAsState()
     val errors = unreadableCount(app)
     val home by app.homeChoice.current.collectAsStateWithLifecycle()
@@ -78,6 +79,9 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
             SettingsHeading(R.string.settings_playback)
             SettingsRow(R.drawable.ic_crossfade, stringResource(R.string.settings_crossfade), crossfadeSummary(crossfade)) {
                 navigate(Route.CrossfadeSettings, "")
+            }
+            SettingsRow(R.drawable.ic_fades, stringResource(R.string.settings_fades), fadesSummary(fades)) {
+                navigate(Route.FadeSettings, "")
             }
             SettingsHeading(R.string.nav_library)
             SettingsRow(R.drawable.ic_folder, stringResource(R.string.folders_title)) { navigate(Route.Folders, "") }
@@ -118,6 +122,13 @@ private fun crossfadeSummary(choices: CrossfadeChoices): String = when {
     !choices.on -> stringResource(R.string.crossfade_off)
     choices.offForAlbums -> stringResource(R.string.crossfade_summary_albums, choices.seconds)
     else -> stringResource(R.string.crossfade_seconds, choices.seconds)
+}
+
+// Spec 002, REQ-20
+@Composable
+private fun fadesSummary(choices: FadeChoices): String {
+    val count = choices.count
+    return if (count == 0) stringResource(R.string.fades_off) else pluralStringResource(R.plurals.fades_on, count, count)
 }
 
 // Spec 037, REQ-11
@@ -161,6 +172,38 @@ fun CrossfadeSettingsScreen(onBack: () -> Unit) {
                 checked = choices.offForAlbums,
                 enabled = choices.on,
                 onChange = setting::leaveAlbumsOut,
+            )
+        }
+    }
+}
+
+// Spec 002, REQ-79
+// Spec 040, REQ-10
+@Composable
+fun FadeSettingsScreen(onBack: () -> Unit) {
+    val setting = (LocalContext.current.applicationContext as BlasterApplication).fades
+    val choices by setting.current.collectAsState()
+
+    Column(Modifier.fillMaxSize()) {
+        TitleBar(stringResource(R.string.settings_fades), onBack)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            SwitchRow(
+                title = stringResource(R.string.fades_out),
+                subtitle = stringResource(R.string.fades_out_text),
+                checked = choices.fadeOut,
+                onChange = setting::turnFadeOut,
+            )
+            SwitchRow(
+                title = stringResource(R.string.fades_in),
+                subtitle = stringResource(R.string.fades_in_text),
+                checked = choices.fadeIn,
+                onChange = setting::turnFadeIn,
+            )
+            SwitchRow(
+                title = stringResource(R.string.fades_output),
+                subtitle = stringResource(R.string.fades_output_text),
+                checked = choices.onOutput,
+                onChange = setting::turnOnOutput,
             )
         }
     }
@@ -221,7 +264,7 @@ private fun SwitchRow(
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f).dimmedUnless(enabled)) {
+        Column(Modifier.weight(1f).padding(end = 16.dp).dimmedUnless(enabled)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) {
                 Text(

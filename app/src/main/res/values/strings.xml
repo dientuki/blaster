@@ -85,6 +85,18 @@
     <string name="settings_crossfade_duration">Duration</string>
     <string name="crossfade_seconds" translatable="false">%d s</string>
     <string name="settings_crossfade_albums">Off for albums</string>
+    <string name="settings_fades">Fade on pause and play</string>
+    <string name="fades_off">Off</string>
+    <string name="fades_out">Fade out</string>
+    <string name="fades_out_text">The music fades away when you pause</string>
+    <string name="fades_in">Fade in</string>
+    <string name="fades_in_text">The music rises gently when it starts</string>
+    <string name="fades_output">Fade in on output change</string>
+    <string name="fades_output_text">When the sound moves to headphones, Bluetooth or the speaker</string>
+    <plurals name="fades_on">
+        <item quantity="one">%d fade on</item>
+        <item quantity="other">%d fades on</item>
+    </plurals>
     <string name="settings_rescan">Rescan library</string>
     <string name="scan_searching">Looking for songs…</string>
     <string name="scan_progress">Reading %1$,d of %2$,d songs</string>
@@ -92,6 +104,7 @@
     <string name="scan_never">Not scanned yet</string>
     <string name="player_empty">Nothing playing</string>
     <string name="play_song_failed">A song could not be played.</string>
+    <string name="no_sound_waiting">The volume is at zero. Music will start when you turn it up.</string>
     <string name="play_folder_unavailable">Paused: the folder %s is not available.</string>
     <string name="unknown_artist">Unknown artist</string>
     <string name="unknown_album">Unknown album</string>

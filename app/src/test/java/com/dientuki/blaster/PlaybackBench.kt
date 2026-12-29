@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.database.Cursor
 import android.database.MatrixCursor
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Looper
@@ -56,6 +57,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.AudioDeviceInfoBuilder
+import org.robolectric.util.ReflectionHelpers
 
 private const val DOCUMENTS = "com.android.externalstorage.documents"
 private const val STEP_MS = 10L
@@ -64,6 +67,8 @@ private const val SAMPLES = 10_000
 private const val SAMPLE_US = 100_000L
 const val BENCH_PHONE = "primary"
 const val BENCH_CARD = "1234-5678"
+const val BENCH_VOLUME = 5
+private const val SINK_ROLE = 2
 
 class Made(
     val name: String,
@@ -266,6 +271,7 @@ abstract class PlaybackBench {
         Bench.bad.clear()
         FakeDocuments.gone.clear()
         FakeDocuments.listing = null
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, BENCH_VOLUME, 0)
         Robolectric.setupContentProvider(FakeDocuments::class.java, DOCUMENTS)
         app.scope.launch { for (notice in app.notices) notices += notice }
     }
@@ -390,6 +396,62 @@ abstract class PlaybackBench {
         await("the crossfade choice") {
             app.crossfade.current.value == CrossfadeChoices(true, seconds, offForAlbums)
         }
+    }
+
+    private var devices = 0
+
+    private val audio get() = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    protected fun volumeWithoutNotice(level: Int) = audio.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
+
+    protected fun setVolume(level: Int) {
+        audio.setStreamVolume(AudioManager.STREAM_MUSIC, level, 0)
+        announce("android.media.VOLUME_CHANGED_ACTION")
+    }
+
+    protected fun mute(on: Boolean) {
+        val direction = if (on) AudioManager.ADJUST_MUTE else AudioManager.ADJUST_UNMUTE
+        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)
+        announce("android.media.STREAM_MUTE_CHANGED_ACTION")
+    }
+
+    protected fun connect(type: Int = AudioDeviceInfo.TYPE_WIRED_HEADPHONES): AudioDeviceInfo {
+        val device = AudioDeviceInfoBuilder.newBuilder().setType(type).build()
+        val port = ReflectionHelpers.getField<Any>(device, "mPort")
+        ReflectionHelpers.setField(port, "mRole", SINK_ROLE)
+        ReflectionHelpers.setField(ReflectionHelpers.getField<Any>(port, "mHandle"), "mId", ++devices)
+        shadowOf(audio).addOutputDevice(device, true)
+        idle()
+        return device
+    }
+
+    protected fun disconnect(device: AudioDeviceInfo) {
+        announce(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        shadowOf(audio).removeOutputDevice(device, true)
+        idle()
+    }
+
+    protected fun otherAppPlays(playing: Boolean) {
+        val attributes = android.media.AudioAttributes.Builder()
+            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+            .build()
+        shadowOf(audio).setActivePlaybackConfigurationsFor(if (playing) listOf(attributes) else emptyList())
+    }
+
+    protected fun call(ringing: Boolean) {
+        audio.mode = if (ringing) AudioManager.MODE_IN_CALL else AudioManager.MODE_NORMAL
+    }
+
+    private fun announce(action: String) {
+        app.sendBroadcast(Intent(action))
+        idle()
+    }
+
+    protected fun setFades(out: Boolean, into: Boolean, onOutput: Boolean) {
+        app.fades.turnFadeOut(out)
+        app.fades.turnFadeIn(into)
+        app.fades.turnOnOutput(onOutput)
+        await("the fade choices") { app.fades.current.value == FadeChoices(out, into, onOutput) }
     }
 
     protected fun loseFocus(change: Int) {

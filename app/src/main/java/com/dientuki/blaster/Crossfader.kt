@@ -46,6 +46,21 @@ class Crossfader(
     private var watching: Job? = null
     private var told: NoCrossfade? = null
     private var toldFailure = false
+    private var volumes = Volumes(0f, 1f)
+
+    // Spec 040, REQ-14 NFR-4
+    var level = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            apply()
+        }
+
+    var leaving = false
+        set(value) {
+            field = value
+            if (!value) wake()
+        }
 
     init {
         first.exo.addListener(listenerOf(first.exo))
@@ -78,7 +93,7 @@ class Crossfader(
         }
     }
 
-    private fun due() = choices.value.on && fading == null && active.exo.isPlaying
+    private fun due() = choices.value.on && !leaving && fading == null && active.exo.isPlaying
 
     private fun look(): Long {
         val exo = active.exo
@@ -168,11 +183,11 @@ class Crossfader(
         forget()
         active = to
         resting = from
+        volumes = volumesAt(0, ms)
         fading = scope.launch {
             while (to.exo.currentPosition < ms) {
-                val volumes = volumesAt(to.exo.currentPosition, ms)
-                from.exo.volume = volumes.outgoing
-                to.exo.volume = volumes.incoming
+                volumes = volumesAt(to.exo.currentPosition, ms)
+                apply()
                 delay(FADE_STEP_MS)
             }
             end()
@@ -185,9 +200,15 @@ class Crossfader(
         fading = null
         job.cancel()
         onEnd()
-        active.exo.volume = 1f
+        volumes = Volumes(0f, 1f)
+        apply()
         resting?.let { rest(it.exo) }
         wake()
+    }
+
+    private fun apply() {
+        active.exo.volume = volumes.incoming * level
+        if (fading != null) resting?.exo?.volume = volumes.outgoing * level
     }
 
     private fun discard() {

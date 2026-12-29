@@ -167,7 +167,7 @@ class HeardClock(private val now: () -> Long = System::nanoTime) {
     }
 }
 
-private const val FALL_PER_SECOND = 2.5f
+const val FALL_PER_SECOND = 2.5f
 private const val CAP_HOLDS_SECONDS = 0.5f
 private const val CAP_FALL_PER_SECOND = 0.7f
 

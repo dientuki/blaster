@@ -256,6 +256,7 @@ fun BlasterApp() {
                         Route.HomeSettings -> HomeSettingsScreen(back)
                         Route.LockSettings -> LockSettingsScreen(back)
                         Route.CrossfadeSettings -> CrossfadeSettingsScreen(back)
+                        Route.FadeSettings -> FadeSettingsScreen(back)
                         Route.EyeCandySettings -> EyeCandyScreen(back)
                         Route.Errors -> ErrorsScreen(back)
                         Route.Export -> ExportScreen(back)
@@ -358,6 +359,7 @@ private fun PlaybackNotices(app: BlasterApplication, notices: SnackbarHostState)
 
 private fun textOf(context: Context, notice: Notice): String = when (notice) {
     Notice.SongFailed -> context.getString(R.string.play_song_failed)
+    Notice.NoSound -> context.getString(R.string.no_sound_waiting)
     is Notice.FolderUnavailable -> context.getString(
         R.string.play_folder_unavailable,
         notice.folder.path.ifEmpty { context.getString(locationName(notice.folder)) },
@@ -412,8 +414,13 @@ private fun SwipeableMiniPlayer(
         backgroundContent = {},
         enableDismissFromStartToEnd = !playing,
         enableDismissFromEndToStart = !playing,
+        // Spec 040, REQ-7
         onDismiss = {
-            if (!app.dismissMiniPlayer()) scope.launch { swipe.snapTo(SwipeToDismissBoxValue.Settled) }
+            if (app.dismissMiniPlayer()) {
+                player?.pause()
+            } else {
+                scope.launch { swipe.snapTo(SwipeToDismissBoxValue.Settled) }
+            }
         },
     ) {
         MiniPlayer(nowPlaying, player, onOpen)

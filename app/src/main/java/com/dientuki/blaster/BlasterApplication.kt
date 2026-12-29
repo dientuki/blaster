@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 
 sealed interface Notice {
     data object SongFailed : Notice
+    data object NoSound : Notice
     data class FolderUnavailable(val folder: FolderPath) : Notice
     data object FavoritesSaveFailed : Notice
     data class SongsAdded(val playlists: List<String>) : Notice
@@ -43,6 +44,7 @@ open class BlasterApplication : Application() {
     val scope = MainScope()
     val lockStyle by lazy { LockStyleSetting(this, scope) }
     val crossfade by lazy { CrossfadeSetting(this, scope) }
+    val fades by lazy { FadesSetting(this, scope) }
     val gridChoice by lazy { GridChoice(this, scope) }
     val sortChoice by lazy { SortChoice(this, scope) }
     val homeChoice by lazy { HomeChoice(this, scope) }
@@ -54,6 +56,7 @@ open class BlasterApplication : Application() {
         sortChoice.current
         homeChoice.current
         crossfade.current
+        fades.current
         followLanguage()
         followEffects()
         savedCovers

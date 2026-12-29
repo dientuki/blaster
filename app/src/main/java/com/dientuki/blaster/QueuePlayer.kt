@@ -1,20 +1,38 @@
 package com.dientuki.blaster
 
 import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.DeviceInfo
+import androidx.media3.common.FlagSet
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Metadata
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
+import androidx.media3.common.TrackSelectionParameters
+import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
+import androidx.media3.common.text.Cue
+import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
+import java.util.concurrent.CopyOnWriteArraySet
+
+enum class Held { Waiting, Leaving }
+
+private data class Reported(val playWhenReady: Boolean, val suppression: Int, val playing: Boolean)
 
 // Spec 002, REQ-14
 @OptIn(UnstableApi::class)
 class QueuePlayer(
     private val player: ExoPlayer,
     private val end: QueueEnd,
+    private val gate: SoundGate,
     private val onLoaded: (QueuePlayer) -> Unit,
     private val onAsked: (QueuePlayer, Long, Int) -> Unit,
 ) : ForwardingPlayer(player) {
@@ -30,6 +48,17 @@ class QueuePlayer(
 
     // Spec 026, REQ-18
     private var goingBack = false
+
+    // Spec 040, REQ-8 REQ-11
+    var held: Held? = null
+        set(value) {
+            field = value
+            report()
+        }
+
+    private val listeners = CopyOnWriteArraySet<Player.Listener>()
+    private var forwarding = false
+    private var told = Reported(player.playWhenReady, player.playbackSuppressionReason, player.isPlaying)
 
     // Spec 034, NFR-4
     private val failed = mutableSetOf<String>()
@@ -102,6 +131,70 @@ class QueuePlayer(
         val done = heard.toHashSet()
         val others = (0 until player.mediaItemCount).filter { it !in done }.shuffled()
         player.setShuffleOrder(DefaultShuffleOrder((heard + others).toIntArray(), System.nanoTime()))
+    }
+
+    // Spec 040, REQ-5 REQ-7
+    override fun play() = gate.play()
+
+    override fun pause() = gate.pause()
+
+    override fun setPlayWhenReady(playWhenReady: Boolean) = if (playWhenReady) gate.play() else gate.pause()
+
+    override fun stop() = gate.stop()
+
+    override fun getPlayWhenReady(): Boolean = when (held) {
+        Held.Waiting -> true
+        Held.Leaving -> false
+        null -> player.playWhenReady
+    }
+
+    override fun getPlaybackSuppressionReason(): Int = when (held) {
+        Held.Waiting -> Player.PLAYBACK_SUPPRESSION_REASON_UNSUITABLE_AUDIO_OUTPUT
+        Held.Leaving -> Player.PLAYBACK_SUPPRESSION_REASON_NONE
+        null -> player.playbackSuppressionReason
+    }
+
+    override fun isPlaying(): Boolean = held == null && player.isPlaying
+
+    override fun addListener(listener: Player.Listener) {
+        if (!forwarding) {
+            forwarding = true
+            told = reported()
+            player.addListener(Forwarded(this, listeners, ::report))
+        }
+        listeners += listener
+    }
+
+    override fun removeListener(listener: Player.Listener) {
+        listeners -= listener
+    }
+
+    private fun reported() = Reported(playWhenReady, playbackSuppressionReason, isPlaying)
+
+    private fun report() {
+        val now = reported()
+        val before = told
+        if (now == before) return
+        told = now
+        val flags = FlagSet.Builder()
+        if (now.playWhenReady != before.playWhenReady) {
+            flags.add(Player.EVENT_PLAY_WHEN_READY_CHANGED)
+            val reason = Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST
+            listeners.forEach {
+                it.onPlayWhenReadyChanged(now.playWhenReady, reason)
+                it.onPlayerStateChanged(now.playWhenReady, playbackState)
+            }
+        }
+        if (now.suppression != before.suppression) {
+            flags.add(Player.EVENT_PLAYBACK_SUPPRESSION_REASON_CHANGED)
+            listeners.forEach { it.onPlaybackSuppressionReasonChanged(now.suppression) }
+        }
+        if (now.playing != before.playing) {
+            flags.add(Player.EVENT_IS_PLAYING_CHANGED)
+            listeners.forEach { it.onIsPlayingChanged(now.playing) }
+        }
+        val events = Player.Events(flags.build())
+        listeners.forEach { it.onEvents(this, events) }
     }
 
     // Spec 018, REQ-6
@@ -236,6 +329,67 @@ class QueuePlayer(
         val reordered = orderWith(order, at, items.size, after).toIntArray()
         player.setShuffleOrder(DefaultShuffleOrder(reordered, System.nanoTime()))
     }
+}
+
+@OptIn(UnstableApi::class)
+class Forwarded(
+    private val owner: Player,
+    private val listeners: Set<Player.Listener>,
+    private val report: () -> Unit,
+) : Player.Listener {
+    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = Unit
+
+    override fun onPlaybackSuppressionReasonChanged(playbackSuppressionReason: Int) = Unit
+
+    override fun onIsPlayingChanged(isPlaying: Boolean) = Unit
+
+    override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) =
+        tell { it.onPlayerStateChanged(owner.playWhenReady, playbackState) }
+
+    override fun onEvents(player: Player, events: Player.Events) {
+        report()
+        tell { it.onEvents(owner, events) }
+    }
+
+    override fun onTimelineChanged(timeline: Timeline, reason: Int) = tell { it.onTimelineChanged(timeline, reason) }
+    override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = tell { it.onMediaItemTransition(mediaItem, reason) }
+    override fun onTracksChanged(tracks: Tracks) = tell { it.onTracksChanged(tracks) }
+    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = tell { it.onMediaMetadataChanged(mediaMetadata) }
+    override fun onPlaylistMetadataChanged(mediaMetadata: MediaMetadata) = tell { it.onPlaylistMetadataChanged(mediaMetadata) }
+    override fun onIsLoadingChanged(isLoading: Boolean) = tell { it.onIsLoadingChanged(isLoading) }
+    override fun onLoadingChanged(isLoading: Boolean) = tell { it.onLoadingChanged(isLoading) }
+    override fun onAvailableCommandsChanged(availableCommands: Player.Commands) = tell { it.onAvailableCommandsChanged(availableCommands) }
+    override fun onTrackSelectionParametersChanged(parameters: TrackSelectionParameters) =
+        tell { it.onTrackSelectionParametersChanged(parameters) }
+    override fun onPlaybackStateChanged(playbackState: Int) = tell { it.onPlaybackStateChanged(playbackState) }
+    override fun onRepeatModeChanged(repeatMode: Int) = tell { it.onRepeatModeChanged(repeatMode) }
+    override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = tell { it.onShuffleModeEnabledChanged(shuffleModeEnabled) }
+    override fun onPlayerError(error: PlaybackException) = tell { it.onPlayerError(error) }
+    override fun onPlayerErrorChanged(error: PlaybackException?) = tell { it.onPlayerErrorChanged(error) }
+    override fun onPositionDiscontinuity(reason: Int) = tell { it.onPositionDiscontinuity(reason) }
+    override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) =
+        tell { it.onPositionDiscontinuity(oldPosition, newPosition, reason) }
+    override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) =
+        tell { it.onPlaybackParametersChanged(playbackParameters) }
+    override fun onSeekBackIncrementChanged(seekBackIncrementMs: Long) = tell { it.onSeekBackIncrementChanged(seekBackIncrementMs) }
+    override fun onSeekForwardIncrementChanged(seekForwardIncrementMs: Long) =
+        tell { it.onSeekForwardIncrementChanged(seekForwardIncrementMs) }
+    override fun onMaxSeekToPreviousPositionChanged(maxSeekToPreviousPositionMs: Long) =
+        tell { it.onMaxSeekToPreviousPositionChanged(maxSeekToPreviousPositionMs) }
+    override fun onAudioSessionIdChanged(audioSessionId: Int) = tell { it.onAudioSessionIdChanged(audioSessionId) }
+    override fun onAudioAttributesChanged(audioAttributes: AudioAttributes) = tell { it.onAudioAttributesChanged(audioAttributes) }
+    override fun onVolumeChanged(volume: Float) = tell { it.onVolumeChanged(volume) }
+    override fun onSkipSilenceEnabledChanged(skipSilenceEnabled: Boolean) = tell { it.onSkipSilenceEnabledChanged(skipSilenceEnabled) }
+    override fun onDeviceInfoChanged(deviceInfo: DeviceInfo) = tell { it.onDeviceInfoChanged(deviceInfo) }
+    override fun onDeviceVolumeChanged(volume: Int, muted: Boolean) = tell { it.onDeviceVolumeChanged(volume, muted) }
+    override fun onVideoSizeChanged(videoSize: VideoSize) = tell { it.onVideoSizeChanged(videoSize) }
+    override fun onSurfaceSizeChanged(width: Int, height: Int) = tell { it.onSurfaceSizeChanged(width, height) }
+    override fun onRenderedFirstFrame() = tell { it.onRenderedFirstFrame() }
+    override fun onCues(cues: List<Cue>) = tell { it.onCues(cues) }
+    override fun onCues(cueGroup: CueGroup) = tell { it.onCues(cueGroup) }
+    override fun onMetadata(metadata: Metadata) = tell { it.onMetadata(metadata) }
+
+    private fun tell(call: (Player.Listener) -> Unit) = listeners.forEach(call)
 }
 
 @OptIn(UnstableApi::class)

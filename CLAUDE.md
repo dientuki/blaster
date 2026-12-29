@@ -42,7 +42,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 `PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
-`PlaybackKeysTest`, `PlaybackQueueTest` and `PlaybackStateTest` (specs `026` and `018`). `BlasterApplication` and
+`PlaybackKeysTest`, `PlaybackQueueTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018` and `040`). `BlasterApplication` and
 `PlaybackService` are `open` only for it: it replaces the loop that guards the main thread, which never ends in a test,
 and the builder of each player.
 
@@ -102,6 +102,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
 | `PlayButtonReceiver.kt` | The play button with Blaster closed: it starts the service only if there is a last queue |
 | `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
+| `Waiting.kt`, `PhoneSound.kt`, `SoundGate.kt` | Spec `040`: when the music waits for sound, pure Kotlin; what Android says of the volume, the outputs and calls; and the gate every play and pause of the user goes through, which also does the fades |
+| `Fades.kt`, `FadesSetting.kt` | Spec `040`: the lengths of the fades and the level at each moment, pure Kotlin; and the three choices |
 | `QueueEnd.kt` | What follows the last song: the albums "When the queue ends" brings, and Repeat the queue |
 | `QueueParts.kt`, `LoadSpeeds.kt` | A long queue loaded in parts: how big a part is, by what the phone took the last times, and where the first one starts |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
@@ -295,5 +297,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   makes For you and Random again without waiting for them, Random repeating no album. A folder out of reach and no folders
   were checked on the emulator with Android 11. Left: the time with the whole library (mixes made in 86 to 160 ms with 993
   songs), a pull while a scan runs, a scan that fails, by ear that no music cuts, and the SD card.
+- Spec `040` (Pause without sound, and fades) is built: with the volume of the music at zero it waits and goes on by itself, and
+  Settings has the fades on pause, play and change of output. Checked on the phone over `adb`: the pause, the switches and the lengths in the log. On the emulator with
+  Android 17 and the app closed the system ends the wait after 10 minutes, and the queue comes back paused. Left: headphones,
+  Bluetooth, vibrate, a call, the widget, two days of waiting and the fades by ear.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
