@@ -37,6 +37,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `.github/` | CI (`ci.yml`) and the signed release of a `v*` tag (`release.yml`); both call `bin/` |
 | `docs/releasing.md` | Branches, versions and the release key |
 | `docs/roadmap.md` | The four stages of version 2, up to Google Play, and what comes next; tick it when a line is done |
+| `docs/screenshots/` | The pictures of the README, with made-up music, and the credits of their CC0 covers |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 `PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
