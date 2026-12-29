@@ -13,7 +13,7 @@ English. The covers are nine works of art in the public domain, listed under "Co
 | `library.html` | Library and its tabs, an album, the information of a song, search |
 | `settings.html` | Settings and its pages, Folders and History |
 | `lock-screen.html` | Blaster's lock screen |
-| `now-playing.html` | Now playing, upright and in landscape, and the queue |
+| `now-playing.html` | Now playing, upright and in landscape, its sleep timer, and the queue |
 | `widget.html` | The widget |
 | `mockup.css`, `mockup.js` | The two palettes, the covers and the styles; the choice of theme |
 
@@ -94,11 +94,14 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Folders: connected, unavailable or access lost (tapping it opens
   the system's picker at that folder); an animation takes the place of a song count not
   known yet. The empty list, the notices and the dialog that confirms removing are not drawn.
-- Settings: History, Folders, Lock screen (the system's card, the one at first and not drawn, or Blaster's, with a notice when Android 13 or later has its notifications off) and
+- Settings: History, Folders, Lock screen (the system's card, the one at first and drawn only with the sleep timer, or Blaster's, with a notice when Android 13 or later has its notifications off) and
   Rescan library, with the scan's progress or the time of the last one, and the files that could not
   be read. That none has finished, or that it failed, is not drawn.
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
   painting, to show the effect with a picture.
+- The sleep timer (spec `041`) is a moon in the title bar of Now playing, which becomes what is left: minutes, "This song" or the songs left. Its
+  sheet has four times, End of the song and End of the queue, and Turn off while it runs. The lock screens show what is left, with nothing to tap; the system's
+  card, drawn roughly, shows it after the artist.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
   as tall as the cover. Blaster's lock screen is the same with its own buttons.
 - The ambilight of Now playing is behind the bottom bar too.

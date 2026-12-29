@@ -63,6 +63,7 @@ In:
 - A comet that crosses the ambilight, and a page in Settings to choose the effects that move (added on 2026-12-28 by spec `037`).
 - The music pausing while the phone gives no sound, and going on by itself when it does (added on 2026-12-29 by spec `040`).
 - A fade out on pause, a fade in on play and on a change of output, each chosen in Settings (added on 2026-12-29 by spec `040`).
+- A sleep timer: the music pausing after a time, or at the end of the song or of the queue (added on 2026-12-29 by spec `041`).
 
 Out:
 
