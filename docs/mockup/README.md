@@ -62,7 +62,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   beside Play, Shuffle, Play next, Add to queue and, but for Favorites, Delete. The
   button beside "+" imports one: a dialog asks if its name is taken, or if the file comes from another app.
 - Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
-  Creating and deleting a playlist ask in a dialog. The notices and the empty playlist are not drawn.
+  Creating, renaming and deleting a playlist ask in a dialog; the one to rename starts with its name. The notices and the empty playlist are not drawn.
 - Music that cannot be played is greyed, cover included. Library with no folders invites the user to add
   one. The other empty states, the drawn cover of a file with none, the "#" heading and the names given
   to missing data are not drawn.
@@ -98,9 +98,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Blaster's lock screen spreads the colours of the cover over the background. Its cover here is a
   painting, to show the effect with a picture.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
-  as tall as the cover. Blaster's lock screen is the same with its own buttons. There the comet goes all over the screen.
+  as tall as the cover. Blaster's lock screen is the same with its own buttons.
 - The ambilight of Now playing is behind the bottom bar too.
-- A comet crosses the ambilight of Now playing and of Blaster's lock screen, drawn still here. `shooting-star.html` shows it moving, with the switches of
+- A comet crosses the ambilight of Now playing and of Blaster's lock screen, drawn still here, and goes all over the screen. `shooting-star.html` shows it moving, with the switches of
   Eye candy working (spec `037`), and two test covers, of four colours and of one; its other controls were there only to find the values.
 - Settings: Eye candy has a switch for all of it, Battery saver, a switch for the visualizer and one for the comet with the time between comets.
 
