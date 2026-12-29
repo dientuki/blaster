@@ -124,7 +124,7 @@ class PlaybackQueueTest : PlaybackBench() {
         setCrossfade(6)
         play(one, two)
 
-        advanceUntil("the fade to end") { current() == "two" && soundingSongs() == listOf("two") }
+        advanceUntil("the fade to end") { current() == "two" && soundsAlone("two") }
 
         await("the incoming song") { savedQueue()?.place == 1 }
         assertEquals(listOf(one.path, two.path), savedQueue()!!.paths)
@@ -148,7 +148,7 @@ class PlaybackQueueTest : PlaybackBench() {
         setCrossfade(6)
         startRadio()
 
-        advanceUntil("the fade to end") { app.nowPlaying.value!!.index == 1 && soundingSongs().size == 1 }
+        advanceUntil("the fade to end") { app.crossfading.value == null && app.nowPlaying.value!!.index == 1 }
 
         await("more songs") { controller.mediaItemCount > 7 }
     }

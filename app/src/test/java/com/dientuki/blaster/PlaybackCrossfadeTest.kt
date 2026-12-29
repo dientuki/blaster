@@ -254,7 +254,7 @@ class PlaybackCrossfadeTest : PlaybackBench() {
         val heard = mutableSetOf<String>()
         advanceUntil("$title alone") {
             heard += soundingSongs()
-            soundingSongs() == listOf(title)
+            soundsAlone(title)
         }
         assertEquals(setOf("one", title), heard)
         advance(500)

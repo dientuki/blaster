@@ -21,7 +21,7 @@ class PlaybackStateTest : PlaybackBench() {
 
         advanceUntil("the fade to end") {
             shown += shown()
-            current() == "two" && soundingSongs() == listOf("two")
+            current() == "two" && soundsAlone("two")
         }
         repeat(20) {
             advance(100)
