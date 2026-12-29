@@ -1,10 +1,26 @@
 # Interface mockup
 
-`index.html` shows the interface of spec `002`
+These pages show the interface of spec `002`
 (`docs/spec/features/002-navigable-interface/spec.md`), which is the only source of truth for it
-(Article XIV). It is updated from that spec in the same change; where the two differ, the spec wins.
-Open it in a browser; it needs no server. Artists and albums are made up, and its text is in
+(Article XIV). They are updated from that spec in the same change; where the two differ, the spec wins.
+Open `index.html` in a browser; it needs no server. Artists and albums are made up, and the text is in
 English. The covers are nine works of art in the public domain, listed under "Covers".
+
+| File | Holds |
+| :-- | :-- |
+| `index.html` | Home |
+| `playlists.html` | Playlists, a playlist and Favorites, and the covers of the playlists |
+| `library.html` | Library and its tabs, an album, the information of a song, search |
+| `settings.html` | Settings and its pages, Folders and History |
+| `lock-screen.html` | Blaster's lock screen |
+| `now-playing.html` | Now playing, upright and in landscape, and the queue |
+| `widget.html` | The widget |
+| `mockup.css`, `mockup.js` | The two palettes, the covers and the styles; the choice of theme |
+
+Theme, at the top of every page, shows each screen dark, light or both side by side. A screen is drawn once, in the dark
+theme, and the script makes its light copy: a colour is written as a variable, `var(--primary)`, whose two values are at the start of
+`mockup.css` and are those of `Theme.kt`. A new screen is a `figure` with a `<div class="frame dark">`. With `data-fixed` it is the same in both themes,
+as the widget with a song.
 
 The first editable original, private to the author, predates these changes and is no longer kept:
 https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
