@@ -381,4 +381,5 @@ waiting, a wait of 15 minutes with the app closed, and swiping the mini player a
 
 ## Features not built
 
-- [ ] 004 Loudness measurement, 041 Sleep timer, 042 Smart playlists and 043 Listening statistics: specs in draft, for after publishing.
+- [ ] 004 Loudness measurement: spec and plan approved and tasks written on 2026-12-29, for after publishing. It starts with T001.
+- [ ] 041 Sleep timer, 042 Smart playlists and 043 Listening statistics: specs in draft, for after publishing.

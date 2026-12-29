@@ -70,7 +70,8 @@ The steps are in [`play-store.md`](play-store.md); tick them there.
 
 ## After publishing
 
-The user chose these on 2026-12-29. Each has a draft with its open questions, to be worked on in a session of its own:
+The user chose these on 2026-12-29. Each is worked on in a session of its own. `004` is approved, with its plan and
+tasks; the others have a draft with its open questions:
 
 - [ ] [`041`](spec/features/041-sleep-timer/spec.md): sleep timer.
 - [ ] [`042`](spec/features/042-smart-playlists/spec.md): smart playlists, made of rules.

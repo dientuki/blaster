@@ -1,9 +1,9 @@
 ---
 title: Loudness Measurement
-spec_version: 0.2.0
+spec_version: 0.5.0
 created_at: 2026-12-24
 last_updated: 2026-12-29
-status: Draft
+status: Approved
 ---
 
 # SPEC: Loudness Measurement (`spec.md`)
@@ -23,7 +23,7 @@ Blaster's database.
 
 `docs/discovery.md` lists honouring the R128 gains a file carries, not calculating them. By the
 user's decision on 2026-12-24 this **widens the scope**, and that document now lists it. Also by the
-user's decision, it only measures: 010 is the spec that levels the volume with the gains. It needs
+user's decision, it brings no levelling rule of its own: 010 is the spec that levels the volume with the gains. It needs
 the library in Room (006) and real music playing (007), so it is built after them. Both are built since then, as are
 010 and 020, which level the songs and the albums played in order: what is measured here goes through their rules.
 
@@ -45,8 +45,17 @@ in a crossfade (017), and the user's decision that day keeps this spec for after
       as the phone is locked and charging.
 - [ ] **REQ-5 (Result)**: Each song must get its loudness by the EBU R128 standard, over the whole
       song, and the track gain that follows from it, with the same meaning as `R128_TRACK_GAIN` in
-      RFC 7845. An album gain must be available once all the album's songs are measured.
-      [NEEDS CLARIFICATION: what is the gain of an album where some files carry a gain and others are measured?]
+      RFC 7845.
+- [ ] **REQ-9 (Album gain)**: An album must get a measured album gain, over all its songs together, once every song the library
+      holds of it has been measured. An album where any file carries a gain, of the track or of the album, or where a song
+      cannot be measured, gets no measured one: 020 (REQ-5) then levels it song by song, unless every file carries an
+      album gain, which 020 already uses. Chosen by the user on 2026-12-29, so a
+      song that carries a gain is never measured, not even for its album.
+- [ ] **REQ-10 (Used by the player)**: A measured gain must level the song, or the album played in order, by the rules of 010
+      (REQ-1 to REQ-4) and 020 (REQ-4 to REQ-8), as if the file carried it, from the next time a song starts. A gain the
+      file carries always wins. A song not measured yet, or not measurable, plays at its original level (010, REQ-2).
+      Chosen by the user on 2026-12-29, knowing that until the library is measured, and with each new song, one song may
+      sound more than 10 dB louder than the next.
 - [ ] **REQ-6 (Changed files)**: When the scan finds that a file changed, its measurement must be
       discarded and the song measured again if it still lacks the tag.
 - [ ] **REQ-7 (Invisible)**: It must show nothing: no screen, no setting, no notification.
@@ -69,12 +78,12 @@ in a crossfade (017), and the user's decision that day keeps this spec for after
       measurable, skipped, and tried again only if its file changes. It must not hold up the rest.
 - [ ] **NFR-6 (Removed card)**: A song that becomes unavailable while waiting or being measured must
       be left pending, not marked as failed, and must keep any result it already has.
-- [ ] **NFR-9 (Kept)**: [NEEDS CLARIFICATION: must the measurements outlive a wiped library? The library's database may still be
-      wiped by an upgrade (Article VIII on hold), and each time every song would be measured again, over several nights. They could be kept
-      apart, or this spec could wait until that hold is lifted.]
 - [ ] **NFR-7 (Read-only)**: No result is ever written to a music file (Article II).
 - [ ] **NFR-8 (Followable)**: Each song measured, skipped or failed, and each start and stop, must
       leave a line in `bin/logcat`, since nothing shows on screen.
+- [ ] **NFR-9 (Lost with the library)**: The measurements must last as long as the library's database. When an upgrade wipes it
+      (Article VIII on hold), every song must go back to pending and be measured again by itself, over as many nights as
+      it takes. Chosen by the user on 2026-12-29 over keeping them apart or waiting until that hold is lifted.
 
 ## Android Surface Delta
 
@@ -96,10 +105,10 @@ None (REQ-7). A song that cannot be measured is not an error the user has to act
 
 | Entity | Change | Nullable / default | Survives an upgrade? |
 | :-- | :-- | :-- | :-- |
-| `track` | Measured result, with what the album gain needs | Nullable | Wiped (Article VIII on hold) |
-| `track` | Measuring state: pending, measured, not measurable | Pending | Wiped (Article VIII on hold) |
+| `loudness` (new) | One row per song that was tried: its gain and what the album gain needs. No row means pending | Gain null when the song is not measurable | Wiped (Article VIII on hold) |
+| `album_loudness` (new) | The measured gain of each album that has one (REQ-9) | None | Wiped (Article VIII on hold) |
 
-`track` already keeps the gains a file carries (`trackGainDb`, `albumGainDb`); what is measured must be told apart from them, for REQ-1 and REQ-6.
+`track` does not change: the gains a file carries stay in it, apart from what is measured (REQ-1, REQ-6).
 While the hold lasts, wiping the database means measuring the whole library again (NFR-9).
 
 ## Acceptance Criteria
@@ -130,16 +139,26 @@ While the hold lasts, wiping the database means measuring the whole library agai
       measured.
 - [ ] **AC-10**: Given a song without a gain, when it is heard to the end with the phone
       unplugged, then the log shows it measured; when another is skipped halfway, then it is not.
-- [ ] **AC-12**: Given the crossfade on, when a song without a gain is heard to its end, then what the log shows is within 0.5 dB of what
-      `ffmpeg` calculates for its file.
 - [ ] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains
       no permission.
+- [ ] **AC-12**: Given the crossfade on, when a song without a gain is heard to its end, then what the log shows is within 0.5 dB of what
+      `ffmpeg` calculates for its file.
+- [ ] **AC-13**: Given a song without a gain in its file, when it is played before being measured, then the log of the player shows no
+      gain and volume 1; when it is played again once measured, then it shows the measured gain and the volume that
+      follows from it.
+- [ ] **AC-14**: Given an album with no gains in its files and all its songs measured, when it plays in order, then the log shows the
+      same album gain for each song, within 0.5 dB of what `ffmpeg` calculates for all of them joined. Given an
+      album with one file that carries a gain, then the log shows no album gain for any of its songs.
+
+AC-3's restart, AC-4's unplugging, AC-9's SD card and what only an ear can tell are for the user to do by hand (Article XV).
 
 ## Out of Scope
 
-- **Adjusting the volume with the gains.** The user wants this spec to measure only. 010
-  defines it; once this spec is built, a measured gain goes through the same rule when the file has
-  none.
+- **Protecting the measurements from a wiped library.** The user accepted losing them (NFR-9). Once the hold of Article VIII is
+  lifted, they survive upgrades like the rest of the library.
+- **New rules for the volume.** 010 and 020 define them; REQ-10 only hands them the measured gains.
+- **Softening the jump between measured songs and those still waiting.** Playing the latter at a typical level was offered on
+  2026-12-29, and the user kept the original level, as in 010.
 - **Writing the gains into the files.** Article II: the music is read-only.
 - **Measuring in Perceptor.** It would do it once, on the server, for every player. If it ever writes
   the tags, REQ-1 already makes Blaster use them and stop measuring those songs.
