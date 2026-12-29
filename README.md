@@ -4,6 +4,13 @@
 
 Blaster is an Android music player for people who keep their own music files. Point it at a folder,
 on the phone or on an SD card, and it plays your Opus, MP3, FLAC and M4A files.
+See it at **[dientuki.github.io/blaster](https://dientuki.github.io/blaster/)**.
+
+<p align="center">
+  <img src="docs/screenshots/home.webp" alt="Home, with what was played last, the mixes and the albums added last" width="30%">
+  <img src="docs/screenshots/now-playing.webp" alt="Now playing, with the cover, its glow and the visualizer" width="30%">
+  <img src="docs/screenshots/albums.webp" alt="The albums of the library as a grid" width="30%">
+</p>
 
 ## Why it exists
 
@@ -16,22 +23,39 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 
 ## What you get
 
-- **A library that respects your tags.** Browse by artist, album, genre or track, as a grid or a list.
+- **A library that respects your tags.** Browse by artist, album, genre or track, as a grid or a list, sort it by name,
+  year or date added, and search it as you type.
 - **A Home that is yours.** What you played last, the albums you added last, a few at random, and up to
   eight mixes made from your own library: a genre, a decade, the artist of the day, what you have on repeat,
   what you have never played.
-- **Radio without the internet.** Start from a song, an album or an artist, and Blaster keeps adding
+- **Radio without the internet.** Start from a song, an album, an artist or a genre, and Blaster keeps adding
   similar songs from your own library. A rare genre in common counts for more than both being "Rock".
 - **Even volume.** Songs that carry loudness information play at a matching level, so you don't reach
   for the volume button.
 - **Crossfade that knows when to stay out.** Songs blend into each other for 1 to 12 seconds, while
-  albums played in order are left as they were recorded.
+  albums played in order are left as they were recorded, with no gap between their songs.
+- **A queue you control.** Shuffle an album, an artist or the whole library, drag songs to reorder them, and choose what
+  follows the last one: stop, its whole album, similar songs, a random album or the queue again.
 - **It picks up where you left off.** The last queue is there when you come back, paused at the same spot.
-- **Favorites and playlists**, reordered by dragging.
-- **Controls where you need them.** A full-cover lock screen, a home screen widget in three sizes,
-  and your smartwatch.
+- **Favorites and playlists**, reordered by dragging, each with a cover made from those of its songs.
+- **Your playlists are yours to take.** Share one as a `.m3u8` file, bring in one made by another player, or save a
+  copy of them all and bring it back on another phone.
+- **Some eye candy.** Bars that move with the music, a glow taken from the cover and a comet that crosses it. Turn off
+  what you don't want, or let the battery saver do it.
+- **Controls where you need them.** A full-cover lock screen, a home screen widget that adapts to
+  the size you give it, and your smartwatch.
 - **SD card friendly.** Take the card out and its songs turn grey. Put it back and they return, with
   your playlists intact.
+- **English and Spanish**, following the language of the phone.
+
+<p align="center">
+  <img src="docs/screenshots/artists.webp" alt="The artists of the library as a grid, each with its count of albums and songs" width="30%">
+  <img src="docs/screenshots/playlists.webp" alt="Favorites and the playlists, with covers made from their songs" width="30%">
+  <img src="docs/screenshots/album.webp" alt="An album with its songs, some by several artists" width="30%">
+</p>
+
+<sub>The music in these pictures is made up, and the covers are CC0 works:
+[credits](docs/screenshots/README.md).</sub>
 
 ### What it will never do
 
@@ -42,15 +66,15 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 ## Status
 
 Blaster is in active development, and I build it for my own phone and a library of about 6,000 songs.
-The first beta is out: **[download the signed APK from Releases](https://github.com/dientuki/blaster/releases)**
+It is in beta: **[download the signed APK from Releases](https://github.com/dientuki/blaster/releases)**
 and open it on your phone, or [build it yourself](#build-it).
 
 | | |
 | :-- | :-- |
-| **Built and tried on a phone** | Library, the four formats, playback, Home and its mixes, playlists, favorites, radio, crossfade, lock screen |
-| **Built, with known problems** | The widget works badly |
+| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, favorites, radio, visualizer, lock screen |
+| **Built, waiting for a last check** | The widget in the published APK, and the Spanish texts |
 | **Still to be checked** | Taking the SD card out, restarting the phone, calls and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
-| **Next** | Albums with no gap between songs, sorting, search, exporting playlists, and measuring the volume of songs that don't carry it |
+| **Next** | A clearer first use, and Google Play: the steps are in [`docs/roadmap.md`](docs/roadmap.md). Later, measuring the volume of songs that don't carry it |
 
 It needs Android 11 or later.
 
