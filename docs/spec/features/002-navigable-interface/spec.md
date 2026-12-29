@@ -29,7 +29,7 @@ sorting, and the Settings screen. Only their place in the interface is delivered
 
 ## Requirements
 
-`docs/mockup/index.html` is the visual reference for every screen: layout, colours, icons and
+`docs/mockup/`, which opens at `index.html`, is the visual reference for every screen: layout, colours, icons and
 which controls appear. Where it and this spec differ, the spec wins.
 
 ### Functional Requirements

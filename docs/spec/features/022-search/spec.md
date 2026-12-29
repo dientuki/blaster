@@ -21,7 +21,7 @@ in shows only what matches: artists in Artists, albums in Albums, genres in Genr
 out for that reason. The user asked for this spec on 2026-12-25, and took the decisions below on 2026-12-26.
 
 The interface is in spec `002` (Article XIV): REQ-67, which is new, and REQ-5. It is drawn in
-`docs/mockup/index.html`, under "Search".
+`docs/mockup/library.html`, under "Search".
 
 It is built after spec `029`, whose navigation it relies on: Library remembers its place, and back goes up the section.
 
