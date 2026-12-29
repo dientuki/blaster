@@ -34,9 +34,10 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `bin/` | The only way to run anything (Article I); `lib.sh` is shared by the wrappers |
 | `Dockerfile`, `compose.yaml` | The image with JDK 17, the Android SDK and Gradle, and its `build` and `adb` services |
 | `Dockerfile.emulator` | On top of that image, the emulator with Android 11 or 17, one image each, built only when asked for (spec `031`) |
-| `.github/` | CI (`ci.yml`) and the signed release of a `v*` tag (`release.yml`); both call `bin/` |
+| `.github/` | CI (`ci.yml`) and the signed release of a `v*` tag (`release.yml`), which call `bin/`; and the landing page (`pages.yml`) |
 | `docs/releasing.md` | Branches, versions and the release key |
 | `docs/roadmap.md` | The four stages of version 2, up to Google Play, and what comes next; tick it when a line is done |
+| `docs/index.html` | The landing page, in English and Spanish; `.github/workflows/pages.yml` publishes it to GitHub Pages with its pictures, and nothing else of `docs/` |
 | `docs/screenshots/` | The pictures of the README, with made-up music, and the credits of their CC0 covers |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 

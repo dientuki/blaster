@@ -4,6 +4,7 @@
 
 Blaster is an Android music player for people who keep their own music files. Point it at a folder,
 on the phone or on an SD card, and it plays your Opus, MP3, FLAC and M4A files.
+See it at **[dientuki.github.io/blaster](https://dientuki.github.io/blaster/)**.
 
 <p align="center">
   <img src="docs/screenshots/home.webp" alt="Home, with what was played last, the mixes and the albums added last" width="30%">
