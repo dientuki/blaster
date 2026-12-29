@@ -5,7 +5,7 @@
 This file holds the order and nothing else; the detail stays in the document each line links to. Tick a line when it is done and
 merged into `master`, and move "Next" with it. A line marked *no spec* starts with `/specify`.
 
-**Next:** implement [`037`](spec/features/037-eye-candy/spec.md), already planned.
+**Next:** install `v0.2.0-beta.4` on the phone and see the widget work there: [`011`](spec/features/011-widget/spec.md), AC-9.
 
 **Meanwhile:** look for the 12 testers of stage 4. It takes longest and depends on nothing else here.
 
@@ -70,7 +70,13 @@ The steps are in [`play-store.md`](play-store.md); tick them there.
 
 ## After publishing
 
-In the order people ask for them, not in this one: equalizer, lyrics, sleep timer, Android Auto, loudness
-measurement ([`004`](spec/features/004-loudness-measurement/spec.md)) and more languages.
+The user chose these on 2026-12-29. Each has a draft with its open questions, to be worked on in a session of its own:
 
-Not planned: a sync of our own. It needs the network, which Article III forbids.
+- [ ] [`041`](spec/features/041-sleep-timer/spec.md): sleep timer.
+- [ ] [`042`](spec/features/042-smart-playlists/spec.md): smart playlists, made of rules.
+- [ ] [`043`](spec/features/043-listening-statistics/spec.md): listening statistics.
+- [ ] [`004`](spec/features/004-loudness-measurement/spec.md): loudness measurement.
+- [ ] More languages. *No spec.*
+
+Not planned: an equalizer, lyrics and Android Auto, left out by the user on 2026-12-29; and a sync of our own, which needs the
+network that Article III forbids.
