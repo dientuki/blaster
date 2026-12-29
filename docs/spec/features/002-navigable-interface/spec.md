@@ -165,7 +165,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       refresh animation and start a scan, as "Rescan library" does. The animation goes away by
       itself and REQ-38 shows the progress. Added by the user on 2026-12-24; the scan, for spec
       `006`.
-- [ ] **REQ-78 (Refreshing Home)**: Pulling down at the top of Home, wherever the finger is, must show the same refresh animation as in
+- [x] **REQ-78 (Refreshing Home)**: Pulling down at the top of Home, wherever the finger is, must show the same refresh animation as in
       Library (REQ-31), which goes away by itself. It must work too with no row in sight and with no songs. While any scan reads
       files, Home must show the thin progress bar of REQ-38 under its title, in sight also while the rows scroll. What is refreshed is in
       spec `039`. Added by the user on 2026-12-29.

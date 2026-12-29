@@ -250,6 +250,57 @@ class MixesTest {
         )
     }
 
+    // Spec 039, AC-12
+    @Test
+    fun `keeps no mix on a refresh, and starts the twelve hours again`() {
+        val set = MixSet(NOW, TODAY, listOf(Mix(MixKind.Genre, emptyList())))
+        val made = listOf(Mix(MixKind.Together, emptyList()), Mix(MixKind.Genre, emptyList()))
+        val later = NOW + HOUR
+
+        listOf(true, false).forEach { entering ->
+            assertNull(set.stillGood(later, TODAY, entering, refresh = true))
+        }
+        val refreshed = set.stillGood(later, TODAY, entering = false, refresh = true).joined(made, later, TODAY)
+        val renewed = set.joined(listOf(Mix(MixKind.Together, emptyList())), later, TODAY)
+
+        assertEquals(later, refreshed.madeAt)
+        assertEquals(listOf(MixKind.Genre, MixKind.Together), refreshed.mixes.map { it.kind })
+        assertEquals(NOW, renewed.madeAt)
+        assertEquals(listOf(MixKind.Genre, MixKind.Together), renewed.mixes.map { it.kind })
+    }
+
+    // Spec 039, AC-12
+    @Test
+    fun `takes another artist on a refresh, and keeps that one for the rest of the day`() {
+        val library = library(
+            listOf("Ana", "Bea", "Nina").flatMap { songs(12, "Ska", artists = listOf(it), prefix = it) },
+        )
+
+        repeat(30) { seed ->
+            val first = library.make(MixKind.ArtistOfTheDay, seed = seed).artist!!
+            val refreshed = library.make(MixKind.ArtistOfTheDay, artist = first, seed = seed, anotherArtist = true)
+                .artist!!
+            val later = library.make(MixKind.ArtistOfTheDay, artist = refreshed, seed = seed + 1).artist
+
+            assertTrue(first.name != refreshed.name)
+            assertEquals(refreshed, later)
+        }
+    }
+
+    // Spec 039, AC-12
+    @Test
+    fun `keeps the artist on a refresh when there is no other`() {
+        val library = library(songs(20, "Ska", artists = listOf("Nina")) + songs(4, "Ska", artists = listOf("Few"), prefix = "few"))
+        val kept = DailyArtist("Nina", TODAY)
+
+        repeat(20) { seed ->
+            val made = library.make(MixKind.ArtistOfTheDay, artist = kept, seed = seed, anotherArtist = true)
+
+            assertEquals(kept, made.artist)
+            assertEquals(MixKind.ArtistOfTheDay, made.mixes.single().kind)
+        }
+    }
+
     // Spec 016, NFR-3
     @Test
     fun `shows of a mix what can be played, and nothing with fewer than ten`() {
@@ -301,14 +352,16 @@ class MixesTest {
         artist: DailyArtist? = null,
         day: Long = TODAY,
         seed: Int = 1,
-    ) = MixSources(listened, folders, setOf(UNKNOWN, VARIOUS), artist, NOW, day, Random(seed))
+        anotherArtist: Boolean = false,
+    ) = MixSources(listened, folders, setOf(UNKNOWN, VARIOUS), artist, NOW, day, Random(seed), anotherArtist)
 
     private fun Library.make(
         kind: MixKind,
         artist: DailyArtist? = null,
         day: Long = TODAY,
         seed: Int = 1,
-    ) = makeMixes(setOf(kind), sources(artist = artist, day = day, seed = seed))
+        anotherArtist: Boolean = false,
+    ) = makeMixes(setOf(kind), sources(artist = artist, day = day, seed = seed, anotherArtist = anotherArtist))
 
     private fun Library.mix(kind: MixKind, listened: Listened = listened(), seed: Int = 1) =
         makeMixes(setOf(kind), sources(listened, seed = seed)).mixes.singleOrNull()

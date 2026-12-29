@@ -2,6 +2,9 @@ package com.dientuki.blaster
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,9 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +60,8 @@ private const val TILE_ROWS = 2
 fun HomeScreen(
     randomAlbums: List<String>,
     mixes: MixSet?,
+    refreshes: Int,
+    onRefresh: () -> Unit,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
@@ -70,12 +78,19 @@ fun HomeScreen(
     val scroll = rememberScrollState()
     val library = loaded
     val sections = chosen
+    var titleHeight by remember { mutableStateOf(0) }
+    // Spec 023, NFR-2
+    val bare = library == null || library.tracks.isEmpty() || sections == null
+    val title: @Composable () -> Unit = {
+        Box(Modifier.onSizeChanged { titleHeight = it.height }) { TitleBar(stringResource(R.string.nav_home)) }
+    }
 
-    Box(Modifier.fillMaxSize()) {
-        // Spec 023, NFR-2
-        if (library == null || library.tracks.isEmpty() || sections == null) {
-            Column(Modifier.fillMaxSize()) {
-                TitleBar(stringResource(R.string.nav_home))
+    // Spec 002, REQ-78
+    RefreshBox(onRefresh, Modifier.fillMaxSize()) {
+        if (bare) {
+            val pulled = rememberScrollableState { 0f }
+            Column(Modifier.fillMaxSize().scrollable(pulled, Orientation.Vertical)) {
+                title()
                 if (library != null && library.tracks.isEmpty()) EmptyLibrary(app, onAdd = { pickFolder(null) })
             }
         } else {
@@ -89,7 +104,7 @@ fun HomeScreen(
             val showMixOptions = rememberMixOptions(play)
 
             Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-                TitleBar(stringResource(R.string.nav_home))
+                title()
                 // Spec 023, REQ-1 REQ-2 REQ-5
                 sections.shown.forEach { section ->
                     key(section) {
@@ -99,22 +114,28 @@ fun HomeScreen(
                                 Section(section.title) { Tiles(played, navigate, play) }
                             }
                             // Spec 016, REQ-1 REQ-3
+                            // Spec 039, NFR-2
                             HomeSection.ForYou -> if (cards.isNotEmpty()) {
                                 Section(section.title) {
-                                    MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first()) }, showMixOptions)
+                                    key(mixes?.madeAt) {
+                                        MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first()) }, showMixOptions)
+                                    }
                                 }
                             }
                             HomeSection.RecentlyAdded -> if (added.isNotEmpty()) {
                                 Section(section.title) { Albums(added, navigate, showAlbumOptions) }
                             }
                             HomeSection.Random -> if (random.isNotEmpty()) {
-                                Section(section.title) { Albums(random, navigate, showAlbumOptions) }
+                                Section(section.title) { key(refreshes) { Albums(random, navigate, showAlbumOptions) } }
                             }
                         }
                     }
                 }
             }
         }
+        // Spec 039, REQ-8 NFR-2
+        val underTitle = Modifier.offset { IntOffset(0, (titleHeight - if (bare) 0 else scroll.value).coerceAtLeast(0)) }
+        ScanBar(app.scanner, underTitle)
         SnackbarHost(notices, Modifier.align(Alignment.BottomCenter))
     }
 }

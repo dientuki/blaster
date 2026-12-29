@@ -69,6 +69,42 @@ class HomeRowsTest {
         assertEquals(emptyList<String>(), Library(emptyList()).randomAlbums(listOf("2")))
     }
 
+    // Spec 039, AC-12
+    @Test
+    fun `repeats no album of the row on a refresh`() {
+        val library = Library((1..12).map { album("$it") })
+
+        repeat(50) { seed ->
+            val row = RandomRow(library.randomAlbums(emptyList(), Random(seed)))
+            val refreshed = library.refreshed(row, Random(seed + 1))
+
+            assertEquals(5, refreshed.albums.distinct().size)
+            assertTrue(refreshed.albums.none { it in row.albums })
+        }
+    }
+
+    // Spec 039, AC-12
+    @Test
+    fun `holds few after a refresh when there are few others, also as the library changes`() {
+        val albums = (1..7).map { album("$it") }
+        val row = RandomRow(listOf("1", "2", "3", "4", "5"))
+
+        val refreshed = Library(albums).refreshed(row, Random(1))
+
+        assertEquals(setOf("6", "7"), refreshed.albums.toSet())
+        assertEquals(refreshed, Library(albums).filled(refreshed, Random(2)))
+        assertEquals(refreshed.albums + "new", Library(albums + album("new")).filled(refreshed, Random(3)).albums)
+    }
+
+    // Spec 039, AC-12
+    @Test
+    fun `leaves the row on a refresh when there is no other album`() {
+        val library = Library((1..3).map { album("$it") } + album("out", songs = listOf(song("out", available = false))))
+        val row = RandomRow(listOf("3", "1", "2"))
+
+        assertEquals(row, library.refreshed(row, Random(1)))
+    }
+
     private fun song(name: String, available: Boolean = true) =
         Song(id = name, title = name, artists = listOf("Nina"), path = "primary:Music/$name.opus", available = available)
 

@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
@@ -24,8 +25,8 @@ import java.io.File
 import java.time.LocalDate
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -79,22 +80,29 @@ fun MixRow(cards: List<MixCard>, cardWidth: Dp, edge: Dp, onPlay: (MixCard) -> U
     }
 }
 
-// Spec 016, REQ-2 REQ-7 NFR-2
+// Spec 016, REQ-2 REQ-7 NFR-2; Spec 039, REQ-3 REQ-6 NFR-1
 @Composable
 fun RenewMixes(
     app: BlasterApplication,
     mixes: () -> MixSet?,
     entering: () -> Boolean,
-    onSettled: (MixSet?) -> Unit,
+    asked: () -> Boolean,
+    onSettled: (MixSet?, refreshed: Boolean) -> Unit,
 ) {
     val owner = LocalLifecycleOwner.current
     val settled by rememberUpdatedState(onSettled)
     LaunchedEffect(owner) {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val reading = app.scanner.status.map { it is ScanStatus.Reading }.distinctUntilChanged()
-            combine(app.library.filterNotNull(), app.listens.read(), reading, ::Triple)
-                .collectLatest { (library, listened, scanning) ->
-                    settled(if (scanning) mixes() else renewed(app, library, listened, mixes(), entering()))
+            val library = app.library.filterNotNull()
+            combine(library, app.listens.read(), reading, snapshotFlow(asked)) { music, listened, scanning, _ ->
+                Triple(music, listened, scanning)
+            }
+                .conflate()
+                .collect { (library, listened, scanning) ->
+                    val refresh = asked()
+                    val kept = scanning && !refresh
+                    settled(if (kept) mixes() else renewed(app, library, listened, mixes(), entering(), refresh), refresh)
                 }
         }
     }
@@ -106,21 +114,21 @@ private suspend fun renewed(
     listened: Listened?,
     current: MixSet?,
     entering: Boolean,
+    refresh: Boolean,
 ): MixSet? {
     val now = System.currentTimeMillis()
     val day = LocalDate.now().toEpochDay()
-    val kept = current.stillGood(now, day, entering)
+    val kept = current.stillGood(now, day, entering, refresh)
     val there = kept?.mixes.orEmpty()
     val missing = MixKind.entries.toSet() - there.map { it.kind }.toSet()
     if (missing.isEmpty()) return kept
     val started = SystemClock.elapsedRealtime()
     val folders = app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() }
     val artist = app.dailyArtist.saved()
-    val sources = MixSources(listened, folders, app.unnamedArtists, artist, now, day, Random.Default)
+    val sources = MixSources(listened, folders, app.unnamedArtists, artist, now, day, Random.Default, anotherArtist = refresh)
     val made = withContext(Dispatchers.Default) { library.makeMixes(missing, sources) }
     made.artist?.takeIf { it != artist }?.let { app.dailyArtist.save(it) }
     val took = SystemClock.elapsedRealtime() - started
     Log.i(PLAYBACK_LOG, "Mixes: made ${made.mixes.size} of ${missing.size} missing, $took ms")
-    val all = ArrayList((there + made.mixes).sortedBy { it.kind })
-    return MixSet(kept?.madeAt ?: now, kept?.day ?: day, all)
+    return kept.joined(made.mixes, now, day)
 }

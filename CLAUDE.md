@@ -291,5 +291,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `038` (M3U8 playlists) is built and checked on the phone over `adb`: each playlist, and Favorites, is shared as a `.m3u8`;
   one is imported from Playlists, or from another app; and each row of Playlists has options. Blaster's one screen is
   `singleTask`. Left: VLC, WhatsApp and mail, the whole library, and opening from the widget.
+- Spec `039` (Home refresh) is built and checked on the phone over `adb`: pulling down in Home looks for new songs and
+  makes For you and Random again without waiting for them, Random repeating no album. A folder out of reach and no folders
+  were checked on the emulator with Android 11. Left: the time with the whole library (mixes made in 86 to 160 ms with 993
+  songs), a pull while a scan runs, a scan that fails, by ear that no music cuts, and the SD card.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

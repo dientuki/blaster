@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -294,6 +295,39 @@ fun GenreScreen(
     )
 }
 
+// Spec 002, REQ-31 REQ-78
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RefreshBox(onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    var refreshing by remember { mutableStateOf(false) }
+    val refresh = rememberPullToRefreshState()
+    LaunchedEffect(refreshing) {
+        if (refreshing) {
+            delay(1_000)
+            refreshing = false
+        }
+    }
+    PullToRefreshBox(
+        isRefreshing = refreshing,
+        onRefresh = {
+            refreshing = true
+            onRefresh()
+        },
+        modifier = modifier,
+        state = refresh,
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = refresh,
+                isRefreshing = refreshing,
+                modifier = Modifier.align(Alignment.TopCenter),
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        },
+        content = content,
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Browser(
@@ -324,14 +358,6 @@ private fun Browser(
     val searching = searchedIn == visit
     val query = remember(searching, typed) { if (searching) queryOf(typed) else null }
     val (asGrid, toggleGrid) = rememberGrid(if (onBack == null) GridView.Library else GridView.Genre)
-    var refreshing by remember { mutableStateOf(false) }
-    val refresh = rememberPullToRefreshState()
-    LaunchedEffect(refreshing) {
-        if (refreshing) {
-            delay(1_000)
-            refreshing = false
-        }
-    }
     fun placeOf(shown: Tab) = if (onBack == null) shown.inLibrary else shown.inGenre
     val sorts = Tab.entries.map { rememberSort(placeOf(it)) }
     val (artistsOrder, albumsOrder, genresOrder, tracksOrder) = sorts.map { it.first }
@@ -406,23 +432,7 @@ private fun Browser(
             }
             if (onBack == null) ScanBar(app.scanner)
             // Spec 002, REQ-31
-            PullToRefreshBox(
-                isRefreshing = refreshing,
-                onRefresh = {
-                    refreshing = true
-                    app.scanner.request()
-                },
-                state = refresh,
-                indicator = {
-                    PullToRefreshDefaults.Indicator(
-                        state = refresh,
-                        isRefreshing = refreshing,
-                        modifier = Modifier.align(Alignment.TopCenter),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
-                },
-            ) {
+            RefreshBox(onRefresh = { app.scanner.request() }) {
                 val separator = stringResource(R.string.detail_separator)
                 // Spec 022, REQ-3 REQ-8
                 val foundArtists = remember(artistSections, query) {
@@ -587,9 +597,9 @@ private fun EmptyText(message: String, modifier: Modifier = Modifier) {
     )
 }
 
-// Spec 002, REQ-38
+// Spec 002, REQ-38 REQ-78
 @Composable
-private fun ScanBar(scanner: LibraryScanner) {
+fun ScanBar(scanner: LibraryScanner, modifier: Modifier = Modifier) {
     val status = scanner.status.collectAsStateWithLifecycle()
     val reading by remember { derivedStateOf { status.value is ScanStatus.Reading } }
     if (!reading) return
@@ -599,7 +609,7 @@ private fun ScanBar(scanner: LibraryScanner) {
         progress = {
             (status.value as? ScanStatus.Reading)?.let { it.done.toFloat() / it.total } ?: 0f
         },
-        modifier = Modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = spoken },
+        modifier = modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = spoken },
         color = MaterialTheme.colorScheme.secondary,
         trackColor = MaterialTheme.colorScheme.outlineVariant,
         strokeCap = StrokeCap.Butt,

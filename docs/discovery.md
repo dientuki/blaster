@@ -43,7 +43,8 @@ In:
 - Controls from a smartwatch and other apps allowed to read notifications, and going on with the last
   queue where it was left (added on 2026-12-25 by spec `018`).
 - A Home screen with what was heard last, the albums added last and some at random (added on 2026-12-25 by
-  spec `019`).
+  spec `019`). Pulling down on it looks for new songs and makes its mixes and random albums again (added on
+  2026-12-29 by spec `039`).
 - Mixes on Home, made from the tags and from what was heard, and a record of each time a song was heard,
   kept on the phone (added on 2026-12-25 by spec `016`).
 - Gapless albums: Opus songs joined with no filler between them, and albums played in order levelled by their

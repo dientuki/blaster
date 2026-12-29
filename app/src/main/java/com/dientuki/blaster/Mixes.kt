@@ -38,6 +38,7 @@ class MixSources(
     val now: Long,
     val day: Long,
     val random: Random,
+    val anotherArtist: Boolean = false,
 )
 
 class MadeMixes(val mixes: List<Mix>, val artist: DailyArtist?)
@@ -65,12 +66,19 @@ fun Library.makeMixes(kinds: Set<MixKind>, from: MixSources): MadeMixes {
     return MadeMixes(mixes, artist)
 }
 
-// Spec 016, REQ-2
-fun MixSet?.stillGood(now: Long, day: Long, entering: Boolean): MixSet? = when {
+// Spec 016, REQ-2; Spec 039, REQ-3
+fun MixSet?.stillGood(now: Long, day: Long, entering: Boolean, refresh: Boolean = false): MixSet? = when {
+    refresh -> null
     this == null || !entering -> this
     now - madeAt >= RENEWAL_MS || now < madeAt -> null
     day != this.day -> copy(day = day, mixes = mixes.filter { it.kind != MixKind.ArtistOfTheDay })
     else -> this
+}
+
+// Spec 016, REQ-2; Spec 039, REQ-3
+fun MixSet?.joined(made: List<Mix>, now: Long, day: Long): MixSet {
+    val all = ArrayList((this?.mixes.orEmpty() + made).sortedBy { it.kind })
+    return MixSet(this?.madeAt ?: now, this?.day ?: day, all)
 }
 
 // Spec 016, REQ-3 NFR-3
@@ -150,7 +158,8 @@ private fun Library.artistOfTheDay(from: MixSources): Pair<Mix, DailyArtist>? {
         ?.let { it to DailyArtist(name, from.day) }
 
     val kept = from.artist
-    if (kept != null && kept.day == from.day && artist(kept.name) != null) return of(kept.name)
+    // Spec 039, REQ-4
+    if (!from.anotherArtist && kept != null && kept.day == from.day && artist(kept.name) != null) return of(kept.name)
     return artists
         .filter { artist -> artist.name !in from.unnamed && artist.songs.count { it.canBeMixed(from) } >= ARTIST_SONGS }
         .map { it.name }

@@ -105,12 +105,21 @@ fun BlasterApp() {
     val playAlbum: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Album) }
     val shuffleAlbum: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Album) }
     val library by app.library.collectAsStateWithLifecycle()
-    // Spec 019, REQ-8 REQ-9
-    var randomAlbums by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(library) { library?.let { randomAlbums = it.randomAlbums(randomAlbums) } }
+    // Spec 019, REQ-8 REQ-9; Spec 039, REQ-5
+    var randomRow by rememberSaveable { mutableStateOf(RandomRow()) }
+    LaunchedEffect(library) { library?.let { randomRow = it.filled(randomRow) } }
     // Spec 016, REQ-2
     var mixes by rememberSaveable { mutableStateOf<MixSet?>(null) }
     var mixesSettled by rememberSaveable { mutableStateOf(false) }
+    // Spec 039, REQ-1 REQ-3 REQ-5 REQ-6 NFR-2
+    var mixesAsked by rememberSaveable { mutableStateOf(false) }
+    var refreshes by rememberSaveable { mutableStateOf(0) }
+    val refresh: () -> Unit = {
+        app.scanner.request()
+        library?.let { randomRow = it.refreshed(randomRow) }
+        mixesAsked = true
+        refreshes++
+    }
     if (screen.route != Route.Home) SideEffect { mixesSettled = false }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (activity?.isChangingConfigurations != true) mixesSettled = false
@@ -180,11 +189,13 @@ fun BlasterApp() {
                 screenStates.SaveableStateProvider(screen.id) {
                     when (screen.route) {
                         Route.Home -> {
-                            RenewMixes(app, { mixes }, { !mixesSettled }) {
-                                mixes = it
+                            RenewMixes(app, { mixes }, { !mixesSettled }, { mixesAsked }) { made, refreshed ->
+                                mixes = made
                                 mixesSettled = true
+                                if (refreshed) mixesAsked = false
                             }
-                            HomeScreen(randomAlbums, mixes, navigate, play, playAlbum, shuffleAlbum)
+                            val random = randomRow.albums
+                            HomeScreen(random, mixes, refreshes, refresh, navigate, play, playAlbum, shuffleAlbum)
                         }
                         // Spec 029, NFR-4
                         Route.Library -> library?.let { LibraryScreen(visit, navigate, play, shuffle, playAlbum, shuffleAlbum) }

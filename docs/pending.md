@@ -356,6 +356,18 @@ file was sent to another app.
 - [ ] The three playlists of VLC, imported into Blaster itself.
 - [ ] T013: add the widget and check that tapping it opens the one Soundwave there is (`singleTask`).
 
+### 039 Home refresh
+
+Checked on 2026-12-29 on Soundwave over Wi-Fi with made-up songs in `music dev`, since deleted: AC-1 to AC-8 and AC-9's
+sections turned off. AC-9's empty folder, AC-10 and AC-11 were seen on the emulator with Android 11.
+
+- [ ] NFR-1 with the whole library: the mixes took 86 to 160 ms with 993 songs.
+- [ ] REQ-1: pull down in Home while a scan is running; only one scan must run, and For you and Random must change.
+- [ ] NFR-4: a scan that fails. None could be provoked.
+- [ ] By ear: that the music does not cut on a pull. The song and the queue were seen to stay.
+- [ ] By hand: that the gesture feels like Library's.
+- [ ] NFR-3 with the SD card out (Article XV).
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
