@@ -36,8 +36,8 @@ next in the app and the notification. T011, T013, T016, T019, T035 and T037 stay
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
 - [ ] BUG-1 (REQ-72): with the phone in landscape, Soundwave's lock screen shows the cover at the left and every control
       at its right. Seen only on the emulator, on 2026-12-28; Now playing was seen on the phone that day.
-- [ ] BUG-2 (REQ-72) and T037: with the phone in landscape, the play button is round on Now playing and on Soundwave's
-      lock screen, and in portrait it is as before. `bin/test` and `bin/lint` are to be run too.
+- [ ] BUG-2 (REQ-72) and T037, **phone locked**: on Soundwave's lock screen the play button is round in landscape and in
+      portrait. Now playing was seen on the phone on 2026-12-28, in both.
 
 ### 020 Gapless albums
 

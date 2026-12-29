@@ -922,7 +922,8 @@ specs `023`, `024` and `035`.
 - **BUG-2** — **In landscape the play button of Now playing is not round (REQ-72).** The row of controls is the last of
   its column, and on the phone only about 70 dp of height are left for a button of 80 dp: it keeps its width and loses
   height. Seen on 2026-12-28 in screenshots of the phone. Fixed in the code the same day: the button is always as wide as
-  it is tall, and smaller where there is no room. To be seen on the phone.
+  it is tall, and smaller where there is no room. Seen on the phone the same day on Now playing: 199 by 199 pixels in
+  landscape, and 230 by 230 (80 dp) in portrait. Blaster's lock screen is to be seen on the phone.
 
 ## Out of Scope
 
