@@ -318,6 +318,7 @@ available). On Soundwave the radio of the largest genre (Rock, 2,197 of 5,941 so
 
 Checked on 2026-12-28 on Soundwave over Wi-Fi, with made-up songs in `music dev`: AC-1 to AC-10, and, with the saved pictures,
 AC-1 to AC-7, AC-11 to AC-16 and AC-20.
+On 2026-12-29, AC-21 and AC-22, with test songs.
 
 - [ ] NFR-1: on a release build, by eye, that Home, Playlists and a long playlist open and scroll with no stutter. On the debug
       build the frame counts of Home and Playlists were no worse than before the pictures.
