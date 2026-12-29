@@ -380,6 +380,9 @@ abstract class PlaybackBench {
     protected fun soundingSongs(): List<String> =
         Bench.players.filter { it.isPlaying }.map { it.currentMediaItem!!.let(::songOf).title }
 
+    protected fun soundsAlone(title: String): Boolean =
+        app.crossfading.value == null && soundingSongs() == listOf(title)
+
     protected fun setCrossfade(seconds: Int, offForAlbums: Boolean = true) {
         app.crossfade.turn(true)
         app.crossfade.last(seconds)
