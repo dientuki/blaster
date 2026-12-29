@@ -79,7 +79,8 @@ seconds chosen in Settings.
 - [x] **NFR-2 (Locked phone)**: Crossfades must happen the same with the app closed from recents, the
       screen off and the phone locked, for a long queue.
 - [ ] **NFR-3 (Interruptions)**: Pausing, a call, headphones unplugged or another app taking the sound
-      during a crossfade must silence both songs at once. When playback goes on, only the incoming song
+      during a crossfade must silence both songs at once, except a pause with the fade out of spec `040` on, which fades
+      both as one. When playback goes on, only the incoming song
       sounds, at its own level. Moving the position during a crossfade moves the incoming song, and the
       outgoing one stops.
 - [ ] **NFR-4 (The next song cannot be played)**: The current song must be heard whole, at its own level,
@@ -155,7 +156,7 @@ before this feature is read as before.
 
 ## Out of Scope
 
-- **Fade on pause, play or stop.** Not asked for.
+- **Fade on pause, play or stop.** Not part of the crossfade; spec `040` brings the one on pause and play.
 - **Fade in of the first song or fade out of the last.** There is nothing to cross with.
 - **Gapless playback.** Joining two songs with no silence and no fade is another feature; with the
   crossfade off, transitions are as they are today. Spec `020` brings the end of Opus songs.

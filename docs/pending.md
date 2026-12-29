@@ -358,15 +358,20 @@ file was sent to another app.
 
 ### 039 Home refresh
 
-Checked on 2026-12-29 on Soundwave over Wi-Fi with made-up songs in `music dev`, since deleted: AC-1 to AC-8 and AC-9's
-sections turned off. AC-9's empty folder, AC-10 and AC-11 were seen on the emulator with Android 11.
+Checked on 2026-12-29 on Soundwave over Wi-Fi: AC-1, AC-2, AC-3, AC-7 (with a YouTube video), AC-10, AC-15, AC-18, the headphones' play key while
+waiting, a wait of 15 minutes with the app closed, and swiping the mini player away while waiting (REQ-7). The log gave
+400 and 800 ms from the app and the notification, only with their switches on. The user chose not to do the ones by hand.
 
-- [ ] NFR-1 with the whole library: the mixes took 86 to 160 ms with 993 songs.
-- [ ] REQ-1: pull down in Home while a scan is running; only one scan must run, and For you and Random must change.
-- [ ] NFR-4: a scan that fails. None could be provoked.
-- [ ] By ear: that the music does not cut on a pull. The song and the queue were seen to stay.
-- [ ] By hand: that the gesture feels like Library's.
-- [ ] NFR-3 with the SD card out (Article XV).
+- [ ] AC-4: vibrate and silent while music plays.
+- [ ] AC-5 and AC-6: headphones and Bluetooth connected and disconnected while waiting.
+- [ ] REQ-13 and AC-12: the fade on output change with real headphones, also from Android's output picker, which may announce nothing.
+- [ ] AC-8: a call while waiting.
+- [ ] AC-9: two days waiting.
+- [ ] AC-11 from the widget: add the Soundwave widget, pause and play from it with the fades on.
+- [ ] AC-11, AC-13 and AC-14, by ear: that the fades are smooth, that nothing jumps, and that nothing comes out of the speaker.
+- NFR-1 on Android 17: with the app closed, the wait is lost after 10 minutes (emulator, 2026-12-29). The system stops the
+  service, and turning the volume up does nothing; reopening brings the queue back paused. Android 11 is not affected. It
+  stays so unless the user asks to change it.
 
 ## Loose ends
 

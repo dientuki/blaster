@@ -28,6 +28,8 @@
   --bar:#FFFFFF2E;
   --cap:#F2B705;
   --wallpaper:#4A5568;
+  --notice:#E6E0E9;
+  --notice-text:#322F35;
 }
 .light{
   --bg:#F7F9FC;
@@ -59,6 +61,8 @@
   --bar:#00000021;
   --cap:#8A6500;
   --wallpaper:#C5CEDC;
+  --notice:#322F35;
+  --notice-text:#F5EFF7;
 }
 body{margin:0;padding:0 24px 24px;background:#6B6878;color:#FFFFFF;font-family:Roboto,system-ui,sans-serif}
 .top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin:0 -24px;padding:12px 24px;background:#4B4857}

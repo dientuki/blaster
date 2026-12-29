@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.65.0
+spec_version: 0.66.0
 created_at: 2026-12-24
 last_updated: 2026-12-29
 status: Approved
@@ -450,7 +450,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
       add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
 - [ ] **REQ-20 (Settings)**: Settings must be grouped as Appearance (Home screen, Lock screen, Eye candy),
-      Playback (Crossfade) and Library (Folders, History, Rescan library, Errors, Backup, About), with
+      Playback (Crossfade, Fade on pause and play) and Library (Folders, History, Rescan library, Errors, Backup, About), with
       red icons. Rescan library shows under it the progress of the scan while one runs, and otherwise
       the time of the last one, that none has finished, or that it failed. Errors lists the files that
       could not be read, in connected folders, and is dimmed when there are none. Home screen offers each section of Home
@@ -458,7 +458,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       many songs Favorites has and how many playlists there are, and has two buttons: Export opens Android's share sheet with
       the copy, and is dimmed with no favorites and no playlists (spec `024`); Import, under it and with its own explanation, opens
       Android's file picker to bring a copy back, and a notice says how it went (spec `035`). Lock screen shows a preview of each
-      choice; Crossfade holds the controls of REQ-59, and Eye candy those of REQ-76. About shows the version, the library's counts,
+      choice; Crossfade holds the controls of REQ-59, Eye candy those of REQ-76, and Fade on pause and play those of REQ-79. About shows the version, the library's counts,
       the formats, the licence and the source. Changed by the user on 2026-12-26, and on 2026-12-28 for spec `035`: until
       then Backup was called Export and had only that button.
 - [x] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
@@ -470,6 +470,12 @@ which controls appear. Where it and this spec differ, the spec wins.
       comets" from 2 to 8 seconds and the chosen value beside its name. The last three switches have a line that explains them. With Use eye
       candy off all the rest is dimmed, still showing its values, and cannot be changed; so is the slider while the comet is off. Under its row,
       Settings says how many of the two effects are on, or Off. What they do is in spec `037`. Added by the user on 2026-12-28.
+- [x] **REQ-79 (Fade on pause and play)**: Its page must have three switches, in this order: "Fade out", "Fade in" and "Fade in on output change", each with a line
+      that explains it. None depends on another, nor on Crossfade. Under its row, Settings says how many are on, or Off. What they do, and how they start, is in spec `040`. Added by the user on 2026-12-29.
+- [x] **REQ-80 (Play without sound)**: When play is tapped in the app with the volume of the music at zero, a notice must say why nothing sounds; the
+      controls go on showing a pause. It must be where the notices of REQ-41 are, at the bottom, also on Now playing, where it covers the controls until it goes
+      away by itself: the user preferred it on 2026-12-29 to one in the place of the visualizer, to be like the others. When the music starts is in spec `040`.
+      Added by the user on 2026-12-29.
 - [ ] **REQ-21 (Inert controls)**: Queue rows must be drawn as in the mockup and do nothing when tapped.
 - [ ] **REQ-35 (Count not known yet)**: While the song count of a connected folder is not known, a
       moving placeholder must take its place. A folder that is not connected shows its last known
@@ -702,6 +708,16 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `eye_candy_comet_rest` | `Time between comets` | Slider of REQ-76 |
 | `eye_candy_saver` | `Battery saver` | Switch of REQ-76 |
 | `eye_candy_saver_text` | `Turn off moving effects while the phone saves battery` | Under it |
+| `settings_fades` | `Fade on pause and play` | Settings row and screen title |
+| `fades_on` | `%d fade on` / `%d fades on` | Under its row (plural) |
+| `fades_off` | `Off` | Under its row, with the three off |
+| `fades_out` | `Fade out` | Switch of REQ-79 |
+| `fades_out_text` | `The music fades away when you pause` | Under it |
+| `fades_in` | `Fade in` | Switch of REQ-79 |
+| `fades_in_text` | `The music rises gently when it starts` | Under it |
+| `fades_output` | `Fade in on output change` | Switch of REQ-79 |
+| `fades_output_text` | `When the sound moves to headphones, Bluetooth or the speaker` | Under it |
+| `no_sound_waiting` | `The volume is at zero. Music will start when you turn it up.` | Notice of REQ-80 |
 | `settings_rescan` | `Rescan library` | Settings row |
 | `settings_home_screen` | `Home screen` | Settings row and screen title |
 | `home_sections_shown` | `%d section shown` / `%d sections shown` | Under the Home screen row (plural) |
@@ -915,7 +931,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 
@@ -941,7 +957,7 @@ specs `023`, `024` and `035`.
 - **What the inert controls will do.** It belongs to the specs that make them work.
 - **Renaming a playlist, and Perceptor's playlists.** As spec `008` says.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders, the
-  choice of grid or list (REQ-49), the sections of Home (REQ-20), Eye candy (REQ-76) and History (REQ-32) are kept. The current song and the queue are forgotten once the
+  choice of grid or list (REQ-49), the sections of Home (REQ-20), Eye candy (REQ-76), Fade on pause and play (REQ-79) and History (REQ-32) are kept. The current song and the queue are forgotten once the
   app and its service stop.
 - **Choosing the theme in Settings.** The app follows the system.
 - **The UI language.** English and Spanish (spec `030`); this spec and the mockup use the English text.

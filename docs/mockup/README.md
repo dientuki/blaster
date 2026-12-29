@@ -41,7 +41,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   playing. It is absent with nothing playing, and after a minute in pause, which is not drawn.
 - With nothing playing, Now playing is a still skeleton of itself with its
   buttons dimmed, and the widget shows the app's icon (a stand-in here) with its buttons dimmed. The
-  playback notices are not drawn.
+  playback notices are not drawn, but for that of a play with the volume at zero (spec `040`): the bars are down and there is no comet, as in any pause.
 - The widget is one, named Player, drawn at the sizes, in columns x rows, that change its layout: one row (cover, ambilight, title,
   artist and buttons), 2x2 (cover, with the line and buttons over it) and three or more columns (cover over a blurred copy). A long title scrolls. With
   a song it is always dark. With nothing playing it has the app's icon in the cover's place and dimmed buttons, and follows the theme.
@@ -105,6 +105,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - A comet crosses the ambilight of Now playing and of Blaster's lock screen, drawn still here, and goes all over the screen. `shooting-star.html` shows it moving, with the switches of
   Eye candy working (spec `037`), and two test covers, of four colours and of one; its other controls were there only to find the values.
 - Settings: Eye candy has a switch for all of it, Battery saver, a switch for the visualizer and one for the comet with the time between comets.
+- Settings: Fade on pause and play has three switches, drawn as they are at first (spec `040`).
 
 ## Covers
 

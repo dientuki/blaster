@@ -51,7 +51,8 @@ codec.
       show its title and a working play/pause control. Tapping it must open the app.
 - [ ] **REQ-11 (Interruptions)**: Playback must pause for a phone call or when another app starts
       playing media, and when headphones are disconnected. It must not resume by itself after
-      headphones are disconnected.
+      headphones are disconnected. Connecting headphones may start the music only while it waits for sound (spec `040`,
+      REQ-4).
 
 ### Non-Functional & Operational Requirements
 

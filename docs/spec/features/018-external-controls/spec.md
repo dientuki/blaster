@@ -80,7 +80,7 @@ Spec `010` changes too: its REQ-6 and AC-7, and the "Remembering the song" line 
       music's own is there, it must be a silent one with Blaster's icon and name and nothing else. With a key that plays
       nothing it must go at once. Decided by the user on 2026-12-27.
 - [ ] **NFR-5 (001 still holds)**: Playback must not go on by itself after headphones are disconnected or
-      connected (001, REQ-11).
+      connected (001, REQ-11), except that connecting them may start music that waits for sound (`040`, REQ-4).
 - [x] **NFR-6 (Followable)**: `bin/logcat` must show when a queue is restored, with its number of songs, how
       many were left out and how long it took. It must also show when a play with Blaster closed is dropped, and why.
 
