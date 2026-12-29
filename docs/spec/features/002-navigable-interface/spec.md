@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.64.0
+spec_version: 0.65.0
 created_at: 2026-12-24
 last_updated: 2026-12-29
 status: Approved
@@ -58,7 +58,7 @@ which controls appear. Where it and this spec differ, the spec wins.
         next, Add to queue and Add to playlist. A mix with fewer than 10 songs is not there. What each mix
         holds, and the record of what was heard that some of them need, are in spec `016`.
       - **Recently added**: up to 7 albums, those last added to the library, newest first.
-      - **Random**: up to 5 albums picked at random, the same ones until the app is opened again.
+      - **Random**: up to 5 albums picked at random, the same ones until the app is opened again or Home is refreshed (REQ-78).
 
       Each album is drawn as in the Albums grid and does what it does there (REQ-25, REQ-53). More
       rows may come later. A row that holds nothing is not there, and with no songs in the library
@@ -165,6 +165,10 @@ which controls appear. Where it and this spec differ, the spec wins.
       refresh animation and start a scan, as "Rescan library" does. The animation goes away by
       itself and REQ-38 shows the progress. Added by the user on 2026-12-24; the scan, for spec
       `006`.
+- [ ] **REQ-78 (Refreshing Home)**: Pulling down at the top of Home, wherever the finger is, must show the same refresh animation as in
+      Library (REQ-31), which goes away by itself. It must work too with no row in sight and with no songs. While any scan reads
+      files, Home must show the thin progress bar of REQ-38 under its title, in sight also while the rows scroll. What is refreshed is in
+      spec `039`. Added by the user on 2026-12-29.
 - [ ] **REQ-32 (History)**: History must show the last songs heard, newest first, in list or grid,
       starting empty, which the screen must say; tapping one plays it. It is kept between runs, as spec
       `019` says; changed by the user on 2026-12-25, it was forgotten when the app's process ended. Added by
@@ -717,7 +721,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `import_newer` | `This copy was made by a newer Blaster. Update the app to import it.` | Failure: notice after choosing a copy of a later format |
 | `import_failed` | `The copy could not be imported.` | Failure: the file could not be read, or the changes not saved |
 | `scan_searching` | `Looking for songs…` | Under the rescan row: files to read not known yet. In Library with no songs, during a scan |
-| `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 |
+| `scan_progress` | `Reading %1$d of %2$d songs` | Under the rescan row, and spoken for the bar of REQ-38 and REQ-78 |
 | `scan_last` | `Last scan: %s` | Under the rescan row: date and time in the phone's format |
 | `scan_never` | `Not scanned yet` | Under the rescan row: no scan has finished |
 | `scan_unreadable` | `%d file could not be read` / `%d files could not be read` | Under the rescan row (plural) |
@@ -911,7 +915,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 

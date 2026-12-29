@@ -1,8 +1,8 @@
 ---
 title: Mixes
-spec_version: 0.4.0
+spec_version: 0.5.0
 created_at: 2026-12-25
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 status: Approved
 ---
 
@@ -43,7 +43,8 @@ widens the scope on purpose.
       must keep its name, its picture and its songs in their order, and what its card says must be what
       plays. A renewal must change neither the queue nor what sounds, and one that falls due with Home on
       screen must wait until the user leaves it. A mix that is not there may appear between renewals, once it
-      reaches its minimum.
+      reaches its minimum. Refreshing Home makes them again too, at once and with Home on screen (spec `039`, added on
+      2026-12-29).
 - [x] **REQ-3 (Size)**: A mix must hold as many songs as its rule gives, up to 50. With fewer than 10 it must
       not be shown, and nothing is said about it. With none to show, the whole row must not be there, title
       included.
@@ -66,7 +67,8 @@ widens the scope on purpose.
 - [x] **REQ-7 (Artist of the day)**: Must hold songs of one artist and songs similar to them, in the
       proportions of an artist radio (009, REQ-2 and REQ-10) but ending at 50. The artist must be the same from
       midnight to midnight, also after a renewal or closing the app, while the songs are renewed with the
-      other mixes. The next day it must be another one, when there is another. It is picked at random among
+      other mixes. Only refreshing Home changes the artist before midnight (spec `039`, by the user's decision on
+      2026-12-29). The next day it must be another one, when there is another. It is picked at random among
       those with 5 songs or more that can be played, and is never "Unknown artist" or "Various artists".
 - [x] **REQ-8 (Together)**: Must hold songs credited to two artists or more, picked at random. A song in a
       compilation counts only if it names several artists itself.

@@ -1,8 +1,8 @@
 ---
 title: Home Screen
-spec_version: 0.1.1
+spec_version: 0.1.2
 created_at: 2026-12-25
-last_updated: 2026-12-26
+last_updated: 2026-12-29
 status: Approved
 ---
 
@@ -62,7 +62,8 @@ of the app.
 - [x] **REQ-9 (Same ones for a while)**: Must keep the same albums, in the same order, while the user moves
       through the app, turns the phone, or leaves for another app and comes back. Closing the app from
       recents and opening it must pick again, also when music went on playing meanwhile. An album that
-      leaves the library leaves the row; the others stay.
+      leaves the library leaves the row; the others stay. Refreshing Home picks again too, without repeating
+      those of the row even if fewer than 5 are left (spec `039`, added on 2026-12-29).
 
 **Every row**
 

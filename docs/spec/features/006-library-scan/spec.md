@@ -1,8 +1,8 @@
 ---
 title: Library Scan
-spec_version: 0.1.0
+spec_version: 0.1.1
 created_at: 2026-12-24
-last_updated: 2026-12-26
+last_updated: 2026-12-29
 status: Approved
 ---
 
@@ -35,7 +35,7 @@ feature (Article XIV). The requirements here are what lies behind it.
 
 - [ ] **REQ-1 (Start)**: A scan must start when the app is opened or returned to, when a folder is
       added, when an unavailable folder becomes connected with the app open, and when the user asks
-      with "Rescan library" or by pulling down in Library.
+      with "Rescan library" or by pulling down in Library or, since spec `039`, in Home.
 - [ ] **REQ-2 (One at a time)**: Only one scan may run at once. Asking for another meanwhile changes
       nothing, except that a folder added or reconnected during a scan must be scanned too.
 - [x] **REQ-3 (Leaving the app)**: A scan must go on while Android keeps the app alive, on screen or

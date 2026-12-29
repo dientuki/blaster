@@ -35,6 +35,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Home has four rows that scroll sideways: Recently played (songs as tiles in two rows, up to 10, absent with
   nothing heard), For you (eight mix cards, each with a cover made of up to 4,
   its name and options, with stand-in pictures), Recently added (up to 7 albums) and Random (up to 5). The mockup has fewer.
+  Pulling down shows the refresh animation, looks for new songs and changes For you and Random; a thin bar under the title shows the
+  progress of a scan.
 - Mini player (previous, play or pause, next) above the bottom bar, on every screen except Now
   playing. It is absent with nothing playing, and after a minute in pause, which is not drawn.
 - With nothing playing, Now playing is a still skeleton of itself with its
