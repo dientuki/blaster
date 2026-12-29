@@ -44,7 +44,7 @@ fun readCopy(open: () -> InputStream?, limit: Int = MAX_COPY_BYTES): CopyRead {
     }
 }
 
-private fun InputStream.readUpTo(limit: Int): ByteArray? {
+fun InputStream.readUpTo(limit: Int): ByteArray? {
     val read = ByteArrayOutputStream()
     val buffer = ByteArray(BUFFER_BYTES)
     while (true) {

@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 
 // Spec 002, REQ-53
 // Spec 032, REQ-4
@@ -115,36 +117,100 @@ fun rememberMixOptions(play: (List<Song>, Song) -> Unit): (MixCard) -> Unit {
     return { chosen = it }
 }
 
+class ChosenPlaylist(val id: Long?, val name: String, val paths: List<String>)
+
+// Spec 002, REQ-18
+// Spec 038, REQ-20
 @Composable
-private fun PlayOption(songs: List<Song>, play: (List<Song>, Song) -> Unit, close: () -> Unit) {
-    Option(R.drawable.ic_play, stringResource(R.string.option_play)) {
+fun rememberPlaylistOptions(
+    play: (List<Song>, Song) -> Unit,
+    shuffle: (List<Song>) -> Unit,
+    loaded: Boolean,
+    export: (ChosenPlaylist) -> Unit,
+    delete: (ChosenPlaylist) -> Unit,
+): (ChosenPlaylist) -> Unit {
+    var chosen by remember { mutableStateOf<ChosenPlaylist?>(null) }
+    val close = { chosen = null }
+    val library = LocalLibrary.current
+    val unknownArtist = stringResource(R.string.unknown_artist)
+    chosen?.let { playlist ->
+        val songs = remember(playlist, library) { songsAt(playlist.paths, library, unknownArtist) }
+        val playable = playableOf(songs)
+        val count = playlist.paths.size
+        OptionsSheet(
+            cover = null,
+            title = playlist.name,
+            subtitle = pluralStringResource(R.plurals.song_count, count, count),
+            onDismiss = close,
+            covers = remember(songs) { firstCovers(songs.asSequence()) },
+            heart = 24.dp.takeIf { playlist.id == null },
+        ) {
+            val enabled = playable.isNotEmpty()
+            PlayOption(songs, play, close, enabled)
+            ShuffleOption(songs, shuffle, close, enabled)
+            QueueOptions(playable, close, addToPlaylist = null, enabled = enabled)
+            Option(R.drawable.ic_share, stringResource(R.string.playlist_export), enabled = loaded && count > 0) {
+                close()
+                export(playlist)
+            }
+            if (playlist.id != null) {
+                Option(R.drawable.ic_delete, stringResource(R.string.playlist_delete_confirm)) {
+                    close()
+                    delete(playlist)
+                }
+            }
+        }
+    }
+    return { chosen = it }
+}
+
+@Composable
+private fun PlayOption(
+    songs: List<Song>,
+    play: (List<Song>, Song) -> Unit,
+    close: () -> Unit,
+    enabled: Boolean = true,
+) {
+    Option(R.drawable.ic_play, stringResource(R.string.option_play), enabled) {
         close()
         songs.firstOrNull { it.available }?.let { play(songs, it) }
     }
 }
 
 @Composable
-private fun ShuffleOption(songs: List<Song>, shuffle: (List<Song>) -> Unit, close: () -> Unit) {
-    Option(R.drawable.ic_shuffle, stringResource(R.string.action_shuffle)) {
+private fun ShuffleOption(
+    songs: List<Song>,
+    shuffle: (List<Song>) -> Unit,
+    close: () -> Unit,
+    enabled: Boolean = true,
+) {
+    Option(R.drawable.ic_shuffle, stringResource(R.string.action_shuffle), enabled) {
         close()
         shuffle(songs)
     }
 }
 
 @Composable
-private fun QueueOptions(songs: List<Song>, close: () -> Unit, addToPlaylist: (List<Song>) -> Unit) {
+private fun QueueOptions(
+    songs: List<Song>,
+    close: () -> Unit,
+    addToPlaylist: ((List<Song>) -> Unit)?,
+    enabled: Boolean = true,
+) {
     val player = LocalPlayer.current
-    Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next)) {
+    Option(R.drawable.ic_play_next, stringResource(R.string.option_play_next), enabled) {
         close()
         player?.playNext(songs)
     }
-    Option(R.drawable.ic_add_to_queue, stringResource(R.string.option_add_to_queue)) {
+    Option(R.drawable.ic_add_to_queue, stringResource(R.string.option_add_to_queue), enabled) {
         close()
         player?.addToQueue(songs)
     }
-    Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist)) {
-        close()
-        addToPlaylist(songs)
+    if (addToPlaylist != null) {
+        Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist)) {
+            close()
+            addToPlaylist(songs)
+        }
     }
 }
 

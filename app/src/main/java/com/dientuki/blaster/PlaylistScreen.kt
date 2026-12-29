@@ -66,6 +66,8 @@ fun PlaylistScreen(
     val songs = remember(order, library) { songsAt(order, library, unknownArtist) }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val app = context.applicationContext as BlasterApplication
     val reorder = rememberReorder(
         list = list,
         indexOf = { order.indexOf(it) },
@@ -79,7 +81,18 @@ fun PlaylistScreen(
     )
 
     Column(Modifier.fillMaxSize()) {
-        TitleBar("", onBack)
+        // Spec 038, REQ-12 REQ-15
+        TitleBar("", onBack) {
+            IconAction(
+                R.drawable.ic_share,
+                stringResource(R.string.playlist_export),
+                enabled = songs.isNotEmpty(),
+            ) {
+                scope.launch {
+                    if (!sharePlaylist(context, name, order, library, app.unknownArtists)) app.exportFailed()
+                }
+            }
+        }
         PlaylistHeader(
             name = name,
             songCount = songs.size,
@@ -199,7 +212,7 @@ private fun PlaylistHeader(
 }
 
 @Composable
-private fun DeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+fun DeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.playlist_delete_title, name)) },

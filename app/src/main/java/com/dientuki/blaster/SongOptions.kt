@@ -182,6 +182,7 @@ fun OptionsSheet(
     onInfo: (() -> Unit)? = null,
     favorite: List<Song>? = null,
     covers: List<File>? = null,
+    heart: Dp? = null,
     options: @Composable ColumnScope.() -> Unit = {},
 ) {
     ModalBottomSheet(
@@ -196,7 +197,7 @@ fun OptionsSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (covers != null) {
-                    PlaylistCover(covers, Modifier.size(48.dp))
+                    PlaylistCover(covers, Modifier.size(48.dp), heart = heart)
                 } else {
                     Cover(cover, Modifier.size(48.dp))
                 }
@@ -238,9 +239,14 @@ fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit) {
 }
 
 @Composable
-fun Option(@DrawableRes icon: Int, label: String, onClick: () -> Unit = {}) {
+fun Option(@DrawableRes icon: Int, label: String, enabled: Boolean = true, onClick: () -> Unit = {}) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).height(56.dp).padding(horizontal = 24.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(enabled = enabled, onClick = onClick)
+            .greyedWhen(!enabled)
+            .height(56.dp)
+            .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

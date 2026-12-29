@@ -346,6 +346,17 @@ the frame counts; again that day for the new way of the comet, with covers of fo
 - [ ] NFR-2, by eye: that the bars and the scroll do not suffer. The frame counts with the comet were as without it.
 - [ ] AC-6 with the phone's own battery saver (Article XV): the comet leaves and the bars fall, and both come back.
 
+### 038 M3U8 playlists
+
+Checked on 2026-12-28 on Soundwave over Wi-Fi with made-up songs and playlists in `music dev`, since deleted. No exported
+file was sent to another app.
+
+- [ ] AC-9: place an exported playlist in the root of the storage that holds the music and open it with VLC.
+- [ ] REQ-12 and AC-14: send a playlist through WhatsApp and mail, and open one received there.
+- [ ] NFR-10 with the whole library: 2,000 entries took 340 ms with 27 songs.
+- [ ] The three playlists of VLC, imported into Blaster itself.
+- [ ] T013: add the widget and check that tapping it opens the one Soundwave there is (`singleTask`).
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone

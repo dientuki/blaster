@@ -94,6 +94,9 @@ class Library(
     // Spec 015, REQ-12
     fun songAt(path: String): Song? = songsByPath[path]
 
+    // Spec 038, REQ-6
+    val known: Collection<Song> get() = songsByPath.values
+
     // Spec 002, REQ-6
     private fun ownNewestFirst(artist: String, albums: List<Album>): List<Album> =
         albums.sortedWith(compareByDescending<Album> { artist in it.artists }.thenByDescending { it.year ?: 0 })

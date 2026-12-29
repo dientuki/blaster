@@ -32,6 +32,8 @@ sealed interface Notice {
     data object ExportFailed : Notice
     data class CopyImported(val notFound: Int) : Notice
     data class ImportFailed(val text: Int) : Notice
+    data object PlaylistExportFailed : Notice
+    data class PlaylistImported(val name: String, val notFound: Int) : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
@@ -209,6 +211,27 @@ open class BlasterApplication : Application() {
             log = { Log.i(PLAYBACK_LOG, it) },
         )
     }
+
+    // Spec 038, REQ-4 REQ-16 REQ-17 REQ-18
+    val playlistImport by lazy {
+        PlaylistImport(
+            resolver = contentResolver,
+            ownAuthority = "$packageName.export",
+            database = playlistDatabase,
+            scope = scope,
+            library = { libraryStore.read() },
+            firstVolume = { libraryFolders.folders.first().firstOrNull()?.path?.volume },
+            unknownArtists = unknownArtists,
+            favoritesName = { getString(R.string.playlist_favorites) },
+            unnamedName = { getString(R.string.playlist_import_unnamed) },
+            onDone = { name, notFound -> queue(Notice.PlaylistImported(name, notFound)) },
+            onRefused = { queue(Notice.ImportFailed(it)) },
+            log = { Log.i(PLAYBACK_LOG, it) },
+        )
+    }
+
+    // Spec 038, REQ-18
+    fun exportFailed() = queue(Notice.PlaylistExportFailed)
 
     // Spec 018, REQ-3 NFR-6
     // Spec 034, REQ-12

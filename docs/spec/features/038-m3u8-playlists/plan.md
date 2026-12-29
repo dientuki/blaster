@@ -131,8 +131,9 @@ Details that a step must not get wrong:
 
 **From another app (step 6)**
 
-- The types are `audio/x-mpegurl`, `audio/mpegurl`, `application/x-mpegurl`, `application/x-mpegURL`, `application/vnd.apple.mpegurl`,
-  `audio/x-m3u` and `audio/m3u`, for `VIEW` with `content` addresses and for `SEND`. Android compares them minding the case.
+- The types are `audio/x-mpegurl`, `audio/mpegurl`, `application/x-mpegurl`, `application/vnd.apple.mpegurl`, `audio/x-m3u` and
+  `audio/m3u`, for `VIEW` with `content` addresses and for `SEND`. Android compares them minding the case, but lint refuses a type
+  with capitals, so `application/x-mpegURL`, the spelling of the streaming lists that Blaster refuses anyway, is left out.
 - Only a `content://` address is taken, and never one of Blaster's own provider. With `file://` another app could make Blaster read its own private files.
 - An order is taken once: not when the activity is made again (`savedInstanceState`), nor when Blaster is opened from the recent apps
   (`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`).
