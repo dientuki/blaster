@@ -108,17 +108,12 @@ object CometColors {
 data class CometRoom(
     val width: Float,
     val height: Float,
-    val top: Float,
-    val bottom: Float,
-    val landscape: Boolean,
     val coverLeft: Float,
     val coverTop: Float,
     val coverWidth: Float,
     val coverHeight: Float,
     val dp: Float,
-) {
-    val limit: Float get() = if (landscape) Float.NEGATIVE_INFINITY else top
-}
+)
 
 enum class CometCover { ORDERLY, PLAIN, MIXED }
 
@@ -171,7 +166,7 @@ class CometField(private val room: CometRoom, wash: IntArray) {
         for (row in 0 until FIELD_SIDE) for (column in 0 until FIELD_SIDE) {
             val x = left + column * stepX
             val y = top + row * stepY
-            if (x < 0f || x > room.width || y < max(0f, room.limit) || y > room.height) continue
+            if (x < 0f || x > room.width || y < 0f || y > room.height) continue
             at(x, y, change)
             most = max(most, change.size)
             sum += change.size
@@ -297,7 +292,6 @@ private fun walk(
     while (gone < LONGEST_DP * room.dp) {
         x += hx * step
         y += hy * step
-        if (y < room.limit) return Walk(xs, ys, true)
         xs.add(x)
         ys.add(y)
         if (x < -outside || x > room.width + outside || y > room.height + outside || y < -outside) return Walk(xs, ys, false)
@@ -415,7 +409,7 @@ fun cometWay(room: CometRoom, field: CometField, past: List<CometWay>, random: R
     var bestScore = 0f
     repeat(SEEDS) {
         val x = random.nextFloat() * room.width
-        val y = room.top + random.nextFloat() * max(0f, room.bottom - room.top)
+        val y = random.nextFloat() * room.height
         val turn = random.nextFloat() * 2 * PI.toFloat()
         field.at(x, y, change)
         if (!plain && (change.sure < SURE || change.size < SEED_STRENGTH * field.strongest)) return@repeat

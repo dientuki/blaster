@@ -1,7 +1,7 @@
 ---
 title: Eye Candy — Implementation Plan
-spec_version: 0.2.0
-last_updated: 2026-12-28
+spec_version: 0.3.0
+last_updated: 2026-12-29
 status: Approved
 ---
 
@@ -31,8 +31,8 @@ battery saver, so the analysis stops at once and the bars fall without it (NFR-3
 - `CometColors`: the colours of the ambilight at a point, from the 24 x 24 picture `Ambilight` already makes of the cover, and the mix of several with the weights of
   `CoverPile` during a fade. The same picture and the same weights as the background, so they cannot disagree.
 - `cometWay`: the way, decided by the colours (REQ-2). At a point, the direction in which the colours change most, and how much, come from comparing
-  the points around it. From 60 points at random, a way is walked forwards and backwards in steps of 6 dp, turning little by little towards that direction, until it leaves the screen,
-  reaches the limit behind the cover, or, backwards only, comes to where the colour no longer changes. That gives the end that is inside. Of the 60, one is chosen by its marks: how much
+  the points around it. From 60 points at random, a way is walked forwards and backwards in steps of 6 dp, turning little by little towards that direction, until it leaves the screen
+  or, backwards only, comes to where the colour no longer changes. That gives the end that is inside. Of the 60, one is chosen by its marks: how much
   colour it goes through, how far it is from the last two and, in landscape, how much of the width it covers. One that is hardly seen, because it is short, behind the cover or
   within 24 dp of an edge, or that turns back on itself, is left out. Every second comet takes its way backwards.
   - *Straight or curved.* If at least 70% of the change over the screen is across or down, as with four squares, the cover is orderly: a straight line that goes
@@ -46,8 +46,8 @@ battery saver, so the analysis stops at once and the bars fall without it (NFR-3
   one that crosses has gone, or how long to wait. A crossing, once begun, always ends.
 
 **Comet: the drawing, in `CometDrawing.kt`.** `Ambilight` takes an optional `Comet` and draws it over its own dimming, so it is under everything else, and with the same fade
-of covers. The preview of the lock screen in Settings passes none, so it has none. `PlayerLayout` tells the `Comet` where the cover is and whether it is in landscape,
-and draws the glow of the tip over the cover, clipped to it, at 30% or 75%. As the ambilight and the cover are far apart in the tree, both get the
+of covers. The preview of the lock screen in Settings passes none, so it has none. `PlayerLayout` tells the `Comet` where the cover is,
+and draws the glow of the tip over the cover, clipped to it, at 40% or 80%. As the ambilight and the cover are far apart in the tree, both get the
 `Comet` through a `CompositionLocal`, as `LocalCurrentSong` does. `MainActivity` and `LockScreenActivity` each have their own.
 
 The tail is one small soft dot, made once, stamped about 60 times, smaller and fainter towards its end; in the dark theme it is added to what is under it, as the
@@ -111,7 +111,7 @@ not to be built at the same time as this one.
 2. The page, its row, the route, the icon and the texts. Provable with `bin/build` and `bin/lint`.
 3. `Comet.kt`: the colours, the way and the pilot. **Provable with `bin/test`.**
 4. `CometDrawing.kt` and `Ambilight`: the comet on Now playing and on Blaster's lock screen. Provable with `bin/build` and `bin/lint`.
-5. The cover: its place, the limit in portrait, the whole screen in landscape, and the tip seen through. Provable with `bin/build` and `bin/lint`.
+5. The cover: its place, and the tip seen through. Provable with `bin/build` and `bin/lint`.
 6. The emulator with Android 11: AC-6, AC-7, AC-10, AC-12, and Blaster's lock screen in landscape for AC-13.
 7. The phone: AC-1 to AC-5, AC-8, AC-9, AC-11, and Now playing in landscape for AC-13.
 8. The documents.
@@ -172,9 +172,9 @@ A call, the SD card out and a folder with no access pause the music or skip the 
 
 - `EyeCandyTest.kt` — defends against an effect that goes on when it was turned off, or never comes back. Every combination of the four switches and the battery saver; what the row says;
   with Robolectric, choices saved and read again, and the ones at first when nothing was saved.
-- `CometTest.kt` — defends against a comet that climbs over the limit, repeats its way, does not follow the colours, or never stops asking for frames. The way, in portrait and in landscape: straight, across
+- `CometTest.kt` — defends against a comet that keeps to a part of the screen, repeats its way, does not follow the colours, or never stops asking for frames. The way, in portrait and in landscape: straight, across
   or down, with four squares; curved with colours in many directions; straight with one colour, with black and with one colour and a little noise; one end inside with the colour that
-  no longer changes, and lit from nothing there; the next one the other way round; never above its limit in portrait; most of the width in landscape; never along an edge; different twice in
+  no longer changes, and lit from nothing there; the next one the other way round; all over the screen in both orientations, and behind the upper half of the cover too, with covers of one colour and of many; most of the width in landscape; never along an edge; different twice in
   a row; and never none. The colour: that of each cover at the ends of a fade and the mix half way. The pilot: 2 s and 8 s between two; pause and turning off let it finish and no other enters; going
   on, turning on and a change of song make one enter at once, but not over one that crosses. The tests of the old way (`itGoesFromOneSideToTheOtherWithinItsLimits`,
   `inLandscapeItReachesNearTheTopAndTheBottom`, `itIsNeverStraightAndNeverTwiceTheSame`) are replaced: they ask for what REQ-2 no longer says.
@@ -213,6 +213,6 @@ low_power 1`; the animations, `settings put global animator_duration_scale 0`.
 6. `dumpsys gfxinfo` in pause counts no new frames, and with the comet crossing few late ones (NFR-1, NFR-2).
 
 For the new way, on both: recordings of about ten comets with each test cover, in portrait and in landscape: straight with four squares, curved with many colours, from inside and
-towards inside, with no end that appears or vanishes at once, never above the limit (AC-1, AC-2, AC-13, AC-16); and `gfxinfo` with the comet crossing, against the numbers of the first round (NFR-2).
+towards inside, with no end that appears or vanishes at once, all over the screen (AC-1, AC-2, AC-13, AC-16); and `gfxinfo` with the comet crossing, against the numbers of the first round (NFR-2).
 
 By eye, for the user: that the comet looks as in the sketch, that text reads over it, and that the bars and the scroll do not suffer. Also Blaster's lock screen in landscape, with auto-rotate on, and the battery saver of the phone itself.
