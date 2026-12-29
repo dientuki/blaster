@@ -84,6 +84,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `BackupCopy.kt` | Spec `031`: what Android's automatic backup takes, a copy of `playlists` without what was heard; and what is done on restoring it |
 | `ExportCopy.kt`, `ExportShare.kt` | The backup of Favorites and the playlists: the text of the JSON file and its writing, pure Kotlin; and the share sheet that hands it over through `FileProvider` |
 | `ImportCopy.kt`, `ImportFile.kt` | Bringing a copy back: how each song is found and how the lists are joined, pure Kotlin; and the reading of the file and its saving in one transaction |
+| `PlaylistFile.kt`, `PlaylistFinder.kt` | A `.m3u8` of one playlist: its text and its reading, and how each of its songs is found in the library, pure Kotlin |
+| `PlaylistImport.kt` | Bringing a `.m3u8` in, chosen in Playlists or sent by another app: its dialog and its saving in one transaction |
 | `Language.kt` | Spec `030`: a text in every language of Blaster, the new name of the queued songs with no artist, and the notification channels |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `CoverFade.kt` | The fade of the cover when the song changes: the pile of pictures, how much of each is seen and how long it takes, pure Kotlin; and the composables that draw it |
@@ -283,5 +285,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   colours, and Settings, Eye candy turns it, the visualizer and every moving effect on and off. Checked on the phone over `adb`,
   and the battery saver, Android's animations, the widget and Blaster's lock screen on the emulator with Android 11. Left:
   Blaster's lock screen on the phone, the phone's own battery saver, and by eye.
+- Spec `038` (M3U8 playlists) is built and checked on the phone over `adb`: each playlist, and Favorites, is shared as a `.m3u8`;
+  one is imported from Playlists, or from another app; and each row of Playlists has options. Blaster's one screen is
+  `singleTask`. Left: VLC, WhatsApp and mail, the whole library, and opening from the widget.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

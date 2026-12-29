@@ -158,36 +158,36 @@ None. A greyed song is kept by its path, as today, so the artist and title of it
 
 On the phone, everything is done on Soundwave, with the songs and the files in `music dev` (Article XV).
 
-- [ ] **AC-1**: Given a `.m3u8` with the paths of three songs of the library, when it is imported, then there is a playlist called as the file,
+- [x] **AC-1**: Given a `.m3u8` with the paths of three songs of the library, when it is imported, then there is a playlist called as the file,
       with the three in its order, they play, and the notice names it.
-- [ ] **AC-2**: Given a file whose paths end in `.mp3` and the same songs in the library as `.opus`, when it is imported, then none is greyed.
-- [ ] **AC-3**: Given a file whose songs are now in another folder, when it is imported, then they are found by artist and title.
-- [ ] **AC-4 (failure)**: Given a file with a song that is nowhere in the library, when it is imported, then the song is greyed in its place, the
+- [x] **AC-2**: Given a file whose paths end in `.mp3` and the same songs in the library as `.opus`, when it is imported, then none is greyed.
+- [x] **AC-3**: Given a file whose songs are now in another folder, when it is imported, then they are found by artist and title.
+- [x] **AC-4 (failure)**: Given a file with a song that is nowhere in the library, when it is imported, then the song is greyed in its place, the
       others play, and the notice says that 1 song was not found.
-- [ ] **AC-5**: Given "Road" with songs A and B, and `road.m3u8` with B and C, when it is imported, then the dialog asks. Adding leaves A, B and
+- [x] **AC-5**: Given "Road" with songs A and B, and `road.m3u8` with B and C, when it is imported, then the dialog asks. Adding leaves A, B and
       C; making a copy leaves "Road" as it was and a new playlist with B and C; cancelling changes nothing.
-- [ ] **AC-6**: Given a playlist with a greyed song, when the song is put in the library in another folder, scanned, and the same file is
+- [x] **AC-6**: Given a playlist with a greyed song, when the song is put in the library in another folder, scanned, and the same file is
       imported and joined, then the song plays in that place and is there once.
-- [ ] **AC-7 (failure)**: When a song file, an empty file or a streaming `.m3u8` is chosen, then the notice says it is not a playlist, and the
+- [x] **AC-7 (failure)**: When a song file, an empty file or a streaming `.m3u8` is chosen, then the notice says it is not a playlist, and the
       playlists are as before.
-- [ ] **AC-8**: Given a playlist, when its export button is tapped, then the share sheet opens with one `.m3u8` called as the playlist. Closing
+- [x] **AC-8**: Given a playlist, when its export button is tapped, then the share sheet opens with one `.m3u8` called as the playlist. Closing
       it leaves the screen as it was. With an empty playlist the button is dimmed.
 - [ ] **AC-9**: Given an exported file placed in the root of the storage that holds the music, when VLC opens it, then it plays the songs in
       order. For the user to do by hand (`docs/pending.md`): Article XV allows no file outside `music dev`.
-- [ ] **AC-10**: Given music playing, when a playlist is imported and another exported, then the music does not cut and the queue is the same.
-- [ ] **AC-11**: `bin/test` passes tests of REQ-3 to REQ-11, REQ-13, REQ-14, REQ-17 and NFR-1 to NFR-3, among them an artist or title with " - ",
+- [x] **AC-10**: Given music playing, when a playlist is imported and another exported, then the music does not cut and the queue is the same.
+- [x] **AC-11**: `bin/test` passes tests of REQ-3 to REQ-11, REQ-13, REQ-14, REQ-17 and NFR-1 to NFR-3, among them an artist or title with " - ",
       a song with several artists, and names with accents, emoji and line breaks.
-- [ ] **AC-12 (failure)**: `bin/test` passes a test in which saving fails halfway: nothing is saved and the caller is told.
-- [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged manifest gains the filters of REQ-19, `singleTask` and no permission, and
+- [x] **AC-12 (failure)**: `bin/test` passes a test in which saving fails halfway: nothing is saved and the caller is told.
+- [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged manifest gains the filters of REQ-19, `singleTask` and no permission, and
       the Check of Article II returns nothing.
-- [ ] **AC-14**: Given Blaster closed, when a `.m3u8` is opened from Android's Files app or shared from another app that declares its type, then
+- [x] **AC-14**: Given Blaster closed, when a `.m3u8` is opened from Android's Files app or shared from another app that declares its type, then
       Blaster asks, and Import leaves the playlist there; Cancel changes nothing.
-- [ ] **AC-15 (failure)**: When another app sends something that is not a playlist under that type, or a file that can no longer be read, then a
+- [x] **AC-15 (failure)**: When another app sends something that is not a playlist under that type, or a file that can no longer be read, then a
       notice says so and Blaster does not close.
-- [ ] **AC-16**: In Playlists, Export in the options of a playlist and of Favorites shares the same file as the button of its screen. Play,
+- [x] **AC-16**: In Playlists, Export in the options of a playlist and of Favorites shares the same file as the button of its screen. Play,
       Shuffle, Play next and Add to queue do with its songs what they do with an artist's.
-- [ ] **AC-17 (failure)**: Given a playlist whose songs are all greyed, when its options are opened, then only Export and Delete can be used.
-- [ ] **AC-18**: When Delete is chosen in the options of a playlist, then the dialog asks; Cancel leaves it and Delete takes it out of the list.
+- [x] **AC-17 (failure)**: Given a playlist whose songs are all greyed, when its options are opened, then only Export and Delete can be used.
+- [x] **AC-18**: When Delete is chosen in the options of a playlist, then the dialog asks; Cancel leaves it and Delete takes it out of the list.
       The options of Favorites have no Delete.
 
 ## Out of Scope

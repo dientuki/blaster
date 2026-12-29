@@ -44,7 +44,7 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 Also approved, though the goal does not need them: [`032`](spec/features/032-battery-saver/spec.md) (battery saver, and Shuffle for an album) and
 [`033`](spec/features/033-genre-options/spec.md) (options of a genre). The same goes for
 [`036`](spec/features/036-playlist-covers/spec.md) (covers of a playlist), built, and for
-[`038`](spec/features/038-m3u8-playlists/spec.md) (`.m3u8` playlists, in and out), not built yet.
+[`038`](spec/features/038-m3u8-playlists/spec.md) (`.m3u8` playlists, in and out), built.
 
 ## Stage 3: it works on new Android
 

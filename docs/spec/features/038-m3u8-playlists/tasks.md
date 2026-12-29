@@ -87,24 +87,25 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 One install for the three, on Soundwave, with the songs and the files in `music dev`. The steps are those of "Verification" in `plan.md`.
 
-- [ ] **T011** `[phone]` Steps 1 to 4: the import by path, with another extension and after moving the songs; a song that is nowhere and its return; the three answers of
+- [x] **T011** `[phone]` Steps 1 to 4: the import by path, with another extension and after moving the songs; a song that is nowhere and its return; the three answers of
       the dialog, turning the phone; and the files refused (AC-1 to AC-7). → T009, T010
       *Done when:* each was seen.
-- [ ] **T012** `[phone]` Steps 5 to 7: the export from both places, the six options with a normal playlist, a greyed one and Favorites, and the music that goes on
+- [x] **T012** `[phone]` Steps 5 to 7: the export from both places, the six options with a normal playlist, a greyed one and Favorites, and the music that goes on
       (AC-8, AC-10, AC-16 to AC-18). → T011
       *Done when:* each was seen, and the exported text is that of the playlist.
 - [ ] **T013** `[phone]` Steps 8 to 12: opening from Files with Soundwave open, closed and stopped; an address that cannot be read and one with `file://`; what
       `singleTask` touches; and 2,000 entries in under 3 seconds (AC-14, AC-15, NFR-10). At the end, take out of `music dev` every file put there by T011 to
       T013. → T012
       *Done when:* each was seen, and `music dev` is as it was.
+      All was seen on 2026-12-28 but opening Soundwave from the widget: none was on the home screen. It is in `docs/pending.md`.
 
 ### Group 6 — closing
 
-- [ ] **T014** `[docs]` In `CLAUDE.md`, add the three new files to the table and the state of `038`; in `docs/roadmap.md`, say that it is built. In `docs/pending.md`, leave for the
+- [x] **T014** `[docs]` In `CLAUDE.md`, add the three new files to the table and the state of `038`; in `docs/roadmap.md`, say that it is built. In `docs/pending.md`, leave for the
       user: AC-9, with VLC; a playlist sent through WhatsApp and mail, and one received there and opened; NFR-10 with the whole library; and the three
       playlists of VLC in Blaster. → T013
       *Done when:* the three agree with the code.
-- [ ] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding (AC-11 with T001 to T004), set `status: Implemented` on `spec.md` and
+- [x] **T015** `[docs]` Walk the acceptance criteria in `spec.md`, tick each box seen holding (AC-11 with T001 to T004), set `status: Implemented` on `spec.md` and
       `plan.md` and `status: Done` here. → T014
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
