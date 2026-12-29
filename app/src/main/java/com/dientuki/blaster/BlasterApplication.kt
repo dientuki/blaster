@@ -120,11 +120,12 @@ open class BlasterApplication : Application() {
     val coverFiles by lazy { CoverFiles(File(filesDir, "covers")) }
     // Spec 036, NFR-5
     val savedCovers by lazy { SavedCovers(this, scope, File(cacheDir, "playlist-covers")) }
-    val scanner by lazy { LibraryScanner(this, scope, libraryFolders, libraryDao, coverFiles) }
+    private val coverLooks by lazy { CoverLooks(File(filesDir, "cover-looks"), coverFiles) }
+    val scanner by lazy { LibraryScanner(this, scope, libraryFolders, libraryDao, coverFiles, coverLooks) }
     // Spec 009, REQ-11
     val unnamedArtists by lazy { unknownArtists + inEveryLanguage(R.string.various_artists) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
-    private val libraryStore by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles, languages, unknownArtists) }
+    private val libraryStore by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles, coverLooks, languages, unknownArtists) }
     val library by lazy { libraryStore.library }
 
     // Spec 002, REQ-63

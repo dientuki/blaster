@@ -76,6 +76,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `PlaylistCovers.kt` | Spec `036`: which covers make that of a playlist or a mix, pure Kotlin, and the composable that draws it, with the heart of Favorites; the same arrangement drawn as one picture |
+| `LookAlikes.kt`, `CoverLooks.kt` | Spec `036`: which covers look the same though their files differ, pure Kotlin; and the small print of each, kept in private storage |
 | `SavedCovers.kt` | Spec `036`: the covers made of several, saved once as a picture in the cache: its name and in which order they are made, pure Kotlin; their making in the background and the deleting of those no one uses |
 | `LastQueue.kt` | The last queue, kept in `playlists`: what is brought back and in which order, pure Kotlin, and the class that reads and saves it |
 | `BatterySaver.kt` | Spec `032`: Android's battery saver as a state, which only `effects` in `BlasterApplication` reads |

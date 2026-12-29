@@ -26,6 +26,7 @@ class LibraryStore(
     private val database: LibraryDatabase,
     private val folders: LibraryFolders,
     private val covers: CoverFiles,
+    private val looks: CoverLooks,
     languages: StateFlow<LocaleList>,
     private val unknownArtists: Set<String>,
 ) {
@@ -33,7 +34,8 @@ class LibraryStore(
         combine(database.invalidationTracker.createFlow(*tables), folders.folders, languages) { _, listed, _ -> listed }
             .conflate()
             .transform { listed ->
-                emit(build(listed))
+                val songs = database.dao().scannedSongs()
+                emit(build(listed, songs, looks.of(songs.mapNotNullTo(mutableSetOf()) { it.row.coverHash })))
                 delay(REBUILD_PAUSE_MS)
             }
             .flowOn(Dispatchers.Default)
@@ -43,12 +45,12 @@ class LibraryStore(
     suspend fun read(): QueueSources = withContext(Dispatchers.Default) {
         val listed = folders.folders.first()
         val outOfReach = listed.filter { it.state != FolderState.Connected }.map { it.uri.toString() }
-        QueueSources(build(listed), outOfReach.toSet())
+        QueueSources(build(listed, database.dao().scannedSongs()), outOfReach.toSet())
     }
 
-    private suspend fun build(listed: List<Folder>): Library =
+    private fun build(listed: List<Folder>, songs: List<ScannedSong>, alike: Map<String, String> = emptyMap()): Library =
         buildLibrary(
-            songs = database.dao().scannedSongs(),
+            songs = songs,
             folders = listed.associate { it.uri.toString() to (it.state == FolderState.Connected) },
             names = UnknownNames(
                 artist = context.getString(R.string.unknown_artist),
@@ -57,5 +59,6 @@ class LibraryStore(
                 unknownArtists = unknownArtists,
             ),
             coverFile = covers::file,
+            looks = alike,
         )
 }
