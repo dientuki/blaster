@@ -50,7 +50,7 @@ nav a:not(.logo):hover{color:var(--yellow)}
 .hero .two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(32px,6vw,90px);align-items:center}
 .hero .lead{color:#d3dae4}
 .hero .phone{margin-left:auto}
-.facts{margin-top:22px;font-size:15px;color:#d3dae4}
+.facts{margin-top:22px;font-size:15px;color:#d3dae4}.facts.version{margin-top:6px}[hidden]{display:none!important}
 #bars{position:absolute;z-index:1;left:0;bottom:0;width:100%;height:clamp(100px,14vw,180px)}
 #comet{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
 
@@ -118,10 +118,13 @@ footer a{padding:4px 0}
         <h1 data-es="Tu música, ordenada como vos la etiquetaste">Your music, filed the way you tagged it</h1>
         <p class="lead" data-es="Blaster es un reproductor de Android para quienes guardan su propia música. Elegí una carpeta y dale play. Sin cuenta, sin publicidad, sin internet.">Blaster is an Android player for people who keep their own music files. Point it at a folder and press play. No account, no ads, no internet.</p>
         <div class="acts">
-          <a class="btn apk" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
+          <a class="btn" data-channel="beta" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
+          <a class="btn" data-channel="stable" href="https://github.com/dientuki/blaster/releases" data-es="Descargar Blaster" hidden>Download Blaster</a>
           <a class="btn line" href="#features" data-es="Ver qué hace">See what it does</a>
         </div>
         <p class="facts" data-es="Gratis y de código abierto. Android 11 o posterior. Opus, MP3, FLAC y M4A.">Free and open source. Android 11 or later. Opus, MP3, FLAC and M4A.</p>
+        <p class="facts version" data-channel="any" data-es="Versión {version}." hidden>Version {version}.</p>
+        <p class="facts version" data-channel="next" data-es="También podés probar <a href='{next-apk}'>la beta {next-version}</a>." hidden>You can also try <a href="{next-apk}">the beta {next-version}</a>.</p>
       </div>
       <img class="phone" src="screenshots/now-playing.webp" width="540" height="1140" alt="Now playing in Blaster: the cover, its glow, a comet crossing it and the bars of the visualizer" data-es-alt="La pantalla de reproducción de Blaster: la tapa, su resplandor, un cometa que lo cruza y las barras del visualizador">
     </div>
@@ -192,10 +195,12 @@ footer a{padding:4px 0}
       <h2 data-es="Llevá Blaster a tu teléfono">Get Blaster on your phone</h2>
       <p class="lead" data-es="Gratis, sin nada que desbloquear. El código está abierto para quien quiera leerlo.">Free, with nothing to unlock. The code is open for anyone to read.</p>
       <div class="acts">
-        <a class="btn apk" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
+        <a class="btn" data-channel="beta" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
+        <a class="btn" data-channel="stable" href="https://github.com/dientuki/blaster/releases" data-es="Descargar Blaster" hidden>Download Blaster</a>
         <a class="btn line" href="https://github.com/dientuki/blaster" data-es="Ver el código">See the code</a>
       </div>
-      <p class="note" data-es="Blaster está en beta y todavía no está en Google Play. Está hecho y probado en un teléfono real, con una biblioteca de unas 6.000 canciones. Algunas cosas <a href='https://github.com/dientuki/blaster/blob/master/docs/pending.md'>todavía están por probarse</a>, como sacar la tarjeta SD, las llamadas y el widget de la pantalla de inicio.">Blaster is in beta and not on Google Play yet. It is built and tried on a real phone with a library of about 6,000 songs. Some things are <a href="https://github.com/dientuki/blaster/blob/master/docs/pending.md">still to be checked</a>, such as taking the SD card out, phone calls and the home screen widget.</p>
+      <p class="note" data-channel="beta" data-es="Blaster está en beta y todavía no está en Google Play. Está hecho y probado en un teléfono real, con una biblioteca de unas 6.000 canciones. Algunas cosas <a href='https://github.com/dientuki/blaster/blob/master/docs/pending.md'>todavía están por probarse</a>, como sacar la tarjeta SD, las llamadas y el widget de la pantalla de inicio.">Blaster is in beta and not on Google Play yet. It is built and tried on a real phone with a library of about 6,000 songs. Some things are <a href="https://github.com/dientuki/blaster/blob/master/docs/pending.md">still to be checked</a>, such as taking the SD card out, phone calls and the home screen widget.</p>
+      <p class="note" data-channel="stable" data-es="Blaster todavía no está en Google Play. Está hecho y probado en un teléfono real, con una biblioteca de unas 6.000 canciones. Algunas cosas <a href='https://github.com/dientuki/blaster/blob/master/docs/pending.md'>todavía están por probarse</a>, como sacar la tarjeta SD, las llamadas y el widget de la pantalla de inicio." hidden>Blaster is not on Google Play yet. It is built and tried on a real phone with a library of about 6,000 songs. Some things are <a href="https://github.com/dientuki/blaster/blob/master/docs/pending.md">still to be checked</a>, such as taking the SD card out, phone calls and the home screen widget.</p>
     </div>
     <ol>
       <li><span data-es="Descargá el APK de la versión más nueva.">Download the APK from the newest release.</span></li>
@@ -228,16 +233,6 @@ footer a{padding:4px 0}
   for (const key in buttons) buttons[key].addEventListener('click', () => { show(key); save(key); });
   const first = saved() ?? (navigator.language.startsWith('es') ? 'es' : 'en');
   if (first === 'es') show('es');
-}
-{
-  const link = async () => {
-    const answer = await fetch('https://api.github.com/repos/dientuki/blaster/releases?per_page=10');
-    if (!answer.ok) return;
-    const files = (await answer.json()).flatMap(release => release.assets);
-    const apk = files.find(file => file.name.endsWith('.apk'));
-    if (apk) for (const button of document.querySelectorAll('.btn.apk')) button.href = apk.browser_download_url;
-  };
-  link().catch(() => {});
 }
 {
   const canvas = document.getElementById('bars'), pen = canvas.getContext('2d');

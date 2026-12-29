@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/lib.sh"
 
-NUMBER='(0|[1-9][0-9]?)'
-[[ "${1:-}" =~ ^$NUMBER\.$NUMBER\.$NUMBER(-beta\.([1-9][0-9]?))?$ ]] && [ "${BASH_REMATCH[5]:-1}" -le 98 ] \
+VERSION="${1:-}"
+VERSION_CODE="$(version_code "$VERSION")" \
     || die "Usage: bin/release <version>, for example bin/release 0.2.0 or bin/release 0.2.0-beta.1. Numbers go up to 99, betas from 1 to 98."
-VERSION="$1"
-VERSION_CODE=$((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 10000 + BASH_REMATCH[3] * 100 + ${BASH_REMATCH[5]:-99}))
 APK="apk/blaster-$VERSION.apk"
 
 if [ -f .env ]; then
