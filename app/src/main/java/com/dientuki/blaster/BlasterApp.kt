@@ -115,6 +115,11 @@ fun BlasterApp() {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (activity?.isChangingConfigurations != true) mixesSettled = false
     }
+    // Spec 038, REQ-4 REQ-19
+    val importQuestion by app.playlistImport.question.collectAsState()
+    LaunchedEffect(importQuestion) {
+        if (importQuestion != null) moveTo(places.go(Section.Playlists))
+    }
     BackHandler(onBack = back)
     ScanTrigger(app)
     val notices = remember { SnackbarHostState() }
@@ -205,6 +210,9 @@ fun BlasterApp() {
                             val playlists by app.playlists.all.collectAsState()
                             if (playlists != null && favorites != null) {
                                 PlaylistsScreen(
+                                    loaded = library != null,
+                                    play = { songs, from -> playAll(songs, from, QueueKind.Playlist) },
+                                    shuffle = { songs -> shuffleAll(songs, QueueKind.Playlist) },
                                     onOpenFavorites = { navigate(Route.Favorites, "") },
                                     onOpen = { navigate(Route.Playlist, it.toString()) },
                                 )
@@ -244,6 +252,9 @@ fun BlasterApp() {
                     }
                 }
             }
+        }
+        importQuestion?.let {
+            PlaylistImportDialog(it, onAnswer = app.playlistImport::answer, onCancel = app.playlistImport::cancel)
         }
     }
 }
@@ -357,6 +368,17 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
         context.resources.getQuantityString(R.plurals.import_done_missing, notice.notFound, notice.notFound)
     }
     is Notice.ImportFailed -> context.getString(notice.text)
+    Notice.PlaylistExportFailed -> context.getString(R.string.playlist_export_failed)
+    is Notice.PlaylistImported -> if (notice.notFound == 0) {
+        context.getString(R.string.playlist_imported, notice.name)
+    } else {
+        context.resources.getQuantityString(
+            R.plurals.playlist_imported_missing,
+            notice.notFound,
+            notice.name,
+            notice.notFound,
+        )
+    }
 }
 
 // Spec 029, REQ-6

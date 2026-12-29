@@ -37,6 +37,24 @@
     <string name="playlist_delete_text">Tus archivos de música no se tocan.</string>
     <string name="playlist_delete_confirm">Eliminar</string>
     <string name="playlist_save_failed">No se pudo guardar el cambio.</string>
+    <string name="playlist_export">Exportar</string>
+    <string name="playlist_import">Importar una lista .m3u8</string>
+    <string name="playlist_import_confirm_title">¿Importar %s?</string>
+    <string name="playlist_import_confirm_text">Se va a agregar a tus listas.</string>
+    <string name="playlist_import_unnamed">Lista importada</string>
+    <string name="playlist_import_title">Ya tenés %s</string>
+    <string name="playlist_import_text">¿Agregar las canciones que faltan o crear una copia?</string>
+    <string name="playlist_import_join">Agregar</string>
+    <string name="playlist_import_copy">Crear una copia</string>
+    <string name="playlist_imported">Se importó %s.</string>
+    <plurals name="playlist_imported_missing">
+        <item quantity="one">Se importó %1$s. No se encontró %2$,d canción.</item>
+        <item quantity="many">Se importó %1$s. No se encontraron %2$,d canciones.</item>
+        <item quantity="other">Se importó %1$s. No se encontraron %2$,d canciones.</item>
+    </plurals>
+    <string name="playlist_import_invalid">Este archivo no es una lista, o está dañado.</string>
+    <string name="playlist_import_failed">No se pudo importar la lista.</string>
+    <string name="playlist_export_failed">No se pudo exportar la lista.</string>
     <string name="favorites_empty">Todavía no hay favoritos. Tocá el corazón en las opciones de una canción o un álbum.</string>
     <string name="folders_title">Carpetas</string>
     <string name="folder_connected">Conectada</string>

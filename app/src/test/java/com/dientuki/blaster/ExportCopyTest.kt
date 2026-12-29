@@ -90,6 +90,18 @@ class ExportCopyTest {
         assertFalse(File(directory, "blaster-backup-2026-12-26.json").exists())
     }
 
+    // Spec 038, NFR-6
+    @Test
+    fun `keeps a playlist shared a moment ago and drops an old one`() {
+        val directory = File(folder.root, "playlists")
+        val old = writeCopy(directory, "old.m3u8", "old", ::isOld)
+        old.setLastModified(System.currentTimeMillis() - 2 * 24 * 60 * 60 * 1000L)
+        writeCopy(directory, "first.m3u8", "one", ::isOld)
+        writeCopy(directory, "second.m3u8", "two", ::isOld)
+
+        assertEquals(listOf("first.m3u8", "second.m3u8"), directory.list()?.sorted())
+    }
+
     @Test
     fun `keeps only the last copy, in UTF-8`() {
         val directory = File(folder.root, "export")

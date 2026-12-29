@@ -1,7 +1,7 @@
 ---
 title: Playlists as .m3u8 Files — Tasks
 last_updated: 2026-12-28
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Playlists as .m3u8 Files (`tasks.md`)
@@ -33,20 +33,20 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 1 — the rules, pure Kotlin
 
-- [ ] **T001** `[app]` Write in `PlaylistFile.kt` the text of a `.m3u8` from a playlist, and the name of its file (REQ-13, REQ-14, NFR-1).
+- [x] **T001** `[app]` Write in `PlaylistFile.kt` the text of a `.m3u8` from a playlist, and the name of its file (REQ-13, REQ-14, NFR-1).
       *Done when:* `bin/test` passes `PlaylistFileTest`: the exact text of a playlist with a song of several artists, one with no known artist, a greyed one and
       one the library does not know; a line break and an emoji in a name; a path that starts with `#`; and file names with forbidden characters, too long
       and with nothing usable.
-- [ ] **T002** `[app]` In `PlaylistFile.kt`, read the bytes of a file into its entries, or refuse it (REQ-17, NFR-2, NFR-9). → T001
+- [x] **T002** `[app]` In `PlaylistFile.kt`, read the bytes of a file into its entries, or refuse it (REQ-17, NFR-2, NFR-9). → T001
       *Done when:* `bin/test` passes `PlaylistFileTest`: what T001 writes is read back; with and without `#EXTM3U`, `#EXTINF`, byte order mark, blank lines, other
       `#` lines and Windows line endings; and are refused `compilation.opus`, an empty file, the text of `copyText`, a streaming list, one with only web
       addresses, text that is not UTF-8, and a file over each limit.
-- [ ] **T003** `[app]` Write in `PlaylistFinder.kt` which song each entry is: by its path, or by artist and title, and which one among several (REQ-6 to
+- [x] **T003** `[app]` Write in `PlaylistFinder.kt` which song each entry is: by its path, or by artist and title, and which one among several (REQ-6 to
       REQ-8). → T002
       *Done when:* `bin/test` passes `PlaylistFinderTest`: each way of writing a path, `file://` with `%20` and a plain `100% Hits` among them; another extension;
       accents in both Unicode forms; the same path in two storages; a path that two songs end in; a folder out of reach and a file gone; a " - " in the
       artist and in the title; one artist of several; two recordings, with the closest length first; and always the same one.
-- [ ] **T004** `[app]` In `PlaylistFinder.kt`, the greyed songs, the joining through `joined()`, the web addresses, the count and the names (REQ-2 to REQ-5, REQ-9 to
+- [x] **T004** `[app]` In `PlaylistFinder.kt`, the greyed songs, the joining through `joined()`, the web addresses, the count and the names (REQ-2 to REQ-5, REQ-9 to
       REQ-11, NFR-3). → T003
       *Done when:* `bin/test` passes `PlaylistFinderTest`: a greyed song expected in the storage of the most, and in that of the first folder with none; one that
       gives its place to the song found, and one that goes out because the song is there; there and back, also with a file in two storages, changes
@@ -54,31 +54,31 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 2 — the import
 
-- [ ] **T005** `[app]` Add the texts of the spec in `values/` and `values-es/`, with the `many` form of the Spanish plural, and the icons `ic_import.xml` and
+- [x] **T005** `[app]` Add the texts of the spec in `values/` and `values-es/`, with the `many` form of the Spanish plural, and the icons `ic_import.xml` and
       `ic_share.xml`.
       *Done when:* `bin/test` passes `TranslationTest` and `bin/build` exits 0.
-- [ ] **T006** `[app]` Write `PlaylistImport.kt` without its dialogs: the reading, the question as a state, the answer and the saving in one transaction; with
+- [x] **T006** `[app]` Write `PlaylistImport.kt` without its dialogs: the reading, the question as a state, the answer and the saving in one transaction; with
       `playlistImport` and the notices in `BlasterApplication.kt` and their text in `BlasterApp.kt` (REQ-4, REQ-16 to REQ-18, NFR-4, NFR-5). → T004, T005
       *Done when:* `bin/test` passes `PlaylistImportTest` on a real `PlaylistDatabase`: a free name from the picker is saved with no question; a taken one asks, and so
       does any from another app; each answer; the playlist deleted while it asks; a second file; a source that throws; an address that is not `content://` or is
       Blaster's own; and, with a trigger that refuses a song halfway, nothing saved and the failure told (AC-12). `app/schemas/` has no change.
-- [ ] **T007** `[app]` Put the import button in `PlaylistsScreen.kt`, with Android's file picker, and the two dialogs over Playlists (REQ-1, REQ-4). → T006
+- [x] **T007** `[app]` Put the import button in `PlaylistsScreen.kt`, with Android's file picker, and the two dialogs over Playlists (REQ-1, REQ-4). → T006
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ### Group 3 — the export and the options
 
-- [ ] **T008** `[app]` In `ExportShare.kt` and `ExportCopy.kt`, share a playlist from `cache/export/playlists/`, where only files older than a day are deleted, and take
+- [x] **T008** `[app]` In `ExportShare.kt` and `ExportCopy.kt`, share a playlist from `cache/export/playlists/`, where only files older than a day are deleted, and take
       Blaster out of the share sheet; in `PlaylistScreen.kt`, the button of a playlist and of Favorites, dimmed as REQ-15 says (REQ-12, REQ-15, REQ-18, NFR-6).
       → T001, T005
       *Done when:* `bin/build` and `bin/lint` exit 0, and `bin/test` passes `ExportCopyTest`, with a case where a recent file stays and an old one goes. The JSON
       copy still keeps only the last one.
-- [ ] **T009** `[app]` Give each row of Playlists its options, by the button and by holding it: Play, Shuffle, Play next, Add to queue, Export and, but for Favorites,
+- [x] **T009** `[app]` Give each row of Playlists its options, by the button and by holding it: Play, Shuffle, Play next, Add to queue, Export and, but for Favorites,
       Delete with its dialog; dimmed as spec `002`, REQ-18, says (REQ-20). → T007, T008
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and the sheets of an album, an artist, a genre and a mix have the options they had.
 
 ### Group 4 — from another app
 
-- [ ] **T010** `[app]` Add to `MainActivity` the two filters and `singleTask`, and take the file in `onCreate` and `onNewIntent`, once each, without the lines of `029`
+- [x] **T010** `[app]` Add to `MainActivity` the two filters and `singleTask`, and take the file in `onCreate` and `onNewIntent`, once each, without the lines of `029`
       that are no longer needed (REQ-19, NFR-9). → T007
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0; the merged manifest differs from that of `master` only in the filters and `singleTask`; and the
       Check of Article II returns nothing (AC-13).

@@ -40,6 +40,23 @@
     <string name="playlist_delete_text">Your music files are not touched.</string>
     <string name="playlist_delete_confirm">Delete</string>
     <string name="playlist_save_failed">The change could not be saved.</string>
+    <string name="playlist_export">Export</string>
+    <string name="playlist_import">Import a .m3u8 playlist</string>
+    <string name="playlist_import_confirm_title">Import %s?</string>
+    <string name="playlist_import_confirm_text">It will be added to your playlists.</string>
+    <string name="playlist_import_unnamed">Imported playlist</string>
+    <string name="playlist_import_title">You already have %s</string>
+    <string name="playlist_import_text">Add the missing songs to it, or make a copy?</string>
+    <string name="playlist_import_join">Add</string>
+    <string name="playlist_import_copy">Make a copy</string>
+    <string name="playlist_imported">%s imported.</string>
+    <plurals name="playlist_imported_missing">
+        <item quantity="one">%1$s imported. %2$,d song was not found.</item>
+        <item quantity="other">%1$s imported. %2$,d songs were not found.</item>
+    </plurals>
+    <string name="playlist_import_invalid">This file is not a playlist, or it is damaged.</string>
+    <string name="playlist_import_failed">The playlist could not be imported.</string>
+    <string name="playlist_export_failed">The playlist could not be exported.</string>
     <string name="favorites_empty">No favorites yet. Tap the heart in the options of a song or album.</string>
     <string name="folders_title">Folders</string>
     <string name="folder_connected">Connected</string>

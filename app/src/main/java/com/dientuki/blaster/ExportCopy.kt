@@ -57,7 +57,7 @@ private fun quoted(text: String): String = buildString {
 }
 
 // Spec 024, REQ-7 NFR-1 NFR-6
-fun writeCopy(directory: File, name: String, text: String): File {
+fun writeCopy(directory: File, name: String, text: String, stale: (File) -> Boolean = { true }): File {
     directory.mkdirs()
     val copy = File(directory, name)
     val partial = File(directory, "$name.partial")
@@ -67,6 +67,6 @@ fun writeCopy(directory: File, name: String, text: String): File {
     } finally {
         partial.delete()
     }
-    directory.listFiles().orEmpty().filter { it.name != name }.forEach { it.delete() }
+    directory.listFiles().orEmpty().filter { it.isFile && it.name != name && stale(it) }.forEach { it.delete() }
     return copy
 }
