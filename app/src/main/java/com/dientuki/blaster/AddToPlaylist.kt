@@ -125,15 +125,44 @@ private fun PlaylistChoice(playlist: Playlist, checked: Boolean, there: Boolean,
 // Spec 008, REQ-1 REQ-2
 @Composable
 fun NewPlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
+    NameDialog(
+        title = stringResource(R.string.playlist_new),
+        confirm = stringResource(R.string.playlist_create),
+        onConfirm = onCreate,
+        onDismiss = onDismiss,
+    )
+}
+
+// Spec 008, REQ-2 REQ-16
+@Composable
+fun RenamePlaylistDialog(playlist: Playlist, onRename: (String) -> Unit, onDismiss: () -> Unit) {
+    NameDialog(
+        title = stringResource(R.string.playlist_rename_title),
+        confirm = stringResource(R.string.playlist_rename),
+        onConfirm = onRename,
+        onDismiss = onDismiss,
+        renamed = playlist,
+    )
+}
+
+@Composable
+private fun NameDialog(
+    title: String,
+    confirm: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+    renamed: Playlist? = null,
+) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val playlists by app.playlists.all.collectAsState()
-    var name by rememberSaveable { mutableStateOf("") }
-    val check = checkName(name, playlists.orEmpty().map { it.name }, stringResource(R.string.playlist_favorites))
+    var name by rememberSaveable { mutableStateOf(renamed?.name.orEmpty()) }
+    val others = playlists.orEmpty().filterNot { it.id == renamed?.id }.map { it.name }
+    val check = checkName(name, others, stringResource(R.string.playlist_favorites))
     val taken = check == NameCheck.Taken
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.playlist_new)) },
+        title = { Text(title) },
         text = {
             OutlinedTextField(
                 value = name,
@@ -149,8 +178,8 @@ fun NewPlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
             )
         },
         confirmButton = {
-            TextButton(onClick = { onCreate(name) }, enabled = check == NameCheck.Fine) {
-                Text(stringResource(R.string.playlist_create))
+            TextButton(onClick = { onConfirm(name) }, enabled = check == NameCheck.Fine) {
+                Text(confirm)
             }
         },
         dismissButton = {

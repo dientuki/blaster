@@ -44,6 +44,7 @@ fun PlaylistsScreen(
     val playlists by app.playlists.all.collectAsState()
     val library = LocalLibrary.current
     var creating by rememberSaveable { mutableStateOf(false) }
+    var renaming by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
     val scope = rememberCoroutineScope()
     // Spec 038, REQ-1
@@ -55,6 +56,7 @@ fun PlaylistsScreen(
         play = play,
         shuffle = shuffle,
         loaded = loaded,
+        rename = { renaming = it.id },
         export = { playlist ->
             scope.launch {
                 if (!sharePlaylist(context, playlist.name, playlist.paths, library, app.unknownArtists)) {
@@ -131,6 +133,18 @@ fun PlaylistsScreen(
                 app.playlists.send(emptyList(), emptyList(), it)
             },
             onDismiss = { creating = false },
+        )
+    }
+
+    // Spec 008, REQ-16
+    playlists?.find { it.id == renaming }?.let { playlist ->
+        RenamePlaylistDialog(
+            playlist = playlist,
+            onRename = {
+                renaming = null
+                app.playlists.rename(playlist.id, it)
+            },
+            onDismiss = { renaming = null },
         )
     }
 

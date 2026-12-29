@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.62.0
+spec_version: 0.63.0
 created_at: 2026-12-24
-last_updated: 2026-12-28
+last_updated: 2026-12-29
 status: Approved
 ---
 
@@ -397,8 +397,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       under Favorites. Tapping Favorites opens it (REQ-57), and tapping a playlist opens it (REQ-60).
       Beside the button that creates one, another imports a `.m3u8` file with Android's file picker. Each row, that of Favorites too, has the
       options button of an artist (REQ-55), and holding it opens the same sheet, headed by its cover, name and song count: Play, Shuffle, Play
-      next, Add to queue, Export and Delete, which Favorites does not have. The first four take its available songs in its order, and are dimmed
+      next, Add to queue, Rename, Export and Delete; Favorites has neither Rename nor Delete. The first four take its available songs in its order, and are dimmed
       with none; Export takes all, and is dimmed with no song; Delete asks as in REQ-60. Both added on 2026-12-28, for spec `038`.
+      Rename opens the dialog of REQ-61 for a name, with that of the playlist in it, and Rename to confirm: 2026-12-29, for spec `008`.
       Favorites added on 2026-12-24, for spec `015`; the user's playlists on 2026-12-25, for spec `008`, in
       place of the made-up ones.
 - [ ] **REQ-57 (Favorites screen)**: Favorites must open a screen headed like the album detail, fixed: its
@@ -642,6 +643,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `playlist_delete_title` | `Delete %s?` | Dialog of REQ-60 |
 | `playlist_delete_text` | `Your music files are not touched.` | Dialog of REQ-60 |
 | `playlist_delete_confirm` | `Delete` | Dialog of REQ-60, and option in the sheet of REQ-18 |
+| `playlist_rename` | `Rename` | Option in the sheet of REQ-18, and its dialog: confirm |
+| `playlist_rename_title` | `Rename playlist` | Dialog title: renaming a playlist |
 | `playlist_export` | `Export` | Option in the sheet of REQ-18; and spoken: share button of REQ-57 and REQ-60 |
 | `playlist_import` | `Import a .m3u8 playlist` | Spoken: import button of Playlists |
 | `playlist_import_confirm_title` | `Import %s?` | Dialog of REQ-77: a file from another app |

@@ -107,6 +107,10 @@ interface PlaylistDao {
     @Query("DELETE FROM playlist_song WHERE playlistId = :id")
     suspend fun clear(id: Long)
 
+    // Spec 008, REQ-16
+    @Query("UPDATE playlist SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
+
     @Query("DELETE FROM playlist WHERE id = :id")
     suspend fun delete(id: Long)
 

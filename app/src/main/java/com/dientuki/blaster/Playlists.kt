@@ -40,7 +40,7 @@ fun checkName(name: String, others: List<String>, favorites: String): NameCheck 
 fun SavedPlaylist.toPlaylist(): Playlist =
     Playlist(playlist.id, playlist.name, songs.sortedBy { it.position }.map { it.path })
 
-// Spec 008, REQ-3 REQ-6 REQ-10 REQ-12 NFR-1 NFR-6
+// Spec 008, REQ-3 REQ-6 REQ-10 REQ-12 REQ-16 NFR-1 NFR-6
 class Playlists(
     private val dao: PlaylistDao,
     private val scope: CoroutineScope,
@@ -62,6 +62,8 @@ class Playlists(
     fun remove(id: Long, path: String): Deferred<Boolean> = change { dao.rewrite(id) { without(it, path) } }
 
     fun move(id: Long, path: String, to: Int): Deferred<Boolean> = change { dao.rewrite(id) { moved(it, path, to) } }
+
+    fun rename(id: Long, name: String): Deferred<Boolean> = change { dao.rename(id, name.trim()) }
 
     fun delete(id: Long): Deferred<Boolean> = change { dao.delete(id) }
 
