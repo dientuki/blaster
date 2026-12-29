@@ -37,7 +37,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `.github/` | CI (`ci.yml`) and the signed release of a `v*` tag (`release.yml`), which call `bin/`; and the landing page (`pages.yml`) |
 | `docs/releasing.md` | Branches, versions and the release key |
 | `docs/roadmap.md` | The four stages of version 2, up to Google Play, and what comes next; tick it when a line is done |
-| `docs/index.html` | The landing page, in English and Spanish; `.github/workflows/pages.yml` publishes it to GitHub Pages with its pictures, and nothing else of `docs/` |
+| `docs/index.html` | The landing page, in English and Spanish; `.github/workflows/pages.yml` publishes what `bin/page` makes of it to GitHub Pages, with its pictures and nothing else of `docs/` |
 | `docs/screenshots/` | The pictures of the README, with made-up music, and the credits of their CC0 covers |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
@@ -122,6 +122,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `bin/build` | Builds the APK in the container; with `--release`, runs R8 with no key and fails if it removes a class that is created by name |
 | `bin/test` | Runs the JVM tests |
 | `bin/lint` | Runs Android lint |
+| `bin/publish beta` or `prod` | Publishes the version that follows, from `master` on GitHub, by creating its tag; it asks first, and only the user runs it |
+| `bin/page` | Makes the landing page in `site/`, which git ignores, with the version it offers |
 | `bin/release <version>` | Builds the R8 release APK, signs it with the release key named in `.env` and leaves it in `apk/`, which git ignores |
 | `bin/release-key` | Creates the release key, once; the user runs it, it asks for a password |
 | `bin/install` | Installs the APK on the phone through `adb` in the container |

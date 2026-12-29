@@ -42,3 +42,15 @@ jobs:
           [[ "$GITHUB_REF_NAME" != *-beta.* ]] || prerelease=(--prerelease)
           gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" \
             --verify-tag --generate-notes "${prerelease[@]}"
+
+  page:
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Publish the landing page again, with this version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref master
