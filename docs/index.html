@@ -118,7 +118,7 @@ footer a{padding:4px 0}
         <h1 data-es="Tu música, ordenada como vos la etiquetaste">Your music, filed the way you tagged it</h1>
         <p class="lead" data-es="Blaster es un reproductor de Android para quienes guardan su propia música. Elegí una carpeta y dale play. Sin cuenta, sin publicidad, sin internet.">Blaster is an Android player for people who keep their own music files. Point it at a folder and press play. No account, no ads, no internet.</p>
         <div class="acts">
-          <a class="btn" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
+          <a class="btn apk" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
           <a class="btn line" href="#features" data-es="Ver qué hace">See what it does</a>
         </div>
         <p class="facts" data-es="Gratis y de código abierto. Android 11 o posterior. Opus, MP3, FLAC y M4A.">Free and open source. Android 11 or later. Opus, MP3, FLAC and M4A.</p>
@@ -192,7 +192,7 @@ footer a{padding:4px 0}
       <h2 data-es="Llevá Blaster a tu teléfono">Get Blaster on your phone</h2>
       <p class="lead" data-es="Gratis, sin nada que desbloquear. El código está abierto para quien quiera leerlo.">Free, with nothing to unlock. The code is open for anyone to read.</p>
       <div class="acts">
-        <a class="btn" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
+        <a class="btn apk" href="https://github.com/dientuki/blaster/releases" data-es="Descargar la beta">Download the beta</a>
         <a class="btn line" href="https://github.com/dientuki/blaster" data-es="Ver el código">See the code</a>
       </div>
       <p class="note" data-es="Blaster está en beta y todavía no está en Google Play. Está hecho y probado en un teléfono real, con una biblioteca de unas 6.000 canciones. Algunas cosas <a href='https://github.com/dientuki/blaster/blob/master/docs/pending.md'>todavía están por probarse</a>, como sacar la tarjeta SD, las llamadas y el widget de la pantalla de inicio.">Blaster is in beta and not on Google Play yet. It is built and tried on a real phone with a library of about 6,000 songs. Some things are <a href="https://github.com/dientuki/blaster/blob/master/docs/pending.md">still to be checked</a>, such as taking the SD card out, phone calls and the home screen widget.</p>
@@ -228,6 +228,16 @@ footer a{padding:4px 0}
   for (const key in buttons) buttons[key].addEventListener('click', () => { show(key); save(key); });
   const first = saved() ?? (navigator.language.startsWith('es') ? 'es' : 'en');
   if (first === 'es') show('es');
+}
+{
+  const link = async () => {
+    const answer = await fetch('https://api.github.com/repos/dientuki/blaster/releases?per_page=10');
+    if (!answer.ok) return;
+    const files = (await answer.json()).flatMap(release => release.assets);
+    const apk = files.find(file => file.name.endsWith('.apk'));
+    if (apk) for (const button of document.querySelectorAll('.btn.apk')) button.href = apk.browser_download_url;
+  };
+  link().catch(() => {});
 }
 {
   const canvas = document.getElementById('bars'), pen = canvas.getContext('2d');
