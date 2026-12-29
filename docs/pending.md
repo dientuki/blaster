@@ -25,7 +25,7 @@ Many can be done together: everything that needs the SD card out, everything tha
 ### 002 Navigable interface
 
 Checked on 2026-12-27 on Soundwave over Wi-Fi, in the light theme: the screens beside the mockup, the queue's rows, and
-next in the app and the notification. T011, T013, T016, T019, T035 and T037 stay open for what follows.
+next in the app and the notification. T011, T013, T016, T019 and T035 stay open for what follows.
 
 - [ ] AC-11: unlocking by pattern and by fingerprint. Swiping on Blaster's lock screen was seen to lead to the
       phone's own unlock.
