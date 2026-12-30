@@ -234,7 +234,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   which needs an update.
 - Spec `015` is built: the heart in the sheets of a song and of an album, and the Favorites playlist. Favorites
   holds document paths, so it outlives a wiped library (checked). Left: the SD card and a restart.
-- Spec `008` (Playlists) is built. Left: the SD card.
+- Spec `008` (Playlists) is built: songs sent to a playlist go first in it, and in landscape the dialog for a name is one row
+  (BUG-1). Checked on the phone over `adb`, a restart on the emulator with Android 11. Left: a playlist of 1,000 songs.
 - Spec `011` (Widget) is built and checked on the phone over `adb`: six sizes, the moving title, the buttons and the
   app closed. It is added at 4x1. Left: a restart and the theme changing. In the release build it did not draw
   (BUG-5, BUG-6): fixed, and seen working there by the user on 2026-12-30.
