@@ -48,8 +48,9 @@ arrangement and the fade between covers were decided by the user on 2026-12-28.
       already taken is passed over and the next one is looked at, down to the end of the playlist.
 - [x] **REQ-3 (Songs with no cover)**: A song with no cover must be passed over; the drawn cover never takes one of the places. Only a playlist
       where no song has a cover shows the drawn cover, whole, and Favorites its heart on a plain square, as today.
-- [ ] **REQ-4 (Songs that cannot be played)**: A song that is unavailable must give its cover like any other, in colour, as long as its row shows
+- [x] **REQ-4 (Songs that cannot be played)**: A song that is unavailable must give its cover like any other, in colour, as long as its row shows
       one. Taking the SD card out must not change the cover of a playlist.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **REQ-5 (Always up to date)**: When songs are added, taken out or moved, or a scan changes their covers, the cover must follow by itself, in
       Playlists and on the playlist's screen.
 - [x] **REQ-6 (Same in both places)**: A playlist must show the same covers, in the same places, in Playlists and on its own screen.
@@ -59,8 +60,9 @@ arrangement and the fade between covers were decided by the user on 2026-12-28.
 
 **The mixes**
 
-- [ ] **REQ-8 (Cover of a mix)**: The cover of a mix must be made as REQ-1 to REQ-3 say, from the songs it holds at that moment, in the mix's order. It has no
+- [x] **REQ-8 (Cover of a mix)**: The cover of a mix must be made as REQ-1 to REQ-3 say, from the songs it holds at that moment, in the mix's order. It has no
       heart. With songs that cannot be played left out of the mix (`016`, NFR-3), their covers are left out too.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **REQ-9 (Same in its sheet)**: The sheet of a mix must show the cover of its card.
 
 **The saved picture**

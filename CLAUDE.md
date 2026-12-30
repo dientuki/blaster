@@ -214,7 +214,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Constitution 1.7.0 (ratified 2026-12-12; last amended 2026-12-27).
 - Every spec below but `011` was checked again from scratch on the phone, on the debug build, on 2026-12-25. What it
   could not check is in `docs/pending.md`; bugs are listed in `docs/bugs.md`, with the detail
-  under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back.
+  under "Bugs found" in the spec of each. "The SD card" below means ejecting it and putting it back. On 2026-12-30 an emulator
+  pass with Android 11 covered many of the "Left" items below; `docs/pending.md` has what is still open.
 - Spec `001` is built. Left: rebuilding the image from scratch, a wrapper with no phone connected, a call and
   another app starting to play.
 - Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:

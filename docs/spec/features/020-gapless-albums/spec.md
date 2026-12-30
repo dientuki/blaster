@@ -120,8 +120,9 @@ REQ-1 alone. This feature adds one: the last seconds of a song filed by Percepto
       album gain for any of its songs.
 - [x] **AC-7**: Given an Opus song, when the position is moved to its last second, then it ends normally, the
       next one starts, and the position never passes the length shown.
-- [ ] **AC-8 (failure)**: Given a queue with an Opus file cut short between two good ones, when it plays with
+- [x] **AC-8 (failure)**: Given a queue with an Opus file cut short between two good ones, when it plays with
       the phone locked, then the app does not crash and the third song is heard.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-9**: Given the crossfade on and "Off for albums" on, when an Opus album plays in order, then AC-4
       holds; and two songs of a playlist still crossfade.
 - [x] **AC-10**: `bin/build`, `bin/test` and `bin/lint` exit 0, the merged release manifest gains no permission,

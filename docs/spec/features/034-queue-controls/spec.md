@@ -65,8 +65,9 @@ menu), as Article XIV asks. This spec says how they behave. All that is marked a
       last times, kept in its database. Decided on 2026-12-28.
 - [x] **REQ-10 (Reorder)**: Dropping a song in another place must change the order in which the songs sound, without cutting the one that
       sounds. With shuffle on it must change only the shuffled order: turning shuffle off leaves the songs as they were before it. Decided.
-- [ ] **REQ-11 (Jump)**: Tapping a song that follows must start it at once from its beginning, and leave the user in the queue. The songs
+- [x] **REQ-11 (Jump)**: Tapping a song that follows must start it at once from its beginning, and leave the user in the queue. The songs
       jumped over stay behind it, and previous goes back through them. A greyed song must do nothing. Decided.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 
 ### Non-Functional & Operational Requirements
 

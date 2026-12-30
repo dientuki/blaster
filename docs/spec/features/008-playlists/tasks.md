@@ -172,13 +172,19 @@ of the spec's table enters `strings.xml` with the task that first shows it.
       already there keep their place (REQ-3, REQ-4, REQ-5). In `PlaylistsTest.kt`, change its test and add one that sends several songs to a
       playlist that has others, one of them already in it. Leave `ImportCopy.kt` as it is.
       *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, with the tests of the imports unchanged.
-- [ ] **T017** `[phone]` On Soundwave, over `adb` (Article XV). → T016
+- [ ] **T019** `[app]` Fix BUG-1 of `spec.md` ("Bugs found"): in landscape, with the keyboard open, the dialog for a name in `AddToPlaylist.kt`
+      gives the field no room. Check every place that opens that dialog.
+      *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, and on the emulator (`bin/emulator start 30`) the field, what is typed in it
+      and Create are all in sight in landscape and in portrait.
+- [ ] **T017** `[phone]` On Soundwave, over `adb` (Article XV). → T016, T019
       1. Send a song to two playlists with songs: it is first in both, and their covers show its own (AC-3).
       2. Send an album to a playlist that holds one of its songs: the rest go first, in the album's order, and that one keeps its place.
       3. Join a `.m3u8` with a playlist: what was missing goes last.
 
-      *Done when:* the three are seen holding.
-- [ ] **T018** `[docs]` Tick REQ-3, REQ-4 and AC-3 in `spec.md`. → T017
+      4. In landscape, tap +, then Playlist, and type a name: the field and Create are in sight (BUG-1).
+
+      *Done when:* the four are seen holding.
+- [ ] **T018** `[docs]` Tick REQ-3, REQ-4 and AC-3 in `spec.md`, and mark BUG-1 Fixed there and in `docs/bugs.md`. → T017
       *Done when:* the boxes say what was seen.
 
 ## Blocked

@@ -151,9 +151,10 @@ Article VIII is on hold.
       closed from recents and opened, then the playlist is as it was left.
 - [x] **AC-8**: Given a playlist sounding, when it is deleted and confirmed, then it leaves the list,
       the music goes on with the same queue, and its songs are still in Library.
-- [ ] **AC-9 (failure)**: Given a playlist with songs on the SD card and in internal storage, when the
+- [x] **AC-9 (failure)**: Given a playlist with songs on the SD card and in internal storage, when the
       card is ejected, then its songs are greyed in their place and do nothing when tapped, Play sounds
       the others, and the count does not change; with the card back, they recover by themselves.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-10 (failure)**: Given a test song in a playlist, when its file is taken away and a scan ends,
       then it is still there, greyed, and can be taken out; when the file is put back unchanged and
       scanned, then it can be played.
@@ -179,6 +180,15 @@ Article VIII is on hold.
 
 The test song of AC-10 goes in a folder made for the test, and only it is removed afterwards
 (Article II).
+
+## Bugs found
+
+- **BUG-1** — **Open. 2026-12-30, AC-2: in landscape the keyboard hides the name field.** Seen on the emulator with
+  Android 11, debug build.
+  - Steps: turn the phone, open Playlists, tap +, tap Playlist, and type.
+  - Expected: the field with what is typed, and Create. Seen: the title, Cancel and Create; the field has no room and
+    what is typed cannot be read. Create is not hidden.
+  - Not tried on the phone, nor in the other dialogs that ask for a name.
 
 ## Out of Scope
 

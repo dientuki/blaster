@@ -115,7 +115,8 @@ None.
       tapped, its data takes the place of the shapes and nothing else on Player moves.
 - [x] **AC-7**: Given a paused song, when the app is swiped away and opened again, then that song is
       there, paused, and nothing sounds (spec `018`). Changed on 2026-12-25.
-- [ ] **AC-8 (failure)**: Given a song playing, when a call comes in, then it pauses.
+- [x] **AC-8 (failure)**: Given a song playing, when a call comes in, then it pauses.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-10**: Given a song paused with Library on screen, when one minute passes, then the mini
       player goes away and Player still shows the song; when play is tapped there, then the mini
       player is back in Library. The same holds if the phone was locked during that minute.

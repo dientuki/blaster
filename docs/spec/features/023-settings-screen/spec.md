@@ -76,8 +76,9 @@ None. The choice goes with the others in DataStore, not in Room.
 - [x] **AC-5**: Given Recently played off, when a song is heard and the section is turned on, then that song is in it.
 - [x] **AC-6 (failure)**: Given `broken.mp3`, a text file, in a library folder, when a scan ends, then Errors lists it with
       its folder; when it is deleted and a scan ends, then it is gone and the row is dimmed.
-- [ ] **AC-7 (failure)**: Given an unread file in a folder that is not connected, then neither the count nor Errors
-      includes it. *Waiting on the SD card out (`docs/pending.md`).*
+- [x] **AC-7 (failure)**: Given an unread file in a folder that is not connected, then neither the count nor Errors
+      includes it.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-8 (failure)**: `bin/test` passes tests of a saved choice with an unknown section, with one missing, repeated,
       empty and of nonsense, each read as NFR-3 says.
 - [x] **AC-9**: Given Folders, Lock screen and Crossfade changed in the version before, when this one is installed over it, then

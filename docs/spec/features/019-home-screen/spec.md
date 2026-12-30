@@ -138,18 +138,18 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
       next is chosen in its options, then its songs follow the current one in the queue.
 - [x] **AC-6**: Given a song of Recently played, when its options open, then they are those of Tracks, and Go to
       album opens its album.
-- [ ] **AC-7 (failure)**: Given a song and an album of the SD card in the rows, when the card is taken out, then
+- [x] **AC-7 (failure)**: Given a song and an album of the SD card in the rows, when the card is taken out, then
       both are greyed, tapping the song does nothing and nothing crashes; with the card back, both recover.
-      *Not checked: the card was not taken out.*
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-8 (failure)**: Given no folders, when Home opens, then it says so and offers Add folder, with no
       rows and no empty titles.
 - [x] **AC-9**: Given nothing heard yet, when Home opens, then Recently played is not there and the rest is.
       *Not checked: by the time Home was read there was something heard.*
 - [ ] **AC-10**: Given Home with music, then the only made-up entries are those of For you, which do nothing.
       *Out of date since spec `016`: the cards of For you are real mixes, and nothing made up is left.*
-- [ ] **AC-11**: Given songs heard, when the app is closed from recents, its process ended and the phone
+- [x] **AC-11**: Given songs heard, when the app is closed from recents, its process ended and the phone
       restarted, then Recently played and History show the same songs in the same order.
-      *Not checked whole: the phone was not restarted. Closing from recents and a force-stop held.*
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-12**: Given an old album in the library, when its files are replaced by newly tagged ones with the same
       names and a scan reads them again, then the album does not move in Recently added.
       *Checked on 2026-12-25: it stays behind a newer album, but moves among those found by the same scan. See Bugs

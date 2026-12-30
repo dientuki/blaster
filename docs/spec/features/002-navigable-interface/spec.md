@@ -1070,8 +1070,9 @@ None.
 - [ ] **AC-11**: Given that lock screen, when the user unlocks by swipe, and again by fingerprint,
       then the phone unlocks normally and Blaster's lock screen is gone. Waits for the user: the
       pattern and the fingerprint.
-- [ ] **AC-12 (failure)**: Given music playing and the phone locked, when a call comes in, then
-      it pauses and the call screen is visible and can be answered. Waits for a phone call.
+- [x] **AC-12 (failure)**: Given music playing and the phone locked, when a call comes in, then
+      it pauses and the call screen is visible and can be answered.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-13**: Given the widget at 2x2, when the music is paused from the app, then the widget
       shows play; when play is tapped on the widget, then it sounds and the app shows pause. Seen on
       2026-12-27 with spec `011`.
@@ -1080,11 +1081,10 @@ None.
       the cover opens the app. With nothing to remember, it shows the app's icon and its buttons dimmed;
       tapping them does nothing, and tapping the icon opens the app. Changed on 2026-12-27: it
       contradicted REQ-17. Seen on 2026-12-27 with spec `011`.
-- [ ] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
+- [x] **AC-15**: Given the system in light theme, when the app opens, then it uses the light
       palette, and so do its lock screen and a widget with no current song; a widget with a song stays
-      dark. The
-      app was seen in both themes; the lock screen waits for the user with the phone locked. The widget was seen light with no
-      song and dark with one (spec `011`); a change of theme with no song waits for the user.
+      dark.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 
 - [x] **AC-16**: Given Artists and Albums in grid, when compared, then both have the same margins,
       cover size and letter headings; when either is scrolled, then the current letter stays at the

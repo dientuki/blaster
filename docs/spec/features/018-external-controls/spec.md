@@ -123,13 +123,15 @@ No new text. A failed song and a folder out of reach use the notices of specs `0
       5 seconds, and next goes to the fourth. *Seen with `adb`'s play key on 2026-12-27; real headphones pending.*
 - [ ] **AC-5**: Given the same, when play is tapped on the watch, if it still offers it, then the same
       happens.
-- [ ] **AC-6**: Given the same, when the app is opened instead, then the song is there, paused, at its
+- [x] **AC-6**: Given the same, when the app is opened instead, then the song is there, paused, at its
       position, in the app and in the widget, and nothing sounds until play is tapped.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-7**: Given a shuffled album, and then a radio, when the phone is restarted and the app opened,
       then each queue has the same order as before, and the radio still adds songs.
-- [ ] **AC-8 (failure)**: Given a remembered queue whose current song is on the SD card, when the card is
+- [x] **AC-8 (failure)**: Given a remembered queue whose current song is on the SD card, when the card is
       taken out and play is pressed on the headphones, then nothing sounds and the app does not crash;
       with the card back, play goes on with that song.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-9 (failure)**: Given the app just installed, opened and closed with nothing played, and its service
       stopped, when play is pressed on the headphones, then nothing sounds, the log says that the play was
       dropped, and a minute later no crash is logged and no notification stays. *As written it cannot be seen: Android
@@ -203,4 +205,12 @@ No new text. A failed song and a folder out of reach use the notices of specs `0
   - Seen fixed on 2026-12-28 on Soundwave, after `bin/install` over a running app: each of those keys, and `MEDIA_PLAY` with
     no song left, waited for more than a minute with no freeze, no notification and no service left. `MEDIA_PLAY` with a
     queue sounded in about 2.3 seconds, and the buttons of the media notification still pause, play and skip.
-
+- **BUG-4** — **Open. 2026-12-30: after a restart, play with Blaster closed does nothing.** Seen on the emulator with
+  Android 11, debug build.
+  - Steps: play something, pause, restart, and press play (`adb shell input keyevent MEDIA_PLAY`) without opening the
+    app. It also fails after the app is opened, until something is played.
+  - Seen: silence, and `ActivityManager: Unable to start service Intent { act=android.intent.action.MEDIA_BUTTON ...
+    cmp=ComponentInfo{com.dientuki.blaster.dev/com.dientuki.blaster.PlaybackService} } U=0: not found`.
+    `settings get secure media_button_receiver` holds `ComponentInfo{...}` around the component's name.
+  - Cause, not confirmed: Android 11 seems to save that name in a form it cannot read back, so the fault would be
+    Android's. Not tried on the phone.

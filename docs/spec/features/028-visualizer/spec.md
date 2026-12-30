@@ -61,8 +61,9 @@ None.
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: Given a song, when it is played, then it is heard and the bars move on Now playing and
+- [x] **AC-1**: Given a song, when it is played, then it is heard and the bars move on Now playing and
       on Blaster's lock screen.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-2**: Given a song playing, when it is paused, then the bars and their caps fall to nothing;
       when it goes on, they move again.
 - [x] **AC-3**: Given a crossfade between two songs, when the change happens, then the music does not
@@ -75,12 +76,14 @@ None.
       on the phone's speaker and on Bluetooth.
 - [x] **AC-7**: `bin/test` passes a test where no visualizer is in sight: the sound comes out with the
       same bytes and nothing is analysed; once one is in sight, the analysis starts.
-- [ ] **AC-8**: Given a song playing with the bars in sight, when the user turns the screen off for a
+- [x] **AC-8**: Given a song playing with the bars in sight, when the user turns the screen off for a
       minute and on again, then the music never stops and the bars move again by themselves.
-- [ ] **AC-9**: Given a song playing, when the user opens Tracks, its album, a playlist with it,
+      *Seen on the emulator with Android 11, 2026-12-30.*
+- [x] **AC-9**: Given a song playing, when the user opens Tracks, its album, a playlist with it,
       Favorites with it, and Albums and Artists as lists, then the bars move behind its row, or that of
       its album or artists, and the text reads in both themes, with the colour of the title as REQ-63
       says. In a grid, in the queue and in History there are none.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 
 ## Out of Scope
 

@@ -88,8 +88,9 @@ None.
       holding this.)
 - [x] **AC-3**: Given the share sheet open, when the user closes it without choosing, then the Export screen is
       there and nothing changed: Favorites, the playlists and what plays are as before.
-- [ ] **AC-4 (failure)**: Given the SD card out and a playlist with songs on it, when it is exported, then the
-      copy still holds those songs and nothing crashes. (Waiting: the SD card, `docs/pending.md`.)
+- [x] **AC-4 (failure)**: Given the SD card out and a playlist with songs on it, when it is exported, then the
+      copy still holds those songs and nothing crashes.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-5 (failure)**: `bin/test` passes a test where the copy cannot be written: no file is left with the name of a copy, and the
       caller is told.
 - [x] **AC-6 (failure)**: Given no favorites and no playlists, then the button is dimmed and does nothing.

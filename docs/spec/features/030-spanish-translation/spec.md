@@ -317,10 +317,12 @@ Changing the phone's language is a setting of the user's phone: only the user do
 - [ ] **AC-8**: Given a library of more than 1,000 songs and the phone in Spanish of Argentina, then its count is written with
       the same separator in Folders and in About. `bin/test` passes a test of the Spanish text for 1, 2 and 1,000,000 songs.
 - [ ] **AC-9**: Given the phone in Spanish at the default font size, in portrait and landscape, then no label of NFR-6 is cut.
-- [ ] **AC-10**: Given the phone in Spanish, with TalkBack or in a `uiautomator dump`, then the descriptions of the buttons of
+- [x] **AC-10**: Given the phone in Spanish, with TalkBack or in a `uiautomator dump`, then the descriptions of the buttons of
       Now playing are in Spanish.
-- [ ] **AC-11**: Given the phone in Spanish, locked, with music playing and Lock screen set to Blaster, then it says "Deslizá
+      *Seen on the emulator with Android 11, 2026-12-30.*
+- [x] **AC-11**: Given the phone in Spanish, locked, with music playing and Lock screen set to Blaster, then it says "Deslizá
       para desbloquear".
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-12 (failure)**: When one Spanish text is taken out, `bin/lint` fails and names it; when a `%s` is taken out of
       one, it fails too. Both are put back.
 - [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.

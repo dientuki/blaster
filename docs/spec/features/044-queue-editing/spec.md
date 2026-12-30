@@ -64,7 +64,8 @@ each song with a card on top, were left out. "What follows" is every song after 
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (No cut)**: None of this may cut, restart or change the level of what sounds, also while two songs cross (`017`).
-- [ ] **NFR-2 (Kept)**: The queue as edited, and its name, must be what comes back after closing the app or restarting the phone (`018`).
+- [x] **NFR-2 (Kept)**: The queue as edited, and its name, must be what comes back after closing the app or restarting the phone (`018`).
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **NFR-3 (A long queue)**: With the 5,941 songs of the user's library, the total must count all of them, also while the queue is still loading in parts (`034`, REQ-12), and taking a song out must show at once.
 - [ ] **NFR-4 (Failure)**: If the playlist cannot be saved, a notice must say so, no half-made playlist may be left, and the queue must not change.
 - [ ] **NFR-5 (Upgrade)**: Installing this over the previous version must keep Favorites, the playlists, what was heard and the last queue. That queue must have the name of its album or of its radio, and "Queue" if it was made from anything else.

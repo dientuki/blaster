@@ -129,20 +129,24 @@ before this feature is read as before.
 - [x] **AC-3**: Given the crossfade on and "Off for albums" on, when the user taps Play on an album, then
       its songs follow each other with no overlap; with shuffle turned on, or with "Off for albums" off,
       they overlap.
-- [ ] **AC-4**: Given an album playing as in AC-3, when the app is closed, the phone restarted and playback
+- [x] **AC-4**: Given an album playing as in AC-3, when the app is closed, the phone restarted and playback
       resumed, then its songs still follow each other with no overlap.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-5**: Given "Off for albums" on and two songs of one album next to each other in Favorites,
       when the first ends, then they crossfade.
 - [x] **AC-6**: Given the crossfade on, when the user taps next in the middle of a song, and again during a
       crossfade, then what sounds stops at once and the next one starts at its own level.
-- [ ] **AC-7**: Given the three choices changed, when the phone is restarted, then Settings shows them as
+- [x] **AC-7**: Given the three choices changed, when the phone is restarted, then Settings shows them as
       they were left; and turning the crossfade off and on keeps the duration.
-- [ ] **AC-8**: Given a crossfade sounding, when the user pauses, or a call comes in, then both songs stop;
+      *Seen on the emulator with Android 11, 2026-12-30.*
+- [x] **AC-8**: Given a crossfade sounding, when the user pauses, or a call comes in, then both songs stop;
       when playback goes on, only the incoming one sounds, at its own level.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-9**: Given a damaged file as the next song, when the current one reaches its end, then it is
       heard whole, the notice appears and the song after the damaged one plays.
-- [ ] **AC-10**: Given a crossfade sounding between a song on the SD card and one on internal storage, when
+- [x] **AC-10**: Given a crossfade sounding between a song on the SD card and one on internal storage, when
       the card is ejected, then the app does not crash and does what NFR-5 says.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-11**: Given the crossfade on and the last song of a queue, when it ends, then it is heard to the
       end at its level and playback stops.
 - [x] **AC-12**: Given the crossfade on, the phone locked and a mixed queue of Opus, MP3, FLAC and M4A

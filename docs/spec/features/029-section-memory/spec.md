@@ -101,16 +101,18 @@ None. The place is not kept once the app is closed.
       highlighted and back returns to Now playing; when Library is tapped instead, then the artist is shown.
 - [x] **AC-8**: Given Folders open in Settings, when the user goes to Library and taps Settings, then the first
       screen of Settings is shown.
-- [ ] **AC-9**: Given an album open in Library, when the phone is locked and unlocked, and when another app is used
+- [x] **AC-9**: Given an album open in Library, when the phone is locked and unlocked, and when another app is used
       for a while, then the album is still there; when Blaster is closed from recents and opened, then it shows Home,
       and Library opens on Artists.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-10**: Given a playlist open and scrolled, when the user taps Home, leaves the app with the back gesture, opens
       it again and taps Playlists, then the app shows Home first and then that playlist, at the same place.
 - [x] **AC-11 (failure)**: Given an album open in Library, reached from an artist whose only music is in one folder, when
       that folder is removed from the list in Folders and Library is tapped, then Artists is shown, with no empty
       screen, and the app does not close.
-- [ ] **AC-12 (failure)**: Given an album of the SD card open in Library, when the user goes to Home, the card is
+- [x] **AC-12 (failure)**: Given an album of the SD card open in Library, when the user goes to Home, the card is
       taken out and Library is tapped, then the album is shown, greyed.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-13**: Given an album, a playlist and Favorites, when Play is tapped, and then shuffle, then music sounds, the
       mini player shows the song and the screen stays; when the mini player is tapped, then Now playing opens, and back
       returns to that screen.
@@ -121,9 +123,10 @@ None. The place is not kept once the app is closed.
       `002`, REQ-41 shows over the album, the next song plays and the screen stays.
 - [x] **AC-16**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of the path of each section, of back from
       each kind of screen, of tapping the section in place, and of a screen that is gone.
-- [ ] **AC-17**: Given a song paused halfway, when the mini player is swiped to the left, then it goes and the screen takes
+- [x] **AC-17**: Given a song paused halfway, when the mini player is swiped to the left, then it goes and the screen takes
       its space; when play is tapped in the widget, then that song goes on from where it was and the mini player is
       back, whole. The same swiping to the right.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-18 (failure)**: Given music playing, when the mini player is swiped, then it does not move and the music goes on;
       given it paused, when the swipe is short, then the mini player returns to its place, and its buttons and
       a tap on it work as before.

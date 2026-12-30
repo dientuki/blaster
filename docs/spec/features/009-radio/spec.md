@@ -134,8 +134,9 @@ None. Genres in their order, artists and years are already in the database.
 - [x] **AC-6 (failure)**: Given music playing and a test song with no genre whose artist has no other song,
       when its radio is asked for, then the notice shows, and the song that sounds and the queue do not
       change.
-- [ ] **AC-7 (failure)**: Given songs on the SD card and in internal storage, when the card is out and a
+- [x] **AC-7 (failure)**: Given songs on the SD card and in internal storage, when the card is out and a
       radio is played, then no song of the card is in the queue and the radio sounds.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-8**: `bin/test` passes tests of REQ-8 and REQ-9 with a library where "Rock" is common: from a song
       with "Rock en español", "Punk rock" and "Rock", one that shares only "Rock" is left out and one that
       shares "Rock en español" is in; from a song whose only genre is "Rock", the other "Rock" songs are in.

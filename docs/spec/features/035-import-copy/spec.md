@@ -131,9 +131,9 @@ On the phone, everything is done on Soundwave, with the songs and the copies in 
 - [x] **AC-8**: Given music playing, when a copy is imported, then the music does not cut and the queue is the same. When the picker is closed
       without choosing, then the screen is as it was and there is no notice.
 - [x] **AC-9**: Given a copy saved as `copy.txt`, then the picker lets it be chosen and it is imported.
-- [ ] **AC-10 (failure)**: Given the SD card out and a copy whose songs are on it, when it is imported, then they are greyed, the notice does
-      not count them as not found, and they recover when the card is back. For the user to do by hand (`docs/pending.md`).
-      Waiting on the user.
+- [x] **AC-10 (failure)**: Given the SD card out and a copy whose songs are on it, when it is imported, then they are greyed, the notice does
+      not count them as not found, and they recover when the card is back.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-11 (failure)**: `bin/test` passes a test in which saving fails halfway: nothing of the copy is saved and the caller is told.
 - [x] **AC-12**: `bin/test` passes a test that reads back what `024` writes, with the names of its NFR-7 (quotes, line breaks, emoji), and tests
       of REQ-4 to REQ-11, REQ-13, REQ-14 and NFR-9.
