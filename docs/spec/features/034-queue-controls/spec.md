@@ -130,6 +130,6 @@ handle uses `playlist_move_song`, and songs that fail use the notices of `010`.
 - **A shuffle button in a genre's Tracks tab.** The options of the genre have Shuffle already (`033`).
 - **Repeating one song.** Nobody asked for it, and spec `002` leaves it out.
 - **A new random order in each round of Repeat the queue.** The user asked for the queue to be repeated.
-- **Taking a song out of the queue.** Not asked for.
+- **Taking a song out of the queue.** Not asked for then; spec `044` adds it.
 - **An album the menu brings treated as one played on its own.** It joins the queue, so it follows what `017`, REQ-6, and `020`, REQ-6, say of
   songs of another album: they crossfade, if the crossfade is on, and each keeps its track gain.

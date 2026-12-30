@@ -397,7 +397,7 @@ which controls appear. Where it and this spec differ, the spec wins.
         before, it goes back. To the right it does nothing, and the handle still only moves. The current song cannot be swiped. A notice then says it was removed, with "Undo".
 
       Both added by the user on 2026-12-30, for spec `044`. With no current song there is neither total nor button.
-- [ ] **REQ-85 (Queue options)**: The button of REQ-15 must open the system's bottom sheet, headed by the name of the queue, which is what it was made from (spec `044`, REQ-9), as "Pier 3 radio" or "Iron Tide", with no cover, and under it the songs and the length of
+- [x] **REQ-85 (Queue options)**: The button of REQ-15 must open the system's bottom sheet, headed by the name of the queue, which is what it was made from (spec `044`, REQ-9), as "Pier 3 radio" or "Iron Tide", with no cover, and under it the songs and the length of
       REQ-15. It has "Save as playlist", which opens the dialog of a new playlist (REQ-61) with that title, and "Clear queue", dimmed when nothing follows, after which a notice offers "Undo". Chosen by the user on 2026-12-30.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause

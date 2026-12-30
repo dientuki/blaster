@@ -432,6 +432,19 @@ and Spanish. Every criterion holds. These stay open.
 - [ ] By eye, on a release build: Statistics scrolls well.
 - [ ] The light theme and Spanish on the phone, and TalkBack by ear: only its labels were read, on the emulator.
 
+### 044 Queue editing
+
+Checked on 2026-12-30 on Soundwave over Wi-Fi, in the dark theme and in English, and on the emulator with Android 11 for the 12-hour
+format, Spanish and the light theme. Every criterion holds. T017 and T020 stay open for these.
+
+- [ ] T020, by ear and by hand: take out and undo songs during an album, a radio and a crossfade, and hear that nothing cuts; swipe
+      holding the phone as usual, and see that it neither goes back nor takes out by accident.
+- [ ] NFR-3 and T017, with the whole library: clear Tracks shuffled and undo it, with no stall. The library held 23 songs, and no
+      line of the log gives the time it takes.
+- [ ] NFR-6, TalkBack: the action that takes a song out, and "∞" read aloud. Not tried.
+- [ ] NFR-2 after a restart of the phone: the edited queue and its name come back. Seen only after ending the app.
+- [ ] A greyed song with the SD card taken out.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
