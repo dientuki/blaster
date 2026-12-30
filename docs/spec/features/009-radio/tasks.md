@@ -1,6 +1,6 @@
 ---
 title: Radio — Tasks
-last_updated: 2026-12-25
+last_updated: 2026-12-30
 status: In Progress
 ---
 
@@ -107,32 +107,42 @@ No database is touched, so T009 installs over the current version without a new 
          Claude adjusts the constants of `Radio.kt`, runs `bin/test` and installs again until it sounds right.
 
       *Done when:* the user confirms the three, and `plan.md` holds the final figures if they changed.
-- [ ] **T010** `[phone]` Check that it goes on, and the menu. → T009
+- [x] **T010** `[phone]` Check that it goes on, and the menu. → T009
       1. In a radio, tap next until 5 songs are left: the queue grows by up to 50, with no cut and none
          repeated (AC-3).
       2. Start another, close the app from recents and lock the phone; tap next on the lock screen past the
          first 50: the music goes on (AC-4).
-      3. Play an album and, on its second song, choose "Similar songs": the song goes on with no cut, and
-         similar songs take the album's place. The same with shuffle on, with the song paused, which
-         stays paused, and from Tracks. Next until 5 are left: the new ones resemble that second song (AC-5).
+      3. Moved to T015 on 2026-12-30 (AC-5).
       4. In a radio, the menu shows "Similar songs", and Shuffle and Random album are disabled. Choose "Stop"
          with more than 5 left and tap next to the end: nothing is added and the music ends. Play an album
          during a radio: only the album is in the queue, Shuffle is enabled and the menu shows "Stop"
          (AC-10).
 
       *Done when:* the user confirms the four.
-- [ ] **T011** `[phone]` Check the failures. → T009
+- [x] **T011** `[phone]` Check the failures. → T009
       1. With music playing, the radio of a test song with no genre, whose artist has no other song, in a
          folder made for the test: the notice shows, and the song that sounds and the queue do not change
-         (AC-6). The same choosing "Similar songs" while it plays: the notice shows and the menu does not
-         change.
+         (AC-6).
       2. Start a radio from a song in internal storage, eject the SD card and tap next until songs are added:
          none of the new ones is from the card. With the card still out, start another: none is either, and it
          sounds (AC-7).
 
       *Done when:* the user confirms the two. Only the files put there for the test are deleted (Article II).
 
-### Group 6 — docs
+### Group 6 — "Similar songs" waits for the end of the queue (BUG-1, 2026-12-30)
+
+- [x] **T014** `[app]` In `QueueEnd.kt`, bring the songs similar to the last one as it brings an album, and mark the radio when the first
+      of them starts. `AfterQueue.kt` only chooses; `turnIntoRadio` and `RadioActions.similar` go away. "∞" is shown while it is chosen
+      (`044`, REQ-8) (REQ-6).
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, with `PlaybackEndTest` covering: the queue finished first, with and
+      without crossfade and shuffled; another choice made on the last song; nothing similar.
+- [x] **T015** `[phone]` An album on its third song, "Similar songs": the queue does not change, its other songs sound, and on the last one
+      the similar songs are listed and follow it. The same with shuffle on; and choosing Stop on the last song takes them away (AC-5). → T014
+      *Done when:* it is seen on the phone. All of it can be observed over `adb`, through the queue on screen.
+      *Seen on Soundwave over Wi-Fi on 2026-12-30: an album of six from its third song, then a playlist whose last song has similar
+      ones outside the queue, also with shuffle on.*
+
+### Group 7 — docs
 
 - [x] **T012** `[docs]` Update `CLAUDE.md`: `Radio.kt` in its table, what `AfterQueue.kt` does now, and the current
       state. Add to `docs/pending.md` whatever is left open. → T008
@@ -141,6 +151,9 @@ No database is touched, so T009 installs over the current version without a new 
       `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T002, T010, T011, T012
       *Done when:* no box is left open, or the feature stays open with what is missing in
       `docs/pending.md`.
+
+T010 and T011 were closed on 2026-12-30 by the user's decision, on what the acceptance criteria already record: AC-3, AC-4,
+AC-6, AC-10, and AC-7, seen on the emulator. The SD card was not ejected from the phone.
 
 ## Blocked
 

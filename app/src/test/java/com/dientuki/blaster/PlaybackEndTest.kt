@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.media3.common.Player
 import androidx.media3.test.utils.FakeClock
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -153,20 +154,77 @@ class PlaybackEndTest : PlaybackBench() {
         assertEquals(listOf("three", "four"), queued().drop(2))
     }
 
-    @Test
-    fun `turns into a radio with Similar songs and leaves none of the album brought`() {
-        start(three, four, five, six, seven)
-        play(six, seven, from = seven)
-        choose(AfterQueue.Album)
-        queueSize(4)
+    private fun similar(crossfade: Int) {
+        start(three, four, five, six, seven, eight, nine)
+        if (crossfade > 0) setCrossfade(crossfade)
+        play(three, four, five, from = four)
+        advance(2_000)
 
-        controller.turnIntoRadio(listOf(song(three)), RadioOrigin.OfSong(song(seven).id), name = null)
-        choose(AfterQueue.Stop)
+        choose(AfterQueue.Similar)
         advance(500)
 
-        assertTrue(nowPlaying.radio)
-        assertEquals(listOf("seven", "three"), queued().take(2))
-        assertTrue(queued().count { it == "six" } <= 1)
+        assertEquals(albumA, queued())
+        assertEquals("four", current())
+        assertFalse(nowPlaying.radio)
+        advanceUntil("the last song of the queue") { current() == "five" }
+        queueSize(7)
+        assertEquals(albumA, queued().take(3))
+        assertEquals(setOf("six", "seven", "eight", "nine"), queued().drop(3).toSet())
+        assertFalse(nowPlaying.radio)
+        assertEquals(AfterQueue.Similar, choice)
+        advanceUntil("a similar song") { current() !in albumA }
+        advanceUntil("the radio", 5_000) { nowPlaying.radio }
+        assertEquals(AfterQueue.Stop, choice)
+        assertEquals(RadioOrigin.OfSong(song(five).id), controller.radio)
+        assertEquals(7, queued().size)
+    }
+
+    @Test
+    fun `finishes the queue and then goes on with similar songs`() = similar(0)
+
+    @Test
+    fun `finishes the queue and then goes on with similar songs through a crossfade`() = similar(6)
+
+    @Test
+    fun `finishes a shuffled queue before the similar songs`() {
+        start(three, four, five, six, seven, eight, nine)
+        play(three, four, five, shuffled = true)
+        val order = queued()
+
+        choose(AfterQueue.Similar)
+        advanceUntil("the last song of the queue") { current() == order.last() }
+        queueSize(7)
+
+        assertEquals(order, queued().take(3))
+        advanceUntil("the radio") { nowPlaying.radio }
+        assertTrue(current() !in albumA)
+    }
+
+    @Test
+    fun `takes the similar songs away when another choice is made`() {
+        start(three, four, five, six, seven)
+        play(three, four, five, from = five)
+        choose(AfterQueue.Similar)
+        queueSize(5)
+
+        choose(AfterQueue.Stop)
+
+        assertEquals(albumA, queued())
+        advanceUntil("the end") { controller.playbackState == Player.STATE_ENDED }
+        assertEquals("five", current())
+    }
+
+    @Test
+    fun `stops after a last song with nothing similar`() {
+        val alone = Made("alone", genre = "Polka")
+        start(alone, six, seven)
+        play(alone)
+        choose(AfterQueue.Similar)
+
+        advanceUntil("the end") { controller.playbackState == Player.STATE_ENDED }
+
+        assertEquals(listOf("alone"), queued())
+        assertFalse(nowPlaying.radio)
     }
 
     private fun repeatedTwice(crossfade: Int) {

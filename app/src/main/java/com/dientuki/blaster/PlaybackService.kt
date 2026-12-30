@@ -116,6 +116,7 @@ open class PlaybackService : MediaSessionService() {
             itemOf = ::mediaItem,
             stops = { app.sleep.value == Sleep.QueueEnd },
             leftOut = { editor?.takenOut.orEmpty() },
+            unnamed = { app.unnamedArtists },
         )
     }
     // Spec 018, NFR-3
@@ -134,8 +135,19 @@ open class PlaybackService : MediaSessionService() {
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: List<MediaItem>,
-        ): ListenableFuture<List<MediaItem>> =
-            Futures.immediateFuture(mediaItems.mapNotNull { app.library.value?.song(it.mediaId)?.let(::mediaItem) })
+        ): ListenableFuture<List<MediaItem>> {
+            val library = app.library.value
+            val resolve = { mediaItems.mapNotNull { library?.song(it.mediaId)?.let(::mediaItem) } }
+            // Spec 046, NFR-3
+            if (mediaItems.size <= REST_PART) return Futures.immediateFuture(resolve())
+            val resolved = SettableFuture.create<List<MediaItem>>()
+            scope.launch {
+                val started = SystemClock.elapsedRealtime()
+                resolved.set(withContext(Dispatchers.Default) { resolve() })
+                Log.i(PLAYBACK_LOG, "Prepared ${mediaItems.size} songs in ${SystemClock.elapsedRealtime() - started} ms")
+            }
+            return resolved
+        }
 
         // Spec 040, REQ-8
         @OptIn(UnstableApi::class)
@@ -346,6 +358,17 @@ open class PlaybackService : MediaSessionService() {
         }
     }
 
+    // Spec 046, NFR-3
+    @OptIn(UnstableApi::class)
+    private fun addRest(player: QueuePlayer) {
+        val started = SystemClock.elapsedRealtime()
+        scope.launch {
+            while (player.addPart()) yield()
+            followEdit(player)
+            Log.i(PLAYBACK_LOG, "Queue of ${player.mediaItemCount} songs after adding, ${SystemClock.elapsedRealtime() - started} ms")
+        }
+    }
+
     // Spec 017, REQ-9 NFR-7
     @OptIn(UnstableApi::class)
     private fun deck(attributes: AudioAttributes, looper: Looper, sounds: Boolean): Deck {
@@ -368,6 +391,7 @@ open class PlaybackService : MediaSessionService() {
             },
             onAsked = ::fill,
             editor = { editor },
+            onLongAdd = ::addRest,
         )
         exo.addListener(shuffleFromCurrent(exo))
         exo.addListener(skipFailed(exo, player))

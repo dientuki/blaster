@@ -36,7 +36,6 @@ enum class AfterQueue(@param:DrawableRes val icon: Int, @param:StringRes val lab
 // Spec 009, REQ-6 REQ-7
 @Composable
 fun AfterQueueMenu(radioOn: Boolean, player: Player?, enabled: Boolean) {
-    val radio = LocalRadio.current
     val app = LocalContext.current.applicationContext as BlasterApplication
     val chosen by app.afterQueue.collectAsState()
     val shown = if (radioOn) AfterQueue.Similar else chosen
@@ -67,9 +66,7 @@ fun AfterQueueMenu(radioOn: Boolean, player: Player?, enabled: Boolean) {
                     leadingIcon = { Icon(painterResource(option.icon), contentDescription = null, Modifier.size(20.dp)) },
                     colors = MenuDefaults.itemColors(textColor = tint, leadingIconColor = tint),
                     onClick = {
-                        if (option == AfterQueue.Similar) {
-                            radio.similar()
-                        } else {
+                        if (!radioOn || option != AfterQueue.Similar) {
                             player?.stopRadio()
                             app.afterQueue.value = option
                         }

@@ -17,6 +17,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -185,6 +187,8 @@ fun OptionsSheet(
     heart: Dp? = null,
     mark: Mark? = null,
     pictured: Boolean = true,
+    favoriteUndoable: Boolean = false,
+    notices: SnackbarHostState? = null,
     options: @Composable ColumnScope.() -> Unit = {},
 ) {
     ModalBottomSheet(
@@ -205,7 +209,9 @@ fun OptionsSheet(
                 }
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES, mark = mark)
                 Row {
-                    if (favorite != null) FavoriteButton(favorite, onFailed = onDismiss)
+                    if (favorite != null) {
+                        FavoriteButton(favorite, undoable = favoriteUndoable, onFailed = if (favoriteUndoable) ({}) else onDismiss)
+                    }
                     if (onInfo != null) {
                         IconAction(
                             icon = R.drawable.ic_info,
@@ -218,13 +224,14 @@ fun OptionsSheet(
             }
             HorizontalDivider(Modifier.padding(bottom = 6.dp), color = MaterialTheme.colorScheme.outlineVariant)
             options()
+            if (notices != null) SnackbarHost(notices)
         }
     }
 }
 
 // Spec 002, REQ-56
 @Composable
-fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit) {
+fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit, undoable: Boolean = false) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val saved by app.favorites.paths.collectAsState()
     val marked = allIn(songs, saved.orEmpty())
@@ -236,7 +243,10 @@ fun FavoriteButton(songs: List<Song>, onFailed: () -> Unit) {
         ),
         tint = MaterialTheme.colorScheme.primary,
     ) {
-        scope.launch { if (!app.favorites.toggle(songs).await()) onFailed() }
+        scope.launch {
+            val saved = if (undoable) app.changes.toggleFavorites(songs) else app.favorites.toggle(songs)
+            if (!saved.await()) onFailed()
+        }
     }
 }
 

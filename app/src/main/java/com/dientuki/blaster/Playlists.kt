@@ -66,6 +66,22 @@ class Playlists(
 
     fun remove(id: Long, path: String): Deferred<Boolean> = change { dao.rewrite(id) { without(it, path) } }
 
+    // Spec 046, REQ-3 REQ-14 NFR-2
+    fun takeOut(id: Long, paths: List<String>): Deferred<List<String>?> = scope.async {
+        var before: List<String> = emptyList()
+        val saved = saving(onSaveFailed) {
+            dao.rewrite(id) { now ->
+                before = now
+                now - paths.toHashSet()
+            }
+        }
+        before.takeIf { saved }
+    }
+
+    // Spec 046, REQ-4 NFR-2
+    fun putBack(id: Long, before: List<String>, removed: List<String>): Deferred<Boolean> =
+        change { dao.rewrite(id) { com.dientuki.blaster.putBack(it, before, removed) } }
+
     fun move(id: Long, path: String, to: Int): Deferred<Boolean> = change { dao.rewrite(id) { moved(it, path, to) } }
 
     fun rename(id: Long, name: String): Deferred<Boolean> = change { dao.rename(id, name.trim()) }

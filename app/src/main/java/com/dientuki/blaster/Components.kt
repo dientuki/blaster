@@ -59,8 +59,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -90,7 +93,7 @@ val LocalPlayer = compositionLocalOf<Player?> { null }
 
 val LocalCurrentSong = compositionLocalOf<Song?> { null }
 
-class RadioActions(val play: (RadioOrigin) -> Unit, val similar: () -> Unit)
+class RadioActions(val play: (RadioOrigin) -> Unit)
 
 val LocalRadio = compositionLocalOf<RadioActions> { error("No radio provided") }
 
@@ -385,10 +388,21 @@ fun ListRow(
     onLongClick: (() -> Unit)? = null,
     sounding: Boolean = false,
     mark: Mark? = null,
+    selected: Boolean? = null,
+    numbered: Boolean = false,
+    actions: List<CustomAccessibilityAction> = emptyList(),
     trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable () -> Unit,
 ) {
-    Box(modifier) {
+    // Spec 046, REQ-6 NFR-6
+    val select = stringResource(R.string.selection_start)
+    Box(
+        if (selected != true) {
+            modifier
+        } else {
+            modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), RoundedCornerShape(8.dp))
+        },
+    ) {
         // Spec 002, REQ-63
         // Spec 028, REQ-2
         if (sounding) {
@@ -403,17 +417,43 @@ fun ListRow(
                 modifier = Modifier
                     .weight(1f)
                     .then(
-                        if (onClick == null) {
+                        if (onClick == null && onLongClick == null) {
                             Modifier
                         } else {
-                            Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                            Modifier.combinedClickable(
+                                onClick = onClick ?: {},
+                                onLongClickLabel = select.takeIf { onLongClick != null },
+                                onLongClick = onLongClick,
+                            )
                         },
                     )
-                    .spokenAsUnavailable(greyed),
+                    .spokenAsUnavailable(greyed)
+                    .then(
+                        if (selected == null && actions.isEmpty()) {
+                            Modifier
+                        } else {
+                            Modifier.semantics(mergeDescendants = true) {
+                                if (selected != null) this.selected = selected
+                                if (actions.isNotEmpty()) customActions = actions
+                            }
+                        },
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                leading()
+                if (selected == true && numbered) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Box(Modifier.alpha(0f).clearAndSetSemantics {}) { leading() }
+                        NumberTick()
+                    }
+                } else if (selected == true) {
+                    Box {
+                        leading()
+                        DarkTick()
+                    }
+                } else {
+                    leading()
+                }
                 TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines, titleLines, mark)
             }
             trailing()

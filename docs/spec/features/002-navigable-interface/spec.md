@@ -334,12 +334,12 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [x] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
       the same column, whatever the length of the duration beside them, up to 99:59. A song with no known duration, as a greyed one may be, must leave the place of
       the duration empty, and its heart must not move into it. Added by the user on 2026-12-28.
-- [ ] **REQ-87 (Swiping a song)**: In the lists of songs that spec `046` names, the row must follow the finger to a side, and what will happen must show behind it.
+- [x] **REQ-87 (Swiping a song)**: In the lists of songs that spec `046` names, the row must follow the finger to a side, and what will happen must show behind it.
       - **To the right**, a heart and "Add to favorites" on a faint accent colour, which becomes solid once past a third of the row, where letting go adds the song. The row always goes back to its place, now with its heart. The row of a favorite, or of a greyed song, does not move.
       - **To the left**, in a playlist and in Favorites, "Remove" with a bin, as in the queue (REQ-15). Past a third of the row it leaves and those below close the gap; before, it goes back. Elsewhere the row does not move to that side.
 
       A notice then says what was done, with "Undo". Chosen by the user on 2026-12-30, for spec `046`.
-- [ ] **REQ-88 (Selecting)**: In the lists and grids that spec `046` names, holding an entry must select it, and from then on tapping one selects it or takes it out.
+- [x] **REQ-88 (Selecting)**: In the lists and grids that spec `046` names, holding an entry must select it, and from then on tapping one selects it or takes it out.
       - **An entry selected** has a tick in a red circle over its darkened cover, and its row a faint accent colour; in a grid, the cover has a red edge, and those not selected an empty circle in a corner. The options buttons and the handles go away meanwhile. The hearts and durations stay.
       - **The title bar** becomes that of the selection, or the search bar if there is one: an X that cancels it, how many are selected, as "3 songs" or "4 albums", and at the right a button that selects all, or none, and the options button. The tabs stay, dimmed. The mini
         player and the bottom bar do not change.
@@ -357,11 +357,12 @@ which controls appear. Where it and this spec differ, the spec wins.
       an album or a playlist (changed for spec `034`).
 - [ ] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
       Continue with the album, Similar songs, Random album and Repeat the queue. The button shows
-      the chosen one, Stop at first, and all can always be chosen. Choosing Similar songs
-      turns what is playing into the radio of the current song, at once (spec `009`, REQ-6), and it is
-      shown as chosen during any radio, however it was started. The other choices stop a radio from
-      adding songs, and act when the last song ends, as spec `034` says. Playing anything else shows Stop
-      again. Added by the user on 2026-12-24, and changed on 2026-12-28 for spec `034`; until then only Similar songs acted.
+      the chosen one, Stop at first, and all can always be chosen. Every choice acts
+      when the last song ends, as spec `034` says; Similar songs then goes on with the radio of that song (spec `009`,
+      REQ-6), and it is shown as chosen during any radio, however it was started. The other choices stop a radio from
+      adding songs. Playing anything else shows Stop
+      again. Added by the user on 2026-12-24, and changed on 2026-12-28 for spec `034`; until then only Similar songs acted. Until 2026-12-30
+      Similar songs replaced the queue at once.
 - [x] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
       must make it the current song and start it from the beginning. The list
       it was chosen from becomes the queue; Play starts at the first song.
@@ -950,7 +951,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `after_similar` | `Similar songs` | Menu of REQ-30 |
 | `after_random_album` | `Random album` | Menu of REQ-30 |
 | `after_repeat` | `Repeat the queue` | Menu of REQ-30 |
-| `radio_nothing_similar` | `No similar songs found.` | Failure: notice of REQ-41 when a radio is asked for or Similar songs is chosen |
+| `radio_nothing_similar` | `No similar songs found.` | Failure: notice of REQ-41 when a radio is asked for |
 | `action_shuffle` | `Shuffle` | Spoken: shuffle button |
 | `action_after_queue` | `When the queue ends` | Spoken: the button of REQ-30 |
 | `sleep_timer` | `Sleep timer` | Heading of the sheet of REQ-81, and spoken: its button |
