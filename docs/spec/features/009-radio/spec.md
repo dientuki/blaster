@@ -54,7 +54,7 @@ the last song of the queue. A radio keeps its origin until it ends.
 - [x] **REQ-5 (No repeats)**: A radio must never add a song it has already added, nor one that is in the
       queue. When no similar song is left, it adds nothing more and ends with its last song. A song the user takes out of a radio does
       not come back to it (spec `044`, REQ-5).
-- [ ] **REQ-6 (Similar songs)**: Choosing "Similar songs" must change nothing in the queue: every song that is left must sound
+- [x] **REQ-6 (Similar songs)**: Choosing "Similar songs" must change nothing in the queue: every song that is left must sound
       first. While the last song sounds, up to 50 songs similar to it, none of them in the queue, must be listed after it, as spec
       `034`, REQ-6 and REQ-7, says of what the other entries bring. When the first of them starts, the queue must become the radio of
       that last song, which goes on as REQ-4 and REQ-5 say. Example: with an album playing, choosing it on the third song of six lets
@@ -131,10 +131,11 @@ None. Genres in their order, artists and years are already in the database.
       new songs was in the radio before.
 - [x] **AC-4**: Given the same radio with the phone locked and the app closed from recents, when 5 songs are
       left, then the music goes on beyond the first 50.
-- [ ] **AC-5**: Given an album playing on its third song of six, when "Similar songs" is chosen, then the queue does not change and
+- [x] **AC-5**: Given an album playing on its third song of six, when "Similar songs" is chosen, then the queue does not change and
       the other three songs sound; while the last one does, then the queue lists up to 50 similar songs after it, and the first of
       them follows with the menu still showing "Similar songs"; the same with shuffle on. When another entry is chosen during the last
       song, then the similar ones leave the queue.
+      *Seen on the phone, 2026-12-30.*
 - [x] **AC-6 (failure)**: Given music playing and a test song with no genre whose artist has no other song,
       when its radio is asked for, then the notice shows, and the song that sounds and the queue do not
       change.
@@ -182,4 +183,4 @@ folder made for the test, and only it is removed afterwards (Article II).
   seen that day on the emulator with Android 11: with an album of six on its third song, choosing it in "When the queue ends" left
   that song and 15 similar ones, and the rest of the album never sounded. It was what REQ-6 asked for, against the name of the
   menu, so the requirement changed. **Fixed on 2026-12-30** and
-  seen on the same emulator, also with shuffle on and with Stop chosen on the last song; it is left to see on the phone (T015).
+  seen on the same emulator, also with shuffle on and with Stop chosen on the last song, and then on the phone (T015).

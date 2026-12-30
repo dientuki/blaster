@@ -136,9 +136,11 @@ No database is touched, so T009 installs over the current version without a new 
       (`044`, REQ-8) (REQ-6).
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, with `PlaybackEndTest` covering: the queue finished first, with and
       without crossfade and shuffled; another choice made on the last song; nothing similar.
-- [ ] **T015** `[phone]` An album on its third song, "Similar songs": the queue does not change, its other songs sound, and on the last one
+- [x] **T015** `[phone]` An album on its third song, "Similar songs": the queue does not change, its other songs sound, and on the last one
       the similar songs are listed and follow it. The same with shuffle on; and choosing Stop on the last song takes them away (AC-5). → T014
       *Done when:* it is seen on the phone. All of it can be observed over `adb`, through the queue on screen.
+      *Seen on Soundwave over Wi-Fi on 2026-12-30: an album of six from its third song, then a playlist whose last song has similar
+      ones outside the queue, also with shuffle on.*
 
 ### Group 7 — docs
 

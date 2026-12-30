@@ -246,8 +246,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
   are left.
 - Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built. Left: M4A files really downloaded from YouTube.
-- Spec `009` (Radio) is built. Since 2026-12-30 Similar songs, in "When the queue ends", waits for the last song (BUG-1): that is left to
-  check on the phone, and the SD card.
+- Spec `009` (Radio) is built. Since 2026-12-30 Similar songs, in "When the queue ends", waits for the last song (BUG-1): checked on the
+  phone over `adb`. Left: by ear what radios bring, and the SD card.
   A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
   mark is there.
 - Spec `018` (External controls) is built: play with Blaster closed brings the last queue back (checked with `adb`'s
