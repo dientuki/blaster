@@ -60,7 +60,7 @@ until T010.
 - [x] **T006** `[app]` Write `LoudnessProcessor.kt` and put it first in `renderers()` of `PlaybackService.kt`: it measures from position 0 to the end, only songs that are pending, discards on a jump, lets the sound through
       untouched if it fails, and hands the result to `LoudnessStore` (REQ-8, NFR-3, NFR-8). With it, `LoudnessProcessorTest.kt`. → T005
       *Done when:* `bin/test` passes `LoudnessProcessorTest` with every case that "Tests" of `plan.md` lists for it, and `bin/build` and `bin/lint` exit 0.
-- [ ] **T007** `[phone]` On Soundwave, over `adb`, with files in `music dev`: step 4 of "Verification" in `plan.md`, with a song of each format (AC-10, AC-12, AC-13). → T006
+- [x] **T007** `[phone]` On Soundwave, over `adb`, with files in `music dev`: step 4 of "Verification" in `plan.md`, with a song of each format (AC-10, AC-12, AC-13). → T006
       *Done when:* the log shows each song heard whole measured within 0.5 dB of `ffmpeg`, with the crossfade on and off; the one skipped is not; and the second time each plays with its measured gain, also in a queue loaded
       before.
 
@@ -82,7 +82,7 @@ One installation for all of them.
 
 - [ ] **T012** `[phone]` On Soundwave, by USB, with the test files in `music dev`: steps 1, 2, 3, 5 and 6 of "Verification" (AC-2, AC-6 in the log, AC-7, AC-8, AC-14, and the permissions of AC-11). The user unlocks the phone when asked. → T007, T011
       *Done when:* each is seen in `bin/logcat`, also with Blaster's lock screen; the gains are within 0.5 dB of `ffmpeg`; and the test files are gone from `music dev`.
-- [ ] **T013** `[phone]` On the emulator with Android 11: the start with the app closed, timed, and again after a restart; the stop on unlocking and on unplugging, and going on; and 30 minutes in each of the two states where nothing is
+- [x] **T013** `[phone]` On the emulator with Android 11: the start with the app closed, timed, and again after a restart; the stop on unlocking and on unplugging, and going on; and 30 minutes in each of the two states where nothing is
       measured (AC-3, AC-4, AC-5). With 37, that it starts and stops. Then `bin/emulator stop`. → T011
       *Done when:* the first line comes within 20 minutes, the stop within 5 seconds, no song is measured twice, and the 30 minutes leave no measurement in the log. If the 20 minutes do not hold, the plan's Risks say what to change first.
 - [ ] **T014** `[phone]` By the user, in one or two nights: leave the phone locked and charging, with music for a while; restart it and leave it again without opening Blaster; unplug the real cable; and take the SD card out while it measures and put it
@@ -91,10 +91,10 @@ One installation for all of them.
 
 ### Group 7 — closing
 
-- [ ] **T015** `[docs]` In `CLAUDE.md`, add WorkManager to the stack, the new files to the layout and this spec to the current state. In `docs/pending.md`, take it out of "Features not built" and leave what is open, a phone with no screen lock
+- [x] **T015** `[docs]` In `CLAUDE.md`, add WorkManager to the stack, the new files to the layout and this spec to the current state. In `docs/pending.md`, take it out of "Features not built" and leave what is open, a phone with no screen lock
       included. In `docs/roadmap.md`, tick its line and no longer call it a draft. → T012, T013
       *Done when:* the three agree with the code.
-- [ ] **T016** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding, AC-1 and AC-11 by a last run of `bin/build`, `bin/test` and `bin/lint`. Set `status: Implemented` on `spec.md` and `plan.md` and
+- [x] **T016** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding, AC-1 and AC-11 by a last run of `bin/build`, `bin/test` and `bin/lint`. Set `status: Implemented` on `spec.md` and `plan.md` and
       `status: Done` here. → T015
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
