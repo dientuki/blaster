@@ -11,11 +11,12 @@ English. The covers are nine works of art in the public domain, listed under "Co
 | `index.html` | Home |
 | `playlists.html` | Playlists, a playlist and Favorites, and the covers of the playlists |
 | `library.html` | Library and its tabs, an album, the information of a song, search |
-| `settings.html` | Settings and its pages, Folders and History |
+| `settings.html` | Settings and its pages, Folders, History and Statistics |
 | `lock-screen.html` | Blaster's lock screen |
 | `now-playing.html` | Now playing, upright and in landscape, its sleep timer, and the queue |
 | `widget.html` | The widget |
 | `smart-playlists.css`, `smart-playlists.js` | The phones of smart playlists in `playlists.html`, which work |
+| `statistics.css`, `statistics.js` | The phones of Statistics in `settings.html`, which work |
 | `mockup.css`, `mockup.js` | The two palettes, the covers and the styles; the choice of theme |
 
 Theme, at the top of every page, shows each screen dark, light or both side by side. A screen is drawn once, in the dark
@@ -113,6 +114,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   Eye candy working (spec `037`), and two test covers, of four colours and of one; its other controls were there only to find the values.
 - Settings: Eye candy has a switch for all of it, Battery saver, a switch for the visualizer and one for the comet with the time between comets.
 - Settings: Fade on pause and play has three switches, drawn as they are at first (spec `040`).
+- Statistics (spec `043`), under History in Settings, is one page whose top is a list or a chart, with the tabs of Library under it. Its phones work, and are drawn by a script.
 
 ## Covers
 

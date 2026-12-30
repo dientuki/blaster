@@ -66,6 +66,7 @@ In:
 - A sleep timer: the music pausing after a time, or at the end of the song or of the queue (added on 2026-12-29 by spec `041`).
 - Smart playlists: the user makes rules, and Blaster finds the songs that meet them (added on 2026-12-29 by spec `042`).
 - The playlists on Home, the most used first (added on 2026-12-29 by spec `042`).
+- Statistics: what was heard most, by month, by year and in all, kept on the phone (added on 2026-12-29 by spec `043`).
 
 Out:
 

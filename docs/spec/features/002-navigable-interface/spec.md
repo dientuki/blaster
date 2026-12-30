@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.69.0
+spec_version: 0.70.0
 created_at: 2026-12-24
 last_updated: 2026-12-29
 status: Approved
@@ -482,6 +482,19 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-83 (A smart playlist)**: It must open a screen like that of REQ-60, but its songs have no handle, and their sheet is that of REQ-51 alone, with no "Remove from playlist". Under the
       header, and fixed as it is, a box says its rules in words, up to two lines, with a pencil; tapping it opens REQ-82. With no song, the screen says that none meets the rules.
       Chosen by the user on 2026-12-29, for spec `042`.
+- [ ] **REQ-84 (Statistics)**: Statistics must be a screen opened from Settings and only from there, which belongs to Settings, with the mini player and the bottom bar. It is one page that scrolls whole:
+      - **Title bar**: back, "Statistics", and at the right a button that changes the top of the page between a list and a chart. Its icon is what it changes to: a chart while in list, a list while in chart. The
+        period and the tab stay as they were.
+      - **Top, as a list**, the one at first: Month, Year and All time, one of them chosen; under them the month or the year in words between two arrows, to the one before and the one after, dimmed where there is
+        none; and how many times songs were heard. All time has no arrows.
+      - **Top, as a chart**: the year between two arrows, and an "All time" button; a column for each month of the year, as high as the times songs were heard, with its initial; and under them the period in words
+        and its times. Tapping a column chooses that month, and tapping it again the whole year; the columns of what is chosen are in the accent colour and the others grey. With a month chosen its column has its number above;
+        with a year, the highest. A month with nothing cannot be tapped. With All time there is a column for each year, all with their number, and tapping one opens its months.
+      - **Tabs**: Artists, Albums, Genres and Tracks. They stay at the top of the screen when the page scrolls. Each has up to 50 rows, those heard most first, with their place, cover, name, artists in an album
+        and a song, and how many times. Behind each row, a faint bar in the accent colour is as long as its times beside those of the first. An artist and a genre have the cover they have in Library.
+
+      Tapping an artist, an album or a genre opens its screen, and tapping a song plays it. A song that cannot be played is greyed, as in REQ-43. With nothing heard in the period, the place of the rows says so. If what was
+      heard cannot be read, the screen says only that. Chosen by the user on 2026-12-29, for spec `043`; a row in Home and a button in History were left out.
 - [ ] **REQ-77 (Importing a playlist)**: When the `.m3u8` file chosen is called as a playlist the user has, a dialog
       must name it and offer Cancel, Make a copy and Add. When the file comes from another app and its name is free, a dialog names it
       and offers Cancel and Import. Either is shown over Playlists. Added on 2026-12-28, for spec `038`.
@@ -490,8 +503,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
       add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
 - [ ] **REQ-20 (Settings)**: Settings must be grouped as Appearance (Home screen, Lock screen, Eye candy),
-      Playback (Crossfade, Fade on pause and play) and Library (Folders, History, Rescan library, Errors, Backup, About), with
-      red icons. Rescan library shows under it the progress of the scan while one runs, and otherwise
+      Playback (Crossfade, Fade on pause and play) and Library (Folders, History, Statistics, Rescan library, Errors, Backup, About), with
+      red icons. Statistics opens REQ-84, and says under it how many times songs were heard this month, or nothing with none (spec `043`). Rescan library shows under it the progress of the scan while one runs, and otherwise
       the time of the last one, that none has finished, or that it failed. Errors lists the files that
       could not be read, in connected folders, and is dimmed when there are none. Home screen offers each section of Home
       with a switch and a handle to order them, says under Playlists that it needs at least 3 (spec `042`), and under its row says how many are shown (spec `023`). Backup says how
@@ -808,6 +821,19 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `lock_style_blaster` | `Blaster` | Choice of REQ-33 |
 | `lock_style_system` | `System` | Choice of REQ-33 |
 | `settings_history` | `History` | Settings row and screen title |
+| `stats_title` | `Statistics` | Settings row and screen title |
+| `stats_this_month` | `%,d time heard this month` / `%,d times heard this month` | Settings, under Statistics (plural) |
+| `stats_show_chart` | `Show as chart` | Spoken: button of REQ-84 while in list; in chart it is `action_show_list` |
+| `stats_month` | `Month` | Period |
+| `stats_year` | `Year` | Period |
+| `stats_all` | `All time` | Period, and button of the chart |
+| `stats_by_year` | `By year` | Chart with All time, in place of the year |
+| `stats_earlier` | `Earlier` | Spoken: arrow to the period before |
+| `stats_later` | `Later` | Spoken: arrow to the period after |
+| `stats_heard` | `%,d time heard` / `%,d times heard` | Total of the period (plural) |
+| `stats_times` | `%,d time` / `%,d times` | Spoken: the number of a row and of a column (plural) |
+| `stats_empty` | `Nothing heard in this period.` | Period with nothing |
+| `stats_failed` | `What you have heard could not be read.` | Failure |
 | `settings_crossfade` | `Crossfade` | Switch of REQ-59 |
 | `settings_crossfade_duration` | `Duration` | Slider of REQ-59 |
 | `crossfade_seconds` | `%d s` | Value of the slider of REQ-59 |
@@ -945,7 +971,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 
 The only failures that reach the user are those of the folders (spec `005`), their scan (spec `006`),
 a song that cannot be played (spec `010`), a folder out of reach (spec `007`), a change to
-Favorites (spec `015`) or to a playlist (spec `008`) that cannot be saved, a copy that cannot be made (spec `024`) or imported (spec `035`), a playlist name already taken and a radio with nothing similar (spec `009`).
+Favorites (spec `015`) or to a playlist (spec `008`) that cannot be saved, a copy that cannot be made (spec `024`) or imported (spec `035`), a playlist name already taken, a radio with nothing similar (spec `009`) and what was heard that cannot be read (spec `043`).
 
 ## Data Model Changes
 
@@ -1057,7 +1083,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 
@@ -1083,7 +1109,7 @@ specs `023`, `024` and `035`.
 - **What the inert controls will do.** It belongs to the specs that make them work.
 - **Renaming a playlist, and Perceptor's playlists.** As spec `008` says.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders, the
-  choice of grid or list (REQ-49), the sections of Home (REQ-20), Eye candy (REQ-76), Fade on pause and play (REQ-79) and History (REQ-32) are kept. The current song and the queue are forgotten once the
+  choice of grid or list (REQ-49), the sections of Home (REQ-20), Eye candy (REQ-76), Fade on pause and play (REQ-79), the list or chart of Statistics (REQ-84) and History (REQ-32) are kept. The current song and the queue are forgotten once the
   app and its service stop.
 - **Choosing the theme in Settings.** The app follows the system.
 - **The UI language.** English and Spanish (spec `030`); this spec and the mockup use the English text.

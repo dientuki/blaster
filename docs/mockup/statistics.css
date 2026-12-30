@@ -1,0 +1,32 @@
+.phone .icon:disabled{opacity:.3}
+.phone .period{display:flex;flex-direction:column;gap:4px;padding:4px 12px 0;flex:none}
+.stepper{display:flex;align-items:center;justify-content:space-between;height:48px}
+.stepper b{font-size:18px;font-weight:500}
+.phone .heard{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;box-sizing:border-box;padding:4px 12px}
+.heard .pic{width:48px;height:48px;flex:none;border-radius:8px}
+.heard .t{white-space:nowrap}
+.heard .s{display:block;text-overflow:ellipsis}
+.heard .rank{width:20px;flex:none;text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.heard .n{font-size:16px;font-variant-numeric:tabular-nums}
+.heard.gone{cursor:default}
+.heard.gone .pic,.heard.gone .two-lines,.heard.gone .n{opacity:.38}
+.heard .length{position:absolute;z-index:-1;left:0;top:3px;bottom:3px;border-radius:0 8px 8px 0;background:var(--primary-fill)}
+.phone .stabs{display:flex;flex:none;border-bottom:1px solid var(--line)}
+.phone .stabs button{flex:1;text-align:center;padding:14px 0 11px;font-size:14px;color:var(--muted);border-bottom:3px solid transparent}
+.phone .stabs button.on{color:var(--primary);border-color:var(--primary)}
+.phone .when{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px 0 14px;border:1px solid var(--line);border-radius:20px;font-size:15px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;flex:none;font-size:14px;color:var(--muted)}
+.columns{display:flex;height:132px;padding:0 12px;flex:none}
+.phone .columns button{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.columns i{width:16px;border-radius:4px 4px 0 0;background:var(--track)}
+.columns small{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+.columns .on i{background:var(--primary)}
+.columns .on span{color:var(--text)}
+.phone .columns.years button{flex:none;width:72px}
+.columns.years i{width:24px}
+.nothing{flex:1;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;font-size:16px;color:var(--muted)}
+.says{position:absolute;left:16px;right:16px;bottom:156px;padding:14px 16px;border-radius:8px;background:var(--notice);color:var(--notice-text);font-size:14px}
+.phone .stabs.stay{position:sticky;top:0;z-index:1;margin-top:12px;background:var(--bg)}
+.phone .when.on{background:var(--primary-fill);color:var(--primary);border-color:var(--primary-edge)}
+.totals{margin:0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--container-soft);font-size:15px;color:var(--muted)}
+.totals b{font-size:24px;line-height:30px;font-weight:500;color:var(--text);margin-right:4px}
