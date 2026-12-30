@@ -152,3 +152,14 @@ This feature reads no tag, so it owes no new fixture (Article IX).
 - **Volume that Android does not know about.** Headphones or a speaker turned down with a control of their own that does not tell the phone: Blaster cannot see it.
 - **A button to cancel the wait.** A pause from outside, or swiping the mini player away, does it (REQ-7).
 - **Going on after a restart of the phone.** Blaster would have to start by itself with the phone.
+
+## Bugs found
+
+- **BUG-1** — **A queue that waits has no mini player (REQ-5, `002` REQ-4).** With the music paused for more than a
+  minute, or the mini player swiped away, and the volume of the music at zero, choosing a new queue left it loaded and
+  waiting, but the mini player did not come back, so nothing led to Now playing until the app was opened again. Seen
+  on the phone while checking `008`, and reproduced on the emulator with Android 11. Cause: the minute of the mini
+  player starts again only when playing changes, and a queue that waits goes from not playing to not playing. Fixed on
+  2026-12-30: a play that is left waiting brings the mini player back for another minute. A test in
+  `PlaybackSoundTest` holds it.
+
