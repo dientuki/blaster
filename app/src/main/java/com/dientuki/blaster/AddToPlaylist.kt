@@ -1,5 +1,6 @@
 package com.dientuki.blaster
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,12 +11,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -29,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -150,6 +155,7 @@ fun RenamePlaylistDialog(ref: PlaylistRef, name: String, onRename: (String) -> U
     )
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NameDialog(
     title: String,
@@ -169,30 +175,56 @@ private fun NameDialog(
     val check = checkName(name, others, stringResource(R.string.playlist_favorites))
     val taken = check == NameCheck.Taken
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(stringResource(R.string.playlist_name)) },
-                singleLine = true,
-                isError = taken,
-                supportingText = if (taken) {
-                    { Text(stringResource(R.string.playlist_name_taken)) }
-                } else {
-                    null
-                },
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(name) }, enabled = check == NameCheck.Fine) {
-                Text(confirm)
+    val field: @Composable (Modifier) -> Unit = { modifier ->
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            modifier = modifier,
+            label = { Text(stringResource(R.string.playlist_name)) },
+            singleLine = true,
+            isError = taken,
+            supportingText = if (taken) {
+                { Text(stringResource(R.string.playlist_name_taken)) }
+            } else {
+                null
+            },
+        )
+    }
+    val accept: @Composable () -> Unit = {
+        TextButton(onClick = { onConfirm(name) }, enabled = check == NameCheck.Fine) {
+            Text(confirm)
+        }
+    }
+    val cancel: @Composable () -> Unit = {
+        TextButton(onClick = onDismiss) { Text(stringResource(R.string.playlist_cancel)) }
+    }
+
+    // Spec 008, T019
+    if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+        BasicAlertDialog(onDismissRequest = onDismiss) {
+            Surface(
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    field(Modifier.weight(1f))
+                    cancel()
+                    accept()
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.playlist_cancel)) }
-        },
-    )
+        }
+    } else {
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text(title) },
+            text = { field(Modifier) },
+            confirmButton = accept,
+            dismissButton = cancel,
+        )
+    }
 }

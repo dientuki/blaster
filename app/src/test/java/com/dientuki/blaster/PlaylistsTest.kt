@@ -33,10 +33,22 @@ class PlaylistsTest {
 
     // Spec 008, AC-12 AC-15
     @Test
-    fun `adds only the missing songs, last, in order and once`() {
-        assertEquals(listOf("b", "a", "c"), withAdded(listOf("b"), listOf("a", "b", "c", "a")))
+    fun `adds only the missing songs, first, in the order sent and once`() {
+        assertEquals(listOf("a", "c", "b"), withAdded(listOf("b"), listOf("a", "b", "c", "a")))
         assertEquals(listOf("a"), withAdded(listOf("a"), emptyList()))
     }
+
+    // Spec 008, AC-3 AC-15
+    @Test
+    fun `puts several songs before those a playlist had, one of them already in it`() =
+        withPlaylists { playlists, dao, _, _ ->
+            playlists.send(listOf(two, three), listOf(1)).await()
+            playlists.paths(1) { it.size == 2 }
+
+            assertTrue(playlists.send(listOf(one, three), listOf(1)).await())
+
+            assertEquals(listOf(one.path, two.path, three.path), dao.paths(1))
+        }
 
     // Spec 008, AC-12 AC-15
     @Test

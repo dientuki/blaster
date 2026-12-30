@@ -168,11 +168,11 @@ of the spec's table enters `strings.xml` with the task that first shows it.
 
 ### Group 6 — songs sent go first (spec 0.6.0, 2026-12-30)
 
-- [ ] **T016** `[app]` In `Playlists.kt`, make `withAdded` put the missing songs before those saved, in the order sent, each once; those
+- [x] **T016** `[app]` In `Playlists.kt`, make `withAdded` put the missing songs before those saved, in the order sent, each once; those
       already there keep their place (REQ-3, REQ-4, REQ-5). In `PlaylistsTest.kt`, change its test and add one that sends several songs to a
       playlist that has others, one of them already in it. Leave `ImportCopy.kt` as it is.
       *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, with the tests of the imports unchanged.
-- [ ] **T019** `[app]` Fix BUG-1 of `spec.md` ("Bugs found"): in landscape, with the keyboard open, the dialog for a name in `AddToPlaylist.kt`
+- [x] **T019** `[app]` Fix BUG-1 of `spec.md` ("Bugs found"): in landscape, with the keyboard open, the dialog for a name in `AddToPlaylist.kt`
       gives the field no room. Check every place that opens that dialog.
       *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, and on the emulator (`bin/emulator start 30`) the field, what is typed in it
       and Create are all in sight in landscape and in portrait.
