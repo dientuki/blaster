@@ -24,7 +24,7 @@ together.
 
 ## Before starting
 
-T001 to T017 are done, except T012, which is the user's and does not hold the merge. AC-9, the release build, also waits for the user.
+T001 to T017 are done, except T012, which is the user's and does not hold the merge. AC-9, the release build, was seen by the user on 2026-12-30.
 
 ## Tasks
 

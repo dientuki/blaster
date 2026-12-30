@@ -236,7 +236,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `008` (Playlists) is built. Left: the SD card.
 - Spec `011` (Widget) is built and checked on the phone over `adb`: six sizes, the moving title, the buttons and the
   app closed. It is added at 4x1. Left: a restart and the theme changing. In the release build it did not draw
-  (BUG-5, BUG-6): fixed in the code on 2026-12-28, and not yet seen working there.
+  (BUG-5, BUG-6): fixed, and seen working there by the user on 2026-12-30.
 - Spec `012` (MP3) is implemented and checked on the phone.
 - Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
   are left.
