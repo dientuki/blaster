@@ -42,7 +42,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 `PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
-`PlaybackKeysTest`, `PlaybackQueueTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018` and `040`). `BlasterApplication` and
+`PlaybackKeysTest`, `PlaybackQueueTest`, `PlaybackSleepTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018`, `040` and `041`). `BlasterApplication` and
 `PlaybackService` are `open` only for it: it replaces the loop that guards the main thread, which never ends in a test,
 the scheduling of the background measuring and the builder of each player.
 
@@ -106,6 +106,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
 | `Waiting.kt`, `PhoneSound.kt`, `SoundGate.kt` | Spec `040`: when the music waits for sound, pure Kotlin; what Android says of the volume, the outputs and calls; and the gate every play and pause of the user goes through, which also does the fades |
 | `Fades.kt`, `FadesSetting.kt` | Spec `040`: the lengths of the fades and the level at each moment, pure Kotlin; and the three choices |
+| `Sleep.kt`, `SleepWatch.kt`, `SleepTimer.kt` | Spec `041`: the choice of the sleep timer and what is left, pure Kotlin; what pauses when it ends, inside the service; and the moon, its sheet and the note on Blaster's lock screen |
 | `QueueEnd.kt` | What follows the last song: the albums "When the queue ends" brings, and Repeat the queue |
 | `QueueParts.kt`, `LoadSpeeds.kt` | A long queue loaded in parts: how big a part is, by what the phone took the last times, and where the first one starts |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
@@ -310,5 +311,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   checked on the phone over `adb`, within 0.05 dB of `ffmpeg`; the background measuring, on the emulator with Android 11. The
   whole library is some 11 nights of 8 hours. Left: the background measuring on the phone, locked, a real restart and cable,
   the SD card and by ear that no music cuts. On the emulator with Android 17 it started 23 minutes after locking, not within 20.
+- Spec `041` (Sleep timer) is built: the moon on Now playing pauses the music after a time, at the end of the song or at the end of
+  the queue, and what is left shows there and on both lock screens. Checked on the phone over `adb`, in the dark theme, and both
+  lock screens and the light theme on the emulator with Android 11. On Android 11 a long artist name cuts what is left off the
+  system's card. Left: by ear, a locked phone, and Spanish and the light theme on the phone.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

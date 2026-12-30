@@ -391,6 +391,22 @@ waiting, a wait of 15 minutes with the app closed, and swiping the mini player a
   service, and turning the volume up does nothing; reopening brings the queue back paused. Android 11 is not affected. It
   stays so unless the user asks to change it.
 
+### 041 Sleep timer
+
+Checked on 2026-12-30 on Soundwave over Wi-Fi, in the dark theme: AC-3, AC-4, AC-8, AC-9, AC-10 and what `adb` can see of AC-1, AC-2 and
+AC-5. Both lock screens were seen on the emulator with Android 11, and a time ending with the app closed and the screen off on Android 11
+and 17. T009 to T012 stay open for these.
+
+- [ ] AC-1, AC-2 and AC-5, by ear (T011): the fade at the end of a time and the level on play; with the crossfade on, that nothing of the next
+      song is heard; and that nothing cuts when a choice is made, changed or turned off, also in the last seconds of a song.
+- [ ] AC-6 and AC-7, **phone locked** (T012): 15 minutes with the app closed, what is left seen on both lock screens, and the artist alone on
+      the card at the end. With it, NFR-1.
+- [ ] AC-11: the light theme on the phone (the theme is a setting of the phone), and the sheet in Spanish there.
+- Not criteria: NFR-2 (nothing works while what is left is not seen) was only read in the code; NFR-4 after a real restart.
+- On Android 11 a long artist name cuts what is left off the system's card. It stays so unless the user asks.
+- In Spanish, "Esta canción" beside the moon cuts the title of Now playing to "Sonando aho…" (seen on the emulator with Android 17). It
+  stays so unless the user asks.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
@@ -399,4 +415,4 @@ waiting, a wait of 15 minutes with the app closed, and swiping the mini player a
 
 ## Features not built
 
-- [ ] 041 Sleep timer, 042 Smart playlists and 043 Listening statistics: specs in draft, for after publishing.
+- [ ] 042 Smart playlists and 043 Listening statistics: specs not built yet.

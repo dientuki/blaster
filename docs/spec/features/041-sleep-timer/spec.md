@@ -2,7 +2,7 @@
 title: Sleep Timer
 spec_version: 0.2.0
 created_at: 2026-12-29
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 status: Approved
 ---
 
@@ -25,27 +25,27 @@ phone.
 
 ### Functional Requirements
 
-- [ ] **REQ-1 (Choose)**: The user must be able to start the timer with one of six choices: 15, 30 or 45 minutes, 1 hour, "End of the song" and "End of the
+- [x] **REQ-1 (Choose)**: The user must be able to start the timer with one of six choices: 15, 30 or 45 minutes, 1 hour, "End of the song" and "End of the
       queue". There is no other time to type.
-- [ ] **REQ-2 (A time ends)**: When the time ends, the music must pause where it is, keeping the queue and the position, so that play goes on from there. It
+- [x] **REQ-2 (A time ends)**: When the time ends, the music must pause where it is, keeping the queue and the position, so that play goes on from there. It
       must pause as when the user does: with the fade of `040`, REQ-11, if Fade out is on, and at once if it is off.
-- [ ] **REQ-3 (End of the song)**: With that choice, the music must pause when the song that sounds ends, without starting the next one nor crossing into it (`017`). If the
+- [x] **REQ-3 (End of the song)**: With that choice, the music must pause when the song that sounds ends, without starting the next one nor crossing into it (`017`). If the
       user changes the song, it must apply to the new one.
-- [ ] **REQ-4 (End of the queue)**: With that choice, the music must pause when the last song of the queue ends, whatever "When the queue ends" says (`034`): nothing is
+- [x] **REQ-4 (End of the queue)**: With that choice, the music must pause when the last song of the queue ends, whatever "When the queue ends" says (`034`): nothing is
       added and nothing is repeated. That choice itself does not change, and rules again once the timer ends or is turned off. If the user changes the queue or plays another, it must
       apply to what the queue then has.
-- [ ] **REQ-5 (Radio)**: With "End of the queue", a radio (`009`) must stop adding songs: those already in the queue sound, and the music pauses. If the timer is turned
+- [x] **REQ-5 (Radio)**: With "End of the queue", a radio (`009`) must stop adding songs: those already in the queue sound, and the music pauses. If the timer is turned
       off before, the radio adds songs again.
 - [ ] **REQ-6 (What is left)**: While it runs, what is left must be seen where `002`, REQ-81, says: Now playing and both lock screens. With a time, it is the minutes, rounded up, so
       that it never says 0. With "End of the queue", it is the number of songs left with the one that sounds: one sounding and two to come are "3 songs", and one to come, "2 songs".
       With none to come it says "This song", as "End of the song" always does. It must follow each change of song and of the queue.
-- [ ] **REQ-7 (Change and turn off)**: The user must be able to make another choice, which replaces the one running, and to turn it off, from Now playing. Neither may touch what
+- [x] **REQ-7 (Change and turn off)**: The user must be able to make another choice, which replaces the one running, and to turn it off, from Now playing. Neither may touch what
       sounds. The lock screens only show it.
-- [ ] **REQ-8 (Paused meanwhile)**: The time must go on counting while the music is paused or waits for sound (`040`). If it ends then, the music must stay paused, a wait must end, and
+- [x] **REQ-8 (Paused meanwhile)**: The time must go on counting while the music is paused or waits for sound (`040`). If it ends then, the music must stay paused, a wait must end, and
       nothing may start it by itself afterwards. Play given by the user works as always. The choices that end with a song or the queue go on once the music does.
-- [ ] **REQ-9 (The music ends first)**: If the music ends by itself before the time does, or the player is left with no song, the timer must end too. With a choice of "When the queue ends" that goes on
+- [x] **REQ-9 (The music ends first)**: If the music ends by itself before the time does, or the player is left with no song, the timer must end too. With a choice of "When the queue ends" that goes on
       (`034`), a time rules: the music pauses when it ends.
-- [ ] **REQ-10 (Once)**: The timer must act once. Playing again after it does not start another.
+- [x] **REQ-10 (Once)**: The timer must act once. Playing again after it does not start another.
 
 ### Non-Functional & Operational Requirements
 
@@ -53,8 +53,8 @@ phone.
 - [ ] **NFR-2 (Battery)**: Showing what is left must do no work while nobody sees it, but for the text of the system's card, at most once a minute.
 - [ ] **NFR-3 (Level)**: After the fade, play must sound at the level of the song, never low or silent (`040`, NFR-4), and the phone's own volume is never touched.
 - [ ] **NFR-4 (Process ended)**: If Android ends Blaster or the phone restarts, the timer is lost, and the last queue comes back paused (`018`, REQ-5): nothing sounds.
-- [ ] **NFR-5 (Followable)**: `bin/logcat` must show when it starts, with its time, when it is changed or turned off, and when it acts.
-- [ ] **NFR-6 (Only the text of the card)**: What is added to the artist for the system's card must reach nothing else of Blaster's: not its screens, the widget, nor what is
+- [x] **NFR-5 (Followable)**: `bin/logcat` must show when it starts, with its time, when it is changed or turned off, and when it acts.
+- [x] **NFR-6 (Only the text of the card)**: What is added to the artist for the system's card must reach nothing else of Blaster's: not its screens, the widget, nor what is
       kept of what was heard. Other devices that show the song, as a watch or a car, may show it: the user accepted it.
 
 ## Interface
@@ -105,20 +105,26 @@ On the phone, everything is done on Soundwave (Article XV). Those with a locked 
 
 - [ ] **AC-1**: Given music playing and Fade out on, when 15 minutes is chosen and passes, then the music fades and pauses, and `bin/logcat` shows it within 5 seconds of its time; when play is
       tapped, then it goes on from there at its own level. With Fade out off, it pauses at once.
+      Seen on 2026-12-30: with Fade out on, the fade in the log and the pause 0.2 s after its time, and play went on from there. With Fade out off it paused 0.1 s after its time. Waiting on: by ear the fade and the level.
 - [ ] **AC-2**: Given "End of the song" and the crossfade on, when the song ends, then the music pauses and nothing of the next one is heard.
-- [ ] **AC-3**: Given a queue with three songs left, the one that sounds among them, when "End of the queue" is chosen, then the button says "3 songs"; after next it says "2 songs", then "This song", and when that one ends the music
+      Seen on 2026-12-30: the pause at the end of the song with the crossfade on, and no crossfade in the log. Waiting on: by ear, that nothing of the next one is heard.
+- [x] **AC-3**: Given a queue with three songs left, the one that sounds among them, when "End of the queue" is chosen, then the button says "3 songs"; after next it says "2 songs", then "This song", and when that one ends the music
       pauses, also with Repeat the queue chosen.
-- [ ] **AC-4**: Given a radio, when "End of the queue" is chosen, then no song is added and the number only goes down; when it is turned off, then the radio adds songs again.
+- [x] **AC-4**: Given a radio, when "End of the queue" is chosen, then no song is added and the number only goes down; when it is turned off, then the radio adds songs again.
 - [ ] **AC-5**: Given a timer running, when another choice is made, then only the new one acts; when it is turned off, then none does. The music does not cut in either.
+      Seen on 2026-12-30: changed and turned off while the music went on. Waiting on: by ear, that nothing cuts.
 - [ ] **AC-6**: Given a timer running, the app closed from recents and the phone locked, when the time ends, then the music pauses.
+      Seen on the emulator with Android 11 and 17 (app closed, screen off). Waiting on: the phone, locked.
 - [ ] **AC-7**: Given a timer running, when the locked phone is lit, then what is left is seen beside the time on Blaster's lock screen and after the artist on the system's card; when the timer
       ends, then the card shows the artist alone.
-- [ ] **AC-8 (failure)**: Given a timer running and the music waiting with the volume at zero, when the time ends and the volume is raised, then nothing sounds.
-- [ ] **AC-9 (failure)**: Given a timer running, when Soundwave is force-stopped and opened, then the queue is there, paused, and there is no timer.
-- [ ] **AC-10**: Given a radio and a repeated queue, when a time ends, then the music pauses in both.
+      Seen on the emulator with Android 11 (Blaster's lock screen, both themes, and the card) and 17 (the card). Waiting on: the phone, locked.
+- [x] **AC-8 (failure)**: Given a timer running and the music waiting with the volume at zero, when the time ends and the volume is raised, then nothing sounds.
+- [x] **AC-9 (failure)**: Given a timer running, when Soundwave is force-stopped and opened, then the queue is there, paused, and there is no timer.
+- [x] **AC-10**: Given a radio and a repeated queue, when a time ends, then the music pauses in both.
 - [ ] **AC-11**: Given Now playing, upright and in landscape and in both themes, then the moon, the sheet and what is left are as in the mockup.
-- [ ] **AC-12**: `bin/test` passes tests of REQ-2 to REQ-5 and REQ-8 to REQ-10 on the simulated player of `026`, and of the text of REQ-6.
-- [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged manifest gains no permission.
+      Seen on 2026-12-30: the dark theme on the phone, upright and in landscape; the light theme on the emulator with Android 11. Waiting on: the light theme on the phone.
+- [x] **AC-12**: `bin/test` passes tests of REQ-2 to REQ-5 and REQ-8 to REQ-10 on the simulated player of `026`, and of the text of REQ-6.
+- [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged manifest gains no permission.
 
 ## Out of Scope
 
