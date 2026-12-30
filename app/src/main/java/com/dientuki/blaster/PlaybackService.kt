@@ -240,6 +240,8 @@ open class PlaybackService : MediaSessionService() {
             followsAndroid = { outputs?.followsAndroid != false },
         ) {
             app.notices.trySend(Notice.NoSound)
+            // Spec 040, REQ-5
+            app.lingerAgain()
         }
         // Spec 041, REQ-6
         sleep = SleepWatch(
