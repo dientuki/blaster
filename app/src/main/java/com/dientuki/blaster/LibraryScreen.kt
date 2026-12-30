@@ -902,7 +902,7 @@ fun CoverEntry(
                     }
                     if (selected == true) Box(Modifier.fillMaxWidth().aspectRatio(1f).darkened(10.dp))
                 }
-                if (selected != null) CornerTick(selected)
+                if (selected != null && !greyed) CornerTick(selected)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = titleLines, mark = mark)
