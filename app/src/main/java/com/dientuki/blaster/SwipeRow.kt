@@ -91,7 +91,7 @@ fun SwipeRow(
         modifier = modifier,
         enableDismissFromStartToEnd = right,
         enableDismissFromEndToStart = left,
-        gesturesEnabled = enabled && (right || left),
+        gesturesEnabled = enabled,
         onDismiss = { side ->
             scope.launch {
                 if (side == SwipeToDismissBoxValue.StartToEnd) {
