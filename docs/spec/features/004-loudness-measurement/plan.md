@@ -24,8 +24,10 @@ retry, which starts it again some seconds or minutes later.
 
 **While listening**, a new audio step, `LoudnessProcessor`, goes first in the chain of each player, before `TrackGainProcessor`. There the sound
 is still that of the file: the levelling comes after it, the crossfade and the fades are the volume of the player, applied
-after every step, and each player of a crossfade has its own chain. It counts from position 0; any jump discards what it had; when Media3 tells it
-that the song's sound has ended, it hands over the result.
+after every step, and each player of a crossfade has its own chain. Any jump discards what it had; when Media3 tells it that the song's sound
+has ended, it hands over what it counted, and the store keeps it only if it lasts as long as the song, less at most one second. The position
+Media3 announces is not used: seen on the phone, a song that follows one of another sample rate is announced as starting at the length of the one
+before, not at 0.
 
 **Saving** (`LoudnessStore.kt`): both sources end in the same `save`, which first checks that the file is not cut short, then writes the row
 only if the song's file is still the one that was measured, and computes the album gain if that was its last song.

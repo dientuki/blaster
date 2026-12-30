@@ -41,6 +41,8 @@ class LoudnessStore(
 
     // Spec 004, REQ-8
     fun heard(song: Song, meter: LoudnessMeter) {
+        val seconds = song.seconds ?: return
+        if (meter.durationMs < (seconds - 1) * 1_000L) return
         scope.launch {
             val saved = dao.song(song.id.toLong())?.takeIf { it.file.modified == song.modified } ?: return@launch
             val loudness = meter.blocks.loudness() ?: return@launch

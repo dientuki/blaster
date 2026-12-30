@@ -198,8 +198,10 @@ class LoudnessStoreTest {
     fun `saves what was heard only if it is whole and of the same file`() = runBlocking {
         scan("a.opus")
         val id = pending().single().id.toString()
-        val song = Song(id, "a", listOf("Nina"), modified = 1)
+        val song = Song(id, "a", listOf("Nina"), seconds = 2, modified = 1)
 
+        store.heard(song.copy(seconds = 4), meter(-13))
+        store.heard(song.copy(seconds = null), meter(-13))
         cut = true
         store.heard(song, meter(-13))
         store.heard(song.copy(modified = 2), meter(-13))

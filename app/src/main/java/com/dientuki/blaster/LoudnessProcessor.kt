@@ -25,7 +25,7 @@ class LoudnessProcessor(
     override fun onFlush(streamMetadata: StreamMetadata) {
         song = null
         meter = null
-        if (streamMetadata.positionOffsetUs != 0L || inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) return
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) return
         attempt {
             val starting = songOf(streamMetadata)?.takeIf(isPending) ?: return@attempt
             song = starting

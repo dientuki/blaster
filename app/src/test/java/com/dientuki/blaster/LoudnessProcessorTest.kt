@@ -45,14 +45,14 @@ class LoudnessProcessorTest {
     }
 
     @Test
-    fun `discards a song that was skipped or sought through`() {
+    fun `counts after a seek only what follows it`() {
         val tap = processor()
         tap.pass(sound())
         tap.flush(at(1_000_000))
-        tap.pass(sound())
+        tap.pass(sound(100))
         tap.queueEndOfStream()
 
-        assertEquals(emptyList<Long>(), heard)
+        assertEquals(listOf(100L), heard)
     }
 
     @Test
