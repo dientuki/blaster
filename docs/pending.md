@@ -109,12 +109,10 @@ Checked on 2026-12-26 on Soundwave, driven over `adb`.
 
 ### 009 Radio
 
-T009, T010, T011 and T013 stay open for these.
+T009 and T013 stay open for this.
 
 - [ ] T009, by ear: radios of ten very different songs, which songs do not belong and which radios are too short. If they feel
       short, lower the threshold of `Radio.kt`.
-- [ ] T010, by hand: the four steps, confirmed by the user.
-- [ ] T011: the failures on the phone, the SD card ejected among them.
 
 ### 010 Player
 

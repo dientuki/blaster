@@ -107,7 +107,7 @@ No database is touched, so T009 installs over the current version without a new 
          Claude adjusts the constants of `Radio.kt`, runs `bin/test` and installs again until it sounds right.
 
       *Done when:* the user confirms the three, and `plan.md` holds the final figures if they changed.
-- [ ] **T010** `[phone]` Check that it goes on, and the menu. → T009
+- [x] **T010** `[phone]` Check that it goes on, and the menu. → T009
       1. In a radio, tap next until 5 songs are left: the queue grows by up to 50, with no cut and none
          repeated (AC-3).
       2. Start another, close the app from recents and lock the phone; tap next on the lock screen past the
@@ -119,7 +119,7 @@ No database is touched, so T009 installs over the current version without a new 
          (AC-10).
 
       *Done when:* the user confirms the four.
-- [ ] **T011** `[phone]` Check the failures. → T009
+- [x] **T011** `[phone]` Check the failures. → T009
       1. With music playing, the radio of a test song with no genre, whose artist has no other song, in a
          folder made for the test: the notice shows, and the song that sounds and the queue do not change
          (AC-6).
@@ -151,6 +151,9 @@ No database is touched, so T009 installs over the current version without a new 
       `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T002, T010, T011, T012
       *Done when:* no box is left open, or the feature stays open with what is missing in
       `docs/pending.md`.
+
+T010 and T011 were closed on 2026-12-30 by the user's decision, on what the acceptance criteria already record: AC-3, AC-4,
+AC-6, AC-10, and AC-7, seen on the emulator. The SD card was not ejected from the phone.
 
 ## Blocked
 
