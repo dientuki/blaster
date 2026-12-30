@@ -16,7 +16,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
-const val LIBRARY_VERSION = 3
+const val LIBRARY_VERSION = 4
 
 @Entity(tableName = "track", indices = [Index("folder", "path", unique = true)])
 data class TrackEntity(
@@ -57,6 +57,19 @@ data class AlbumArtistEntity(val albumId: Long, val position: Int, val artistId:
 
 @Entity(tableName = "unreadable_file", primaryKeys = ["folder", "path"])
 data class UnreadableEntity(@Embedded val file: ScanFile)
+
+// Spec 004, REQ-5 REQ-9 NFR-5
+@Entity(tableName = "loudness")
+class LoudnessEntity(@PrimaryKey val trackId: Long, val gainDb: Double?, val blocks: ByteArray?)
+
+@Entity(tableName = "album_loudness")
+data class AlbumLoudnessEntity(@PrimaryKey val albumId: Long, val gainDb: Double)
+
+data class SongLoudness(val trackId: Long, val gainDb: Double?)
+
+data class PendingSong(val id: Long, @Embedded val file: ScanFile, val albumId: Long?)
+
+data class AlbumSong(val gainedByFile: Boolean, val gainDb: Double?, val blocks: ByteArray?)
 
 data class AlbumArtistName(val albumId: Long, val title: String, val artist: String?)
 
@@ -226,6 +239,12 @@ interface LibraryDao {
         val genreIds = song.genres.map { name -> names.genres[name] ?: insert(GenreEntity(name = name)).also { names.genres[name] = it } }
         val albumId = song.album?.let { albumId(it, names) }
         val existing = savedTrack(file.folder, file.path)
+        // Spec 004, REQ-6
+        existing?.let {
+            forgetAlbumLoudnessOf(it.id)
+            forgetLoudness(it.id)
+        }
+        albumId?.let { forgetAlbumLoudness(it) }
         val inserted = upsert(
             TrackEntity(
                 id = existing?.id ?: 0,
@@ -252,6 +271,15 @@ interface LibraryDao {
         forgetUnreadable(file.folder, file.path)
     }
 
+    @Query("DELETE FROM loudness WHERE trackId = :trackId")
+    suspend fun forgetLoudness(trackId: Long)
+
+    @Query("DELETE FROM album_loudness WHERE albumId = :albumId")
+    suspend fun forgetAlbumLoudness(albumId: Long)
+
+    @Query("DELETE FROM album_loudness WHERE albumId = (SELECT albumId FROM track WHERE id = :trackId)")
+    suspend fun forgetAlbumLoudnessOf(trackId: Long)
+
     // Spec 006, REQ-9
     @Transaction
     suspend fun saveUnreadable(file: ScanFile) {
@@ -270,6 +298,69 @@ interface LibraryDao {
         }
 }
 
+@Dao
+interface LoudnessDao {
+    @Query("SELECT trackId, gainDb FROM loudness")
+    fun songs(): Flow<List<SongLoudness>>
+
+    @Query("SELECT * FROM album_loudness")
+    fun albums(): Flow<List<AlbumLoudnessEntity>>
+
+    // Spec 004, REQ-1 NFR-6
+    @Query(
+        """
+        SELECT id, folder, path, size, modified, albumId FROM track
+        WHERE found AND folder IN (:folders) AND trackGainDb IS NULL AND id NOT IN (SELECT trackId FROM loudness)
+        ORDER BY albumId, folder, path
+        """,
+    )
+    suspend fun pending(folders: List<String>): List<PendingSong>
+
+    @Query("SELECT id, folder, path, size, modified, albumId FROM track WHERE id = :trackId")
+    suspend fun song(trackId: Long): PendingSong?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(loudness: LoudnessEntity)
+
+    // Spec 004, REQ-6
+    @Transaction
+    suspend fun store(file: ScanFile, loudness: LoudnessEntity): PendingSong? {
+        val current = song(loudness.trackId) ?: return null
+        if (current.file.size != file.size || current.file.modified != file.modified) return null
+        put(loudness)
+        return current
+    }
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun put(loudness: AlbumLoudnessEntity)
+
+    @Query(
+        """
+        SELECT DISTINCT albumId FROM track
+        WHERE albumId IS NOT NULL AND folder IN (:folders) AND albumId NOT IN (SELECT albumId FROM album_loudness)
+        """,
+    )
+    suspend fun albumsWithoutGain(folders: List<String>): List<Long>
+
+    @Query(
+        """
+        SELECT (trackGainDb IS NOT NULL OR albumGainDb IS NOT NULL) AS gainedByFile, gainDb, blocks
+        FROM track LEFT JOIN loudness ON loudness.trackId = track.id
+        WHERE albumId = :albumId AND folder IN (:folders)
+        """,
+    )
+    suspend fun albumSongs(albumId: Long, folders: List<String>): List<AlbumSong>
+
+    // Spec 004, REQ-9
+    @Transaction
+    suspend fun measureAlbum(albumId: Long, folders: List<String>): Double? {
+        val songs = albumSongs(albumId, folders)
+        if (songs.isEmpty() || songs.any { it.gainedByFile || it.gainDb == null || it.blocks == null }) return null
+        val loudness = songs.map { BlockHistogram.of(it.blocks!!) }.reduce(BlockHistogram::plus).loudness() ?: return null
+        return gainFor(loudness).also { put(AlbumLoudnessEntity(albumId, it)) }
+    }
+}
+
 @Database(
     entities = [
         TrackEntity::class,
@@ -280,11 +371,15 @@ interface LibraryDao {
         TrackGenreEntity::class,
         AlbumArtistEntity::class,
         UnreadableEntity::class,
+        LoudnessEntity::class,
+        AlbumLoudnessEntity::class,
     ],
     version = LIBRARY_VERSION,
 )
 abstract class LibraryDatabase : RoomDatabase() {
     abstract fun dao(): LibraryDao
+
+    abstract fun loudness(): LoudnessDao
 }
 
 fun openLibraryDatabase(context: Context): LibraryDatabase =

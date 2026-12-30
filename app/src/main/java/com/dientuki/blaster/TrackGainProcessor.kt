@@ -15,7 +15,10 @@ import kotlin.math.roundToInt
 
 // Spec 010, REQ-1 REQ-4
 @OptIn(UnstableApi::class)
-class TrackGainProcessor(private val albumInOrder: () -> String?) : BaseAudioProcessor() {
+class TrackGainProcessor(
+    private val albumInOrder: () -> String?,
+    private val measured: () -> MeasuredGains,
+) : BaseAudioProcessor() {
     private var volume = 1f
     private var levelled: Any? = null
 
@@ -31,10 +34,13 @@ class TrackGainProcessor(private val albumInOrder: () -> String?) : BaseAudioPro
         if (period != null && period == levelled) return
         levelled = period
         val item = startingItem(streamMetadata)
-        val gain = (item?.localConfiguration?.tag as? Song)?.let { gainOf(it, albumInOrder()) }
+        // Spec 004, REQ-10
+        val gain = (item?.localConfiguration?.tag as? Song)?.let { gainOf(it, albumInOrder(), measured()) }
         volume = volumeFor(gain?.db)
         if (item != null) {
-            val applied = gain?.db?.let { "${if (gain.fromAlbum) "album" else "track"} $it dB" } ?: "none"
+            val applied = gain?.db?.let {
+                "${if (gain.measured) "measured " else ""}${if (gain.fromAlbum) "album" else "track"} $it dB"
+            } ?: "none"
             Log.i(PLAYBACK_LOG, "${item.mediaMetadata.title}: gain $applied, volume $volume")
         }
     }
@@ -52,9 +58,13 @@ class TrackGainProcessor(private val albumInOrder: () -> String?) : BaseAudioPro
         output.flip()
     }
 
-    private fun startingItem(stream: StreamMetadata): MediaItem? {
-        val period = stream.periodUid ?: return null
-        val window = stream.timeline.getPeriodByUid(period, Timeline.Period()).windowIndex
-        return stream.timeline.getWindow(window, Timeline.Window()).mediaItem
-    }
+}
+
+// Spec 004, REQ-8
+// Spec 010, REQ-1
+@OptIn(UnstableApi::class)
+fun startingItem(stream: StreamMetadata): MediaItem? {
+    val period = stream.periodUid ?: return null
+    val window = stream.timeline.getPeriodByUid(period, Timeline.Period()).windowIndex
+    return stream.timeline.getWindow(window, Timeline.Window()).mediaItem
 }

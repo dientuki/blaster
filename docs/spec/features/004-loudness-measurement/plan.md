@@ -91,10 +91,12 @@ Specs `010` and `020` need no change: their rules stay as they are.
 
 ## Steps
 
-1. **Try before building. Phone (Soundwave).** A throwaway worker decodes the fixtures and about ten songs of `music dev`, of the four formats, and logs
-   how long each takes, the kind of numbers the decoder gives and how long the file declares. It answers what this plan takes for
-   granted: that Android opens every format Blaster plays, M4A with MP3, Opus and FLAC included, and the time per song, from which the
-   number of nights is written here. If a format does not open, stop and tell the user. It is not committed.
+1. **Try before building. Phone (Soundwave).** Done on 2026-12-29, over Wi-Fi: decoding does not need USB or a locked phone. A throwaway
+   decoder, never committed, opened from private storage the fixtures and songs converted to each format. All of them decoded to their end: Opus,
+   MP3, AAC, FLAC (16 and 24 bits, 44.1 and 48 kHz) and M4A with AAC, MP3, Opus or FLAC inside. The decoder gives 16-bit numbers in every case
+   (`MediaExtractor` itself decodes FLAC and hands over raw sound), and the length decoded matches the declared one within 50 ms. On a thread
+   with background priority a song of 3 to 4.5 minutes took 24 to 71 seconds, about 5 times faster than it sounds (FLAC the slowest). At
+   about 45 seconds per song, 5,941 songs are some 75 hours of decoding, and about 85 with the stops of Android: **around 11 nights of 8 hours**.
 2. `Loudness.kt` and its tests. **`bin/test`**
 3. `isCut` in `tags/` and its tests. **`bin/test`**
 4. The two tables, their queries and version 4; `LoudnessStore.kt`; tests with Robolectric. **`bin/test`**

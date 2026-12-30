@@ -63,6 +63,26 @@ class TrackGainTest {
         assertEquals(SongGain(-6.0, fromAlbum = false), gainOf(song, "7"))
     }
 
+    // Spec 004, REQ-10
+    @Test
+    fun `levels by the measured gain only what the file does not level`() {
+        val measured = MeasuredGains(songs = mapOf("1" to -8.0), albums = mapOf("7" to -5.0))
+        val song = Song("1", "Song", listOf("Nina"), albumId = "7")
+
+        assertEquals(SongGain(-8.0, fromAlbum = false, measured = true), gainOf(song, null, measured))
+        assertEquals(SongGain(-5.0, fromAlbum = true, measured = true), gainOf(song, "7", measured))
+        assertEquals(SongGain(-6.0, fromAlbum = false), gainOf(song.copy(trackGainDb = -6.0), null, measured))
+        assertEquals(SongGain(-2.0, fromAlbum = true), gainOf(song.copy(albumGainDb = -2.0), "7", measured))
+    }
+
+    // Spec 004, NFR-5
+    @Test
+    fun `gives no gain to a song that could not be measured`() {
+        val song = Song("2", "Song", listOf("Nina"), albumId = "8")
+
+        assertEquals(SongGain(null, fromAlbum = false), gainOf(song, "8", MeasuredGains(tried = setOf("2"))))
+    }
+
     @Test
     fun `keeps the original level without a gain`() {
         assertEquals(1f, volumeFor(null), 0f)

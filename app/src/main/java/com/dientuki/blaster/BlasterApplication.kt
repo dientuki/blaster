@@ -60,8 +60,13 @@ open class BlasterApplication : Application() {
         followLanguage()
         followEffects()
         savedCovers
+        loudness
         showLastQueue()
+        scheduleLoudness()
     }
+
+    // Spec 004, REQ-2 NFR-1
+    protected open fun scheduleLoudness() = scheduleLoudnessWork(this)
 
     // Spec 026, NFR-4
     protected open fun guardMainThread() = ignoreUnnamedSenders()
@@ -120,6 +125,17 @@ open class BlasterApplication : Application() {
     val libraryFolders by lazy { LibraryFolders(this, scope) }
     private val libraryDatabase by lazy { openLibraryDatabase(this) }
     val libraryDao by lazy { libraryDatabase.dao() }
+    val folderFiles by lazy { FolderFiles(this) }
+    // Spec 004, REQ-5 REQ-8 REQ-10
+    val loudness by lazy {
+        LoudnessStore(
+            dao = libraryDatabase.loudness(),
+            scope = scope,
+            folders = libraryFolders::saved,
+            isCut = { file, heard -> isCut(folderFiles, file, heard) },
+            log = { Log.i(PLAYBACK_LOG, it) },
+        )
+    }
     val coverFiles by lazy { CoverFiles(File(filesDir, "covers")) }
     // Spec 036, NFR-5
     val savedCovers by lazy { SavedCovers(this, scope, File(cacheDir, "playlist-covers")) }

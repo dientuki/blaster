@@ -41,6 +41,7 @@ One row per piece of the stack. A piece added later gets its row in the change t
 | KSP (`com.google.devtools.ksp`) | None published. `google/ksp` has an `AGENTS.md`, for those who develop KSP itself | — |
 | Coil | None published | — |
 | Docker (build image) | github.com/docker/skills | Vendored above. Left out: Docker Agent and Sandboxes skills, `docker-docs` (its MCP server is remote) |
+| `androidx.work:work-runtime-ktx` | github.com/android/skills: none of its own (spec `004`, searched on 2026-12-29) | Nothing to vendor. `glance-appwidget-updates-and-memory` asks for 2.12.0: not followed, Glance already brings 2.7.1 and raising it would change the piece under the widget |
 | `androidx.activity` | github.com/android/skills | None of its own; covered by the vendored `edge-to-edge` |
 | JUnit | None published (`junit-team`) | — |
 | `org.robolectric:robolectric` | None published. `robolectric/robolectric` has an `AGENTS.md`, for those who develop Robolectric itself | — |
