@@ -9,13 +9,26 @@ data class CopySong(
 
 data class CopyPlaylist(val name: String, val songs: List<CopySong>)
 
-data class BlasterCopy(val favorites: List<CopySong>, val playlists: List<CopyPlaylist>)
+data class CopySmart(val name: String, val spec: SmartSpec)
+
+data class BlasterCopy(
+    val favorites: List<CopySong>,
+    val playlists: List<CopyPlaylist>,
+    val smart: List<CopySmart> = emptyList(),
+    val skipped: Int = 0,
+)
 
 data class FoundSong(val path: String, val replaces: String? = null, val notFound: Boolean = false)
 
 data class JoinedPlaylist(val id: Long?, val name: String, val paths: List<String>)
 
-class Imported(val favorites: List<String>?, val playlists: List<JoinedPlaylist>, val notFound: Int, val songs: Int)
+class Imported(
+    val favorites: List<String>?,
+    val playlists: List<JoinedPlaylist>,
+    val notFound: Int,
+    val songs: Int,
+    val smart: List<CopySmart>,
+)
 
 private data class SongKey(val title: String, val artists: Set<String>, val album: String?)
 
@@ -66,6 +79,7 @@ fun imported(
     playlists: List<Playlist>,
     favoritesName: String,
     finder: SongFinder,
+    smart: List<SmartPlaylist> = emptyList(),
 ): Imported {
     val found = HashMap<String, FoundSong>()
     fun find(songs: List<CopySong>) = songs.map { song -> finder.find(song).also { found[song.path] = it } }
@@ -74,7 +88,10 @@ fun imported(
     val named = LinkedHashMap<String, Pair<String, MutableList<FoundSong>>>()
     for (playlist in copy.playlists) {
         val written = playlist.name.trim()
-        val name = if (sameName(written, favoritesName)) "$written (2)" else written
+        // Spec 042, REQ-16
+        val name = namesFor(written).first { candidate ->
+            !sameName(candidate, favoritesName) && smart.none { sameName(it.name, candidate) }
+        }
         val key = named.keys.firstOrNull { sameName(it, name) } ?: name
         named.getOrPut(key) { name to mutableListOf() }.second += find(playlist.songs)
     }
@@ -83,10 +100,28 @@ fun imported(
         val paths = joined(saved?.paths.orEmpty(), songs)
         if (saved != null && paths == saved.paths) null else JoinedPlaylist(saved?.id, saved?.name ?: name, paths)
     }
+    val held = playlists.map { it.name } + newPlaylists.map { it.name } + favoritesName
+    val newSmart = mutableListOf<CopySmart>()
+    for (one in copy.smart) {
+        for (name in namesFor(one.name.trim())) {
+            val there = smart.map { CopySmart(it.name, it.spec) } + newSmart
+            val same = there.firstOrNull { sameName(it.name, name) }
+            if (same != null) {
+                if (same.spec.sameAs(one.spec)) break
+            } else if (held.none { sameName(it, name) }) {
+                newSmart += CopySmart(name, one.spec)
+                break
+            }
+        }
+    }
     return Imported(
+        smart = newSmart,
         favorites = newFavorites,
         playlists = newPlaylists,
         notFound = found.values.count { it.notFound },
         songs = found.size,
     )
 }
+
+private fun namesFor(written: String): Sequence<String> =
+    sequenceOf(written) + generateSequence(2) { it + 1 }.map { "$written ($it)" }

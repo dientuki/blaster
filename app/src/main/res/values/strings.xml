@@ -277,4 +277,103 @@
         <item quantity="one">%d song left</item>
         <item quantity="other">%d songs left</item>
     </plurals>
+    <string name="smart_new_sheet">New</string>
+    <string name="smart_kind_manual">Playlist</string>
+    <string name="smart_kind_manual_text">You add the songs</string>
+    <string name="smart_kind_smart">Smart playlist</string>
+    <string name="smart_kind_smart_text">You make rules, and it finds the songs</string>
+    <string name="smart_mark_manual">Made by hand</string>
+    <string name="smart_examples">Start from an example</string>
+    <string name="smart_example_unheard">Not heard in a while</string>
+    <string name="smart_example_unheard_text">Last heard not in the last 90 days</string>
+    <string name="smart_example_added">Added this month</string>
+    <string name="smart_example_added_text">Date added in the last 30 days</string>
+    <string name="smart_example_most">The 50 most heard</string>
+    <string name="smart_example_most_text">Most heard first, up to 50 songs</string>
+    <string name="smart_example_favorites">Favorites I forgot</string>
+    <string name="smart_example_favorites_text">Favorite, and not heard in 90 days</string>
+    <string name="smart_new">New smart playlist</string>
+    <string name="smart_edit">Edit rules</string>
+    <string name="smart_save">Save</string>
+    <string name="smart_add_rule">Add a rule</string>
+    <string name="smart_remove_rule">Remove rule</string>
+    <string name="smart_no_rules_text">Add a rule to say which songs you want. A song must meet all of them.</string>
+    <string name="smart_no_rules">No rules yet</string>
+    <plurals name="smart_count">
+        <item quantity="one">%d song meets the rules</item>
+        <item quantity="other">%d songs meet the rules</item>
+    </plurals>
+    <string name="smart_genre">Genre</string>
+    <string name="smart_artist">Artist</string>
+    <string name="smart_times">Times heard</string>
+    <string name="smart_heard">Last heard</string>
+    <string name="smart_favorite">Favorite</string>
+    <string name="smart_is">is %s</string>
+    <string name="smart_is_any">is any of %s</string>
+    <string name="smart_is_not">is not %s</string>
+    <string name="smart_is_none">is none of %s</string>
+    <string name="smart_before">before %d</string>
+    <string name="smart_after">after %d</string>
+    <plurals name="smart_in_last">
+        <item quantity="one">in the last %d day</item>
+        <item quantity="other">in the last %d days</item>
+    </plurals>
+    <plurals name="smart_not_in_last">
+        <item quantity="one">not in the last %d day</item>
+        <item quantity="other">not in the last %d days</item>
+    </plurals>
+    <plurals name="smart_before_last">
+        <item quantity="one">before the last %d day</item>
+        <item quantity="other">before the last %d days</item>
+    </plurals>
+    <plurals name="smart_more_than">
+        <item quantity="one">more than %d time</item>
+        <item quantity="other">more than %d times</item>
+    </plurals>
+    <plurals name="smart_fewer_than">
+        <item quantity="one">fewer than %d time</item>
+        <item quantity="other">fewer than %d times</item>
+    </plurals>
+    <string name="smart_never">never</string>
+    <string name="smart_yes">Yes</string>
+    <string name="smart_no">No</string>
+    <string name="smart_op_any">Is any of</string>
+    <string name="smart_op_none">Is none of</string>
+    <string name="smart_op_is">Is</string>
+    <string name="smart_op_before">Before</string>
+    <string name="smart_op_after">After</string>
+    <string name="smart_op_in_last">In the last</string>
+    <string name="smart_op_not_in_last">Not in the last</string>
+    <string name="smart_op_before_last">Before the last</string>
+    <string name="smart_op_more">More than</string>
+    <string name="smart_op_fewer">Fewer than</string>
+    <string name="smart_op_never">Never</string>
+    <plurals name="smart_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="smart_times_unit">
+        <item quantity="one">time</item>
+        <item quantity="other">times</item>
+    </plurals>
+    <string name="smart_a_year">A year</string>
+    <string name="smart_less">Less</string>
+    <string name="smart_more">More</string>
+    <string name="smart_never_included">Songs never heard are in too.</string>
+    <string name="smart_done">Done</string>
+    <string name="smart_order_limit">Order and limit</string>
+    <string name="smart_order">Order</string>
+    <string name="smart_limit">Limit</string>
+    <string name="smart_no_limit">None</string>
+    <string name="smart_order_added">Last added first</string>
+    <string name="smart_order_most">Most heard first</string>
+    <string name="smart_order_unheard">Longest unheard first</string>
+    <string name="smart_order_random">Random</string>
+    <string name="smart_empty">No song meets these rules.</string>
+    <string name="smart_discard_title">Discard the changes?</string>
+    <string name="smart_discard">Discard</string>
+    <string name="smart_keep_editing">Keep editing</string>
+    <string name="smart_save_failed">The rules could not be saved.</string>
+    <string name="smart_heard_failed">What you have heard could not be read.</string>
+    <string name="home_playlists_text">Needs at least 3 playlists, Favorites included.</string>
 </resources>

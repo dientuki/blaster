@@ -184,10 +184,12 @@ class PlaylistsTest {
             }
         }
 
-        override suspend fun delete(id: Long) {
+        override suspend fun remove(id: Long) {
             check(!failing) { "No space left" }
             rows.value = rows.value.filterNot { it.playlist.id == id }
         }
+
+        override suspend fun forget(id: Long) = Unit
 
         private fun change(id: Long, songs: (List<PlaylistSongEntity>) -> List<PlaylistSongEntity>) {
             rows.value = rows.value.map { if (it.playlist.id == id) it.copy(songs = songs(it.songs)) else it }

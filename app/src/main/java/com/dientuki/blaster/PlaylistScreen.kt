@@ -1,6 +1,14 @@
 package com.dientuki.blaster
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +68,10 @@ fun PlaylistScreen(
     play: (List<Song>, Song) -> Unit,
     shuffle: (List<Song>) -> Unit,
     actions: PlaylistActions? = null,
+    mark: Mark? = null,
+    onDelete: (() -> Unit)? = actions?.delete,
+    known: Boolean = true,
+    summary: (@Composable () -> Unit)? = null,
 ) {
     var order by remember(paths) { mutableStateOf(paths) }
     val unknownArtist = stringResource(R.string.unknown_artist)
@@ -86,7 +98,7 @@ fun PlaylistScreen(
             IconAction(
                 R.drawable.ic_share,
                 stringResource(R.string.playlist_export),
-                enabled = songs.isNotEmpty(),
+                enabled = known && songs.isNotEmpty(),
             ) {
                 scope.launch {
                     if (!sharePlaylist(context, name, order, library, app.unknownArtists)) app.exportFailed()
@@ -95,14 +107,16 @@ fun PlaylistScreen(
         }
         PlaylistHeader(
             name = name,
-            songCount = songs.size,
+            songCount = songs.size.takeIf { known },
+            mark = mark,
             playable = songs.any { it.available },
             cover = { cover(songs) },
             onPlay = { songs.firstOrNull { it.available }?.let { play(songs, it) } },
             onShuffle = { shuffle(songs) },
-            onDelete = actions?.delete,
+            onDelete = onDelete,
         )
-        if (songs.isEmpty()) {
+        summary?.invoke()
+        if (songs.isEmpty() && emptyText != 0) {
             EmptyText(emptyText, Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp))
         }
         LazyColumn(
@@ -169,7 +183,8 @@ fun PlaylistScreen(
 @Composable
 private fun PlaylistHeader(
     name: String,
-    songCount: Int,
+    songCount: Int?,
+    mark: Mark?,
     playable: Boolean,
     cover: @Composable () -> Unit,
     onPlay: () -> Unit,
@@ -178,11 +193,7 @@ private fun PlaylistHeader(
 ) {
     var deleting by rememberSaveable { mutableStateOf(false) }
     CollectionHeader(title = name, cover = cover) {
-        Text(
-            text = pluralStringResource(R.plurals.song_count, songCount, songCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        SecondLine(songCount?.let { pluralStringResource(R.plurals.song_count, it, it) }.orEmpty(), mark)
         Spacer(Modifier.weight(1f))
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -239,6 +250,7 @@ fun UserPlaylistScreen(
     val app = LocalContext.current.applicationContext as BlasterApplication
     PlaylistScreen(
         name = playlist.name,
+        mark = markOf(PlaylistKind.Manual),
         paths = playlist.paths,
         library = library,
         emptyText = R.string.playlist_no_songs,
@@ -257,4 +269,84 @@ fun UserPlaylistScreen(
             delete = { app.playlists.delete(playlist.id) },
         ),
     )
+}
+
+// Spec 002, REQ-83
+// Spec 042, REQ-9 REQ-10 REQ-11 REQ-12 REQ-15 NFR-4
+@Composable
+fun SmartPlaylistScreen(
+    playlist: SmartPlaylist,
+    library: Library,
+    onBack: () -> Unit,
+    navigate: (Route, String) -> Unit,
+    play: (List<Song>, Song) -> Unit,
+    shuffle: (List<Song>) -> Unit,
+) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val all by app.smartPlaylists.songs.collectAsStateWithLifecycle()
+    val worked = all?.containsKey(playlist.id) == true
+    val found = all?.get(playlist.id)
+    val paths = remember(found) { found.orEmpty().map { it.path } }
+    PlaylistScreen(
+        name = playlist.name,
+        paths = paths,
+        library = library,
+        emptyText = when {
+            !worked -> 0
+            found == null -> R.string.smart_heard_failed
+            else -> R.string.smart_empty
+        },
+        cover = { songs ->
+            val covers = remember(songs) { firstCovers(songs.asSequence()) }
+            SavePicture(covers)
+            PlaylistCover(covers, Modifier.size(132.dp), radius = 10.dp)
+        },
+        onBack = onBack,
+        navigate = navigate,
+        play = play,
+        shuffle = shuffle,
+        mark = markOf(PlaylistKind.Smart),
+        onDelete = { app.smartPlaylists.delete(playlist.id) },
+        known = found != null,
+        summary = { RulesBox(playlist.spec) { navigate(Route.SmartRules, RulesFor.edit(playlist.id)) } },
+    )
+}
+
+@Composable
+private fun RulesBox(spec: SmartSpec, onClick: () -> Unit) {
+    val resources = LocalResources.current
+    val error = MaterialTheme.colorScheme.error
+    val text = remember(spec, resources, error) {
+        buildAnnotatedString {
+            spec.rules.forEachIndexed { at, rule ->
+                if (at > 0) append(" · ")
+                append(resources.getString(rule.thing.title))
+                append(' ')
+                append(ruleWords(rule, resources, error))
+            }
+        }
+    }
+    val shape = RoundedCornerShape(14.dp)
+    val spoken = stringResource(R.string.smart_edit)
+    Row(
+        modifier = Modifier
+            .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+            .fillMaxWidth()
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .clickable(onClickLabel = spoken, onClick = onClick)
+            .padding(start = 14.dp, top = 8.dp, end = 6.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Icon(painterResource(R.drawable.ic_edit), spoken, Modifier.size(36.dp).padding(8.dp))
+    }
 }

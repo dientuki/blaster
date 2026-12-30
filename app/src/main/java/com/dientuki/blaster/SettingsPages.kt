@@ -131,7 +131,17 @@ private fun HomeSectionList(sections: HomeSections, change: ((HomeSections) -> H
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.bodyLarge)
+                    // Spec 042, REQ-26
+                    section.text?.let {
+                        Text(
+                            stringResource(it),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 Switch(
                     checked = section !in sections.off,
                     onCheckedChange = { on -> change { it.turned(section, on) } },
@@ -302,11 +312,12 @@ fun ExportScreen(onBack: () -> Unit) {
     val favorites by app.favorites.paths.collectAsState()
     val playlists by app.playlists.all.collectAsState()
     val library by app.library.collectAsState()
+    val smart by app.smartPlaylists.all.collectAsState()
     val songs = favorites.orEmpty().size
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var making by remember { mutableStateOf(false) }
-    val anything = songs > 0 || playlists.orEmpty().isNotEmpty()
+    val anything = songs > 0 || playlists.orEmpty().isNotEmpty() || smart.orEmpty().isNotEmpty()
 
     // Spec 035, REQ-1 REQ-2 REQ-3 NFR-4
     val importing by app.copyImport.running.collectAsState()
@@ -317,20 +328,21 @@ fun ExportScreen(onBack: () -> Unit) {
     SettingsPage(R.string.settings_backup, onBack) {
         Note(stringResource(R.string.export_text))
         Count(stringResource(R.string.playlist_favorites), pluralStringResource(R.plurals.song_count, songs, songs))
-        Count(stringResource(R.string.nav_playlists), playlists.orEmpty().size.toString())
+        Count(stringResource(R.string.nav_playlists), (playlists.orEmpty().size + smart.orEmpty().size).toString())
         // Spec 024, REQ-6
         Button(
             onClick = {
                 val saved = favorites ?: return@Button
                 val lists = playlists ?: return@Button
                 val known = library ?: return@Button
+                val rules = smart ?: return@Button
                 making = true
                 scope.launch {
-                    if (!shareCopy(context, saved, lists, known)) app.notices.send(Notice.ExportFailed)
+                    if (!shareCopy(context, saved, lists, known, rules)) app.notices.send(Notice.ExportFailed)
                     making = false
                 }
             },
-            enabled = anything && favorites != null && playlists != null && library != null && !making,
+            enabled = anything && favorites != null && playlists != null && smart != null && library != null && !making,
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp).height(48.dp),
         ) {
             Text(stringResource(R.string.settings_export))

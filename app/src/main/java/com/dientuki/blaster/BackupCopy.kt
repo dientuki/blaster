@@ -13,13 +13,22 @@ import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 
-private val KEPT = setOf("favorite", "playlist", "playlist_song", "room_master_table", "android_metadata")
+private val KEPT = setOf(
+    "favorite",
+    "playlist",
+    "playlist_song",
+    "smart_playlist",
+    "smart_rule",
+    "room_master_table",
+    "android_metadata",
+)
 private val BESIDE = listOf("-wal", "-shm", "-journal")
 
 private const val DATABASE = "playlists"
 private const val COPY = "backup/playlists"
 
 // Spec 031, REQ-4 NFR-1 NFR-2
+// Spec 042, REQ-14 NFR-6
 internal fun copyForBackup(database: File, copy: File) {
     copy.delete()
     if (!database.exists()) return

@@ -116,10 +116,12 @@ class PlaylistImport(
                 val there = lists.firstOrNull { sameName(it.name, name) }
                 val target = there.takeIf { answer == ImportAnswer.Join }
                 val found = finder.find(entries, target?.paths.orEmpty())
-                val called = target?.name ?: if (there == null) {
+                // Spec 042, REQ-15
+                val smart = database.smart().saved().map { it.playlist.name }
+                val called = target?.name ?: if (there == null && smart.none { sameName(it, name) }) {
                     name
                 } else {
-                    freeName(name, lists.map { it.name } + favoritesName())
+                    freeName(name, lists.map { it.name } + smart + favoritesName())
                 }
                 val id = target?.id ?: dao.create(PlaylistEntity(called))
                 dao.rewrite(id) { joined(it, found.songs) }

@@ -85,6 +85,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -383,8 +384,8 @@ private fun Browser(
     }
     val state = (results ?: scroll)[tab.ordinal]
     val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
-    val showArtistOptions = rememberArtistOptions(play, shuffle)
-    val showGenreOptions = rememberGenreOptions(play, shuffle)
+    val showArtistOptions = rememberArtistOptions(play, shuffle, navigate)
+    val showGenreOptions = rememberGenreOptions(play, shuffle, navigate)
     val headerState = rememberTopAppBarState()
     val header = TopAppBarDefaults.enterAlwaysScrollBehavior(
         state = headerState,
@@ -779,6 +780,8 @@ fun CoverEntry(
     sounding: Boolean = false,
     onOptions: (() -> Unit)? = null,
     covers: List<File>? = null,
+    heart: Dp? = null,
+    mark: Mark? = null,
     onClick: (() -> Unit)?,
 ) {
     val options: @Composable () -> Unit = {
@@ -804,13 +807,13 @@ fun CoverEntry(
         ) {
             FavoriteCover(favorite) {
                 if (covers != null) {
-                    PlaylistCover(covers, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp)
+                    PlaylistCover(covers, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, heart = heart)
                 } else {
                     Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TwoLines(title, subtitle, Modifier.weight(1f), titleLines = titleLines)
+                TwoLines(title, subtitle, Modifier.weight(1f), titleLines = titleLines, mark = mark)
                 options()
             }
         }

@@ -135,13 +135,14 @@ fun NewPlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
 
 // Spec 008, REQ-2 REQ-16
 @Composable
-fun RenamePlaylistDialog(playlist: Playlist, onRename: (String) -> Unit, onDismiss: () -> Unit) {
+fun RenamePlaylistDialog(ref: PlaylistRef, name: String, onRename: (String) -> Unit, onDismiss: () -> Unit) {
     NameDialog(
         title = stringResource(R.string.playlist_rename_title),
         confirm = stringResource(R.string.playlist_rename),
         onConfirm = onRename,
         onDismiss = onDismiss,
-        renamed = playlist,
+        renamed = ref,
+        written = name,
     )
 }
 
@@ -151,12 +152,16 @@ private fun NameDialog(
     confirm: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
-    renamed: Playlist? = null,
+    renamed: PlaylistRef? = null,
+    written: String = "",
 ) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val playlists by app.playlists.all.collectAsState()
-    var name by rememberSaveable { mutableStateOf(renamed?.name.orEmpty()) }
-    val others = playlists.orEmpty().filterNot { it.id == renamed?.id }.map { it.name }
+    val smart by app.smartPlaylists.all.collectAsState()
+    var name by rememberSaveable { mutableStateOf(written) }
+    // Spec 042, REQ-1
+    val others = playlists.orEmpty().filterNot { renamed == PlaylistRef(PlaylistKind.Manual, it.id) }.map { it.name } +
+        smart.orEmpty().filterNot { renamed == PlaylistRef(PlaylistKind.Smart, it.id) }.map { it.name }
     val check = checkName(name, others, stringResource(R.string.playlist_favorites))
     val taken = check == NameCheck.Taken
 

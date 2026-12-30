@@ -78,17 +78,72 @@ private fun parsed(bytes: ByteArray): BlasterCopy? = reader(bytes).use { json ->
     var format: Long? = null
     var favorites: List<CopySong>? = null
     var playlists: List<CopyPlaylist>? = null
+    var smart = emptyList<CopySmart?>()
     json.fields { name ->
         when (name) {
             "app" -> app = json.text()
             "format" -> format = json.number()
             "favorites" -> favorites = json.list { json.song() }
             "playlists" -> playlists = json.list { json.playlist() }
+            "smartPlaylists" -> smart = json.list { json.smart() }
             else -> json.skipValue()
         }
     }
     if (json.peek() != JsonToken.END_DOCUMENT || app != "Blaster" || format != FORMAT) return@use null
-    BlasterCopy(favorites ?: return@use null, playlists ?: return@use null)
+    BlasterCopy(
+        favorites = favorites ?: return@use null,
+        playlists = playlists ?: return@use null,
+        smart = smart.filterNotNull(),
+        skipped = smart.count { it == null },
+    )
+}
+
+// Spec 042, REQ-16
+private fun JsonReader.smart(): CopySmart? {
+    var called: String? = null
+    var order: String? = null
+    var limit: Long? = null
+    var rules: List<SmartRule?>? = null
+    fields { name ->
+        when (name) {
+            "name" -> called = text()
+            "order" -> order = text()
+            "limit" -> limit = number()
+            "rules" -> rules = list { rule() }
+            else -> skipValue()
+        }
+    }
+    val named = checkNotNull(called?.takeIf { it.isNotBlank() })
+    val ordered = checkNotNull(order)
+    val size = checkNotNull(limit?.takeIf { it in 0..Int.MAX_VALUE })
+    val read = checkNotNull(rules)
+    val known = COPY_ORDERS[ordered] ?: return null
+    if (read.any { it == null }) return null
+    return CopySmart(named, SmartSpec(read.filterNotNull(), known, size.toInt()))
+}
+
+private fun JsonReader.rule(): SmartRule? {
+    var thing: String? = null
+    var comparison: String? = null
+    var number: Long? = null
+    var values: List<String>? = null
+    fields { name ->
+        when (name) {
+            "thing" -> thing = text()
+            "comparison" -> comparison = text()
+            "number" -> number = number()
+            "values" -> values = list { text() }
+            else -> skipValue()
+        }
+    }
+    val asked = checkNotNull(thing)
+    val compared = checkNotNull(comparison)
+    val known = COPY_THINGS[asked] ?: return null
+    val how = COPY_COMPARISONS[compared]?.takeIf { it in known.comparisons } ?: return null
+    if (known == SmartThing.Genre || known == SmartThing.Artist) {
+        return SmartRule(known, how, names = checkNotNull(values))
+    }
+    return SmartRule(known, how, number = checkNotNull(number?.takeIf { it in 0..Int.MAX_VALUE }).toInt())
 }
 
 private fun JsonReader.fields(read: (String) -> Unit) {
@@ -178,6 +233,7 @@ class CopyImport(
         val result = withContext(Dispatchers.Default) { save(read.copy, sources) }
         val ms = (System.nanoTime() - started) / NANOS_PER_MS
         log("Import: ${result.songs} songs, ${result.notFound} not found, $ms ms")
+        if (read.copy.skipped > 0) log("Import: ${read.copy.skipped} smart playlists not understood")
         onDone(result.notFound)
     }
 
@@ -185,6 +241,7 @@ class CopyImport(
         val finder = SongFinder(sources.library, sources.outOfReach, unknownArtists)
         val favorites = database.favorites()
         val playlists = database.playlists()
+        val smart = database.smart()
         return database.withTransaction {
             val result = imported(
                 copy = copy,
@@ -192,11 +249,17 @@ class CopyImport(
                 playlists = playlists.saved().map(SavedPlaylist::toPlaylist),
                 favoritesName = favoritesName(),
                 finder = finder,
+                smart = smart.saved().map(SavedSmartPlaylist::toSmart),
             )
             result.favorites?.let { favorites.rewrite(it) }
             result.playlists.forEach { playlist ->
                 val id = playlist.id ?: playlists.create(PlaylistEntity(playlist.name))
                 playlists.rewrite(id) { playlist.paths }
+            }
+            // Spec 042, REQ-16
+            result.smart.forEach { one ->
+                val id = smart.create(SmartPlaylistEntity(one.name, one.spec.order, one.spec.limit))
+                smart.insert(one.spec.rows(id))
             }
             result
         }

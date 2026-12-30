@@ -70,6 +70,19 @@ private fun data(origin: String?): Map<Int, List<Rows>> = mapOf(
     ),
     6 to emptyList(),
     7 to emptyList(),
+    8 to listOf(
+        Rows("smart_playlist", listOf("id", "name", "sort", "size"), listOf(listOf(1L, "Metal 'ñ'", "Most", 50L))),
+        Rows(
+            "smart_rule",
+            listOf("playlistId", "place", "turn", "thing", "comparison", "value"),
+            listOf(
+                listOf(1L, 0L, 0L, "Genre", "AnyOf", "Rock, \"pop\"; DROP"),
+                listOf(1L, 0L, 1L, "Genre", "AnyOf", "宇多田"),
+                listOf(1L, 1L, 0L, "Heard", "NotInLast", "90"),
+            ),
+        ),
+        Rows("playlist_use", listOf("kind", "playlistId", "times", "latest"), listOf(listOf("Favorites", 0L, 3L, 5L))),
+    ),
 )
 
 @RunWith(RobolectricTestRunner::class)

@@ -18,9 +18,15 @@ private const val PLAYLIST_DIRECTORY = "$SHARE_DIRECTORY/playlists"
 private const val DAY_MS = 24 * 60 * 60 * 1000L
 
 // Spec 024, REQ-5 REQ-7 NFR-2 NFR-3
-suspend fun shareCopy(context: Context, favorites: List<String>, playlists: List<Playlist>, library: Library): Boolean =
+suspend fun shareCopy(
+    context: Context,
+    favorites: List<String>,
+    playlists: List<Playlist>,
+    library: Library,
+    smart: List<SmartPlaylist>,
+): Boolean =
     share(context, "application/json") {
-        val text = copyText(favorites, playlists, library, OffsetDateTime.now())
+        val text = copyText(favorites, playlists, library, OffsetDateTime.now(), smart)
         writeCopy(File(context.cacheDir, SHARE_DIRECTORY), copyName(LocalDate.now()), text)
     }
 

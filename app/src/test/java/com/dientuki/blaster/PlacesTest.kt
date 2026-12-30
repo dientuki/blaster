@@ -139,4 +139,29 @@ class PlacesTest {
         assertNull(Places.restore(listOf("Home", "Home", "0", "Nowhere", "")))
         assertNull(Places.restore(listOf("Library", "Home", "0", "Home", "")))
     }
+
+    // Spec 042, REQ-1
+    @Test
+    fun `puts the playlist in the place of the rules`() {
+        val rules = start.go(Section.Playlists).open(Route.SmartRules, "new")
+        val saved = rules.replaced(rules.current.id, Route.SmartPlaylist, "7")
+
+        assertEquals(Route.SmartPlaylist to "7", saved.shown())
+        assertEquals(Route.Playlists, saved.back()!!.current.route)
+        saved.numbersAreUnique()
+    }
+
+    // Spec 042, REQ-1
+    @Test
+    fun `only drops the rules with the playlist right under them, also from another section`() {
+        val rules = inPlaylist.open(Route.SmartPlaylist, "7").open(Route.SmartRules, "edit:7")
+        val saved = rules.go(Section.Home).replaced(rules.current.id, Route.SmartPlaylist, "7")
+
+        assertEquals(Section.Home, saved.section)
+        assertEquals(
+            listOf(Route.Playlists, Route.Playlist, Route.SmartPlaylist),
+            saved.go(Section.Playlists).let { places -> places.paths.getValue(Section.Playlists).map { it.route } },
+        )
+        saved.numbersAreUnique()
+    }
 }
