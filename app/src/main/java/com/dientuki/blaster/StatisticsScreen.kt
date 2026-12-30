@@ -146,14 +146,16 @@ fun StatisticsScreen(onBack: () -> Unit, navigate: (Route, String) -> Unit, play
         val limits = remember(times) { limitsOf(times, System.currentTimeMillis(), zone) }
         LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
             item(key = "top") {
-                if (asChart) {
-                    Chart(times, period, heard.period, statistics.total, limits, zone, choose)
-                } else {
-                    Choices(period, heard.period, statistics.total, limits, choose)
+                Box(Modifier.padding(bottom = 12.dp)) {
+                    if (asChart) {
+                        Chart(times, period, heard.period, statistics.total, limits, zone, choose)
+                    } else {
+                        Choices(period, heard.period, statistics.total, limits, choose)
+                    }
                 }
             }
             stickyHeader(key = "tabs") {
-                Box(Modifier.background(MaterialTheme.colorScheme.background).padding(top = 12.dp)) {
+                Column(Modifier.background(MaterialTheme.colorScheme.background)) {
                     Tabs(Tab.entries, tab) { tab = it }
                 }
             }
@@ -320,6 +322,10 @@ private fun Choices(period: Period, shown: Period, total: Int, limits: Limits, c
                     selected = period.span == span,
                     onClick = { choose(period.spanned(span, limits)) },
                     shape = SegmentedButtonDefaults.itemShape(at, spans.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        activeContentColor = MaterialTheme.colorScheme.primary,
+                    ),
                     icon = {},
                 ) {
                     Text(stringResource(name), maxLines = 1)
@@ -392,7 +398,7 @@ private fun Chart(
         }
         Columns(columns, shown, limits, choose)
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
