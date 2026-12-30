@@ -109,7 +109,7 @@ None. The feature adds no dependency.
 - **`androidx.mediarouter`, or Android's `MediaRouter2`** — Android's own `MediaRouter` tells what is needed.
 - **`AudioManager.getAudioDevicesForAttributes`** — above API 30, and `MediaRouter` answers the same on both.
 - **Keeping the choice in DataStore** — REQ-6.
-- **A text beside the icon, or an accent colour when something is chosen** — not in `002`, REQ-85.
+- **A text beside the icon, or an accent colour when something is chosen** — not in `002`, REQ-86.
 
 ## Data Model
 
