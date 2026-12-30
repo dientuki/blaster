@@ -55,7 +55,45 @@ interface FavoriteDao {
     suspend fun delete(paths: List<String>) {
         paths.chunked(DELETE_CHUNK).forEach { deleteSome(it) }
     }
+
+    // Spec 046, REQ-13 NFR-2
+    @Transaction
+    suspend fun change(songs: List<Song>): FavoriteChange {
+        val before = read()
+        if (allIn(songs, before)) {
+            val removed = songs.map { it.path }
+            delete(removed)
+            return FavoriteChange(before, emptyList(), removed)
+        }
+        val added = missingFrom(songs, before)
+        insert(added.map { FavoriteEntity(it) })
+        return FavoriteChange(before, added.asReversed(), emptyList())
+    }
+
+    // Spec 046, REQ-1 NFR-2
+    @Transaction
+    suspend fun addMissing(songs: List<Song>): List<String> {
+        val added = missingFrom(songs, read())
+        insert(added.map { FavoriteEntity(it) })
+        return added.asReversed()
+    }
+
+    // Spec 046, REQ-3 NFR-2
+    @Transaction
+    suspend fun take(paths: List<String>): List<String> {
+        val before = read()
+        delete(paths)
+        return before
+    }
+
+    // Spec 046, REQ-4 NFR-2
+    @Transaction
+    suspend fun bringBack(before: List<String>, removed: List<String>) {
+        rewrite(putBack(read(), before, removed))
+    }
 }
+
+class FavoriteChange(val before: List<String>, val added: List<String>, val removed: List<String>)
 
 // Spec 008, REQ-2
 @Entity(tableName = "playlist", indices = [Index("name", unique = true)])

@@ -3,6 +3,7 @@ package com.dientuki.blaster
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -385,19 +386,59 @@ private fun Browser(
         Tab.entries.map { key(it) { rememberScroll(sorts[it.ordinal].first, query) } }
     }
     val state = (results ?: scroll)[tab.ordinal]
+    val separator = stringResource(R.string.detail_separator)
+    // Spec 022, REQ-3 REQ-8
+    val foundArtists = remember(artistSections, query) {
+        artistSections.entriesMatching(query, { it.name }, { it.searchName })
+    }
+    val foundAlbums = remember(albumSections, query) {
+        albumSections.entriesMatching(query, { it.title }, { it.searchName })
+    }
+    val foundGenres = remember(genreSections, query) {
+        genreSections.entriesMatching(query, { it.name }, { it.searchName })
+    }
+    val foundTracks = remember(sortedTracks, query) {
+        sortedTracks.matching(query, { it.title }, { it.searchName })
+    }
+    // Spec 046, REQ-6 REQ-8 REQ-12
+    val (artistOrder) = rememberSort(SortPlace.ArtistAlbums)
+    val (genreOrder) = rememberSort(SortPlace.GenreTracks)
+    val shownArtists = remember(foundArtists) { foundArtists.flatMap { it.second } }
+    val shownAlbums = remember(foundAlbums) { foundAlbums.flatMap { it.second } }
+    val shownGenres = remember(foundGenres) { foundGenres.flatMap { it.second } }
+    val (artistPicks, chosenArtists) = rememberSelecting(Tab.Artists, shownArtists, { it.name }, { it.available })
+    val (albumPicks, chosenAlbums) = rememberSelecting(Tab.Albums, shownAlbums, { it.id }, { it.available })
+    val (genrePicks, chosenGenres) = rememberSelecting(Tab.Genres, shownGenres, { it.name }, { it.available })
+    val (trackPicks, chosenTracks) = rememberSelecting(Tab.Tracks, foundTracks, { it.path }, { it.available })
+    val selecting = when (tab) {
+        Tab.Artists -> artistPicks.active
+        Tab.Albums -> albumPicks.active
+        Tab.Genres -> genrePicks.active
+        Tab.Tracks -> trackPicks.active
+    }
     val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
     val showArtistOptions = rememberArtistOptions(play, shuffle, navigate)
     val showGenreOptions = rememberGenreOptions(play, shuffle, navigate)
     val headerState = rememberTopAppBarState()
     val header = TopAppBarDefaults.enterAlwaysScrollBehavior(
         state = headerState,
-        canScroll = { headerState.heightOffset < 0f || state.canScrollForward || state.canScrollBackward },
+        canScroll = {
+            !selecting && (headerState.heightOffset < 0f || state.canScrollForward || state.canScrollBackward)
+        },
     )
+    LaunchedEffect(selecting) { if (selecting) headerState.heightOffset = 0f }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().nestedScroll(header.nestedScrollConnection)) {
             Column(Modifier.collapsedBy(headerState)) {
-                if (searching) {
+                if (selecting) {
+                    when (tab) {
+                        Tab.Artists -> SelectionBar(tab, shownArtists, chosenArtists, { it.name }, { it.available }, { it.inAlbumOrder(artistOrder) })
+                        Tab.Albums -> SelectionBar(tab, shownAlbums, chosenAlbums, { it.id }, { it.available }, { it.songs })
+                        Tab.Genres -> SelectionBar(tab, shownGenres, chosenGenres, { it.name }, { it.available }, { it.songs.songsIn(genreOrder) })
+                        Tab.Tracks -> SelectionBar(tab, foundTracks, chosenTracks, { it.path }, { it.available }, { listOf(it) })
+                    }
+                } else if (searching) {
                     SearchBar(
                         hint = stringResource(tab.searchHint),
                         text = typed,
@@ -431,25 +472,11 @@ private fun Browser(
                         }
                     }
                 }
-                Tabs(tabs, tab) { tab = it }
+                Tabs(tabs, tab, enabled = !selecting) { tab = it }
             }
             if (onBack == null) ScanBar(app.scanner)
             // Spec 002, REQ-31
             RefreshBox(onRefresh = { app.scanner.request() }) {
-                val separator = stringResource(R.string.detail_separator)
-                // Spec 022, REQ-3 REQ-8
-                val foundArtists = remember(artistSections, query) {
-                    artistSections.entriesMatching(query, { it.name }, { it.searchName })
-                }
-                val foundAlbums = remember(albumSections, query) {
-                    albumSections.entriesMatching(query, { it.title }, { it.searchName })
-                }
-                val foundGenres = remember(genreSections, query) {
-                    genreSections.entriesMatching(query, { it.name }, { it.searchName })
-                }
-                val foundTracks = remember(sortedTracks, query) {
-                    sortedTracks.matching(query, { it.title }, { it.searchName })
-                }
                 val nothingFound = query != null && when (tab) {
                     Tab.Artists -> foundArtists.isEmpty()
                     Tab.Albums -> foundAlbums.isEmpty()
@@ -471,9 +498,14 @@ private fun Browser(
                             favorite = isFavorite(group.songs),
                             sounding = LocalCurrentSong.current?.artists?.contains(group.name) == true,
                             onOptions = { showArtistOptions(group) },
-                        ) {
-                            navigate(Route.ArtistAlbums, group.name)
-                        }
+                            selected = artistPicks.selected(group),
+                            onHold = artistPicks.start(group),
+                            onClick = if (artistPicks.active) {
+                                artistPicks.tap(group)
+                            } else {
+                                { navigate(Route.ArtistAlbums, group.name) }
+                            },
+                        )
                     }
                     Tab.Albums -> Catalog(
                         foundAlbums,
@@ -497,9 +529,14 @@ private fun Browser(
                         favorite = isFavorite(album.songs),
                         sounding = album.id == LocalCurrentSong.current?.albumId,
                         onOptions = { showAlbumOptions(album) },
-                    ) {
-                            navigate(Route.AlbumDetail, album.id)
-                        }
+                        selected = albumPicks.selected(album),
+                        onHold = albumPicks.start(album),
+                        onClick = if (albumPicks.active) {
+                            albumPicks.tap(album)
+                        } else {
+                            { navigate(Route.AlbumDetail, album.id) }
+                        },
+                    )
                     }
                     Tab.Genres -> Catalog(foundGenres, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
                         CoverEntry(
@@ -509,9 +546,14 @@ private fun Browser(
                             asGrid = asGrid,
                             greyed = !group.available,
                             onOptions = { showGenreOptions(group) },
-                        ) {
-                            navigate(Route.GenreAlbums, group.name)
-                        }
+                            selected = genrePicks.selected(group),
+                            onHold = genrePicks.start(group),
+                            onClick = if (genrePicks.active) {
+                                genrePicks.tap(group)
+                            } else {
+                                { navigate(Route.GenreAlbums, group.name) }
+                            },
+                        )
                     }
                     Tab.Tracks -> Catalog(
                         listOf(null to foundTracks),
@@ -520,20 +562,31 @@ private fun Browser(
                         key = { it.id },
                         label = { if (tracksOrder.by == SortBy.Added) monthOf(it.added) else initialOf(it.title) },
                     ) { song ->
-                        ListRow(
-                            title = song.title,
-                            subtitle = joinedArtists(song),
-                            onClick = { play(sortedTracks, song, tracksName) }.takeIf { song.available },
-                            greyed = !song.available,
-                            titleLines = SONG_TITLE_LINES,
-                            sounding = song.path == LocalCurrentSong.current?.path,
-                            trailing = {
-                                FavoriteMark(song)
-                                Duration(song.seconds)
-                                SongOptions(song, onPlay = { play(sortedTracks, song, tracksName) }, navigate = navigate)
-                            },
-                        ) {
-                            Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+                        SwipeRow(enabled = !trackPicks.active, onFavorite = favoriteSwipe(song)) { actions ->
+                            ListRow(
+                                title = song.title,
+                                subtitle = joinedArtists(song),
+                                onClick = if (trackPicks.active) {
+                                    trackPicks.tap(song)
+                                } else {
+                                    { play(sortedTracks, song, tracksName) }.takeIf { song.available }
+                                },
+                                onLongClick = trackPicks.start(song),
+                                selected = trackPicks.selected(song),
+                                actions = actions,
+                                greyed = !song.available,
+                                titleLines = SONG_TITLE_LINES,
+                                sounding = song.path == LocalCurrentSong.current?.path,
+                                trailing = {
+                                    FavoriteMark(song)
+                                    Duration(song.seconds)
+                                    if (!trackPicks.active) {
+                                        SongOptions(song, onPlay = { play(sortedTracks, song, tracksName) }, navigate = navigate)
+                                    }
+                                },
+                            ) {
+                                Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+                            }
                         }
                     }
                 }
@@ -647,11 +700,17 @@ fun ArtistAlbumsScreen(
     val (order, sort) = rememberSort(SortPlace.ArtistAlbums)
     val albums = remember(artist, order) { artist.albums.albumsIn(order) }
     val noYear = stringResource(R.string.sort_no_year)
+    // Spec 046, REQ-6
+    val (picks, chosen) = rememberSelecting(Tab.Albums, albums, { it.id }, { it.available })
 
     Column(Modifier.fillMaxSize()) {
-        TitleBar(artist.name, onBack) {
-            SortButton(SortPlace.ArtistAlbums, order, sort)
-            ViewToggle(asGrid, toggleGrid)
+        if (picks.active) {
+            SelectionBar(Tab.Albums, albums, chosen, { it.id }, { it.available }, { it.songs })
+        } else {
+            TitleBar(artist.name, onBack) {
+                SortButton(SortPlace.ArtistAlbums, order, sort)
+                ViewToggle(asGrid, toggleGrid)
+            }
         }
         Catalog(
             listOf(null to albums),
@@ -671,9 +730,14 @@ fun ArtistAlbumsScreen(
                 favorite = isFavorite(album.songs),
                 sounding = album.id == LocalCurrentSong.current?.albumId,
                 onOptions = { showAlbumOptions(album) },
-            ) {
-                navigate(Route.AlbumDetail, album.id)
-            }
+                selected = picks.selected(album),
+                onHold = picks.start(album),
+                onClick = if (picks.active) {
+                    picks.tap(album)
+                } else {
+                    { navigate(Route.AlbumDetail, album.id) }
+                },
+            )
         }
     }
 }
@@ -688,8 +752,9 @@ fun ViewToggle(asGrid: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
-    Row(Modifier.fillMaxWidth()) {
+fun Tabs(tabs: List<Tab>, selected: Tab, enabled: Boolean = true, onSelect: (Tab) -> Unit) {
+    // Spec 046, REQ-7
+    Row(Modifier.fillMaxWidth().greyedWhen(!enabled)) {
         tabs.forEach { tab ->
             val color = if (tab == selected) {
                 MaterialTheme.colorScheme.primary
@@ -699,7 +764,7 @@ fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .selectable(tab == selected, role = Role.Tab) { onSelect(tab) },
+                    .selectable(tab == selected, enabled = enabled, role = Role.Tab) { onSelect(tab) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
@@ -784,10 +849,12 @@ fun CoverEntry(
     covers: List<File>? = null,
     heart: Dp? = null,
     mark: Mark? = null,
+    selected: Boolean? = null,
+    onHold: (() -> Unit)? = onOptions,
     onClick: (() -> Unit)?,
 ) {
     val options: @Composable () -> Unit = {
-        if (onOptions != null) {
+        if (onOptions != null && selected == null) {
             IconAction(
                 icon = R.drawable.ic_options,
                 description = stringResource(R.string.action_collection_options, title),
@@ -797,22 +864,44 @@ fun CoverEntry(
             )
         }
     }
+    // Spec 046, REQ-6 REQ-9
+    val held = onHold.takeIf { selected == null }
+    val select = stringResource(R.string.selection_start)
     if (asGrid) {
         Column(
             modifier = Modifier
                 .greyedWhen(greyed)
                 .then(
-                    if (onClick == null) Modifier else Modifier.combinedClickable(onClick = onClick, onLongClick = onOptions),
+                    if (onClick == null && held == null) {
+                        Modifier
+                    } else {
+                        Modifier.combinedClickable(
+                            onClick = onClick ?: {},
+                            onLongClickLabel = select.takeIf { held != null },
+                            onLongClick = held,
+                        )
+                    },
                 )
-                .spokenAsUnavailable(greyed),
+                .spokenAsUnavailable(greyed)
+                .then(if (selected == null) Modifier else Modifier.semantics { this.selected = selected }),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            FavoriteCover(favorite) {
-                if (covers != null) {
-                    PlaylistCover(covers, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, heart = heart)
-                } else {
-                    Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+            Box {
+                FavoriteCover(
+                    favorite,
+                    if (selected != true) {
+                        Modifier
+                    } else {
+                        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp))
+                    },
+                ) {
+                    if (covers != null) {
+                        PlaylistCover(covers, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, heart = heart)
+                    } else {
+                        Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+                    }
                 }
+                if (selected != null) CornerTick(selected)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = titleLines, mark = mark)
@@ -826,8 +915,9 @@ fun CoverEntry(
             onClick = onClick,
             greyed = greyed,
             titleLines = titleLines,
-            onLongClick = onOptions,
+            onLongClick = held,
             sounding = sounding,
+            selected = selected,
             trailing = { options() },
         ) {
             FavoriteCover(favorite) { Cover(cover, Modifier.size(56.dp), greyed = greyed) }

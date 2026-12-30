@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -86,6 +87,11 @@ fun BlasterApp() {
 
     fun moveTo(next: Places) {
         (places.screens - next.screens.toSet()).forEach { screenStates.removeState(it.id) }
+        // Spec 046, REQ-9
+        val selected = app.selection.value
+        if (selected != null && (next.section != places.section || next.screens.none { it.id == selected.screen })) {
+            app.selection.value = null
+        }
         places = next
     }
     val activity = LocalActivity.current
@@ -194,6 +200,7 @@ fun BlasterApp() {
         LocalCurrentSong provides currentSong,
         LocalRadio provides radio,
         LocalFavorites provides favorites.orEmpty().toSet(),
+        LocalScreenId provides screen.id,
     ) {
         val bars = MaterialTheme.colorScheme.surfaceContainer
         // Spec 002, REQ-34
@@ -449,9 +456,11 @@ private fun OrderPlaylists(
 }
 
 // Spec 044, REQ-2 REQ-4
+// Spec 046, REQ-4
 @Composable
-private fun UndoNotice(app: BlasterApplication, notices: SnackbarHostState) {
+fun UndoNotice(app: BlasterApplication, notices: SnackbarHostState) {
     val editor by app.queueEditor.collectAsState()
+    val resources = LocalResources.current
     val removed = stringResource(R.string.queue_song_removed)
     val cleared = stringResource(R.string.queue_cleared)
     val undo = stringResource(R.string.queue_undo)
@@ -459,6 +468,7 @@ private fun UndoNotice(app: BlasterApplication, notices: SnackbarHostState) {
         val edits = editor ?: return@LaunchedEffect
         edits.offer.collectLatest { offer ->
             if (offer == null) return@collectLatest
+            app.undo.withdraw()
             notices.currentSnackbarData?.dismiss()
             val result = notices.showSnackbar(
                 message = if (offer.cleared) cleared else removed,
@@ -466,6 +476,18 @@ private fun UndoNotice(app: BlasterApplication, notices: SnackbarHostState) {
                 duration = SnackbarDuration.Indefinite,
             )
             if (result == SnackbarResult.ActionPerformed) edits.undo()
+        }
+    }
+    LaunchedEffect(app, resources) {
+        app.undo.offer.collectLatest { offer ->
+            if (offer == null) return@collectLatest
+            notices.currentSnackbarData?.dismiss()
+            val result = notices.showSnackbar(
+                message = resources.getString(offer.text),
+                actionLabel = undo,
+                duration = SnackbarDuration.Indefinite,
+            )
+            if (result == SnackbarResult.ActionPerformed) app.undo.take()
         }
     }
 }

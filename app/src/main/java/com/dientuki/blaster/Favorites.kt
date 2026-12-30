@@ -17,14 +17,24 @@ class Favorites(
     val paths: StateFlow<List<String>?> = dao.paths().stateIn(scope, SharingStarted.Eagerly, null)
 
     fun toggle(songs: List<Song>): Deferred<Boolean> = scope.async {
-        val saved = paths.value.orEmpty()
-        saving(onSaveFailed) {
-            if (allIn(songs, saved)) {
-                dao.delete(songs.map { it.path })
-            } else {
-                dao.insert(missingFrom(songs, saved).map { FavoriteEntity(it) })
-            }
-        }
+        saving(onSaveFailed) { dao.change(songs) }
+    }
+
+    // Spec 046, REQ-1 REQ-3 REQ-4 REQ-13
+    fun change(songs: List<Song>): Deferred<FavoriteChange?> = saved { dao.change(songs) }
+
+    fun add(songs: List<Song>): Deferred<List<String>?> = saved { dao.addMissing(songs) }
+
+    fun remove(paths: List<String>): Deferred<List<String>?> = saved { dao.take(paths) }
+
+    fun putBack(before: List<String>, removed: List<String>): Deferred<Boolean> = scope.async {
+        saving(onSaveFailed) { dao.bringBack(before, removed) }
+    }
+
+    private fun <T : Any> saved(block: suspend () -> T): Deferred<T?> = scope.async {
+        var result: T? = null
+        saving(onSaveFailed) { result = block() }
+        result
     }
 }
 
