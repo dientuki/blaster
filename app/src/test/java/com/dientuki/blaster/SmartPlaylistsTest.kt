@@ -139,6 +139,17 @@ class SmartPlaylistsTest {
         songs { it?.isEmpty() == true }
     }
 
+    // Spec 042, AC-19
+    @Test
+    fun `still has the songs once nothing is looking, so Home keeps its place on coming back`() {
+        save("Road", never)
+        songs { it?.size == 1 }
+
+        Thread.sleep(200)
+
+        assertEquals(listOf(listOf(song)), playlists.songs.value?.values?.toList())
+    }
+
     // Spec 042, NFR-4
     @Test
     fun `gives no songs and one notice when what was heard throws`() {

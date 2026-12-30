@@ -89,7 +89,7 @@ class SmartPlaylists(
             SmartFacts(music, loved.toHashSet(), read.songs, at, draw, unknownArtists)
         }
 
-    // Spec 042, REQ-8 REQ-9
+    // Spec 042, REQ-8 REQ-9 AC-19
     val songs: StateFlow<Map<Long, List<Song>?>?> =
         combine(all.filterNotNull(), facts) { playlists, facts ->
             val started = System.nanoTime()
@@ -102,7 +102,7 @@ class SmartPlaylists(
             found
         }
             .flowOn(Dispatchers.Default)
-            .stateIn(scope, SharingStarted.WhileSubscribed(replayExpirationMillis = 0), null)
+            .stateIn(scope, SharingStarted.WhileSubscribed(), null)
 
     fun heardNeeded() {
         if (told) return
