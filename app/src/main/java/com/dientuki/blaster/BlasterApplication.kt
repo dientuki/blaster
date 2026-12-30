@@ -35,6 +35,8 @@ sealed interface Notice {
     data class ImportFailed(val text: Int) : Notice
     data object PlaylistExportFailed : Notice
     data class PlaylistImported(val name: String, val notFound: Int) : Notice
+    data object RulesSaveFailed : Notice
+    data object HeardFailed : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
@@ -211,6 +213,27 @@ open class BlasterApplication : Application() {
             onAdded = { queue(Notice.SongsAdded(it)) },
             onSaveFailed = { queue(Notice.PlaylistSaveFailed) },
         )
+    }
+
+    // Spec 042, REQ-1 REQ-8 NFR-4
+    val smartPlaylists by lazy {
+        SmartPlaylists(
+            database = playlistDatabase,
+            scope = scope,
+            library = library,
+            favorites = favorites.paths,
+            listened = listens::songs,
+            favoritesName = { getString(R.string.playlist_favorites) },
+            unknownArtists = unknownArtists,
+            onSaveFailed = { queue(if (it) Notice.RulesSaveFailed else Notice.PlaylistSaveFailed) },
+            onHeardFailed = { queue(Notice.HeardFailed) },
+            log = { Log.i(PLAYBACK_LOG, it) },
+        )
+    }
+
+    // Spec 042, REQ-22 NFR-8
+    val playlistUses by lazy {
+        PlaylistUses(playlistDatabase.uses(), scope) { Log.w(PLAYBACK_LOG, "Playlist uses: not read or not saved") }
     }
 
     // Spec 035, REQ-12 REQ-13 REQ-14 REQ-15 NFR-6

@@ -314,6 +314,29 @@ fun CollectionHeader(
     }
 }
 
+// Spec 002, REQ-18
+class Mark(val icon: Int, val spoken: Int)
+
+fun markOf(kind: PlaylistKind): Mark? = when (kind) {
+    PlaylistKind.Manual -> Mark(R.drawable.ic_hand, R.string.smart_mark_manual)
+    PlaylistKind.Smart -> Mark(R.drawable.ic_smart, R.string.smart_kind_smart)
+    PlaylistKind.Favorites -> null
+}
+
+@Composable
+fun SecondLine(text: String?, mark: Mark?, maxLines: Int = 1) {
+    val style = MaterialTheme.typography.bodySmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    if (mark == null) {
+        TextOrShape(text = text, shapeWidth = 100.dp, style = style, color = color, maxLines = maxLines)
+        return
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(mark.icon), stringResource(mark.spoken), Modifier.size(14.dp), color)
+        Text(text.orEmpty(), style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    }
+}
+
 @Composable
 fun TwoLines(
     title: String?,
@@ -322,6 +345,7 @@ fun TwoLines(
     highlighted: Boolean = false,
     subtitleLines: Int = 1,
     titleLines: Int = 1,
+    mark: Mark? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         TextOrShape(
@@ -331,15 +355,7 @@ fun TwoLines(
             color = if (highlighted) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface,
             maxLines = titleLines,
         )
-        if (subtitle != null || title == null) {
-            TextOrShape(
-                text = subtitle,
-                shapeWidth = 100.dp,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = subtitleLines,
-            )
-        }
+        if (subtitle != null || title == null) SecondLine(subtitle, mark, subtitleLines)
     }
 }
 
@@ -355,6 +371,7 @@ fun ListRow(
     titleLines: Int = 1,
     onLongClick: (() -> Unit)? = null,
     sounding: Boolean = false,
+    mark: Mark? = null,
     trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable () -> Unit,
 ) {
@@ -384,7 +401,7 @@ fun ListRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 leading()
-                TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines, titleLines)
+                TwoLines(title, subtitle, Modifier.weight(1f), highlighted, subtitleLines, titleLines, mark)
             }
             trailing()
         }

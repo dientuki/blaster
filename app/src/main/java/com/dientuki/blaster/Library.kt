@@ -23,6 +23,8 @@ data class Song(
     val available: Boolean = true,
     val added: Long = 0,
     val modified: Long = 0,
+    // Spec 042, REQ-8
+    val found: Boolean = true,
 ) {
     // Spec 022, NFR-1
     val searchName: String = searchable(title)

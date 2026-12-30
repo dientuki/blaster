@@ -89,6 +89,14 @@ class Listens(
         scope.launch { saving(onFailed) { dao.insert(listen) } }
     }
 
+    // Spec 042, NFR-4
+    fun songs(): Flow<List<SongListens>?> =
+        flow<List<SongListens>?> { emitAll(dao.songs()) }
+            .catch {
+                onFailed()
+                emit(null)
+            }
+
     fun read(): Flow<Listened?> =
         flow<Listened?> { emitAll(combine(dao.songs(), dao.since(now() - RECENT_MS), ::Listened)) }
             .catch {

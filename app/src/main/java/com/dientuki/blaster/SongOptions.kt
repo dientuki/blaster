@@ -183,6 +183,7 @@ fun OptionsSheet(
     favorite: List<Song>? = null,
     covers: List<File>? = null,
     heart: Dp? = null,
+    mark: Mark? = null,
     options: @Composable ColumnScope.() -> Unit = {},
 ) {
     ModalBottomSheet(
@@ -201,7 +202,7 @@ fun OptionsSheet(
                 } else {
                     Cover(cover, Modifier.size(48.dp))
                 }
-                TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES)
+                TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES, mark = mark)
                 Row {
                     if (favorite != null) FavoriteButton(favorite, onFailed = onDismiss)
                     if (onInfo != null) {

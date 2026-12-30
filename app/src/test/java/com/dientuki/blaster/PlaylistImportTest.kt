@@ -151,6 +151,18 @@ class PlaylistImportTest {
         assertEquals(emptyList<Pair<String, List<String>>>(), playlists())
     }
 
+    // Spec 042, REQ-15
+    @Test
+    fun `takes the next free name with no question when a smart playlist has the name`() {
+        runBlocking { database.smart().create(SmartPlaylistEntity("Road", SmartOrder.Name, 0)) }
+
+        open("road.m3u8", "a.opus")
+        open("Road.m3u8", "a.opus", fromApp = true)
+        answer(ImportAnswer.Import)
+
+        assertEquals(listOf("road (2)" to listOf("primary:a.opus"), "Road (3)" to listOf("primary:a.opus")), playlists())
+    }
+
     // Spec 038, AC-12 NFR-4
     @Test
     fun `saves nothing when a song is refused halfway`() {

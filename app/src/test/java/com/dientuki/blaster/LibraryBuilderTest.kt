@@ -280,6 +280,18 @@ class LibraryBuilderTest {
         assertNull(library.artist("Nina"))
     }
 
+    // Spec 042, AC-5
+    @Test
+    fun `marks a file a scan no longer saw, and not one whose folder is out`() {
+        val gone = song("gone").let { ScannedSong(it.id, it.row, it.file, it.albumId, found = false) }
+        val library = build(listOf(gone, song("away")), mapOf(INTERNAL to false))
+
+        assertEquals(
+            listOf("away" to (true to false), "gone" to (false to false)),
+            library.tracks.map { it.title to (it.found to it.available) },
+        )
+    }
+
     private fun build(songs: List<ScannedSong>, folders: Map<String, Boolean> = mapOf(INTERNAL to true)) =
         buildLibrary(songs, folders, names, ::File)
 

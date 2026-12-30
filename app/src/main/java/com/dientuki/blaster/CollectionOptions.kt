@@ -47,7 +47,11 @@ fun rememberAlbumOptions(
 
 // Spec 002, REQ-55
 @Composable
-fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>) -> Unit): (Group) -> Unit {
+fun rememberArtistOptions(
+    play: (List<Song>, Song) -> Unit,
+    shuffle: (List<Song>) -> Unit,
+    navigate: (Route, String) -> Unit,
+): (Group) -> Unit {
     var chosen by remember { mutableStateOf<Group?>(null) }
     val close = { chosen = null }
     val radio = LocalRadio.current
@@ -68,6 +72,11 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
                 radio.play(RadioOrigin.OfArtist(artist.name))
             }
             QueueOptions(songs, close, addToPlaylist)
+            // Spec 002, REQ-55
+            Option(R.drawable.ic_smart, stringResource(R.string.smart_new)) {
+                close()
+                navigate(Route.SmartRules, RulesFor.artist(artist.name))
+            }
         }
     }
     return { artist -> if (artist.available) chosen = artist }
@@ -76,7 +85,11 @@ fun rememberArtistOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>
 // Spec 002, REQ-71
 // Spec 033, REQ-1
 @Composable
-fun rememberGenreOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>) -> Unit): (Group) -> Unit {
+fun rememberGenreOptions(
+    play: (List<Song>, Song) -> Unit,
+    shuffle: (List<Song>) -> Unit,
+    navigate: (Route, String) -> Unit,
+): (Group) -> Unit {
     var chosen by remember { mutableStateOf<Group?>(null) }
     val close = { chosen = null }
     val radio = LocalRadio.current
@@ -97,6 +110,11 @@ fun rememberGenreOptions(play: (List<Song>, Song) -> Unit, shuffle: (List<Song>)
                 radio.play(RadioOrigin.OfGenre(genre.name))
             }
             QueueOptions(songs, close, addToPlaylist)
+            // Spec 002, REQ-71
+            Option(R.drawable.ic_smart, stringResource(R.string.smart_new)) {
+                close()
+                navigate(Route.SmartRules, RulesFor.genre(genre.name))
+            }
         }
     }
     return { genre -> if (genre.available) chosen = genre }
@@ -117,51 +135,63 @@ fun rememberMixOptions(play: (List<Song>, Song) -> Unit): (MixCard) -> Unit {
     return { chosen = it }
 }
 
-class ChosenPlaylist(val id: Long?, val name: String, val paths: List<String>)
+class ChosenPlaylist(val ref: PlaylistRef, val name: String, val paths: List<String>?)
 
 // Spec 002, REQ-18
 // Spec 038, REQ-20
+// Spec 042, REQ-10 REQ-25
 @Composable
 fun rememberPlaylistOptions(
-    play: (List<Song>, Song) -> Unit,
-    shuffle: (List<Song>) -> Unit,
+    play: (PlaylistRef, List<Song>, Song) -> Unit,
+    shuffle: (PlaylistRef, List<Song>) -> Unit,
     loaded: Boolean,
     rename: (ChosenPlaylist) -> Unit,
-    export: (ChosenPlaylist) -> Unit,
-    delete: (ChosenPlaylist) -> Unit,
+    editRules: (ChosenPlaylist) -> Unit,
+    export: ((ChosenPlaylist) -> Unit)? = null,
+    delete: ((ChosenPlaylist) -> Unit)? = null,
 ): (ChosenPlaylist) -> Unit {
     var chosen by remember { mutableStateOf<ChosenPlaylist?>(null) }
     val close = { chosen = null }
     val library = LocalLibrary.current
     val unknownArtist = stringResource(R.string.unknown_artist)
     chosen?.let { playlist ->
-        val songs = remember(playlist, library) { songsAt(playlist.paths, library, unknownArtist) }
+        val ref = playlist.ref
+        val songs = remember(playlist, library) { songsAt(playlist.paths.orEmpty(), library, unknownArtist) }
         val playable = playableOf(songs)
-        val count = playlist.paths.size
+        val count = playlist.paths?.size
         OptionsSheet(
             cover = null,
             title = playlist.name,
-            subtitle = pluralStringResource(R.plurals.song_count, count, count),
+            subtitle = count?.let { pluralStringResource(R.plurals.song_count, it, it) }.orEmpty(),
             onDismiss = close,
             covers = remember(songs) { firstCovers(songs.asSequence()) },
-            heart = 24.dp.takeIf { playlist.id == null },
+            heart = 24.dp.takeIf { ref.kind == PlaylistKind.Favorites },
+            mark = markOf(ref.kind),
         ) {
             val enabled = playable.isNotEmpty()
-            PlayOption(songs, play, close, enabled)
-            ShuffleOption(songs, shuffle, close, enabled)
+            PlayOption(songs, { list, from -> play(ref, list, from) }, close, enabled)
+            ShuffleOption(songs, { shuffle(ref, it) }, close, enabled)
             QueueOptions(playable, close, addToPlaylist = null, enabled = enabled)
+            if (ref.kind == PlaylistKind.Smart) {
+                Option(R.drawable.ic_smart, stringResource(R.string.smart_edit)) {
+                    close()
+                    editRules(playlist)
+                }
+            }
             // Spec 008, REQ-16
-            if (playlist.id != null) {
+            if (ref.kind != PlaylistKind.Favorites) {
                 Option(R.drawable.ic_edit, stringResource(R.string.playlist_rename)) {
                     close()
                     rename(playlist)
                 }
             }
-            Option(R.drawable.ic_share, stringResource(R.string.playlist_export), enabled = loaded && count > 0) {
-                close()
-                export(playlist)
+            if (export != null) {
+                Option(R.drawable.ic_share, stringResource(R.string.playlist_export), enabled = loaded && (count ?: 0) > 0) {
+                    close()
+                    export(playlist)
+                }
             }
-            if (playlist.id != null) {
+            if (delete != null && ref.kind != PlaylistKind.Favorites) {
                 Option(R.drawable.ic_delete, stringResource(R.string.playlist_delete_confirm)) {
                     close()
                     delete(playlist)

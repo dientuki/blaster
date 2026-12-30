@@ -112,7 +112,17 @@ interface PlaylistDao {
     suspend fun rename(id: Long, name: String)
 
     @Query("DELETE FROM playlist WHERE id = :id")
-    suspend fun delete(id: Long)
+    suspend fun remove(id: Long)
+
+    @Query("DELETE FROM playlist_use WHERE kind = 'Manual' AND playlistId = :id")
+    suspend fun forget(id: Long)
+
+    // Spec 042, REQ-27
+    @Transaction
+    suspend fun delete(id: Long) {
+        remove(id)
+        forget(id)
+    }
 
     // Spec 008, NFR-1
     @Transaction
@@ -130,6 +140,94 @@ interface PlaylistDao {
         val created = newName?.let { create(PlaylistEntity(it)) }
         (ids + listOfNotNull(created)).forEach { id -> rewrite(id) { withAdded(it, paths) } }
     }
+}
+
+// Spec 042, REQ-1 NFR-2
+@Entity(tableName = "smart_playlist", indices = [Index("name", unique = true)])
+data class SmartPlaylistEntity(
+    @ColumnInfo(collate = ColumnInfo.NOCASE) val name: String,
+    val sort: SmartOrder,
+    val size: Int,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+)
+
+@Entity(
+    tableName = "smart_rule",
+    primaryKeys = ["playlistId", "place", "turn"],
+    foreignKeys = [
+        ForeignKey(
+            entity = SmartPlaylistEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["playlistId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+data class SmartRuleEntity(
+    val playlistId: Long,
+    val place: Int,
+    val turn: Int,
+    val thing: SmartThing,
+    val comparison: Comparison,
+    val value: String,
+)
+
+data class SavedSmartPlaylist(
+    @Embedded val playlist: SmartPlaylistEntity,
+    @Relation(parentColumn = "id", entityColumn = "playlistId") val rules: List<SmartRuleEntity>,
+)
+
+@Dao
+interface SmartDao {
+    @Transaction
+    @Query("SELECT * FROM smart_playlist")
+    fun playlists(): Flow<List<SavedSmartPlaylist>>
+
+    @Transaction
+    @Query("SELECT * FROM smart_playlist")
+    suspend fun saved(): List<SavedSmartPlaylist>
+
+    @Insert
+    suspend fun create(playlist: SmartPlaylistEntity): Long
+
+    @Query("UPDATE smart_playlist SET name = :name, sort = :sort, size = :size WHERE id = :id")
+    suspend fun update(id: Long, name: String, sort: SmartOrder, size: Int): Int
+
+    @Query("UPDATE smart_playlist SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
+
+    @Insert
+    suspend fun insert(rules: List<SmartRuleEntity>)
+
+    @Query("DELETE FROM smart_rule WHERE playlistId = :id")
+    suspend fun clear(id: Long)
+
+    @Query("DELETE FROM smart_playlist WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+// Spec 042, REQ-22 NFR-5
+@Entity(tableName = "playlist_use", primaryKeys = ["kind", "playlistId"])
+data class PlaylistUseEntity(val kind: PlaylistKind, val playlistId: Long, val times: Int, val latest: Long)
+
+@Dao
+interface PlaylistUseDao {
+    @Query("SELECT * FROM playlist_use")
+    suspend fun uses(): List<PlaylistUseEntity>
+
+    @Query("SELECT times FROM playlist_use WHERE kind = :kind AND playlistId = :id")
+    suspend fun times(kind: PlaylistKind, id: Long): Int?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun save(use: PlaylistUseEntity)
+
+    @Transaction
+    suspend fun count(kind: PlaylistKind, id: Long, at: Long) {
+        save(PlaylistUseEntity(kind, id, (times(kind, id) ?: 0) + 1, at))
+    }
+
+    @Query("DELETE FROM playlist_use WHERE kind = :kind AND playlistId = :id")
+    suspend fun forget(kind: PlaylistKind, id: Long)
 }
 
 // Spec 018, REQ-3
@@ -225,6 +323,7 @@ interface LoadSpeedDao {
 // Spec 018, NFR-1
 // Spec 019, NFR-4
 // Spec 016, NFR-1
+// Spec 042, NFR-2 NFR-5
 @Database(
     entities = [
         FavoriteEntity::class,
@@ -235,8 +334,11 @@ interface LoadSpeedDao {
         HeardEntity::class,
         ListenEntity::class,
         LoadSpeedEntity::class,
+        SmartPlaylistEntity::class,
+        SmartRuleEntity::class,
+        PlaylistUseEntity::class,
     ],
-    version = 7,
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -244,6 +346,7 @@ interface LoadSpeedDao {
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8),
     ],
 )
 abstract class PlaylistDatabase : RoomDatabase() {
@@ -258,6 +361,10 @@ abstract class PlaylistDatabase : RoomDatabase() {
     abstract fun listens(): ListenDao
 
     abstract fun loadSpeed(): LoadSpeedDao
+
+    abstract fun smart(): SmartDao
+
+    abstract fun uses(): PlaylistUseDao
 }
 
 fun openPlaylistDatabase(context: Context): PlaylistDatabase =

@@ -88,23 +88,42 @@ fun BlasterApp() {
     val activity = LocalActivity.current
     // Spec 029, REQ-4
     val back: () -> Unit = { places.back()?.let(::moveTo) ?: activity?.moveTaskToBack(true) }
-    val navigate: (Route, String) -> Unit = { route, argument -> moveTo(places.open(route, argument)) }
+    // Spec 042, REQ-17
+    val navigate: (Route, String) -> Unit = { route, argument ->
+        val from = if (route == Route.SmartRules) places.go(Section.Playlists) else places
+        moveTo(from.open(route, argument))
+    }
     // Spec 015, REQ-10
     fun playFrom(songs: List<Song>, from: Song, shuffled: Boolean, kind: QueueKind) {
         player?.playQueue(songs, from, shuffled, kind)
     }
-    fun playAll(songs: List<Song>, from: Song, kind: QueueKind) {
-        if (from.available) playFrom(songs, from, shuffled = false, kind)
+    // Spec 042, REQ-22 NFR-9
+    fun playAll(songs: List<Song>, from: Song, kind: QueueKind, of: PlaylistRef? = null) {
+        if (!from.available) return
+        playFrom(songs, from, shuffled = false, kind)
+        if (player != null) of?.let(app.playlistUses::add)
     }
-    fun shuffleAll(songs: List<Song>, kind: QueueKind) {
-        songs.filter { it.available }.randomOrNull()?.let { playFrom(songs, it, shuffled = true, kind) }
+    fun shuffleAll(songs: List<Song>, kind: QueueKind, of: PlaylistRef? = null) {
+        val first = songs.filter { it.available }.randomOrNull() ?: return
+        playFrom(songs, first, shuffled = true, kind)
+        if (player != null) of?.let(app.playlistUses::add)
     }
+    val playOf: (PlaylistRef, List<Song>, Song) -> Unit = { ref, songs, from ->
+        playAll(songs, from, QueueKind.Playlist, ref)
+    }
+    val shuffleOf: (PlaylistRef, List<Song>) -> Unit = { ref, songs -> shuffleAll(songs, QueueKind.Playlist, ref) }
     val play: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Ordinary) }
     val shuffle: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Ordinary) }
     // Spec 017, REQ-6
     val playAlbum: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Album) }
     val shuffleAlbum: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Album) }
     val library by app.library.collectAsStateWithLifecycle()
+    // Spec 042, REQ-6
+    val drawn = rememberSaveable { Random.nextLong() }
+    LaunchedEffect(drawn) { app.smartPlaylists.seed.value = drawn }
+    // Spec 042, REQ-23
+    var playlistOrder by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
+    var orderSettled by rememberSaveable { mutableStateOf(false) }
     // Spec 019, REQ-8 REQ-9; Spec 039, REQ-5
     var randomRow by rememberSaveable { mutableStateOf(RandomRow()) }
     LaunchedEffect(library) { library?.let { randomRow = it.filled(randomRow) } }
@@ -120,9 +139,17 @@ fun BlasterApp() {
         mixesAsked = true
         refreshes++
     }
-    if (screen.route != Route.Home) SideEffect { mixesSettled = false }
+    if (screen.route != Route.Home) {
+        SideEffect {
+            mixesSettled = false
+            orderSettled = false
+        }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (activity?.isChangingConfigurations != true) mixesSettled = false
+        if (activity?.isChangingConfigurations != true) {
+            mixesSettled = false
+            orderSettled = false
+        }
     }
     // Spec 038, REQ-4 REQ-19
     val importQuestion by app.playlistImport.question.collectAsState()
@@ -195,7 +222,23 @@ fun BlasterApp() {
                                 if (refreshed) mixesAsked = false
                             }
                             val random = randomRow.albums
-                            HomeScreen(random, mixes, refreshes, refresh, navigate, play, playAlbum, shuffleAlbum)
+                            OrderPlaylists(app, refreshes, { !orderSettled }) {
+                                playlistOrder = it
+                                orderSettled = true
+                            }
+                            HomeScreen(
+                                random,
+                                mixes,
+                                playlistOrder,
+                                refreshes,
+                                refresh,
+                                navigate,
+                                play,
+                                playAlbum,
+                                shuffleAlbum,
+                                playOf,
+                                shuffleOf,
+                            )
                         }
                         // Spec 029, NFR-4
                         Route.Library -> library?.let { LibraryScreen(visit, navigate, play, shuffle, playAlbum, shuffleAlbum) }
@@ -219,13 +262,13 @@ fun BlasterApp() {
                         Route.Queue -> QueueScreen(nowPlaying, player, back)
                         Route.Playlists -> {
                             val playlists by app.playlists.all.collectAsState()
-                            if (playlists != null && favorites != null) {
+                            val smart by app.smartPlaylists.all.collectAsState()
+                            if (playlists != null && smart != null && favorites != null) {
                                 PlaylistsScreen(
                                     loaded = library != null,
-                                    play = { songs, from -> playAll(songs, from, QueueKind.Playlist) },
-                                    shuffle = { songs -> shuffleAll(songs, QueueKind.Playlist) },
-                                    onOpenFavorites = { navigate(Route.Favorites, "") },
-                                    onOpen = { navigate(Route.Playlist, it.toString()) },
+                                    play = playOf,
+                                    shuffle = shuffleOf,
+                                    navigate = navigate,
                                 )
                             }
                         }
@@ -237,18 +280,34 @@ fun BlasterApp() {
                                     library = music,
                                     onBack = back,
                                     navigate = navigate,
-                                    play = { songs, from -> playAll(songs, from, QueueKind.Playlist) },
-                                    shuffle = { songs -> shuffleAll(songs, QueueKind.Playlist) },
+                                    play = { songs, from -> playOf(PlaylistRef(PlaylistKind.Manual, it.id), songs, from) },
+                                    shuffle = { songs -> shuffleOf(PlaylistRef(PlaylistKind.Manual, it.id), songs) },
                                 )
                             }
+                        }
+                        Route.SmartPlaylist -> library?.let { music ->
+                            val smart by app.smartPlaylists.all.collectAsState()
+                            Found(smart, { all -> all.find { it.id == screen.argument.toLong() } }, back) {
+                                SmartPlaylistScreen(
+                                    playlist = it,
+                                    library = music,
+                                    onBack = back,
+                                    navigate = navigate,
+                                    play = { songs, from -> playOf(PlaylistRef(PlaylistKind.Smart, it.id), songs, from) },
+                                    shuffle = { songs -> shuffleOf(PlaylistRef(PlaylistKind.Smart, it.id), songs) },
+                                )
+                            }
+                        }
+                        Route.SmartRules -> SmartRulesScreen(screen.argument, back) {
+                            moveTo(places.replaced(screen.id, Route.SmartPlaylist, it.toString()))
                         }
                         Route.Favorites -> library?.let {
                             FavoritesScreen(
                                 library = it,
                                 onBack = back,
                                 navigate = navigate,
-                                play = { songs, from -> playAll(songs, from, QueueKind.Playlist) },
-                                shuffle = { songs -> shuffleAll(songs, QueueKind.Playlist) },
+                                play = { songs, from -> playOf(PlaylistRef.favorites, songs, from) },
+                                shuffle = { songs -> shuffleOf(PlaylistRef.favorites, songs) },
                             )
                         }
                         Route.Settings -> SettingsScreen(navigate)
@@ -345,6 +404,30 @@ private fun ScanTrigger(app: BlasterApplication) {
     }
 }
 
+// Spec 042, REQ-20 REQ-23 NFR-7 NFR-8
+@Composable
+private fun OrderPlaylists(
+    app: BlasterApplication,
+    refreshes: Int,
+    entering: () -> Boolean,
+    onOrdered: (ArrayList<String>) -> Unit,
+) {
+    val manual by app.playlists.all.collectAsState()
+    val smart by app.smartPlaylists.all.collectAsState()
+    val favoritesName = stringResource(R.string.playlist_favorites)
+    var ordered by rememberSaveable { mutableStateOf(refreshes) }
+    val made = manual ?: return
+    val rules = smart ?: return
+    val entered = entering()
+    LaunchedEffect(refreshes, entered) {
+        if (!entered && ordered == refreshes) return@LaunchedEffect
+        ordered = refreshes
+        val named = listOf(PlaylistRef.favorites to favoritesName) +
+            playlistRows(made, rules, null).map { it.ref to it.name }
+        onOrdered(ArrayList(homeOrder(named, app.playlistUses.read()).map { it.saved() }))
+    }
+}
+
 // Spec 002, REQ-41
 @Composable
 private fun PlaybackNotices(app: BlasterApplication, notices: SnackbarHostState) {
@@ -382,6 +465,8 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
     }
     is Notice.ImportFailed -> context.getString(notice.text)
     Notice.PlaylistExportFailed -> context.getString(R.string.playlist_export_failed)
+    Notice.RulesSaveFailed -> context.getString(R.string.smart_save_failed)
+    Notice.HeardFailed -> context.getString(R.string.smart_heard_failed)
     is Notice.PlaylistImported -> if (notice.notFound == 0) {
         context.getString(R.string.playlist_imported, notice.name)
     } else {

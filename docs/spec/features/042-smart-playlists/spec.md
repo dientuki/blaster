@@ -209,32 +209,32 @@ fields to search (`search_genres`, `search_artists`).
 
 On the phone, everything is done on Soundwave, with test songs in `music dev` (Article XV).
 
-- [ ] **AC-1**: Given songs with the genres "Metal; Live", "Metal" and "Punk", when a playlist asks for Metal and not Live, then it holds only the second.
-- [ ] **AC-2**: Given a playlist of songs never heard, when one of them is heard past its half, then it leaves the playlist by itself, and goes on sounding with its queue whole.
-- [ ] **AC-3**: Given a smart playlist, when Playlists is opened, then it is told apart from the others, and has the options of REQ-10. It is not offered when adding a song to a playlist.
-- [ ] **AC-4**: Given a song added by a scan that meets the rules, when the scan ends, then the playlist has it.
-- [ ] **AC-5 (failure)**: Given a rule on a genre whose songs are all taken out of `music dev`, when it is scanned, then the playlist says that no song meets the rules, and its rule is still there; when they come
+- [x] **AC-1**: Given songs with the genres "Metal; Live", "Metal" and "Punk", when a playlist asks for Metal and not Live, then it holds only the second.
+- [x] **AC-2**: Given a playlist of songs never heard, when one of them is heard past its half, then it leaves the playlist by itself, and goes on sounding with its queue whole.
+- [x] **AC-3**: Given a smart playlist, when Playlists is opened, then it is told apart from the others, and has the options of REQ-10. It is not offered when adding a song to a playlist.
+- [x] **AC-4**: Given a song added by a scan that meets the rules, when the scan ends, then the playlist has it.
+- [x] **AC-5 (failure)**: Given a rule on a genre whose songs are all taken out of `music dev`, when it is scanned, then the playlist says that no song meets the rules, and its rule is still there; when they come
       back, so do they in the playlist.
-- [ ] **AC-6**: When a smart playlist is exported, then its `.m3u8` holds the songs on the screen, in that order.
-- [ ] **AC-7**: Given a smart playlist, when the library is scanned again from nothing, then it holds the same songs.
-- [ ] **AC-8 (failure)**: `bin/test` passes a test in which saving the rules fails: nothing is saved and the caller is told.
-- [ ] **AC-9**: `bin/test` passes tests of every comparison of REQ-2 just inside and just outside its limit, of REQ-3 with the four genres of `second_disc.opus`, of REQ-5 and of
+- [x] **AC-6**: When a smart playlist is exported, then its `.m3u8` holds the songs on the screen, in that order.
+- [x] **AC-7**: Given a smart playlist, when the library is scanned again from nothing, then it holds the same songs.
+- [x] **AC-8 (failure)**: `bin/test` passes a test in which saving the rules fails: nothing is saved and the caller is told.
+- [x] **AC-9**: `bin/test` passes tests of every comparison of REQ-2 just inside and just outside its limit, of REQ-3 with the four genres of `second_disc.opus`, of REQ-5 and of
       REQ-13, and the migration test of `027`.
-- [ ] **AC-10**: `bin/test` passes tests in which a song leaves "in the last 30 days" only because the days pass, in which the random order holds until Blaster is opened again, and in which the limit takes the first songs of each order.
-- [ ] **AC-11**: Given a smart playlist, when a copy is exported, the playlist deleted and the copy imported, then it is back with its rules, order and limit; importing it again adds nothing.
-- [ ] **AC-12**: Given rules with a change not saved, when the screen is closed with its button or with Back, then a dialog asks; Keep editing goes back to them as they were left, and Discard leaves the playlist as it was. With no change, nothing is asked.
-- [ ] **AC-13**: Given the options of an artist and of a genre, when New smart playlist is chosen, then the rules open with that one; and each example opens with what REQ-17 says.
-- [ ] **AC-14**: `bin/build`, `bin/test` and `bin/lint` exit 0.
-- [ ] **AC-15**: Given Favorites and two playlists, all with songs, when Home is opened, then Playlists shows the three; when one is deleted, then the section is gone.
-- [ ] **AC-16**: Given A played once and B played twice, once with Shuffle and once by tapping a song, when Home is entered again, then B is before A, and both are before one never played.
-- [ ] **AC-17**: When a playlist is opened, queued or set to play next, then the order does not change.
-- [ ] **AC-18**: When one is played from its options on Home, then it sounds, Home stays, and nothing moves until Home is entered again or refreshed.
-- [ ] **AC-19**: When one is tapped, then its screen opens, and back returns to Home.
-- [ ] **AC-20**: The options of one made by hand, a smart one and Favorites are those of REQ-25, and each works.
-- [ ] **AC-21**: Given Home screen in Settings, when Playlists is turned off, moved to the top and turned on, then Home follows each change; its row says what it needs; and with fewer than 3 playlists its switch still works.
-- [ ] **AC-22**: Given the version before, with a section off and another order, when this one is installed over it, then they hold and Playlists is on and last.
-- [ ] **AC-23 (failure)**: `bin/test` passes tests in which the count cannot be read, and they go by name, and in which it cannot be saved, and the caller goes on.
-- [ ] **AC-24**: `bin/test` passes tests of the order with its ties, the limit of 10, the minimum of 3 with and without empty ones, a playlist and a smart one with the same id, a deleted one, the backup without the count, and the migration test of `027`.
+- [x] **AC-10**: `bin/test` passes tests in which a song leaves "in the last 30 days" only because the days pass, in which the random order holds until Blaster is opened again, and in which the limit takes the first songs of each order.
+- [x] **AC-11**: Given a smart playlist, when a copy is exported, the playlist deleted and the copy imported, then it is back with its rules, order and limit; importing it again adds nothing.
+- [x] **AC-12**: Given rules with a change not saved, when the screen is closed with its button or with Back, then a dialog asks; Keep editing goes back to them as they were left, and Discard leaves the playlist as it was. With no change, nothing is asked.
+- [x] **AC-13**: Given the options of an artist and of a genre, when New smart playlist is chosen, then the rules open with that one; and each example opens with what REQ-17 says.
+- [x] **AC-14**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-15**: Given Favorites and two playlists, all with songs, when Home is opened, then Playlists shows the three; when one is deleted, then the section is gone.
+- [x] **AC-16**: Given A played once and B played twice, once with Shuffle and once by tapping a song, when Home is entered again, then B is before A, and both are before one never played.
+- [x] **AC-17**: When a playlist is opened, queued or set to play next, then the order does not change.
+- [x] **AC-18**: When one is played from its options on Home, then it sounds, Home stays, and nothing moves until Home is entered again or refreshed.
+- [x] **AC-19**: When one is tapped, then its screen opens, and back returns to Home.
+- [x] **AC-20**: The options of one made by hand, a smart one and Favorites are those of REQ-25, and each works.
+- [x] **AC-21**: Given Home screen in Settings, when Playlists is turned off, moved to the top and turned on, then Home follows each change; its row says what it needs; and with fewer than 3 playlists its switch still works.
+- [x] **AC-22**: Given the version before, with a section off and another order, when this one is installed over it, then they hold and Playlists is on and last.
+- [x] **AC-23 (failure)**: `bin/test` passes tests in which the count cannot be read, and they go by name, and in which it cannot be saved, and the caller goes on.
+- [x] **AC-24**: `bin/test` passes tests of the order with its ties, the limit of 10, the minimum of 3 with and without empty ones, a playlist and a smart one with the same id, a deleted one, the backup without the count, and the migration test of `027`.
 
 ## Out of Scope
 

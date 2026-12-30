@@ -73,6 +73,7 @@ private fun songOf(
         available = available,
         added = scanned.added,
         modified = scanned.file.modified,
+        found = scanned.found,
     )
 }
 

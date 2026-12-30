@@ -21,11 +21,12 @@ private const val OFF = "-"
 
 private val homeKey = stringPreferencesKey("home_sections")
 
-enum class HomeSection(val title: Int) {
+enum class HomeSection(val title: Int, val text: Int? = null) {
     RecentlyPlayed(R.string.home_recently_played),
     ForYou(R.string.home_for_you),
     RecentlyAdded(R.string.home_recently_added),
     Random(R.string.home_random),
+    Playlists(R.string.nav_playlists, R.string.home_playlists_text),
 }
 
 // Spec 023, REQ-1 REQ-2 NFR-3

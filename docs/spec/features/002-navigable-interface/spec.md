@@ -478,7 +478,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       cannot be confirmed; one already taken is explained in the dialog, which keeps what was typed. A notice
       says where the songs were added, and the sheet closes. When saving fails, the sheet closes and a notice
       says so. Favorites is not listed. Added on 2026-12-25, for spec `008`. Nor are smart playlists: 2026-12-29, for spec `042`.
-- [ ] **REQ-82 (Rules of a smart playlist)**: Creating or editing a smart playlist must open a screen that belongs to Playlists, with the mini player and the bottom
+- [x] **REQ-82 (Rules of a smart playlist)**: Creating or editing a smart playlist must open a screen that belongs to Playlists, with the mini player and the bottom
       bar. From the top:
       - **Title bar**: a button to close it, "New smart playlist" or "Edit rules", and Save, dimmed with no name or no rule. Save opens the playlist (REQ-83).
         Closing with changes not saved, with the button or the back gesture, asks in a dialog, "Discard the changes?", with Discard and Keep editing.
@@ -495,7 +495,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       - **Favorite**: Yes or No.
 
       Chosen by the user on 2026-12-29, for spec `042`.
-- [ ] **REQ-83 (A smart playlist)**: It must open a screen like that of REQ-60, but its songs have no handle, and their sheet is that of REQ-51 alone, with no "Remove from playlist". Under the
+- [x] **REQ-83 (A smart playlist)**: It must open a screen like that of REQ-60, but its songs have no handle, and their sheet is that of REQ-51 alone, with no "Remove from playlist". Under the
       header, and fixed as it is, a box says its rules in words, up to two lines, with a pencil; tapping it opens REQ-82. With no song, the screen says that none meets the rules.
       Chosen by the user on 2026-12-29, for spec `042`.
 - [ ] **REQ-84 (Statistics)**: Statistics must be a screen opened from Settings and only from there, which belongs to Settings, with the mini player and the bottom bar. It is one page that scrolls whole:

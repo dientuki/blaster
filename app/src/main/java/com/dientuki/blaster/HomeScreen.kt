@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -60,12 +64,15 @@ private const val TILE_ROWS = 2
 fun HomeScreen(
     randomAlbums: List<String>,
     mixes: MixSet?,
+    playlistOrder: List<String>?,
     refreshes: Int,
     onRefresh: () -> Unit,
     navigate: (Route, String) -> Unit,
     play: (List<Song>, Song) -> Unit,
     playAlbum: (List<Song>, Song) -> Unit,
     shuffleAlbum: (List<Song>) -> Unit,
+    playPlaylist: (PlaylistRef, List<Song>, Song) -> Unit,
+    shufflePlaylist: (PlaylistRef, List<Song>) -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val loaded by app.library.collectAsStateWithLifecycle()
@@ -75,6 +82,10 @@ fun HomeScreen(
     val pickFolder = rememberFolderPicker(app, notices)
     val favorites by app.favorites.paths.collectAsStateWithLifecycle()
     val playlists by app.playlists.all.collectAsStateWithLifecycle()
+    val smart by app.smartPlaylists.all.collectAsStateWithLifecycle()
+    // Spec 042, NFR-7
+    val withPlaylists = chosen?.shown?.contains(HomeSection.Playlists) == true
+    val found = if (withPlaylists) app.smartPlaylists.songs.collectAsStateWithLifecycle().value else null
     val scroll = rememberScrollState()
     val library = loaded
     val sections = chosen
@@ -99,7 +110,7 @@ fun HomeScreen(
             val random = remember(library, randomAlbums) { randomAlbums.mapNotNull(library::album) }
             val resources = LocalResources.current
             val cards = remember(library, mixes, resources) { library.mixCards(mixes, resources) }
-            DeleteUnusedPictures(app, library, favorites, playlists, mixes, cards)
+            DeleteUnusedPictures(app, library, favorites, playlists, smart, found, mixes, cards)
             val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
             val showMixOptions = rememberMixOptions(play)
 
@@ -128,6 +139,18 @@ fun HomeScreen(
                             HomeSection.Random -> if (random.isNotEmpty()) {
                                 Section(section.title) { key(refreshes) { Albums(random, navigate, showAlbumOptions) } }
                             }
+                            // Spec 042, REQ-18 REQ-19
+                            HomeSection.Playlists -> HomePlaylistRow(
+                                library,
+                                playlistOrder,
+                                favorites,
+                                playlists,
+                                smart,
+                                found,
+                                navigate,
+                                playPlaylist,
+                                shufflePlaylist,
+                            )
                         }
                     }
                 }
@@ -147,16 +170,107 @@ private fun DeleteUnusedPictures(
     library: Library,
     favorites: List<String>?,
     playlists: List<Playlist>?,
+    smart: List<SmartPlaylist>?,
+    found: Map<Long, List<Song>?>?,
     mixes: MixSet?,
     cards: List<MixCard>,
 ) {
-    LaunchedEffect(library, favorites, playlists, mixes) {
-        if (favorites == null || playlists == null || mixes == null) return@LaunchedEffect
+    LaunchedEffect(library, favorites, playlists, smart, found, mixes) {
+        if (favorites == null || playlists == null || smart == null || mixes == null) return@LaunchedEffect
+        // Spec 042, REQ-8
+        val worked = smart.map { found?.get(it.id) }
+        if (worked.any { it == null }) return@LaunchedEffect
         val used = withContext(Dispatchers.Default) {
-            val lists = listOf(favorites) + playlists.map { it.paths }
+            val lists = listOf(favorites) + playlists.map { it.paths } + worked.map { songs -> songs!!.map { it.path } }
             lists.map { paths -> firstCovers(paths.asSequence().map { library.songAt(it) }) } + cards.map { it.covers }
         }
         app.savedCovers.deleteUnused(used)
+    }
+}
+
+// Spec 002, REQ-58
+// Spec 042, REQ-18 REQ-19 REQ-21 REQ-23 REQ-24 REQ-25 REQ-27
+@Composable
+private fun HomePlaylistRow(
+    library: Library,
+    order: List<String>?,
+    favorites: List<String>?,
+    playlists: List<Playlist>?,
+    smart: List<SmartPlaylist>?,
+    found: Map<Long, List<Song>?>?,
+    navigate: (Route, String) -> Unit,
+    play: (PlaylistRef, List<Song>, Song) -> Unit,
+    shuffle: (PlaylistRef, List<Song>) -> Unit,
+) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    var renaming by rememberSaveable { mutableStateOf<String?>(null) }
+    val options = rememberPlaylistOptions(
+        play = play,
+        shuffle = shuffle,
+        loaded = true,
+        rename = { renaming = it.ref.saved() },
+        editRules = { navigate(Route.SmartRules, RulesFor.edit(it.ref.id)) },
+    )
+    if (order == null || favorites == null || playlists == null || smart == null) return
+    if (smart.isNotEmpty() && found == null) return
+    val favoritesName = stringResource(R.string.playlist_favorites)
+    val rows = remember(playlists, smart, found, favorites) {
+        listOf(PlaylistRow(PlaylistRef.favorites, favoritesName, favorites)) + playlistRows(playlists, smart, found)
+    }
+    val byRef = remember(rows) { rows.associateBy { it.ref } }
+    val shown = remember(order, byRef) {
+        onHome(order.map(PlaylistRef::from), byRef.mapValues { it.value.paths?.size }).map(byRef::getValue)
+    }
+    if (shown.isEmpty()) return
+    val covers = remember(shown, library) {
+        shown.map { row -> firstCovers(row.paths.orEmpty().asSequence().map { library.songAt(it) }) }
+    }
+    Section(R.string.nav_playlists) {
+        val list = rememberLazyListState()
+        SavePictures(list, covers) { covers }
+        LazyRow(
+            state = list,
+            contentPadding = PaddingValues(horizontal = EDGE),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            itemsIndexed(shown, key = { _, row -> row.ref.saved() }) { at, row ->
+                val count = row.paths?.size
+                val open = { options(ChosenPlaylist(row.ref, row.name, row.paths)) }
+                Box(Modifier.width(CARD)) {
+                    CoverEntry(
+                        cover = null,
+                        covers = covers[at],
+                        heart = 48.dp.takeIf { row.ref.kind == PlaylistKind.Favorites },
+                        mark = markOf(row.ref.kind),
+                        title = row.name,
+                        subtitle = count?.let { pluralStringResource(R.plurals.song_count, it, it) }.orEmpty(),
+                        asGrid = true,
+                        onOptions = open,
+                    ) {
+                        when (row.ref.kind) {
+                            PlaylistKind.Favorites -> navigate(Route.Favorites, "")
+                            PlaylistKind.Manual -> navigate(Route.Playlist, row.ref.id.toString())
+                            PlaylistKind.Smart -> navigate(Route.SmartPlaylist, row.ref.id.toString())
+                        }
+                    }
+                }
+            }
+        }
+    }
+    byRef[renaming?.let(PlaylistRef::from)]?.let { row ->
+        RenamePlaylistDialog(
+            ref = row.ref,
+            name = row.name,
+            onRename = {
+                renaming = null
+                if (row.ref.kind == PlaylistKind.Smart) {
+                    app.smartPlaylists.rename(row.ref.id, it)
+                } else {
+                    app.playlists.rename(row.ref.id, it)
+                }
+            },
+            onDismiss = { renaming = null },
+        )
     }
 }
 

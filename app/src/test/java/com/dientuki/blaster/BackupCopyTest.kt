@@ -33,7 +33,20 @@ import org.robolectric.annotation.Config
 private const val SONGS = 5_941
 private const val ONLY_HEARD = "content://card/only-heard/Canción secreta.opus"
 private const val LIMIT = 5L * 1024 * 1024
-private val KEPT_TABLES = setOf("favorite", "playlist", "playlist_song", "room_master_table", "android_metadata")
+private val SMART = SmartSpec(
+    listOf(SmartRule(SmartThing.Genre, Comparison.NoneOf, names = listOf("Live", "Demo"))),
+    SmartOrder.Most,
+    25,
+)
+private val KEPT_TABLES = setOf(
+    "favorite",
+    "playlist",
+    "playlist_song",
+    "smart_playlist",
+    "smart_rule",
+    "room_master_table",
+    "android_metadata",
+)
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -64,6 +77,9 @@ class BackupCopyTest {
             )
             database.history().insert(HeardEntity(ONLY_HEARD, 1L))
             repeat(50) { database.listens().insert(ListenEntity(ONLY_HEARD, it.toLong())) }
+            database.uses().count(PlaylistKind.Favorites, 0, 1L)
+            val id = database.smart().create(SmartPlaylistEntity("Loud", SmartOrder.Most, 25))
+            database.smart().insert(SMART.rows(id))
         }
     }
 
@@ -135,6 +151,9 @@ class BackupCopyTest {
             assertEquals(songs.reversed(), it.favorites().paths().first())
             val playlist = it.playlists().playlists().first().single().playlist
             assertEquals(songs, it.playlists().paths(playlist.id))
+            val smart = it.smart().saved().single().toSmart()
+            assertEquals("Loud" to SMART, smart.name to smart.spec)
+            assertTrue(it.uses().uses().isEmpty())
         }
         scope.cancel()
     }

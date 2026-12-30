@@ -272,4 +272,111 @@
         <item quantity="many">Faltan %d de canciones</item>
         <item quantity="other">Faltan %d canciones</item>
     </plurals>
+    <string name="smart_new_sheet">Nueva</string>
+    <string name="smart_kind_manual">Lista</string>
+    <string name="smart_kind_manual_text">Vos agregás las canciones</string>
+    <string name="smart_kind_smart">Lista inteligente</string>
+    <string name="smart_kind_smart_text">Vos ponés las reglas y ella busca las canciones</string>
+    <string name="smart_mark_manual">Hecha a mano</string>
+    <string name="smart_examples">Empezar con un ejemplo</string>
+    <string name="smart_example_unheard">Hace mucho que no suenan</string>
+    <string name="smart_example_unheard_text">Sin escuchar en los últimos 90 días</string>
+    <string name="smart_example_added">Agregadas este mes</string>
+    <string name="smart_example_added_text">Agregadas en los últimos 30 días</string>
+    <string name="smart_example_most">Las 50 más escuchadas</string>
+    <string name="smart_example_most_text">Las más escuchadas primero, hasta 50</string>
+    <string name="smart_example_favorites">Favoritas olvidadas</string>
+    <string name="smart_example_favorites_text">Favoritas, sin escuchar en 90 días</string>
+    <string name="smart_new">Nueva lista inteligente</string>
+    <string name="smart_edit">Editar reglas</string>
+    <string name="smart_save">Guardar</string>
+    <string name="smart_add_rule">Agregar una regla</string>
+    <string name="smart_remove_rule">Quitar regla</string>
+    <string name="smart_no_rules_text">Agregá una regla para decir qué canciones querés. Cada canción tiene que cumplir todas.</string>
+    <string name="smart_no_rules">Todavía no hay reglas</string>
+    <plurals name="smart_count">
+        <item quantity="one">%d canción cumple las reglas</item>
+        <item quantity="many">%d canciones cumplen las reglas</item>
+        <item quantity="other">%d canciones cumplen las reglas</item>
+    </plurals>
+    <string name="smart_genre">Género</string>
+    <string name="smart_artist">Artista</string>
+    <string name="smart_times">Veces escuchada</string>
+    <string name="smart_heard">Última escucha</string>
+    <string name="smart_favorite">Favorita</string>
+    <string name="smart_is">es %s</string>
+    <string name="smart_is_any">es alguno de %s</string>
+    <string name="smart_is_not">no es %s</string>
+    <string name="smart_is_none">no es ninguno de %s</string>
+    <string name="smart_before">antes de %d</string>
+    <string name="smart_after">después de %d</string>
+    <plurals name="smart_in_last">
+        <item quantity="one">en el último %d día</item>
+        <item quantity="many">en los últimos %d días</item>
+        <item quantity="other">en los últimos %d días</item>
+    </plurals>
+    <plurals name="smart_not_in_last">
+        <item quantity="one">no en el último %d día</item>
+        <item quantity="many">no en los últimos %d días</item>
+        <item quantity="other">no en los últimos %d días</item>
+    </plurals>
+    <plurals name="smart_before_last">
+        <item quantity="one">antes del último %d día</item>
+        <item quantity="many">antes de los últimos %d días</item>
+        <item quantity="other">antes de los últimos %d días</item>
+    </plurals>
+    <plurals name="smart_more_than">
+        <item quantity="one">más de %d vez</item>
+        <item quantity="many">más de %d veces</item>
+        <item quantity="other">más de %d veces</item>
+    </plurals>
+    <plurals name="smart_fewer_than">
+        <item quantity="one">menos de %d vez</item>
+        <item quantity="many">menos de %d veces</item>
+        <item quantity="other">menos de %d veces</item>
+    </plurals>
+    <string name="smart_never">nunca</string>
+    <string name="smart_yes">Sí</string>
+    <string name="smart_no">No</string>
+    <string name="smart_op_any">Es alguno de</string>
+    <string name="smart_op_none">No es ninguno de</string>
+    <string name="smart_op_is">Es</string>
+    <string name="smart_op_before">Antes de</string>
+    <string name="smart_op_after">Después de</string>
+    <string name="smart_op_in_last">En los últimos</string>
+    <string name="smart_op_not_in_last">No en los últimos</string>
+    <string name="smart_op_before_last">Antes de los últimos</string>
+    <string name="smart_op_more">Más de</string>
+    <string name="smart_op_fewer">Menos de</string>
+    <string name="smart_op_never">Nunca</string>
+    <plurals name="smart_days">
+        <item quantity="one">día</item>
+        <item quantity="many">días</item>
+        <item quantity="other">días</item>
+    </plurals>
+    <plurals name="smart_times_unit">
+        <item quantity="one">vez</item>
+        <item quantity="many">veces</item>
+        <item quantity="other">veces</item>
+    </plurals>
+    <string name="smart_a_year">Un año</string>
+    <string name="smart_less">Menos</string>
+    <string name="smart_more">Más</string>
+    <string name="smart_never_included">Las que nunca escuchaste también entran.</string>
+    <string name="smart_done">Listo</string>
+    <string name="smart_order_limit">Orden y límite</string>
+    <string name="smart_order">Orden</string>
+    <string name="smart_limit">Límite</string>
+    <string name="smart_no_limit">Ninguno</string>
+    <string name="smart_order_added">Últimas agregadas primero</string>
+    <string name="smart_order_most">Más escuchadas primero</string>
+    <string name="smart_order_unheard">Más tiempo sin escuchar primero</string>
+    <string name="smart_order_random">Al azar</string>
+    <string name="smart_empty">Ninguna canción cumple estas reglas.</string>
+    <string name="smart_discard_title">¿Descartar los cambios?</string>
+    <string name="smart_discard">Descartar</string>
+    <string name="smart_keep_editing">Seguir editando</string>
+    <string name="smart_save_failed">No se pudieron guardar las reglas.</string>
+    <string name="smart_heard_failed">No se pudo leer lo que escuchaste.</string>
+    <string name="home_playlists_text">Necesita al menos 3 listas, contando Favoritos.</string>
 </resources>

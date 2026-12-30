@@ -21,6 +21,15 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private const val AWKWARD = "\"a\\b\"\nc\td\u0001 ñandú 夜 🎵 /"
+private val EVERY_RULE = listOf(
+    SmartRule(SmartThing.Genre, Comparison.AnyOf, names = listOf("Metal", "Punk")),
+    SmartRule(SmartThing.Artist, Comparison.NoneOf, names = listOf("Nina \"x\"")),
+    SmartRule(SmartThing.Year, Comparison.Is, 2004),
+    SmartRule(SmartThing.Added, Comparison.BeforeLast, 7),
+    SmartRule(SmartThing.Times, Comparison.Never),
+    SmartRule(SmartThing.Heard, Comparison.NotInLast, 90),
+    SmartRule(SmartThing.Favorite, Comparison.No),
+)
 private const val EMPTY_COPY = """{"app":"Blaster","format":1,"favorites":[],"playlists":[]}"""
 
 @RunWith(RobolectricTestRunner::class)
@@ -157,6 +166,54 @@ class ImportFileTest {
         assertEquals(listOf<CopyRead>(CopyRead.Failed), refused)
         assertEquals(emptyList<String>(), favorites())
         assertEquals(emptyList<Pair<String, List<String>>>(), playlists())
+    }
+
+    // Spec 042, REQ-16 AC-11
+    @Test
+    fun `brings back every rule, order and limit, and once`() {
+        val smart = SmartOrder.entries.mapIndexed { at, order ->
+            SmartPlaylist(at.toLong(), "$AWKWARD $order", SmartSpec(EVERY_RULE, order, SMART_LIMITS[at % SMART_LIMITS.size]))
+        }
+        val text = copyText(emptyList(), emptyList(), library, OffsetDateTime.of(2026, 12, 28, 1, 2, 3, 0, ZoneOffset.UTC), smart)
+
+        assertEquals(
+            CopyRead.Copy(BlasterCopy(emptyList(), emptyList(), smart.map { CopySmart(it.name, it.spec) })),
+            read(text),
+        )
+        import(text)
+        import(text)
+        assertEquals(smart.map { it.name to it.spec }.toSet(), smartSaved().toSet())
+        assertEquals(smart.size, smartSaved().size)
+    }
+
+    // Spec 042, REQ-16
+    @Test
+    fun `leaves out a smart playlist it cannot understand and refuses a damaged one`() {
+        fun smart(rules: String, order: String = "name") =
+            """{"name":"R","order":"$order","limit":0,"rules":[$rules]}"""
+        val good = """{"thing":"year","comparison":"after","number":2000}"""
+        fun text(vararg entries: String) =
+            """{"app":"Blaster","format":1,"favorites":[],"playlists":[],"smartPlaylists":[${entries.joinToString()}]}"""
+
+        val unknown = text(
+            smart(good),
+            smart("""{"thing":"mood","comparison":"is","number":1}"""),
+            smart("""{"thing":"year","comparison":"anyOf","number":1}"""),
+            smart(good, "shuffled"),
+        )
+        val read = (read(unknown) as CopyRead.Copy).copy
+        assertEquals(1 to 3, read.smart.size to read.skipped)
+
+        listOf(
+            text("""{"name":"R","limit":0,"rules":[]}"""),
+            text(smart("""{"thing":"genre","comparison":"anyOf"}""")),
+            text(smart("""{"thing":"year","comparison":"after","number":"2000"}""")),
+            text("""{"name":" ","order":"name","limit":0,"rules":[]}"""),
+        ).forEach { assertEquals(it, CopyRead.NotACopy, read(it)) }
+    }
+
+    private fun smartSaved() = runBlocking {
+        database.smart().saved().map { it.toSmart() }.map { it.name to it.spec }
     }
 
     private fun read(text: String) = readCopy({ ByteArrayInputStream(text.toByteArray()) })

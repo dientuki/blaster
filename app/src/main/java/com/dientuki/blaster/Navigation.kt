@@ -24,6 +24,8 @@ enum class Route {
     Playlists,
     Favorites,
     Playlist,
+    SmartPlaylist,
+    SmartRules,
     Settings,
     History,
     HomeSettings,
@@ -80,6 +82,22 @@ data class Places(
             section != Section.Home -> copy(section = Section.Home)
             else -> null
         }
+    }
+
+    // Spec 042, REQ-1
+    fun replaced(id: Int, route: Route, argument: String): Places {
+        fun List<Screen>.saved(): List<Screen> {
+            val at = indexOfFirst { it.id == id }
+            if (at < 0) return this
+            val under = getOrNull(at - 1)
+            val rest = take(at) + drop(at + 1)
+            return if (under?.route == route && under.argument == argument) {
+                rest
+            } else {
+                take(at) + Screen(nextId, route, argument) + drop(at + 1)
+            }
+        }
+        return copy(paths = paths.mapValues { it.value.saved() }, over = over.saved())
     }
 
     fun save(): List<String> =

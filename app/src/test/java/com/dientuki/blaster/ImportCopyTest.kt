@@ -151,10 +151,43 @@ class ImportCopyTest {
         assertEquals(4, result.songs)
     }
 
+    // Spec 042, REQ-16 AC-11
+    @Test
+    fun `adds a smart playlist once, and after another with its name`() {
+        val metal = SmartSpec(listOf(SmartRule(SmartThing.Genre, Comparison.AnyOf, names = listOf("Metal", "Punk"))), limit = 25)
+        val reversed = SmartSpec(listOf(SmartRule(SmartThing.Genre, Comparison.AnyOf, names = listOf("Punk", "Metal"))), limit = 25)
+        val copy = copyOf(smart = listOf(CopySmart("Loud", metal)))
+        fun add(smart: List<SmartPlaylist>, manual: List<Playlist> = emptyList()) =
+            imported(copy, emptyList(), manual, "Favorites", finder, smart).smart
+
+        assertEquals(listOf(CopySmart("Loud", metal)), add(emptyList()))
+        assertEquals(emptyList<CopySmart>(), add(listOf(SmartPlaylist(1, "loud", reversed))))
+        val other = SmartPlaylist(1, "Loud", metal.copy(limit = 50))
+        assertEquals(listOf(CopySmart("Loud (2)", metal)), add(listOf(other)))
+        assertEquals(emptyList<CopySmart>(), add(listOf(other, SmartPlaylist(2, "Loud (2)", metal))))
+        assertEquals(listOf(CopySmart("Loud (2)", metal)), add(emptyList(), listOf(Playlist(1, "Loud", emptyList()))))
+    }
+
+    // Spec 042, REQ-16
+    @Test
+    fun `renames a normal playlist whose name a smart one holds, and joins it the next time`() {
+        val copy = copyOf(playlists = listOf(CopyPlaylist("Loud", listOf(path("a")))))
+        val smart = listOf(SmartPlaylist(1, "loud", SmartSpec()))
+
+        val first = imported(copy, emptyList(), emptyList(), "Favorites", finder, smart)
+        val second = imported(copy, emptyList(), listOf(Playlist(3, "Loud (2)", listOf("a"))), "Favorites", finder, smart)
+
+        assertEquals(listOf(JoinedPlaylist(null, "Loud (2)", listOf("a"))), first.playlists)
+        assertEquals(emptyList<JoinedPlaylist>(), second.playlists)
+    }
+
     private fun path(path: String) = CopySong(path)
 
-    private fun copyOf(favorites: List<CopySong> = emptyList(), playlists: List<CopyPlaylist> = emptyList()) =
-        BlasterCopy(favorites, playlists)
+    private fun copyOf(
+        favorites: List<CopySong> = emptyList(),
+        playlists: List<CopyPlaylist> = emptyList(),
+        smart: List<CopySmart> = emptyList(),
+    ) = BlasterCopy(favorites, playlists, smart)
 
     private fun song(
         name: String,

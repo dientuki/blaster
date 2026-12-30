@@ -75,6 +75,29 @@ class ExportCopyTest {
         assertTrue(text.contains(""""name": "\"a\\b\"\u000ac\u0009d\u0001 ñandú 夜 🎵 /""""))
     }
 
+    // Spec 042, REQ-16
+    @Test
+    fun `adds the smart playlists only when there is one`() {
+        val none = copyText(emptyList(), emptyList(), library, created)
+        val rules = listOf(SmartRule(SmartThing.Heard, Comparison.NotInLast, 90))
+        val smart = listOf(SmartPlaylist(1, "Old", SmartSpec(rules, SmartOrder.Unheard, 50)))
+
+        assertEquals(none, copyText(emptyList(), emptyList(), library, created, emptyList()))
+        assertFalse(none.contains("smartPlaylists"))
+        assertTrue(
+            copyText(emptyList(), emptyList(), library, created, smart).endsWith(
+                """  "playlists": [],
+  "smartPlaylists": [
+    { "name": "Old", "order": "longestUnheard", "limit": 50, "rules": [
+      { "thing": "lastHeard", "comparison": "notInTheLast", "number": 90 }
+    ] }
+  ]
+}
+""",
+            ),
+        )
+    }
+
     // Spec 024, AC-7
     @Test
     fun `names the copy by the date`() {
