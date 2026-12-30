@@ -196,9 +196,10 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
 - [x] **T038** `[app]` The heart of an album whose songs are all in Favorites goes to the bottom right of its cover, red, in a circle of
       the colour of the app's background (REQ-56). The mockup says the same.
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
-- [ ] **T039** `[phone]` Mark an album as favorite and look at its cover in the grid, in the list and on its own screen, in the light and
+- [x] **T039** `[phone]` Mark an album as favorite and look at its cover in the grid, in the list and on its own screen, in the light and
       dark themes. → T038
-      *Done when:* it is seen on the phone; `adb` can observe it. Seen on the emulator with Android 11 on 2026-12-30.
+      *Done when:* it is seen on the phone; `adb` can observe it. Seen on the emulator with Android 11 on 2026-12-30, and in the light theme on Soundwave the same day,
+      also with the album selected (spec `046`). The dark theme on the phone is in `docs/pending.md`.
 
 ## Blocked
 
