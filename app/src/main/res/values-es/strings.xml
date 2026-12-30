@@ -253,4 +253,23 @@
     <string name="eye_candy_comet_rest">Tiempo entre cometas</string>
     <string name="eye_candy_saver">Ahorro de batería</string>
     <string name="eye_candy_saver_text">Desactiva los efectos con movimiento mientras el teléfono ahorra batería</string>
+    <string name="sleep_timer">Temporizador para dormir</string>
+    <string name="sleep_minutes">min</string>
+    <string name="sleep_hour">hora</string>
+    <string name="sleep_song_end">Al terminar la canción</string>
+    <string name="sleep_queue_end">Al terminar la cola</string>
+    <string name="sleep_off">Desactivar</string>
+    <string name="sleep_minutes_short">%d min</string>
+    <string name="sleep_song_short">Esta canción</string>
+    <string name="sleep_song_left">Hasta que termine la canción</string>
+    <plurals name="sleep_minutes_left">
+        <item quantity="one">Falta %d minuto</item>
+        <item quantity="many">Faltan %d de minutos</item>
+        <item quantity="other">Faltan %d minutos</item>
+    </plurals>
+    <plurals name="sleep_songs_left">
+        <item quantity="one">Falta %d canción</item>
+        <item quantity="many">Faltan %d de canciones</item>
+        <item quantity="other">Faltan %d canciones</item>
+    </plurals>
 </resources>

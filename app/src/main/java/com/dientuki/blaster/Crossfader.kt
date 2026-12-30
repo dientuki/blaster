@@ -62,6 +62,14 @@ class Crossfader(
             if (!value) wake()
         }
 
+    // Spec 041, REQ-3
+    var stopsAtEnd = false
+        set(value) {
+            field = value
+            active.exo.pauseAtEndOfMediaItems = value
+            if (value) discard() else wake()
+        }
+
     init {
         first.exo.addListener(listenerOf(first.exo))
         scope.launch {
@@ -93,7 +101,7 @@ class Crossfader(
         }
     }
 
-    private fun due() = choices.value.on && !leaving && fading == null && active.exo.isPlaying
+    private fun due() = choices.value.on && !stopsAtEnd && !leaving && fading == null && active.exo.isPlaying
 
     private fun look(): Long {
         val exo = active.exo

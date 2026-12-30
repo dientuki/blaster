@@ -21,6 +21,7 @@ class SoundGate(
     private val scope: CoroutineScope,
     private val crossfader: () -> Crossfader?,
     private val choices: StateFlow<FadeChoices>,
+    private val over: () -> Boolean = { false },
     private val onPlayUnheard: () -> Unit,
 ) {
     private val phone = PhoneSound(context, scope, onChange = ::changed, onOutput = ::outputChanged, onUnplugged = ::unplugged)
@@ -35,6 +36,8 @@ class SoundGate(
     private val active get() = crossfader()?.active
 
     fun play() {
+        // Spec 041, REQ-8
+        over()
         val deck = active ?: return
         settling?.cancel()
         if (deck.exo.mediaItemCount > 0 && answer(Happened.Play, moment(deck)) == Answer.Hold) {
@@ -132,6 +135,8 @@ class SoundGate(
     private suspend fun settle() {
         while (true) {
             val deck = active ?: return
+            // Spec 041, REQ-8
+            if (over()) return endWait("the sleep timer ended")
             when (answer(Happened.Sound, moment(deck))) {
                 Answer.AskAgain -> delay(CALL_ASKED_AGAIN_MS)
                 Answer.GoOn -> return goOn(deck)

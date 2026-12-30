@@ -62,7 +62,9 @@ const val PLAYBACK_LOG = "BlasterPlayback"
 
 private const val POSITION_SAVE_MS = 5_000L
 
-private val SILENT_EVENTS = setOf(Player.EVENT_VOLUME_CHANGED, Player.EVENT_AUDIO_ATTRIBUTES_CHANGED)
+// Spec 041, NFR-2
+private val SILENT_EVENTS =
+    setOf(Player.EVENT_VOLUME_CHANGED, Player.EVENT_AUDIO_ATTRIBUTES_CHANGED, Player.EVENT_MEDIA_METADATA_CHANGED)
 
 private val TOGGLE_KEYS = setOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK)
 
@@ -87,6 +89,7 @@ open class PlaybackService : MediaSessionService() {
     private var restoredFrom: Library? = null
     private var crossfader: Crossfader? = null
     private var gate: SoundGate? = null
+    private var sleep: SleepWatch? = null
     private var playback: HandlerThread? = null
     private var seed: RadioSeed? = null
     private val ejected = mutableSetOf<String>()
@@ -109,6 +112,7 @@ open class PlaybackService : MediaSessionService() {
             library = { app.library.value ?: restoredFrom },
             folders = { app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() } },
             itemOf = ::mediaItem,
+            stops = { app.sleep.value == Sleep.QueueEnd },
         )
     }
     // Spec 018, NFR-3
@@ -210,9 +214,27 @@ open class PlaybackService : MediaSessionService() {
         app.loadSpeeds
         lockScreen = LockScreenNotifier(this)
         // Spec 040, REQ-5
-        gate = SoundGate(this, scope, crossfader = { crossfader }, choices = app.fades.current) {
+        gate = SoundGate(
+            context = this,
+            scope = scope,
+            crossfader = { crossfader },
+            choices = app.fades.current,
+            // Spec 041, REQ-8
+            over = { sleep?.expire() == true },
+        ) {
             app.notices.trySend(Notice.NoSound)
         }
+        // Spec 041, REQ-6
+        sleep = SleepWatch(
+            timer = app.sleep,
+            scope = scope,
+            crossfader = { crossfader },
+            gate = { gate },
+            playing = app.nowPlaying,
+            languages = app.languages,
+            text = { resources.sleepText(it) },
+            onChange = ::followSleep,
+        )
         val first = deck(audioAttributes, thread.looper, sounds = true)
         app.spectrum.value = first.heard
         ejection = releaseBeforeEjection()
@@ -244,6 +266,8 @@ open class PlaybackService : MediaSessionService() {
             // Spec 025, REQ-3 REQ-7
             onSwap = { deck, ms ->
                 app.crossfading.value = Crossfading(SystemClock.elapsedRealtime(), ms)
+                // Spec 041, REQ-6
+                sleep?.tell()
                 show(deck)
             },
             onEnd = { app.crossfading.value = null },
@@ -265,6 +289,14 @@ open class PlaybackService : MediaSessionService() {
                 keep(player)
             }
         }
+        sleep?.start()
+    }
+
+    // Spec 041, REQ-4 REQ-5 REQ-7
+    private fun followSleep() {
+        val player = crossfader?.active?.player ?: return
+        queueEnd.follow(player)
+        goOnWithRadio(player)
     }
 
     // Spec 017, REQ-9 NFR-7
@@ -281,6 +313,7 @@ open class PlaybackService : MediaSessionService() {
             exo,
             queueEnd,
             gate!!,
+            getString(R.string.detail_separator),
             onLoaded = {
                 queueEnd.follow(it)
                 keep(it)
@@ -294,6 +327,7 @@ open class PlaybackService : MediaSessionService() {
         exo.addListener(followAlbum(exo, album))
         exo.addListener(noteSettled())
         exo.addListener(gate!!.follow(exo))
+        exo.addListener(sleep!!.follow(exo))
         player.addListener(publisher(exo))
         player.addListener(keepRadioGoing(exo))
         return Deck(exo, player, heardBy(exo, feed))
@@ -607,7 +641,8 @@ open class PlaybackService : MediaSessionService() {
                 // Spec 034, REQ-6
                 queueEnd.ready()
                 if (player.playerError !== error) return@launch
-                queuePlayer.skipFailed()
+                // Spec 041, REQ-9
+                if (!queuePlayer.skipFailed()) sleep?.musicEnded()
             }
         }
     }
@@ -666,6 +701,8 @@ open class PlaybackService : MediaSessionService() {
         val library = app.library.value ?: restoredFrom ?: return
         val kept = seed?.takeIf { it.origin == origin } ?: library.seedOf(origin, app.unnamedArtists) ?: return
         seed = kept
+        // Spec 041, REQ-5
+        if (app.sleep.value == Sleep.QueueEnd) return
         if (!radioIsDue(player.mediaItemCount, player.currentMediaItemIndex)) return
         adding = scope.launch { addGroup(player, library, kept) }
     }
@@ -755,6 +792,7 @@ open class PlaybackService : MediaSessionService() {
         session = null
         crossfader = null
         gate = null
+        sleep = null
         app.crossfading.value = null
         app.spectrum.value = null
         playback?.quitSafely()

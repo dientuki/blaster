@@ -146,7 +146,11 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
                 nowPlaying = nowPlaying,
                 player = player,
                 title = stringResource(R.string.app_name),
-                barEnd = { Clock() },
+                // Spec 041, REQ-6
+                barEnd = {
+                    SleepNote(nowPlaying)
+                    Clock()
+                },
                 songEnd = {
                     if (allIn(listOf(song), saved.orEmpty())) {
                         Icon(

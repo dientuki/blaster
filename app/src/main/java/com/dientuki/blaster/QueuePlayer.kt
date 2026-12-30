@@ -33,6 +33,7 @@ class QueuePlayer(
     private val player: ExoPlayer,
     private val end: QueueEnd,
     private val gate: SoundGate,
+    private val separator: String,
     private val onLoaded: (QueuePlayer) -> Unit,
     private val onAsked: (QueuePlayer, Long, Int) -> Unit,
 ) : ForwardingPlayer(player) {
@@ -56,6 +57,14 @@ class QueuePlayer(
             report()
         }
 
+    // Spec 041, REQ-6
+    var note: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            tellMetadata()
+        }
+
     private val listeners = CopyOnWriteArraySet<Player.Listener>()
     private var forwarding = false
     private var told = Reported(player.playWhenReady, player.playbackSuppressionReason, player.isPlaying)
@@ -75,20 +84,35 @@ class QueuePlayer(
         })
     }
 
-    fun skipFailed() {
+    fun skipFailed(): Boolean {
         val back = goingBack
         goingBack = false
         player.currentMediaItem?.let { failed += it.mediaId }
-        if ((0 until player.mediaItemCount).all { player.getMediaItemAt(it).mediaId in failed }) return
+        if ((0 until player.mediaItemCount).all { player.getMediaItemAt(it).mediaId in failed }) return false
         if (back) {
-            if (!hasSongBefore()) return
+            if (!hasSongBefore()) return false
             player.seekToPreviousMediaItem()
             goingBack = true
         } else {
-            if (!player.hasNextMediaItem()) return
+            if (!player.hasNextMediaItem()) return false
             player.seekToNextMediaItem()
         }
         player.prepare()
+        return true
+    }
+
+    override fun getMediaMetadata(): MediaMetadata {
+        val own = player.mediaMetadata
+        val added = note ?: return own
+        val artist = listOfNotNull(own.artist?.toString()?.takeIf { it.isNotEmpty() }, added).joinToString(separator)
+        return own.buildUpon().setArtist(artist).build()
+    }
+
+    private fun tellMetadata() {
+        val metadata = mediaMetadata
+        listeners.forEach { it.onMediaMetadataChanged(metadata) }
+        val events = Player.Events(FlagSet.Builder().add(Player.EVENT_MEDIA_METADATA_CHANGED).build())
+        listeners.forEach { it.onEvents(this, events) }
     }
 
     fun stayPut() {
@@ -354,7 +378,7 @@ class Forwarded(
     override fun onTimelineChanged(timeline: Timeline, reason: Int) = tell { it.onTimelineChanged(timeline, reason) }
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = tell { it.onMediaItemTransition(mediaItem, reason) }
     override fun onTracksChanged(tracks: Tracks) = tell { it.onTracksChanged(tracks) }
-    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = tell { it.onMediaMetadataChanged(mediaMetadata) }
+    override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = tell { it.onMediaMetadataChanged(owner.mediaMetadata) }
     override fun onPlaylistMetadataChanged(mediaMetadata: MediaMetadata) = tell { it.onPlaylistMetadataChanged(mediaMetadata) }
     override fun onIsLoadingChanged(isLoading: Boolean) = tell { it.onIsLoadingChanged(isLoading) }
     override fun onLoadingChanged(isLoading: Boolean) = tell { it.onLoadingChanged(isLoading) }
