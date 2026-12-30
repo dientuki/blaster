@@ -20,12 +20,10 @@ private const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
 private const val MUTE_CHANGED = "android.media.STREAM_MUTE_CHANGED_ACTION"
 private const val STREAM_EXTRA = "android.media.EXTRA_VOLUME_STREAM_TYPE"
 
-private val READ_AGAIN_AFTER_MS = listOf(250L, 750L, 1_000L)
+val READ_AGAIN_AFTER_MS = listOf(250L, 750L, 1_000L)
 
 private val OTHER_PLAYERS =
     setOf(AudioAttributes.USAGE_UNKNOWN, AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_GAME)
-
-private val NOT_FOR_MUSIC = setOf(AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_TELEPHONY)
 
 // Spec 040, REQ-1 REQ-4 REQ-7 NFR-2 NFR-6
 class PhoneSound(
@@ -60,7 +58,7 @@ class PhoneSound(
 
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
-            val new = added.filter { it.isSink && it.type !in NOT_FOR_MUSIC && outputs.add(it.id) }
+            val new = added.filter { it.isSink && countsAsOutput(it.type) && outputs.add(it.id) }
             if (new.isEmpty()) return
             Log.i(PLAYBACK_LOG, "Output: connected, type ${new.joinToString { it.type.toString() }}")
             onOutput()

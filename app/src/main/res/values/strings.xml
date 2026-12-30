@@ -411,4 +411,14 @@
         <item quantity="other">%,d times</item>
     </plurals>
     <string name="stats_empty">Nothing heard in this period.</string>
+    <string name="output_speaker">Phone speaker</string>
+    <string name="output_wired">Wired headphones</string>
+    <string name="output_usb">USB audio</string>
+    <string name="output_bluetooth">Bluetooth</string>
+    <string name="output_other">Other output</string>
+    <string name="output_spoken">Playing on %s</string>
+    <string name="output_title">Play Blaster on</string>
+    <string name="output_automatic">Automatic</string>
+    <string name="output_automatic_now">Now: %s</string>
+    <string name="output_failed">The output could not be changed.</string>
 </resources>

@@ -148,6 +148,8 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
                 title = stringResource(R.string.app_name),
                 // Spec 041, REQ-6
                 barEnd = {
+                    // Spec 045, REQ-7
+                    OutputButton(nowPlaying)
                     SleepNote(nowPlaying)
                     Clock()
                 },

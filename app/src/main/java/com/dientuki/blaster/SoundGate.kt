@@ -22,13 +22,15 @@ class SoundGate(
     private val crossfader: () -> Crossfader?,
     private val choices: StateFlow<FadeChoices>,
     private val over: () -> Boolean = { false },
+    private val followsAndroid: () -> Boolean = { true },
     private val onPlayUnheard: () -> Unit,
 ) {
-    private val phone = PhoneSound(context, scope, onChange = ::changed, onOutput = ::outputChanged, onUnplugged = ::unplugged)
+    private val phone = PhoneSound(context, scope, onChange = ::changed, onOutput = ::devicesChanged, onUnplugged = ::unplugged)
     private var holder: QueuePlayer? = null
     private var leaving: QueuePlayer? = null
     private var settling: Job? = null
     private var ramp: Job? = null
+    private var readingAgain: Job? = null
     private var otherOutput = false
 
     val waiting get() = holder != null
@@ -99,6 +101,7 @@ class SoundGate(
     fun release() {
         settling?.cancel()
         ramp?.cancel()
+        readingAgain?.cancel()
         phone.release()
     }
 
@@ -146,6 +149,32 @@ class SoundGate(
         }
     }
 
+    // Spec 045, NFR-2
+    fun chosen() {
+        outputChanged()
+        readingAgain?.cancel()
+        readingAgain = scope.launch {
+            for (wait in READ_AGAIN_AFTER_MS) {
+                delay(wait)
+                changed()
+            }
+        }
+    }
+
+    // Spec 045, REQ-4
+    fun lost() {
+        val deck = active ?: return
+        settling?.cancel()
+        ramp?.cancel()
+        endWait("the chosen output is gone")
+        if (leaving != null) finishLeaving() else deck.exo.pause()
+        otherOutput = true
+    }
+
+    private fun devicesChanged() {
+        if (followsAndroid()) outputChanged()
+    }
+
     // Spec 040, REQ-13
     private fun outputChanged() {
         if (!choices.value.onOutput) return
@@ -160,6 +189,8 @@ class SoundGate(
     }
 
     private fun unplugged() {
+        // Spec 045, REQ-4
+        if (!followsAndroid()) return
         if (answer(Happened.HeadphonesGone, Moment(waiting = waiting)) == Answer.StayPaused) {
             settling?.cancel()
             endWait("headphones disconnected")

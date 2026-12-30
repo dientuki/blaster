@@ -417,4 +417,14 @@
         <item quantity="other">%,d veces</item>
     </plurals>
     <string name="stats_empty">No escuchaste nada en este período.</string>
+    <string name="output_speaker">Parlante del teléfono</string>
+    <string name="output_wired">Auriculares con cable</string>
+    <string name="output_usb">Audio USB</string>
+    <string name="output_bluetooth">Bluetooth</string>
+    <string name="output_other">Otra salida</string>
+    <string name="output_spoken">Suena en %s</string>
+    <string name="output_title">Reproducir Blaster en</string>
+    <string name="output_automatic">Automática</string>
+    <string name="output_automatic_now">Ahora: %s</string>
+    <string name="output_failed">No se pudo cambiar la salida.</string>
 </resources>
