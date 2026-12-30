@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -123,6 +124,7 @@ class SmartPlaylists(
                 written
             }
         }
+        saved?.let { written -> all.first { list -> list.orEmpty().any { it.id == written } } }
         saved
     }
 

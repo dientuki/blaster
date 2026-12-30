@@ -101,6 +101,18 @@ class SmartPlaylistsTest {
 
     // Spec 042, REQ-1
     @Test
+    fun `has a new one in the list by the time it says it is saved`() {
+        runBlocking { playlists.all.first { it != null } }
+
+        repeat(20) {
+            val id = save("Road $it", never)!!
+
+            assertEquals(true, playlists.all.value.orEmpty().any { saved -> saved.id == id })
+        }
+    }
+
+    // Spec 042, REQ-1
+    @Test
     fun `refuses a name held by either kind or by Favorites, and edits one that is there`() {
         runBlocking { database.playlists().create(PlaylistEntity("Manual")) }
         val id = save("Smart", never)!!
