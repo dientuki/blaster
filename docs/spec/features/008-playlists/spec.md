@@ -1,8 +1,8 @@
 ---
 title: Playlists
-spec_version: 0.5.0
+spec_version: 0.6.0
 created_at: 2026-12-24
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 status: Approved
 ---
 
@@ -36,12 +36,13 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
       Playlists, where it starts empty, and while sending songs, where it starts with them.
 - [x] **REQ-2 (Name)**: A name must not be blank, nor equal to another playlist's or to "Favorites",
       ignoring case and the spaces around it. A refused name must be explained and what was typed kept.
-- [x] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
-      several playlists in one go, and to a new one. It goes at the end of each.
-- [x] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
-      REQ-55), the user must be able to send all their available songs in the same way. They go at the
-      end of each playlist, in the album's order, and an artist's album by album. Decided by the user on
-      2026-12-24.
+- [ ] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
+      several playlists in one go, and to a new one. It goes first in each, so that the playlist's cover
+      (`036`), made of its first songs, changes with it. Changed by the user on 2026-12-30; until then it went last.
+- [ ] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
+      REQ-55), the user must be able to send all their available songs in the same way. They go first
+      in each playlist, before those it had, in the album's order, and an artist's album by album. Decided by the user on
+      2026-12-24; that they go first and not last, on 2026-12-30.
 - [x] **REQ-5 (Once each)**: A playlist must hold a song at most once. When choosing playlists, those
       that already hold the song, or all the songs being sent, must be told apart and not be offered
       again. One that holds only some of them must get the ones missing, and those it had keep their
@@ -137,7 +138,7 @@ Article VIII is on hold.
       there are no playlists yet, and no made-up name appears.
 - [x] **AC-2**: When the user creates "Road" from Playlists and sends a song to it from Tracks, then
       "Road" shows 1 song, with that song's cover, and playing it sounds that song.
-- [x] **AC-3**: Given two playlists, when a song is sent to both in one go, then it is last in each;
+- [ ] **AC-3**: Given two playlists with songs, when a song is sent to both in one go, then it is first in each and their covers show its own;
       when its options are opened again, then both appear as already holding it.
 - [x] **AC-4**: When a song is sent to a new playlist, then the playlist exists with that song in it.
 - [x] **AC-5 (failure)**: Given "Road", when the user tries to create " road ", then the app says the

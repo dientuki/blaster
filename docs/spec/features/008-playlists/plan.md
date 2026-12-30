@@ -1,7 +1,7 @@
 ---
 title: Playlists — Implementation Plan
-spec_version: 0.4.1
-last_updated: 2026-12-25
+spec_version: 0.6.0
+last_updated: 2026-12-30
 status: Approved
 ---
 
@@ -59,6 +59,10 @@ hold everything sent), `playableOf`, `Group.inAlbumOrder`; `playQueue(fromPlayli
 which already meet REQ-8, REQ-9 and REQ-13; `ListRow`, `Cover`, `PlayButtons`, `TitleBar`, `EmptyText`,
 `IconAction`, `Option`; `Found`, which leaves a screen whose content no longer exists; the `AlertDialog` of
 Folders as the model for the two dialogs; `ic_add`, `ic_remove` and `ic_list`.
+
+**Songs sent go first (2026-12-30).** REQ-3 and REQ-4 changed: `withAdded`, in `Playlists.kt`, puts the missing songs before those saved, in the order sent. It is the only place, for a song, an album or an artist, and a new playlist or the
+queue saved as one come out the same. The cover needs no code: it is made from the first songs (`036`). `ImportCopy.kt` joins by its own function and does not change: a copy (`035`) or a `.m3u8` (`038`) still adds at the end. Playlists
+already made keep their order.
 
 ## New Concepts
 
@@ -189,7 +193,7 @@ migration. The library's database does not change and is not wiped.
 - `PlaylistsTest.kt`: defends against songs lost, repeated or out of order in a playlist, with no error
   anywhere. No Room and no `Player`:
   - names: blank, repeated with other case or spaces, with accents (`ÑANDÚ`), and "favorites" (REQ-2);
-  - adding: at the end, in order, only the missing ones, the rest in their place; a list that repeats a song
+  - adding: first, in the order sent, only the missing ones, the rest in their place; a list that repeats a song
     adds it once (REQ-5);
   - a playlist appears as already holding an album only with all the available songs sent (REQ-5);
   - moving: from last to first, first to last, one place, and to its own place, with an unavailable song in

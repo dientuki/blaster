@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.71.0
+spec_version: 0.72.0
 created_at: 2026-12-24
 last_updated: 2026-12-30
 status: Approved
@@ -176,7 +176,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       starting empty, which the screen must say; tapping one plays it. It is kept between runs, as spec
       `019` says; changed by the user on 2026-12-25, it was forgotten when the app's process ended. Added by
       the user on 2026-12-24; it started from made-up songs until spec `007`. A song enters once it has been
-      heard and is left, as spec `019`, REQ-1 says; changed by the user on 2026-12-26.
+      heard and is left, as spec `019`, REQ-1 says; changed by the user on 2026-12-26. The favorites have the
+      heart of the other lists of songs (REQ-74), in list and in grid: 2026-12-30, for spec `046`.
 
 - [x] **REQ-33 (Which lock screen)**: Settings must let the user choose between Blaster's lock
       screen and the system's media card, the one at first, which then shows the cover. The choice
@@ -289,14 +290,14 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-53 (Album options)**: A bottom sheet like that of REQ-51 must open for an album, from an
       options button beside Play and shuffle in its detail and, in any grid or list of albums, from an
-      options button on each album or by holding it. Its header has the cover, title, album artist and
+      options button on each album or, in Home, by holding it; elsewhere, holding it selects it (REQ-88). Its header has the cover, title, album artist and
       the same two icons; under it: Play and Shuffle (not in the detail, which has its own buttons), Play album
       radio, Play next, Add to queue and Add to playlist. It has no Go to artist. Play next and Add to
       queue take all the album's available songs in order, after the current song or last. Play album
       radio starts the radio of the album, as Play song radio does for a song (spec `009`); Add to
       playlist opens the sheet of REQ-61 with the album's available songs; favorite is that of REQ-56;
       an album with no available song opens no sheet. Added by the user on 2026-12-24; Shuffle on
-      2026-12-27, for spec `032`.
+      2026-12-27, for spec `032`. Until 2026-12-30 holding an album opened the sheet everywhere (changed for spec `046`).
 
 - [x] **REQ-54 (Album information)**: Its information button must open a screen headed by the album's
       cover, title, album artist, year and genres, fixed as in REQ-52, over two columns: format and
@@ -306,30 +307,44 @@ which controls appear. Where it and this spec differ, the spec wins.
       2026-12-24, for spec `012`).
 
 - [ ] **REQ-55 (Artist options)**: In the grid or list of artists, each artist must have the same
-      options button, and holding it opens the same sheet, with no favorite and no information: Play,
+      options button, which opens the same sheet, with no favorite and no information: Play,
       Shuffle, Play artist radio, Play next, Add to queue and Add to playlist. They take the artist's
       available songs, album by album in the order of the artist's screen. Play artist radio starts the
       radio of the artist, as Play song radio does for a song (spec `009`); Add to playlist opens the
       sheet of REQ-61 with those songs; an artist with no available song opens no sheet. Added by the
       user on 2026-12-24. The last entry is New smart playlist, which opens REQ-82 with a first rule, that artist: 2026-12-29, for spec `042`.
+      Holding an artist, which opened the sheet, selects it since 2026-12-30 (REQ-88).
 
-- [x] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, and holding it
+- [x] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, which
       opens the same sheet, headed by its cover, name and counts, with no favorite and no information: Play, Shuffle, Play
       genre radio, Play next, Add to queue and Add to playlist. It has no Go to artist or Go to album. They take the genre's
       available songs in the order chosen in the Tracks tab of a genre. Play genre radio starts the radio of the genre (spec
       `033`); Add to playlist opens the sheet of REQ-61 with those songs; a genre with no available song opens no sheet.
       The screen of a genre (REQ-27) has no options button. Added by the user on 2026-12-28. The last entry is New smart playlist, as for an
-      artist, with that genre: 2026-12-29, for spec `042`.
+      artist, with that genre: 2026-12-29, for spec `042`. Holding a genre, which opened the sheet, selects it since 2026-12-30 (REQ-88).
 
 - [x] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
       filled one, always red. In a song's sheet it is marked when the song is in Favorites, and
       in an album's when all its songs are. Tapping it adds or takes out, as spec `015` says, and leaves
       the sheet open. A change that cannot be saved closes the sheet and shows a notice, and the heart
-      goes on showing what is saved. An artist's sheet has none (REQ-55). Added by the user on
+      goes on showing what is saved. An artist's sheet has none (REQ-55), but that of a selection has it (REQ-88). Added by the user on
       2026-12-24, for spec `015`.
 - [x] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
       the same column, whatever the length of the duration beside them, up to 99:59. A song with no known duration, as a greyed one may be, must leave the place of
       the duration empty, and its heart must not move into it. Added by the user on 2026-12-28.
+- [ ] **REQ-87 (Swiping a song)**: In the lists of songs that spec `046` names, the row must follow the finger to a side, and what will happen must show behind it.
+      - **To the right**, a heart and "Add to favorites" on a faint accent colour, which becomes solid once past a third of the row, where letting go adds the song. The row always goes back to its place, now with its heart. The row of a favorite, or of a greyed song, does not move.
+      - **To the left**, in a playlist and in Favorites, "Remove" with a bin, as in the queue (REQ-15). Past a third of the row it leaves and those below close the gap; before, it goes back. Elsewhere the row does not move to that side.
+
+      A notice then says what was done, with "Undo". Chosen by the user on 2026-12-30, for spec `046`.
+- [ ] **REQ-88 (Selecting)**: In the lists and grids that spec `046` names, holding an entry must select it, and from then on tapping one selects it or takes it out.
+      - **An entry selected** has a tick in a red circle over its darkened cover, and its row a faint accent colour; in a grid, the cover has a red edge, and those not selected an empty circle in a corner. The options buttons and the handles go away meanwhile. The hearts and durations stay.
+      - **The title bar** becomes that of the selection, or the search bar if there is one: an X that cancels it, how many are selected, as "3 songs" or "4 albums", and at the right a button that selects all, or none, and the options button. The tabs stay, dimmed. The mini
+        player and the bottom bar do not change.
+      - **The options button** opens the bottom sheet of REQ-51, headed by a cover made of those of the selection (REQ-73), how many are selected and, under it, how long they last, as "11 min"; for albums, artists and genres, "37 songs · 2 h 30 min". At their right it has the heart
+        (REQ-56), and no information. Under it: Play, Shuffle, Play next, Add to queue and Add to playlist and, in a playlist made by hand, "Remove from playlist".
+
+      The back gesture and the X end the selection, and so does each of those entries once done; Add to playlist, when the songs are added. The heart leaves the sheet open and shows a notice with "Undo". Chosen by the user on 2026-12-30, for spec `046`.
 
 **Playback**
 
@@ -394,9 +409,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       - **In the title bar**, under "Queue", it must say how many songs are left, how long they last and the time they end, as "12 songs · 43 min · Ends at 22:41". "∞" takes the place of the time while the music
         goes on by itself, and with more than 24 hours left there is neither (spec `044`, REQ-8). At the right, a button opens the options of REQ-85.
       - **Swiping a song to the left**, as a notification, must take it out. The row follows the finger, and "Remove" with a bin shows behind it, on the colour of errors. Let go past a third of the row, it leaves and those below close the gap;
-        before, it goes back. To the right it does nothing, and the handle still only moves. The current song cannot be swiped. A notice then says it was removed, with "Undo".
+        before, it goes back. To the right it is REQ-87, the current song too, and the handle still only moves. The current song cannot be swiped. A notice then says it was removed, with "Undo".
 
-      Both added by the user on 2026-12-30, for spec `044`. With no current song there is neither total nor button.
+      Both added by the user on 2026-12-30, for spec `044`; until spec `046`, that day, a swipe to the right did nothing. With no current song there is neither total nor button.
 - [x] **REQ-85 (Queue options)**: The button of REQ-15 must open the system's bottom sheet, headed by the name of the queue, which is what it was made from (spec `044`, REQ-9), as "Pier 3 radio" or "Iron Tide", with no cover, and under it the songs and the length of
       REQ-15. It has "Save as playlist", which opens the dialog of a new playlist (REQ-61) with that title, and "Clear queue", dimmed when nothing follows, after which a notice offers "Undo". Chosen by the user on 2026-12-30.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
@@ -452,7 +467,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       a sheet with its header and favorite alone. A song the library does not know yet shows its file
       name and "Unknown artist". Nothing deletes, renames or reorders Favorites. It belongs to
       Playlists. Added by the user on 2026-12-24, for spec `015`. A button at the right of its title bar shares it as a
-      `.m3u8` file and is dimmed with no song: 2026-12-28, for spec `038`.
+      `.m3u8` file and is dimmed with no song: 2026-12-28, for spec `038`. Swiping a song to the left takes it out (REQ-87): 2026-12-30, for spec `046`.
 - [ ] **REQ-60 (A playlist)**: A playlist must open a screen like that of REQ-57, headed by its
       cover (REQ-73), its name, song count, Play and shuffle, and a delete button. Each song has,
       besides its options button, a handle: dragging it moves the song, the list scrolling near its edges, and
@@ -461,7 +476,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       played, Play and shuffle are dimmed and do nothing. Delete asks for confirmation in a dialog that names
       the playlist and says that the music files are not touched; then the screen is left, and what sounds goes
       on. It belongs to Playlists. Added on 2026-12-25, for spec `008`. Its title bar has the share button of REQ-57:
-      2026-12-28, for spec `038`.
+      2026-12-28, for spec `038`. Swiping a song to the left takes it out (REQ-87): 2026-12-30, for spec `046`.
 - [x] **REQ-73 (Cover of a playlist)**: The cover of a playlist, in Playlists and on its screen, must be a square made of up to 4 different
       covers of its songs, with no gap between them: where two meet, one fades into the other over 6% of the side of the square. With 4, each takes a quarter, whole and scaled down: first and second on
       top, third and fourth under them. With 3, each is as large as the square and only a part of it is seen, cut by three lines from
@@ -508,6 +523,7 @@ which controls appear. Where it and this spec differ, the spec wins.
         with a year, the highest. A month with nothing cannot be tapped. With All time there is a column for each year, all with their number, and tapping one opens its months.
       - **Tabs**: Artists, Albums, Genres and Tracks. They stay at the top of the screen when the page scrolls. Each has up to 50 rows, those heard most first, with their place, cover, name, artists in an album
         and a song, and how many times. Behind each row, a faint bar in the accent colour is as long as its times beside those of the first. An artist and a genre have the cover they have in Library.
+        In Tracks, the favorites have the heart of REQ-74, before their times (2026-12-30, for spec `046`).
 
       Tapping an artist, an album or a genre opens its screen, and tapping a song plays it. A song that cannot be played is greyed, as in REQ-43. With nothing heard in the period, the place of the rows says so. If what was
       heard cannot be read, the screen says only that. Chosen by the user on 2026-12-29, for spec `043`; a row in Home and a button in History were left out.
@@ -699,6 +715,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `tab_tracks` | `Tracks` | Library tab |
 | `album_count` | `%d album` / `%d albums` | Artist entry (plural) |
 | `song_count` | `%d song` / `%d songs` | Artist, genre, playlist and folder entries (plural) |
+| `artist_count` | `%d artist` / `%d artists` | Artists selected, in REQ-88 (plural) |
+| `genre_count` | `%d genre` / `%d genres` | Genres selected, in REQ-88 (plural) |
 | `artist_counts` | `%1$s / %2$s` | Artist and genre entries: albums, then songs |
 | `detail_separator` | ` · ` | Between artists, or details on one line |
 | `genre_separator` | `, ` | Between genres in the album detail |
@@ -712,10 +730,10 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `queue_endless_spoken` | `Goes on without end` | Spoken: that symbol |
 | `queue_options` | `Queue options` | Spoken: the button that opens REQ-85 |
 | `queue_radio` | `%s radio` | Heading of REQ-85, for a radio |
-| `queue_remove` | `Remove` | Behind a song of the queue being swiped |
+| `queue_remove` | `Remove` | Behind a song being swiped to the left (REQ-15 and REQ-87) |
 | `queue_remove_song` | `Remove %s from the queue` | Spoken: the same without the gesture |
 | `queue_song_removed` | `Removed from the queue.` | Notice of REQ-15 |
-| `queue_undo` | `Undo` | Button of the notices of REQ-15 and REQ-85 |
+| `queue_undo` | `Undo` | Button of the notices of REQ-15, REQ-85, REQ-87 and REQ-88 |
 | `queue_save` | `Save as playlist` | Sheet of REQ-85, and title of its dialog |
 | `queue_saved` | `%s saved.` | Notice after saving |
 | `queue_clear` | `Clear queue` | Sheet of REQ-85 |
@@ -732,7 +750,8 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `playlist_added` | `Added to %s.` | Notice: sent to one playlist |
 | `playlist_added_several` | `Added to %d playlist.` / `Added to %d playlists.` | Notice: sent to several (plural) |
 | `playlist_no_songs` | `This playlist has no songs yet.` | An empty playlist |
-| `playlist_remove_song` | `Remove from playlist` | A song's options in a playlist |
+| `playlist_remove_song` | `Remove from playlist` | A song's options in a playlist, and those of a selection there |
+| `playlist_song_removed` | `Removed from the playlist.` | Notice of REQ-87 and REQ-88 |
 | `playlist_move_song` | `Move %s` | Spoken: the drag handle |
 | `playlist_delete` | `Delete playlist` | Spoken: delete button |
 | `playlist_delete_title` | `Delete %s?` | Dialog of REQ-60 |
@@ -986,9 +1005,15 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `option_add_to_queue` | `Add to queue` | Sheet of REQ-51 |
 | `option_go_to_artist` | `Go to artist` | Sheet of REQ-51, and heading of its list of artists |
 | `option_go_to_album` | `Go to album` | Sheet of REQ-51 |
-| `option_add_to_favorites` | `Add to favorites` | Spoken: the favorite button when unmarked (REQ-56) |
+| `option_add_to_favorites` | `Add to favorites` | Spoken: the favorite button when unmarked (REQ-56); and behind a song being swiped to the right (REQ-87) |
 | `option_remove_from_favorites` | `Remove from favorites` | Spoken: the favorite button when marked (REQ-56) |
 | `favorites_save_failed` | `Favorites could not be changed.` | Failure: the phone could not store it, such as with no space left |
+| `favorites_added` | `Added to favorites.` | Notice of REQ-87 and REQ-88 |
+| `favorites_removed` | `Removed from favorites.` | Notice of REQ-87 and REQ-88 |
+| `selection_start` | `Select` | Spoken: starting a selection without the gesture (REQ-88) |
+| `selection_cancel` | `Cancel selection` | Spoken: the X of REQ-88 |
+| `selection_all` | `Select all` | Spoken: the button of REQ-88 |
+| `selection_options` | `Options of the selection` | Spoken: the button that opens the sheet of REQ-88 |
 | `option_information` | `Information` | Spoken: the information button of REQ-51 |
 | `info_format` | `FORMAT` | Information, first row |
 | `info_format_opus` | `Opus` | Information, first row |
@@ -1123,7 +1148,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`; REQ-85 and what changed in REQ-15 on 2026-12-30, by those of `044`; the other REQ-85, and what changed for it in REQ-13 and REQ-22, by those of `045`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`; REQ-85 and what changed in REQ-15 on 2026-12-30, by those of `044`; the other REQ-85, and what changed for it in REQ-13 and REQ-22, by those of `045`; REQ-87, REQ-88 and what changed with them on 2026-12-30 in REQ-15, REQ-32, REQ-53, REQ-55, REQ-57, REQ-60, REQ-71 and REQ-84, by those of `046`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 
