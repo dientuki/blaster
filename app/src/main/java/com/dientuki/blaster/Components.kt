@@ -383,6 +383,7 @@ fun ListRow(
     sounding: Boolean = false,
     mark: Mark? = null,
     selected: Boolean? = null,
+    numbered: Boolean = false,
     actions: List<CustomAccessibilityAction> = emptyList(),
     trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable () -> Unit,
@@ -434,7 +435,12 @@ fun ListRow(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (selected == true) {
+                if (selected == true && numbered) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Box(Modifier.alpha(0f).clearAndSetSemantics {}) { leading() }
+                        NumberTick()
+                    }
+                } else if (selected == true) {
                     Box {
                         leading()
                         DarkTick()

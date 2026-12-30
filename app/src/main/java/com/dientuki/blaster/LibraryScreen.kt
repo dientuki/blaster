@@ -900,6 +900,7 @@ fun CoverEntry(
                     } else {
                         Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
                     }
+                    if (selected == true) Box(Modifier.fillMaxWidth().aspectRatio(1f).darkened(10.dp))
                 }
                 if (selected != null) CornerTick(selected)
             }

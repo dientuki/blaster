@@ -73,6 +73,7 @@ fun AlbumScreen(
                             },
                             onLongClick = picks.start(song),
                             selected = picks.selected(song),
+                            numbered = true,
                             actions = actions,
                             greyed = !song.available,
                             titleLines = SONG_TITLE_LINES,

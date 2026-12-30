@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -150,10 +151,13 @@ fun countOf(kind: Tab, count: Int): String = pluralStringResource(
 )
 
 // Spec 046, REQ-6
+fun Modifier.darkened(radius: Dp) = background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(radius))
+
+// Spec 046, REQ-6
 @Composable
 fun BoxScope.DarkTick() {
     Box(
-        modifier = Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.45f)),
+        modifier = Modifier.matchParentSize().darkened(8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Tick(28.dp)
@@ -162,16 +166,22 @@ fun BoxScope.DarkTick() {
 
 // Spec 046, REQ-6
 @Composable
+fun NumberTick() {
+    Tick(22.dp)
+}
+
+// Spec 046, REQ-6
+@Composable
 fun BoxScope.CornerTick(selected: Boolean) {
-    val corner = Modifier.align(Alignment.TopStart).padding(6.dp)
+    val corner = Modifier.align(Alignment.TopStart).padding(8.dp)
     if (selected) {
-        Tick(24.dp, corner)
+        Tick(28.dp, corner)
     } else {
         Box(
             corner
-                .size(24.dp)
-                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f), CircleShape)
-                .border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape),
+                .size(28.dp)
+                .background(Color.Black.copy(alpha = 0.35f), CircleShape)
+                .border(2.dp, Color.White, CircleShape),
         )
     }
 }
