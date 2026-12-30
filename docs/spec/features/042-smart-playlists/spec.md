@@ -3,7 +3,7 @@ title: Smart Playlists
 spec_version: 0.2.0
 created_at: 2026-12-29
 last_updated: 2026-12-29
-status: Draft
+status: Approved
 ---
 
 # SPEC: Smart Playlists (`spec.md`)
