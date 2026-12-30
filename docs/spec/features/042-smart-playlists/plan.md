@@ -1,6 +1,6 @@
 ---
 title: Smart Playlists — Implementation Plan
-spec_version: 0.2.0
+spec_version: 0.3.0
 last_updated: 2026-12-29
 status: Approved
 ---
@@ -17,6 +17,7 @@ A smart playlist is saved as its rules, never as its songs. The songs are worked
    only while a screen looks at them.
 3. **The screens.** The rules screen and its sheets are new. The playlist itself is `PlaylistScreen`, which gains the icon and the box with the rules and loses, for this kind, the handles.
 4. **The copies.** The JSON copy gains a field, and the backup keeps two more tables.
+5. **Home.** A third table counts the uses of any playlist. `HomePlaylists.kt` holds the rules of the section, pure Kotlin, and the count; the section itself is one more `HomeSection`, so its switch, its handle and its place are those that exist.
 
 **Reused**:
 
@@ -26,6 +27,7 @@ A smart playlist is saved as its rules, never as its songs. The songs are worked
 - `checkName`, `sameName`, `freeName`, `sortedByName`, `saving()` and the notices.
 - `sharePlaylist` for the `.m3u8`; `copyText`, `readCopy` and `CopyImport` for the JSON.
 - `playAll` and `shuffleAll` with `QueueKind.Playlist`. The queue is a copy of the songs, which is all REQ-9 asks.
+- `HomeSections`, which already puts a section it did not know on and last; `CoverEntry` and the row of the mixes for the cards.
 - The way Home keeps its random albums: a value saved with the screen's state, not in the database.
 
 **Rejected**:
@@ -33,6 +35,7 @@ A smart playlist is saved as its rules, never as its songs. The songs are worked
 - *A column "smart" in the `playlist` table.* Every place that reads that table (Add to playlist, the imports, the copy, the covers) would have to remember to leave them out, and one that forgot would let a song be added by hand.
 - *Rules turned into SQL.* The library and what was heard are in two databases, and the first may be wiped. With 5,941 songs in memory a filter takes milliseconds.
 - *Saving the songs found.* They would be old by the next day.
+- *Counting uses from what was heard.* A song heard does not say which playlist it came from.
 - *Working them out all the time.* Nobody looks at them while music plays with the phone locked.
 
 ## New Concepts
@@ -53,44 +56,48 @@ In `app/src/main/java/com/dientuki/blaster/` unless a path is given.
 | :-- | :-- | :-- |
 | `SmartRules.kt` | New | Pure Kotlin: the rule, `SmartFacts`, which songs meet the rules, the orders, the limit, the examples and when two sets of rules are the same |
 | `SmartPlaylists.kt` | New | The rows to rules and back, the saved ones, their songs while they are looked at, and the actions: save, rename, delete |
+| `HomePlaylists.kt` | New | What a playlist is to the count (its kind and id), the order, the minimum and the limit, pure Kotlin; the class that counts; and the row of Home |
 | `SmartRulesScreen.kt` | New | `002`, REQ-82: the screen, its count, the songs that meet the rules and the dialog to discard |
 | `SmartRuleSheets.kt` | New | The sheets: what to ask, names, numbers, favorite, order and limit; and "New", that of "+" |
 | `SmartWords.kt` | New | A rule in words, with its red part, for the cards and for the box of the playlist |
-| `PlaylistDatabase.kt` | Modified | Two entities, `SmartDao`, version 8 and its `AutoMigration` |
+| `PlaylistDatabase.kt` | Modified | Three entities, `SmartDao`, `PlaylistUseDao`, version 8 and its `AutoMigration` |
 | `app/schemas/com.dientuki.blaster.PlaylistDatabase/8.json` | New | Exported by Room |
 | `Listening.kt` | Modified | `Listens.songs()`: times and last time alone, or `null` if they cannot be read |
 | `Library.kt`, `LibraryBuilder.kt` | Modified | `Song.found`: false when a scan no longer saw the file |
-| `BlasterApplication.kt` | Modified | `smartPlaylists`, two notices, and what the imports now take |
+| `HomeSections.kt` | Modified | The section `Playlists`, and the text some section has under its name |
+| `BlasterApplication.kt` | Modified | `smartPlaylists`, `playlistUses`, two notices, and what the imports now take |
 | `Navigation.kt` | Modified | The routes `SmartPlaylist` and `SmartRules`, and `Places.replaced` |
-| `BlasterApp.kt` | Modified | The two routes, the number of the random order, the texts of the notices |
+| `BlasterApp.kt` | Modified | The two routes, the number of the random order, the texts of the notices, the order of Home's playlists, and the count on playing one |
 | `PlaylistsScreen.kt` | Modified | Both kinds in one list, their icons, and the sheet of "+" |
 | `PlaylistScreen.kt` | Modified | The icon beside the count, the box with the rules, Delete apart from the actions by hand; `SmartPlaylistScreen` |
-| `CollectionOptions.kt` | Modified | `ChosenPlaylist` says its kind; Edit rules; New smart playlist in the options of an artist and of a genre |
-| `LibraryScreen.kt` | Modified | Passes on what that last option does |
+| `CollectionOptions.kt` | Modified | `ChosenPlaylist` says its kind; Edit rules; Export and Delete optional; New smart playlist in the options of an artist and of a genre |
+| `LibraryScreen.kt` | Modified | Passes on what that last option does; `CoverEntry` takes the heart and the icon before the second line |
 | `Components.kt`, `SongOptions.kt` | Modified | `TwoLines`, `ListRow` and `OptionsSheet` take an icon before the second line |
 | `AddToPlaylist.kt` | Modified | The name is checked against both kinds; `RenamePlaylistDialog` takes a name, not a `Playlist` |
-| `HomeScreen.kt` | Modified | The covers of the smart ones count as used |
+| `HomeScreen.kt` | Modified | The section, its options and its dialog to rename; the covers of the smart ones count as used |
 | `ExportCopy.kt`, `ExportShare.kt`, `ImportFile.kt`, `ImportCopy.kt` | Modified | The smart playlists in the JSON copy |
 | `PlaylistImport.kt` | Modified | A name held by a smart playlist |
-| `SettingsPages.kt` | Modified | Backup counts them, and Export is possible with them alone |
+| `SettingsPages.kt` | Modified | Backup counts them, and Export is possible with them alone; Home screen shows the text under Playlists |
 | `BackupCopy.kt` | Modified | The two tables are kept |
 | `app/src/main/res/drawable/ic_smart.xml`, `ic_hand.xml`, `ic_genre.xml`, `ic_calendar.xml`, `ic_clock.xml`, `ic_times.xml`, `ic_minus.xml` | New | The icons of the mockup that do not exist yet, from `docs/mockup/smart-playlists.js` |
 | `app/src/main/res/values/strings.xml`, `values-es/strings.xml` | Modified | The strings of the spec |
-| `app/src/test/java/com/dientuki/blaster/SmartRulesTest.kt`, `SmartPlaylistsTest.kt` | New | See Tests |
-| `PlaylistMigrationTest.kt`, `BackupCopyTest.kt`, `ExportCopyTest.kt`, `ImportFileTest.kt`, `ImportCopyTest.kt`, `PlaylistImportTest.kt`, `PlacesTest.kt`, `LibraryBuilderTest.kt` | Modified | See Tests |
+| `app/src/test/java/com/dientuki/blaster/SmartRulesTest.kt`, `SmartPlaylistsTest.kt`, `HomePlaylistsTest.kt` | New | See Tests |
+| `PlaylistMigrationTest.kt`, `BackupCopyTest.kt`, `ExportCopyTest.kt`, `ImportFileTest.kt`, `ImportCopyTest.kt`, `PlaylistImportTest.kt`, `PlacesTest.kt`, `LibraryBuilderTest.kt`, `HomeSectionsTest.kt` | Modified | See Tests |
 | `CLAUDE.md`, `docs/pending.md`, `docs/roadmap.md` | Modified | The new files, the state and what is left to check |
 
 ## Steps
 
 1. `Song.found`, and `SmartRules.kt`, with their tests. **`bin/test`** (REQ-2 to REQ-6, REQ-13, REQ-17; AC-9, AC-10)
-2. The two tables, `SmartDao`, version 8, its test data, and the two tables in `BackupCopy.kt`. **`bin/test`** (REQ-14, NFR-2; AC-9)
+2. The three tables, their DAOs, version 8, its test data, and the two tables of the rules in `BackupCopy.kt`. **`bin/test`** (REQ-14, NFR-2, NFR-5, NFR-6; AC-9)
 3. `SmartPlaylists.kt`, `Listens.songs()`, the container and the notices, with their tests. **`bin/test`** (REQ-1, REQ-8, NFR-4; AC-8)
 4. The JSON copy, there and back, and the name held by a smart playlist in both imports. **`bin/test`** (REQ-15, REQ-16)
 5. The strings, the icons, `SmartWords.kt`, the icon before the second line, and the playlist's own screen with its route. **`bin/build`**
 6. Playlists: one list, the options, the sheet of "+", and the names checked against both kinds; Home's covers; Backup's count. **`bin/build`, `bin/test`** (REQ-10, REQ-11)
 7. The rules screen, with its sheets, its count, its dialog, `Places.replaced`, and the ways in: "+", the examples, Edit rules, the box, an artist and a genre. **`bin/build`, `bin/test`, phone** (REQ-7; AC-1, AC-3, AC-12, AC-13)
-8. The whole pass on the phone, and `bin/lint`. **Phone** (AC-2, AC-4 to AC-7, AC-11, AC-14, NFR-1, NFR-3)
-9. `CLAUDE.md`, `docs/pending.md` and `docs/roadmap.md`.
+8. `HomePlaylists.kt` with its tests, and the count from every place that plays a playlist. **`bin/test`** (REQ-19 to REQ-22, REQ-27, NFR-8, NFR-9; AC-23, AC-24)
+9. The section on Home with its options, and its row in Settings. **`bin/build`, `bin/test`, phone** (REQ-18, REQ-23 to REQ-26, NFR-7; AC-15 to AC-22)
+10. The whole pass on the phone, and `bin/lint`. **Phone** (AC-2, AC-4 to AC-7, AC-11, AC-14, NFR-1, NFR-3)
+11. `CLAUDE.md`, `docs/pending.md` and `docs/roadmap.md`.
 
 Details that a step must not get wrong:
 
@@ -147,27 +154,43 @@ Details that a step must not get wrong:
 - Only the words before the name are red: the text of the string is split at its `%s`.
 - Spanish plurals need their `many` form, or lint fails.
 
+**Home (steps 8 and 9)**
+
+- One use is counted where the queue is handed to the player (`playAll` and `shuffleAll` of `BlasterApp`), only when there was something to play. The playlist is told by its kind and its id, since one made by hand and a smart one may have the same id.
+  Favorites is a kind by itself.
+- Counting is launched apart from playing: it neither delays the music nor can stop it (NFR-8, NFR-9).
+- Deleting a playlist deletes its count in the same transaction.
+- What is kept while Home is in sight is the order of all of them, not the ten that show: one that goes away leaves its place to the next. It is a `rememberSaveable` in `BlasterApp`, worked out again on entering Home and on refreshing, as the mixes are; turning the
+  phone is not entering.
+- The minimum of 3 is of those with songs, before the limit of 10. A song out of reach counts as a song. A smart one whose songs could not be worked out (`null`) is shown and counted, with no song count.
+- Until the count, both kinds and Favorites are read, the section is not there and the others are: none waits for it. The songs of the smart ones are worked out for Home only with the section on.
+- A count that cannot be read is taken as no uses at all, so they go by name.
+- The section is added at the end of the enum. A saved choice that lacks it puts it on and last by itself (`023`, NFR-3).
+- The screen of a playlist opened from Home stays in Home. Edit rules opens in Playlists, as from everywhere.
+
 ## Skills
 
-The feature adds no dependency. `jetpack-compose-performance`, already vendored, is read before steps 6 and 7.
+The feature adds no dependency. `jetpack-compose-performance`, already vendored, is read before steps 6, 7 and 9.
 
 ## Surface Freeze
 
 - **WorkManager or an alarm** to refresh the songs: nobody sees them until a screen opens.
 - **An index on `listen`**: only if the times in the log ask for it, and then in this same version.
-- **A smart playlist on Home, in the widget, in the mixes or as a radio**: no requirement.
+- **A playlist in the widget, a smart one in the mixes or as a radio, or Playlists itself in order of use**: no requirement.
+- **The count in the backup or in the JSON copy**: it tells what was heard (NFR-6).
 - **"Any of the rules", groups of rules, or more things to ask**: the user left them out.
 - **"Turn into a normal playlist"**: exporting and importing its `.m3u8` gives it.
 - **Strings**: only those of the spec.
 
 ## Data Model
 
-`PlaylistDatabase` goes from version 7 to 8, with an `AutoMigration` that adds two empty tables. No existing row changes.
+`PlaylistDatabase` goes from version 7 to 8, with an `AutoMigration` that adds three empty tables. No existing row changes.
 
 | Table | Columns |
 | :-- | :-- |
 | `smart_playlist` | `id`; `name`, unique ignoring case, as in `playlist`; `sort`; `size`, 0 for no limit |
 | `smart_rule` | `playlistId`, deleted with its playlist; `place` of the rule; `turn` of the value in it; `thing`; `comparison`; `value`: a name, a number in digits, or empty. The first three are the key |
+| `playlist_use` | `kind` and `playlistId`, the key together; `times`; `latest` |
 
 A name is unique inside each table by its index, and between both by the check in the transaction. `PlaylistMigrationTest` gets version 8 and its rows. `LibraryDatabase` does not change.
 
@@ -182,6 +205,9 @@ A name is unique inside each table by its index, and between both by the check i
 | Home deletes the saved covers of the smart ones | Silent: they are made again on each visit | They count as used; if some could not be worked out, nothing is deleted that time |
 | A copy imported again adds "(3)", "(4)"… | The list fills up | The names are tried in order until the same rules are found; tests that import twice |
 | Songs worked out while nobody looks | Silent: battery | `WhileSubscribed()`, and the log shows no line with the app away |
+| The count of one kind goes to the other, with the same id | Silent: an order that makes no sense | The kind is in the key, with a test |
+| The count goes along in the backup | Silent: what was heard leaves the phone | It is not among the tables kept, and `BackupCopyTest` finds it empty |
+| Home works out smart playlists it does not show | Silent: battery | Only with the section on, checked in the log |
 | The list changes under the finger | A tap plays another song | The tap carries the song, not its place in the list |
 | Process ended, or phone turned, with the rules half made | Changes lost | `rememberSaveable`, checked with `am kill` |
 
@@ -195,6 +221,8 @@ for every other rule.
   another, and still in order when a song leaves; the four examples.
 - `SmartPlaylistsTest.kt`, on Robolectric, defends against rules saved by half and against a failure that passes for "never heard". A trigger that refuses a rule: nothing is saved, the earlier rules stay and the caller is told (AC-8); a name held by either kind;
   what was heard that throws; Favorites and a listen that change the songs; the random order that holds until another opening.
+- `HomePlaylistsTest.kt`, on Robolectric for the count, defends against an order that is wrong with no error. The order and its ties; those never used; the limit of 10; the minimum of 3 with and without empty ones; the same id in both kinds; a deleted one; one that
+  goes away while Home is in sight; a count that cannot be read, and one that cannot be saved. `HomeSectionsTest.kt`: a choice saved before this section.
 - `PlaylistMigrationTest.kt`: version 8, with a rule of several awkward names. `BackupCopyTest.kt`: both tables in the restored copy.
 - `ExportCopyTest.kt`, `ImportFileTest.kt`, `ImportCopyTest.kt`: there and back with every rule; a copy with none, unchanged; an unknown word; a damaged rule; the names and importing twice.
 - `PlaylistImportTest.kt`: a `.m3u8` called as a smart playlist. `PlacesTest.kt`: the rules screen replaced. `LibraryBuilderTest.kt`: `found`.
@@ -229,7 +257,11 @@ On the phone, on Soundwave, with test songs in `music dev`:
     copy of it to put back (NFR-1).
 12. With music playing, edit rules and open Playlists: no underrun in the log (NFR-3).
 13. Light and dark beside the mockup, landscape, and the phone's language in both.
-14. Take out of `music dev` every file put there.
+14. Home: Favorites and two playlists show the section; delete one and it goes (AC-15). Play A once and B twice, with Shuffle and by tapping a song; enter Home again (AC-16). Open, Play next and Add to queue change nothing (AC-17). Play from the options on Home: nothing
+    moves until it is entered again or refreshed (AC-18). Open one and go back (AC-19). The options of the three kinds (AC-20).
+15. Settings, Home screen: Playlists off, to the top, and on; with fewer than 3 playlists too (AC-21).
+16. Install the version of `master` with one section off and another order, and this one over it (AC-22). This goes first, on the emulator: on Soundwave an older version cannot open the newer database.
+17. Take out of `music dev` every file put there.
 
 `bin/test` covers AC-8, AC-9 and AC-10, and the four commands AC-14. The card taken out (REQ-12), Android's backup on another phone (REQ-14, on the emulator) and, by ear, that no music cuts go to `docs/pending.md` if they are not
 checked: the card is never unmounted from here (Article XV).

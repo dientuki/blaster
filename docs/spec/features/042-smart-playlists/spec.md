@@ -1,6 +1,6 @@
 ---
 title: Smart Playlists
-spec_version: 0.2.0
+spec_version: 0.3.0
 created_at: 2026-12-29
 last_updated: 2026-12-29
 status: Approved
@@ -15,6 +15,8 @@ holds exactly what the user puts in it, song by song. Nothing in between answers
 
 Once this ships, the user describes the songs they want with a few rules and Blaster finds them. It uses what sets Blaster apart: in the user's library, 5,183 of 5,941 songs
 have several genres, so joining and excluding genres gives results that a player which flattens them cannot give.
+
+The playlists, smart or not, are also a section of Home, the most used first: what the user made to come back to is today two taps and a look down a list away.
 
 The user decided on 2026-12-29 to widen the "Scope" of `docs/discovery.md` with it. `docs/roadmap.md` puts it after publishing.
 
@@ -72,6 +74,22 @@ A **rule** compares one thing of a song with a value, as in "Genre is Metal". "H
       what it does not know (`035`, REQ-14), and a copy with no smart playlists must be imported as until now. If the phone has a smart playlist with the same name and the same rules, order and limit, nothing is added; if a playlist with that name
       is anything else, the one of the copy must be imported with " (2)" after its name, as in `035`, REQ-7, and importing the same copy again must add nothing. Export must be possible with smart playlists alone.
 
+**On Home**
+
+A playlist is **used** each time it is played: Play, Shuffle, or a song tapped in it. The user asked for this on 2026-12-29, and to have it in this spec.
+
+- [ ] **REQ-18 (The section)**: Home must have a section, Playlists, with the user's playlists, smart ones included, and Favorites as one more. Decided.
+- [ ] **REQ-19 (At least 3)**: The section must be on Home only when there are 3 playlists or more to show, Favorites counted. Decided. One with no songs is neither shown nor counted; one whose songs are all out of reach is both.
+- [ ] **REQ-20 (Order)**: They must go from the most used to the least used. Decided. Between two used as often, the one used last goes first; those never used come after, by name.
+- [ ] **REQ-21 (How many)**: It must show up to 10, as Recently played does. The rest are in Playlists.
+- [ ] **REQ-22 (What counts)**: Playing it must count once, wherever it is done: Home, Playlists or its own screen. Decided. Opening it, Play next, Add to queue, going on with the last queue, and its songs following one another or repeating must
+      not count. Neither must a Play that has nothing to play.
+- [ ] **REQ-23 (It holds still)**: The order must be worked out when Home is entered or refreshed (`039`), and not change under the finger while Home is in sight. A playlist renamed, deleted or left with no songs must show at once.
+- [ ] **REQ-24 (Opening)**: Tapping one must open its screen, as tapping an album does, within Home: back returns to Home. Decided.
+- [ ] **REQ-25 (Options)**: Its options button, and holding it, must open the sheet it has in Playlists, without Export or Delete: Play, Shuffle, Play next, Add to queue, Rename, and Edit rules for a smart one. Favorites has the first four. Decided.
+- [ ] **REQ-26 (Settings)**: Home screen must list it with its switch and its handle, as the others, and say under its name that it needs at least 3 playlists. Decided. On an update it is on and last, and what the user had chosen for the others holds (`023`, NFR-3).
+- [ ] **REQ-27 (Keeping the count)**: Renaming a playlist or editing its rules must keep its count. Deleting it must forget it: one made later with the same name starts from none.
+
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (Fast)**: With the user's 5,941 songs and five years of what was heard, the count of REQ-7 must follow a change within 300 ms, and opening Playlists with 20 smart ones must not stutter.
@@ -79,11 +97,16 @@ A **rule** compares one thing of a song with a value, as in "Genre is Metal". "H
 - [ ] **NFR-3 (Playback first)**: Working out its songs must cut no music.
 - [ ] **NFR-4 (Failure)**: If what was heard cannot be read, or the rules cannot be saved, a notice must say so, and no other playlist is touched. A playlist whose rules need what was heard must not pass for one
       in which every song was never heard.
+- [ ] **NFR-5 (Survives)**: The count must outlive an upgrade and a wiped library (Article VIII).
+- [ ] **NFR-6 (Private)**: The count tells what was heard, so it stays out of Android's backup (`031`) and of the JSON copy (`024`). After either, the order starts anew.
+- [ ] **NFR-7 (Fast)**: With 50 playlists, 20 of them smart, Home must open and scroll as it does today, and no other section may wait for this one.
+- [ ] **NFR-8 (Failure)**: If the count cannot be read, they must be shown by name; if it cannot be saved, the music must play all the same. Either goes to the log, with no notice.
+- [ ] **NFR-9 (Playback first)**: Counting must not delay the music nor cut it.
 
 ## Interface
 
-What the screens show is in spec `002`, REQ-82 and REQ-83, with what changed for it in REQ-18, REQ-55, REQ-61 and REQ-71, and in `docs/mockup/playlists.html`, where it works, and
-`docs/mockup/library.html`, as Article XIV asks. The user chose it on 2026-12-29 from sketches that also had a funnel in place of the brain, and smart playlists under a heading of their own.
+What the screens show is in spec `002`, REQ-82 and REQ-83, with what changed for it in REQ-18, REQ-20, REQ-55, REQ-58, REQ-61 and REQ-71, and in `docs/mockup/playlists.html`, where it works, and
+`docs/mockup/library.html`, as Article XIV asks; for Home, in `docs/mockup/index.html` and `docs/mockup/settings.html`. The user chose it on 2026-12-29 from sketches that also had a funnel in place of the brain, and smart playlists under a heading of their own.
 
 Closing the rules with changes not saved asks first: decided by the user on 2026-12-29.
 
@@ -172,6 +195,7 @@ fields to search (`search_genres`, `search_artists`).
 | `smart_keep_editing` | `Keep editing` | `Seguir editando` | That dialog |
 | `smart_save_failed` | `The rules could not be saved.` | `No se pudieron guardar las reglas.` | Failure of NFR-4 |
 | `smart_heard_failed` | `What you have heard could not be read.` | `No se pudo leer lo que escuchaste.` | Failure of NFR-4 |
+| `home_playlists_text` | `Needs at least 3 playlists, Favorites included.` | `Necesita al menos 3 listas, contando Favoritos.` | Home screen, under Playlists |
 
 ## Data Model Changes
 
@@ -179,6 +203,7 @@ fields to search (`search_genres`, `search_artists`).
 | :-- | :-- | :-- | :-- |
 | Smart playlist, in the `playlists` database | New: its name, its order and its limit | Not null | Yes: that database's version goes up, from the one it has then (7 today), with a migration and its test data |
 | Rule, in the same database | New: what it asks, how it compares and its value. Genres and artists are kept by name, never by an id of the library, which may be wiped | Not null | The same |
+| Use of a playlist, in the same database | New: which playlist (made by hand, smart, or Favorites), how many times and when last. Empty at first, as nothing was counted before | Not null | The same |
 
 ## Acceptance Criteria
 
@@ -200,6 +225,16 @@ On the phone, everything is done on Soundwave, with test songs in `music dev` (A
 - [ ] **AC-12**: Given rules with a change not saved, when the screen is closed with its button or with Back, then a dialog asks; Keep editing goes back to them as they were left, and Discard leaves the playlist as it was. With no change, nothing is asked.
 - [ ] **AC-13**: Given the options of an artist and of a genre, when New smart playlist is chosen, then the rules open with that one; and each example opens with what REQ-17 says.
 - [ ] **AC-14**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [ ] **AC-15**: Given Favorites and two playlists, all with songs, when Home is opened, then Playlists shows the three; when one is deleted, then the section is gone.
+- [ ] **AC-16**: Given A played once and B played twice, once with Shuffle and once by tapping a song, when Home is entered again, then B is before A, and both are before one never played.
+- [ ] **AC-17**: When a playlist is opened, queued or set to play next, then the order does not change.
+- [ ] **AC-18**: When one is played from its options on Home, then it sounds, Home stays, and nothing moves until Home is entered again or refreshed.
+- [ ] **AC-19**: When one is tapped, then its screen opens, and back returns to Home.
+- [ ] **AC-20**: The options of one made by hand, a smart one and Favorites are those of REQ-25, and each works.
+- [ ] **AC-21**: Given Home screen in Settings, when Playlists is turned off, moved to the top and turned on, then Home follows each change; its row says what it needs; and with fewer than 3 playlists its switch still works.
+- [ ] **AC-22**: Given the version before, with a section off and another order, when this one is installed over it, then they hold and Playlists is on and last.
+- [ ] **AC-23 (failure)**: `bin/test` passes tests in which the count cannot be read, and they go by name, and in which it cannot be saved, and the caller goes on.
+- [ ] **AC-24**: `bin/test` passes tests of the order with its ties, the limit of 10, the minimum of 3 with and without empty ones, a playlist and a smart one with the same id, a deleted one, the backup without the count, and the migration test of `027`.
 
 ## Out of Scope
 
@@ -208,3 +243,7 @@ On the phone, everything is done on Soundwave, with test songs in `music dev` (A
 - **Rules inside rules without limit**.
 - **Rules on the text of a tag** that Blaster does not keep.
 - **Smart playlists of other players.** Each one has its own format.
+- **Choosing by hand which ones are shown, or pinning one.** Use decides.
+- **Counting only what is recent.** Offered to the user on 2026-12-29, who chose the whole count.
+- **The order of Playlists itself.** It stays by name.
+- **A playlist in the widget or the lock screen.**

@@ -33,9 +33,10 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - The app opens on Home.
 - Home, Library, Playlists and Settings are headed by the app's icon and their own name. So is Now playing. Blaster's lock screen
   keeps the app's name.
-- Home has four rows that scroll sideways: Recently played (songs as tiles in two rows, up to 10, absent with
+- Home has five rows that scroll sideways: Recently played (songs as tiles in two rows, up to 10, absent with
   nothing heard), For you (eight mix cards, each with a cover made of up to 4,
-  its name and options, with stand-in pictures), Recently added (up to 7 albums) and Random (up to 5). The mockup has fewer.
+  its name and options, with stand-in pictures), Recently added (up to 7 albums), Random (up to 5)
+  and Playlists (up to 10, the most used first, only with 3 or more; spec `042`). The mockup has fewer.
   Pulling down shows the refresh animation, looks for new songs and changes For you and Random; a thin bar under the title shows the
   progress of a scan.
 - Mini player (previous, play or pause, next) above the bottom bar, on every screen except Now

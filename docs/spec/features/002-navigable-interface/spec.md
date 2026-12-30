@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.68.0
+spec_version: 0.69.0
 created_at: 2026-12-24
 last_updated: 2026-12-29
 status: Approved
@@ -47,7 +47,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       screen. The button of the current section must do nothing. What is opened from another section, or from
       Now playing, must not change the place of Library or Playlists. How long it lasts is in spec `029`.
       Added by the user on 2026-12-26.
-- [ ] **REQ-58 (Home)**: Home must show, under its title (REQ-70), four rows that scroll sideways:
+- [ ] **REQ-58 (Home)**: Home must show, under its title (REQ-70), five rows that scroll sideways:
       - **Recently played**: up to 10 songs of History (REQ-32), newest first, each once, as small
         tiles (cover, title, artist and options button) in two rows that scroll sideways together. Tapping one plays it; its options button opens the sheet of REQ-51 and
         it offers nothing else. With nothing heard yet, the row is not there.
@@ -59,6 +59,9 @@ which controls appear. Where it and this spec differ, the spec wins.
         holds, and the record of what was heard that some of them need, are in spec `016`.
       - **Recently added**: up to 7 albums, those last added to the library, newest first.
       - **Random**: up to 5 albums picked at random, the same ones until the app is opened again or Home is refreshed (REQ-78).
+      - **Playlists**: up to 10 playlists, the most used first, smart ones and Favorites among them; with fewer than 3, the row is not there. Each is
+        drawn as an album is, with its cover (REQ-73), its name, its song count with the icon of REQ-18, and an options button. Tapping one opens it (REQ-57, REQ-60, REQ-83); the
+        button, or holding it, opens the sheet of REQ-18 without Export or Delete. Added by the user on 2026-12-29, for spec `042`.
 
       Each album is drawn as in the Albums grid and does what it does there (REQ-25, REQ-53). More
       rows may come later. A row that holds nothing is not there, and with no songs in the library
@@ -491,7 +494,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       red icons. Rescan library shows under it the progress of the scan while one runs, and otherwise
       the time of the last one, that none has finished, or that it failed. Errors lists the files that
       could not be read, in connected folders, and is dimmed when there are none. Home screen offers each section of Home
-      with a switch and a handle to order them, and under its row says how many are shown (spec `023`). Backup says how
+      with a switch and a handle to order them, says under Playlists that it needs at least 3 (spec `042`), and under its row says how many are shown (spec `023`). Backup says how
       many songs Favorites has and how many playlists there are, and has two buttons: Export opens Android's share sheet with
       the copy, and is dimmed with no favorites and no playlists, smart ones included (spec `024`); Import, under it and with its own explanation, opens
       Android's file picker to bring a copy back, and a notice says how it went (spec `035`). Lock screen shows a preview of each
@@ -657,6 +660,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `mix_on_repeat` | `On repeat` | Mix of REQ-58 |
 | `home_recently_added` | `Recently added` | Home, third row |
 | `home_random` | `Random` | Home, fourth row |
+| `home_playlists_text` | `Needs at least 3 playlists, Favorites included.` | Home screen, under Playlists |
 | `nav_library` | `Library` | Bottom bar |
 | `nav_playlists` | `Playlists` | Bottom bar and screen title |
 | `nav_settings` | `Settings` | Bottom bar and screen title |
@@ -1053,7 +1057,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 

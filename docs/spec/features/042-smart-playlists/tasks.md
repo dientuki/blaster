@@ -24,7 +24,7 @@ together.
 
 ## Before starting
 
-Spec `002` (REQ-18, REQ-20, REQ-55, REQ-61, REQ-71, REQ-82, REQ-83), the mockup and `docs/discovery.md` already say what this feature changes. "Details that a step must not get wrong" in `plan.md` is part of each
+Spec `002` (REQ-18, REQ-20, REQ-55, REQ-58, REQ-61, REQ-71, REQ-82, REQ-83), the mockup and `docs/discovery.md` already say what this feature changes. "Details that a step must not get wrong" in `plan.md` is part of each
 task of its step.
 
 ## Tasks
@@ -46,10 +46,10 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 2 — what is saved
 
-- [ ] **T005** `[app]` In `PlaylistDatabase.kt`, the two tables, `SmartDao`, the next version (8, unless another spec took it) and its `AutoMigration`, with the exported schema (NFR-2). → T004
+- [ ] **T005** `[app]` In `PlaylistDatabase.kt`, the three tables, their DAOs, the next version (8, unless another spec took it) and its `AutoMigration`, with the exported schema (NFR-2, NFR-5). → T004
       *Done when:* `bin/test` passes `PlaylistMigrationTest` with the rows of the new version, among them a rule with several awkward names (AC-9).
-- [ ] **T006** `[app] [P]` Keep both tables in `BackupCopy.kt` (REQ-14). → T005
-      *Done when:* `bin/test` passes `BackupCopyTest`: Room opens the restored copy and finds a smart playlist with its rules, order and limit, and nothing that was heard.
+- [ ] **T006** `[app] [P]` Keep the two tables of the rules in `BackupCopy.kt` (REQ-14, NFR-6). → T005
+      *Done when:* `bin/test` passes `BackupCopyTest`: Room opens the restored copy and finds a smart playlist with its rules, order and limit, and nothing that was heard nor counted.
 - [ ] **T007** `[app] [P]` Write `SmartPlaylists.kt`, `Listens.songs()` in `Listening.kt`, and in `BlasterApplication.kt` and `BlasterApp.kt` the container's entry, the two notices with their texts and the number of the random order (REQ-1, REQ-6, REQ-8, NFR-3,
       NFR-4). With it, `SmartPlaylistsTest.kt`. → T002, T005
       *Done when:* `bin/test` passes `SmartPlaylistsTest`: a rule refused by a trigger leaves nothing saved, keeps the earlier rules and tells the caller (AC-8); a name held by either kind is refused; what was heard that throws gives no songs, never "never
@@ -85,27 +85,38 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 - [ ] **T017** `[app]` Open the rules from every place: the sheet "New" of "+" with its examples, Edit rules, the box of the playlist, and the last option of an artist and of a genre, through `LibraryScreen.kt` (REQ-17; `002`, REQ-18, REQ-55, REQ-71). → T013, T016
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
 
-### Group 5 — the checks
+### Group 5 — Home
+
+- [ ] **T018** `[app]` Write in `HomePlaylists.kt` the order, the minimum and the limit, and the class that counts, held by `BlasterApplication.kt`; a playlist deleted loses its count in the same transaction (REQ-19 to REQ-21, REQ-27, NFR-5, NFR-8). With it, `HomePlaylistsTest.kt`. → T007
+      *Done when:* `bin/test` passes `HomePlaylistsTest` with every case that "Tests" of `plan.md` lists for it (AC-23, AC-24).
+- [ ] **T019** `[app]` Count a use in `playAll` and `shuffleAll` of `BlasterApp.kt`, told which playlist by Playlists and by the screens of one made by hand, a smart one and Favorites (REQ-22, NFR-9). → T013, T018
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, and with nothing to play nothing is counted.
+- [ ] **T020** `[app] [P]` Add the section `Playlists` in `HomeSections.kt`, and its text under the name in the Home screen page of `SettingsPages.kt` (REQ-26). → T002, T014
+      *Done when:* `bin/test` passes `HomeSectionsTest`: a choice saved before this section keeps its order and what was off, with Playlists on and last.
+- [ ] **T021** `[app]` Show the section on Home: the row of cards, its order kept in `BlasterApp.kt`, the options without Export or Delete, and Rename (REQ-18, REQ-23 to REQ-25, NFR-7; `002`, REQ-58). → T017, T019, T020
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0; the smart ones are worked out for Home only with the section on; and no other section waits for it.
+
+### Group 6 — the checks
 
 One installation for all, on Soundwave, with test songs only in `music dev` (Article XV).
 
-- [ ] **T018** `[phone]` Over `adb`, the rules and the screens: steps 1, 2, 8, 9, 10 and 13 of "Verification" in `plan.md` (AC-1, AC-3, AC-12, AC-13). → T014, T017
+- [ ] **T022** `[phone]` Over `adb`, the rules and the screens: steps 1, 2, 8, 9, 10, 13, 14 and 15 of "Verification" in `plan.md` (AC-1, AC-3, AC-12, AC-13, AC-15 to AC-21). → T021
       *Done when:* each is seen, and the screenshots match the mockup, in both themes and both languages. The phone's own language and theme are not changed for it: what Soundwave cannot change by itself is seen on the emulator.
-- [ ] **T019** `[phone]` Over `adb`, the songs that change and the copies: steps 3 to 7 of "Verification", and then step 14 (AC-2, AC-4 to AC-7, AC-11). → T009, T010, T018
+- [ ] **T023** `[phone]` Over `adb`, the songs that change and the copies: steps 3 to 7 of "Verification", and then step 17 (AC-2, AC-4 to AC-7, AC-11). → T009, T010, T022
       *Done when:* each is seen, the `.m3u8` read with `run-as` has the songs of the screen in their order, and `music dev` is as it was.
-- [ ] **T020** `[phone]` Over `adb`, the speed: steps 11 and 12 of "Verification", with a copy of Soundwave's database kept before and put back after (NFR-1, NFR-3). → T019
+- [ ] **T024** `[phone]` Over `adb`, the speed: steps 11 and 12 of "Verification", with a copy of Soundwave's database kept before and put back after (NFR-1, NFR-3). → T023
       *Done when:* the log gives each count under 300 ms and no underrun, and shows no line of smart playlists with the app away. If the whole library cannot be read by Soundwave, what was measured is said and the rest goes to `docs/pending.md`.
-- [ ] **T021** `[phone]` On the emulator with Android 11, a backup and its restore, as in spec `031`, then `bin/emulator stop` (REQ-14). → T017
-      *Done when:* after the restore the smart playlist is there with its rules, order and limit, and those about what was heard start from nothing.
-- [ ] **T022** `[phone]` By the user: the card taken out and put back with a smart playlist open (REQ-12); by ear, that no music cuts while rules are edited (NFR-3); and by eye, that Playlists scrolls well on a release build. → T020
+- [ ] **T025** `[phone]` On the emulator with Android 11, step 16 of "Verification" (AC-22), and then a backup and its restore, as in spec `031`, then `bin/emulator stop` (REQ-14). → T021
+      *Done when:* the update keeps the choice of Home; and after the restore the smart playlist is there with its rules, order and limit, and those about what was heard start from nothing.
+- [ ] **T026** `[phone]` By the user: the card taken out and put back with a smart playlist open (REQ-12); by ear, that no music cuts while rules are edited (NFR-3); and by eye, that Playlists scrolls well on a release build. → T024
       *Done when:* the user reports each, or it is left in `docs/pending.md`.
 
-### Group 6 — closing
+### Group 7 — closing
 
-- [ ] **T023** `[docs]` In `CLAUDE.md`, add the new files to the layout, the new version of `PlaylistDatabase` and this spec to the current state. Tick it in `docs/roadmap.md`. In `docs/pending.md`, leave what is still open. → T021, T022
+- [ ] **T027** `[docs]` In `CLAUDE.md`, add the new files to the layout, the new version of `PlaylistDatabase` and this spec to the current state. Tick it in `docs/roadmap.md`. In `docs/pending.md`, leave what is still open. → T025, T026
       *Done when:* the three agree with the code.
-- [ ] **T024** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding, including AC-8 to AC-10 and AC-14 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the merged manifest equal to those of `master`; tick
-      REQ-82 and REQ-83 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T023
+- [ ] **T028** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding, including AC-8 to AC-10, AC-14, AC-23 and AC-24 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the merged manifest equal to those of `master`; tick
+      REQ-82 and REQ-83 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T027
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
 ## Blocked
