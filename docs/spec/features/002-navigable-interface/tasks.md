@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface — Tasks
-last_updated: 2026-12-24
+last_updated: 2026-12-30
 status: In Progress
 ---
 
@@ -190,6 +190,15 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`. "The three checks
       *Done when:* `bin/test` and `bin/lint` exit 0 (T036 ran neither), and the user confirms that the button is round on
       both screens in landscape and as before in portrait. Then BUG-2 is Fixed in `spec.md` and in `docs/bugs.md`.
       Confirmed by the user on 2026-12-29, who closed it without running `bin/test` and `bin/lint`.
+
+### Group 10 — the heart on a cover
+
+- [x] **T038** `[app]` The heart of an album whose songs are all in Favorites goes to the bottom right of its cover, red, in a circle of
+      the colour of the app's background (REQ-56). The mockup says the same.
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [ ] **T039** `[phone]` Mark an album as favorite and look at its cover in the grid, in the list and on its own screen, in the light and
+      dark themes. → T038
+      *Done when:* it is seen on the phone; `adb` can observe it. Seen on the emulator with Android 11 on 2026-12-30.
 
 ## Blocked
 
