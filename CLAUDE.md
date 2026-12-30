@@ -42,7 +42,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
 `PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEditTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
-`PlaybackKeysTest`, `PlaybackQueueTest`, `PlaybackSleepTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018`, `040`, `041` and `044`). `BlasterApplication` and
+`PlaybackKeysTest`, `PlaybackOutputTest`, `PlaybackQueueTest`, `PlaybackSleepTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018`, `040`, `041`, `044` and `045`). `BlasterApplication` and
 `PlaybackService` are `open` only for it: it replaces the loop that guards the main thread, which never ends in a test,
 the scheduling of the background measuring and the builder of each player.
 
@@ -112,6 +112,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlayButtonReceiver.kt` | The play button with Blaster closed: it starts the service only if there is a last queue |
 | `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
 | `Waiting.kt`, `PhoneSound.kt`, `SoundGate.kt` | Spec `040`: when the music waits for sound, pure Kotlin; what Android says of the volume, the outputs and calls; and the gate every play and pause of the user goes through, which also does the fades |
+| `Outputs.kt` | Spec `045`: which outputs are offered, the kind and name of each, which one is shown and whether a choice was obeyed, pure Kotlin |
+| `OutputWatch.kt`, `TrackRoute.kt`, `AudioOutput.kt` | Spec `045`: inside the service, the output in use and the choice given to both players; the device a player's sound really reaches; and the button and its sheet |
 | `Fades.kt`, `FadesSetting.kt` | Spec `040`: the lengths of the fades and the level at each moment, pure Kotlin; and the three choices |
 | `Sleep.kt`, `SleepWatch.kt`, `SleepTimer.kt` | Spec `041`: the choice of the sleep timer and what is left, pure Kotlin; what pauses when it ends, inside the service; and the moon, its sheet and the note on Blaster's lock screen |
 | `QueueEnd.kt` | What follows the last song: the albums "When the queue ends" brings, and Repeat the queue |
@@ -334,5 +336,10 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   saved as a playlist; its title bar says the songs, the length and when it ends. Checked on the phone over `adb`, and on the
   emulator with Android 11 the 12-hour format, Spanish and the light theme. Left: by ear and by hand, TalkBack, a restart, the
   SD card, and the whole library.
+- Spec `045` (Audio output) is built: Now playing and Blaster's lock screen show the output in use and, with more than one, a
+  sheet chooses it for Blaster alone. Merged by the user's decision before the check of REQ-5: whether Android moves only
+  Blaster and whether the volume keys follow is unchecked, as is everything with real headphones. Checked on the phone over
+  `adb` with only the speaker, and on the emulator with Android 11 with a made-up second output. Left: `docs/pending.md`, its first
+  four lines before publishing.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

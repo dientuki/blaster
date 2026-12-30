@@ -1,7 +1,7 @@
 ---
 title: Audio Output — Tasks
 last_updated: 2026-12-30
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Audio Output (`tasks.md`)
@@ -29,18 +29,21 @@ Spec `002` (REQ-13, REQ-22, REQ-86), the mockup and the scope of `docs/discovery
 **T004 is a gate.** T005 to T007 are not started until its results are in the table of `plan.md`. If the output cannot be moved for Blaster alone, or the volume keys do not follow it, stop: the user decides between taking the choice out and Android's
 own panel, and the spec, the plan and these tasks are changed first. T001 to T003 do not wait for it, but no version is published with them alone: the button would be active and do nothing.
 
+**The user lifted the gate on 2026-12-30**: "que la 45 llegue a master sola, que quede en pending el checqueo manual". No headphones were connected, so T005 to T007 were built as if the check of REQ-5 passed, and the feature is merged with
+the check still to be done: T004, T009 and T010 are in `docs/pending.md`. What the gate protected still holds: if the check fails, the user chooses between taking the choice out and Android's own panel, before a version is published.
+
 ## Tasks
 
 The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/test/java/com/dientuki/blaster/`. No fixture is needed: the feature reads no tag. There is no `[build]` task: nothing of the build changes.
 
 ### Group 1 — the output in use
 
-- [ ] **T001** `[app]` Write `Outputs.kt`: which devices count, the kind and name of each, the output shown, what a disconnection does and whether a choice was obeyed (REQ-1, REQ-2, REQ-4, NFR-5). With it, `OutputsTest.kt`.
+- [x] **T001** `[app]` Write `Outputs.kt`: which devices count, the kind and name of each, the output shown, what a disconnection does and whether a choice was obeyed (REQ-1, REQ-2, REQ-4, NFR-5). With it, `OutputsTest.kt`.
       *Done when:* `bin/test` passes `OutputsTest` with every case that "Tests" of `plan.md` lists for it, among them that the model of the phone and an address are never shown as a name (AC-11).
-- [ ] **T002** `[app]` Write `TrackRoute.kt` and `OutputWatch.kt`, built by `PlaybackService.kt`, which publish `output` in `BlasterApplication.kt` and write the log; share with `PhoneSound.kt` which devices count (REQ-1, REQ-3, NFR-1, NFR-4, NFR-6). With it,
+- [x] **T002** `[app]` Write `TrackRoute.kt` and `OutputWatch.kt`, built by `PlaybackService.kt`, which publish `output` in `BlasterApplication.kt` and write the log; share with `PhoneSound.kt` which devices count (REQ-1, REQ-3, NFR-1, NFR-4, NFR-6). With it,
       `PlaybackOutputTest.kt` and what it needs of `PlaybackBench.kt`. → T001
       *Done when:* `bin/test` passes in `PlaybackOutputTest` connecting and disconnecting, playing and paused, and that the route of the player that left is ignored; the other `Playback…Test` files pass unchanged.
-- [ ] **T003** `[app]` Add the texts of `spec.md` to `strings.xml` in both languages, the icons, and in `AudioOutput.kt` the button, left of the sleep timer in `NowPlayingScreen.kt` and before what is left of it in `LockScreenActivity.kt`, dimmed with one
+- [x] **T003** `[app]` Add the texts of `spec.md` to `strings.xml` in both languages, the icons, and in `AudioOutput.kt` the button, left of the sleep timer in `NowPlayingScreen.kt` and before what is left of it in `LockScreenActivity.kt`, dimmed with one
       output (REQ-1, REQ-2, REQ-7; `002`, REQ-13, REQ-22, REQ-86). → T002
       *Done when:* `bin/build`, `bin/test` (with `TranslationTest`) and `bin/lint` exit 0.
 
@@ -52,19 +55,21 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
 
 ### Group 3 — choosing it
 
-- [ ] **T005** `[app]` Make the choice act: `outputChoice` in `BlasterApplication.kt`; `OutputWatch.kt` gives it to both players, undoes it when Android does not obey or the output goes, and decides who handles unplugging; the pause with no fade in
+- [x] **T005** `[app]` Make the choice act: `outputChoice` in `BlasterApplication.kt`; `OutputWatch.kt` gives it to both players, undoes it when Android does not obey or the output goes, and decides who handles unplugging; the pause with no fade in
       `SoundGate.kt` (REQ-4, REQ-6, NFR-1, NFR-3, NFR-6). → T003, T004
       *Done when:* `bin/test` passes the cases of the choice in `PlaybackOutputTest`: a crossfade, not obeyed playing and paused, the three cases of unplugging with the notices in either order, and the choice after the service ends.
-- [ ] **T006** `[app]` Make the fade on output change and the wait for sound follow a chosen output, in `SoundGate.kt` and `PhoneSound.kt`, by what T004 found of the volume that is read (NFR-2). → T005
+- [x] **T006** `[app]` Make the fade on output change and the wait for sound follow a chosen output, in `SoundGate.kt` and `PhoneSound.kt`, by what T004 found of the volume that is read (NFR-2). → T005
       *Done when:* `bin/test` passes both cases in `PlaybackOutputTest`, and `PlaybackSoundTest` unchanged.
+      *As built:* T004 did not run, so nothing was found about the volume that is read. The wait still reads `getStreamVolume`, the one the volume keys change, and reads it again after a choice. NFR-2 is not changed; it is checked with T004.
 - [ ] **T007** `[app]` Write the sheet in `AudioOutput.kt`, opened by the button on both screens, and the notice in `BlasterApp.kt` (REQ-4, REQ-7; `002`, REQ-86). → T005
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0; the sheet closes when one output is left, and outlives a rotation.
+      *Left open:* the commands pass and the sheet outlives a rotation on the emulator. It closing with one output left is written and has not been seen.
 
 ### Group 4 — the checks
 
 One installation for all. The volume, the fades, the crossfade and the theme are left as they were.
 
-- [ ] **T008** `[phone]` On the emulator with Android 11: Blaster's lock screen with the phone locked, in both themes, and that the button and, if it has a second output, the sheet work over the lock. Then `bin/emulator stop` (AC-2, AC-10). → T007
+- [x] **T008** `[phone]` On the emulator with Android 11: Blaster's lock screen with the phone locked, in both themes, and that the button and, if it has a second output, the sheet work over the lock. Then `bin/emulator stop` (AC-2, AC-10). → T007
       *Done when:* screenshots match the mockup and the log has no crash. If the emulator has a single output, that is said, and the sheet is left to T010.
 - [ ] **T009** `[phone]` On Soundwave, over `adb`, with the user connecting and disconnecting the headphones: steps 1, 2, 4 and 8 of "Verification" in `plan.md` (AC-1, AC-3, AC-6, AC-9, AC-10). → T006, T007
       *Done when:* each is seen, with its lines in `bin/logcat` and the icon right within 1 second, and screenshots match the mockup, also in Spanish and with the sleep timer running.
@@ -73,9 +78,9 @@ One installation for all. The volume, the fades, the crossfade and the theme are
 
 ### Group 5 — closing
 
-- [ ] **T011** `[docs]` In `CLAUDE.md`, add this spec to the current state and the new files to the layout. Tick it in `docs/roadmap.md`. In `docs/pending.md`, leave what is still open, among it the name of a Bluetooth output on Android 17. → T008, T010
+- [x] **T011** `[docs]` In `CLAUDE.md`, add this spec to the current state and the new files to the layout. Tick it in `docs/roadmap.md`. In `docs/pending.md`, leave what is still open, among it the name of a Bluetooth output on Android 17. → T008, T010
       *Done when:* the three agree with the code.
-- [ ] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding: AC-7 by the test of T005 and, only if Android ever refuses, on the phone; AC-11 and AC-12 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the
+- [x] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding: AC-7 by the test of T005 and, only if Android ever refuses, on the phone; AC-11 and AC-12 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the
       merged manifest against those of `master`. Tick REQ-86 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T011
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
