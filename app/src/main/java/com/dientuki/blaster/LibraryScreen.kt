@@ -94,7 +94,7 @@ import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-private enum class Tab(val title: Int, val searchHint: Int, val inLibrary: SortPlace, val inGenre: SortPlace) {
+enum class Tab(val title: Int, val searchHint: Int, val inLibrary: SortPlace, val inGenre: SortPlace) {
     Artists(R.string.tab_artists, R.string.search_artists, SortPlace.Artists, SortPlace.GenreArtists),
     Albums(R.string.tab_albums, R.string.search_albums, SortPlace.Albums, SortPlace.GenreAlbums),
     Genres(R.string.tab_genres, R.string.search_genres, SortPlace.Genres, SortPlace.Genres),
@@ -686,7 +686,7 @@ fun ViewToggle(asGrid: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
+fun Tabs(tabs: List<Tab>, selected: Tab, onSelect: (Tab) -> Unit) {
     Row(Modifier.fillMaxWidth()) {
         tabs.forEach { tab ->
             val color = if (tab == selected) {

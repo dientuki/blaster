@@ -166,11 +166,35 @@ class ListeningTest {
         scope.cancel()
     }
 
+    // Spec 043, AC-9
+    @Test
+    fun `tells a read for statistics that fails apart from nothing heard`() = runBlocking {
+        var failures = 0
+        val scope = CoroutineScope(coroutineContext + Job())
+        val listens = Listens(BrokenDao(), scope, { time }) { failures++ }
+
+        assertNull(listens.between(0, 1).first())
+        assertNull(listens.count(0, 1).first())
+        assertNull(listens.moments().first())
+        assertEquals(3, failures)
+        scope.cancel()
+    }
+
     private class BrokenDao : ListenDao {
         override suspend fun insert(listen: ListenEntity) = error("No space left")
 
         override fun songs() = flow<List<SongListens>> { error("Unreadable") }
 
         override fun since(since: Long) = flow<List<ListenEntity>> { error("Unreadable") }
+
+        override fun between(from: Long, until: Long) = flow<List<SongListens>> { error("Unreadable") }
+
+        override fun count(from: Long, until: Long) = flow<Int> { error("Unreadable") }
+
+        override fun moments() = flow<List<Long>> { error("Unreadable") }
+
+        override suspend fun paths(): List<String> = error("Unreadable")
+
+        override suspend fun move(from: String, to: String) = error("No space left")
     }
 }

@@ -41,6 +41,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlin.math.roundToInt
 
 // Spec 002, REQ-20
@@ -86,6 +88,7 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
             SettingsHeading(R.string.nav_library)
             SettingsRow(R.drawable.ic_folder, stringResource(R.string.folders_title)) { navigate(Route.Folders, "") }
             SettingsRow(R.drawable.ic_history, stringResource(R.string.settings_history)) { navigate(Route.History, "") }
+            StatisticsRow { navigate(Route.Statistics, "") }
             RescanRow()
             SettingsRow(
                 icon = R.drawable.ic_error,
@@ -136,6 +139,21 @@ private fun fadesSummary(choices: FadeChoices): String {
 private fun eyeCandySummary(choices: EyeCandyChoices?): String? {
     val count = choices?.effectsOn ?: return null
     return if (count == 0) stringResource(R.string.eye_candy_off) else pluralStringResource(R.plurals.eye_candy_on, count, count)
+}
+
+// Spec 002, REQ-20
+// Spec 043, REQ-8
+@Composable
+private fun StatisticsRow(onClick: () -> Unit) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val count = remember {
+        val zone = ZoneId.systemDefault()
+        val month = Period(Span.Month, YearMonth.now(zone))
+        app.listens.count(month.from(zone), month.until(zone))
+    }.collectAsStateWithLifecycle(null).value
+    val heard = count?.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.stats_this_month, it, it) }
+
+    SettingsRow(R.drawable.ic_statistics, stringResource(R.string.stats_title), heard, onClick = onClick)
 }
 
 // Spec 006, REQ-1 REQ-9

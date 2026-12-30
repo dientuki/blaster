@@ -142,7 +142,9 @@ open class BlasterApplication : Application() {
     // Spec 036, NFR-5
     val savedCovers by lazy { SavedCovers(this, scope, File(cacheDir, "playlist-covers")) }
     private val coverLooks by lazy { CoverLooks(File(filesDir, "cover-looks"), coverFiles) }
-    val scanner by lazy { LibraryScanner(this, scope, libraryFolders, libraryDao, coverFiles, coverLooks) }
+    val scanner by lazy {
+        LibraryScanner(this, scope, libraryFolders, libraryDao, coverFiles, coverLooks) { followedListens.follow() }
+    }
     // Spec 009, REQ-11
     val unnamedArtists by lazy { unknownArtists + inEveryLanguage(R.string.various_artists) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
@@ -301,6 +303,18 @@ open class BlasterApplication : Application() {
     // Spec 016, REQ-9 NFR-6
     val listens by lazy {
         Listens(playlistDatabase.listens(), scope) { Log.w(PLAYBACK_LOG, "Listens: not read or not saved") }
+    }
+
+    // Spec 043, REQ-9 NFR-3 NFR-4
+    private val followedListens by lazy {
+        FollowedListens(
+            dao = playlistDatabase.listens(),
+            scope = scope,
+            sources = { libraryStore.read() },
+            unknownArtists = unknownArtists,
+            log = { Log.i(PLAYBACK_LOG, it) },
+            onFailed = { Log.w(PLAYBACK_LOG, "Followed listens: not read or not saved") },
+        )
     }
 
     // Spec 016, REQ-7

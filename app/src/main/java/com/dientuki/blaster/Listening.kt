@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 private const val RECENT_MS = 30L * 24 * 60 * 60 * 1_000
@@ -90,15 +91,19 @@ class Listens(
     }
 
     // Spec 042, NFR-4
-    fun songs(): Flow<List<SongListens>?> =
-        flow<List<SongListens>?> { emitAll(dao.songs()) }
-            .catch {
-                onFailed()
-                emit(null)
-            }
+    fun songs(): Flow<List<SongListens>?> = orNull { dao.songs() }
 
-    fun read(): Flow<Listened?> =
-        flow<Listened?> { emitAll(combine(dao.songs(), dao.since(now() - RECENT_MS), ::Listened)) }
+    fun read(): Flow<Listened?> = orNull { combine(dao.songs(), dao.since(now() - RECENT_MS), ::Listened) }
+
+    // Spec 043, REQ-2 REQ-8 NFR-4
+    fun between(from: Long, until: Long): Flow<List<SongListens>?> = orNull { dao.between(from, until) }
+
+    fun count(from: Long, until: Long): Flow<Int?> = orNull { dao.count(from, until) }
+
+    fun moments(): Flow<LongArray?> = orNull { dao.moments().map { it.toLongArray() } }
+
+    private fun <T : Any> orNull(source: () -> Flow<T>): Flow<T?> =
+        flow<T?> { emitAll(source()) }
             .catch {
                 onFailed()
                 emit(null)

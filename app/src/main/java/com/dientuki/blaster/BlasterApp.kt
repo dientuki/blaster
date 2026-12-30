@@ -312,6 +312,7 @@ fun BlasterApp() {
                         }
                         Route.Settings -> SettingsScreen(navigate)
                         Route.History -> HistoryScreen(back, play)
+                        Route.Statistics -> StatisticsScreen(back, navigate, play)
                         Route.HomeSettings -> HomeSettingsScreen(back)
                         Route.LockSettings -> LockSettingsScreen(back)
                         Route.CrossfadeSettings -> CrossfadeSettingsScreen(back)

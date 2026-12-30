@@ -303,6 +303,28 @@ interface ListenDao {
 
     @Query("SELECT * FROM listen WHERE at >= :since")
     fun since(since: Long): Flow<List<ListenEntity>>
+
+    // Spec 043, REQ-2 REQ-8
+    @Query("SELECT path, COUNT(*) AS times, MAX(at) AS latest FROM listen WHERE at >= :from AND at < :until GROUP BY path")
+    fun between(from: Long, until: Long): Flow<List<SongListens>>
+
+    @Query("SELECT COUNT(*) FROM listen WHERE at >= :from AND at < :until")
+    fun count(from: Long, until: Long): Flow<Int>
+
+    @Query("SELECT at FROM listen")
+    fun moments(): Flow<List<Long>>
+
+    @Query("SELECT DISTINCT path FROM listen")
+    suspend fun paths(): List<String>
+
+    @Query("UPDATE listen SET path = :to WHERE path = :from")
+    suspend fun move(from: String, to: String)
+
+    // Spec 043, NFR-4 NFR-6
+    @Transaction
+    suspend fun moveAll(moves: Map<String, String>) {
+        moves.forEach { (from, to) -> move(from, to) }
+    }
 }
 
 // Spec 034, REQ-12

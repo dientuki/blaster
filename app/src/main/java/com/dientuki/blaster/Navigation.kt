@@ -28,6 +28,7 @@ enum class Route {
     SmartRules,
     Settings,
     History,
+    Statistics,
     HomeSettings,
     LockSettings,
     CrossfadeSettings,

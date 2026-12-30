@@ -379,4 +379,28 @@
     <string name="smart_save_failed">No se pudieron guardar las reglas.</string>
     <string name="smart_heard_failed">No se pudo leer lo que escuchaste.</string>
     <string name="home_playlists_text">Necesita al menos 3 listas, contando Favoritos.</string>
+    <string name="stats_title">Estadísticas</string>
+    <plurals name="stats_this_month">
+        <item quantity="one">%,d vez escuchada este mes</item>
+        <item quantity="many">%,d de veces escuchadas este mes</item>
+        <item quantity="other">%,d veces escuchadas este mes</item>
+    </plurals>
+    <string name="stats_show_chart">Ver como gráfico</string>
+    <string name="stats_month">Mes</string>
+    <string name="stats_year">Año</string>
+    <string name="stats_all">Siempre</string>
+    <string name="stats_by_year">Por año</string>
+    <string name="stats_earlier">Anterior</string>
+    <string name="stats_later">Siguiente</string>
+    <plurals name="stats_heard">
+        <item quantity="one">%,d vez escuchada</item>
+        <item quantity="many">%,d de veces escuchadas</item>
+        <item quantity="other">%,d veces escuchadas</item>
+    </plurals>
+    <plurals name="stats_times">
+        <item quantity="one">%,d vez</item>
+        <item quantity="many">%,d de veces</item>
+        <item quantity="other">%,d veces</item>
+    </plurals>
+    <string name="stats_empty">No escuchaste nada en este período.</string>
 </resources>
