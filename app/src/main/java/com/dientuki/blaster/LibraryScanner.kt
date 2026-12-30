@@ -52,6 +52,8 @@ class LibraryScanner(
     private val dao: LibraryDao,
     private val covers: CoverFiles,
     private val looks: CoverLooks,
+    // Spec 043, REQ-9
+    private val onScanned: () -> Unit = {},
 ) {
     private val files = FolderFiles(context)
     private val requests = Channel<Set<String>>(Channel.CONFLATED)
@@ -71,6 +73,7 @@ class LibraryScanner(
                 try {
                     scan()
                     current.value = ScanStatus.Idle
+                    onScanned()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {

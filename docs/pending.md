@@ -420,12 +420,20 @@ Spanish, the update over the version before and Android's backup. Every criterio
 - [ ] The light theme and Spanish on the phone, and TalkBack by ear: only its labels were read, on the emulator.
 - Not a criterion: in landscape with the mini player, the rules have little room and scroll. It stays so unless the user asks.
 
+### 043 Listening statistics
+
+Checked on 2026-12-30 on Soundwave over Wi-Fi, in the dark theme and in English, and on the emulator with Android 11 for the light theme
+and Spanish. Every criterion holds. These stay open.
+
+- [ ] REQ-10: take the SD card out, scan and put it back: the same numbers. Only the unit test covers it.
+- [ ] REQ-11: after a wiped library, a song already followed stays so. Not tried.
+- [ ] NFR-3, by ear: no music cuts when a scan with the whole library ends. The log showed no underrun.
+- [ ] NFR-1 with the whole library: 100,000 listens over 5,941 paths took 41 to 335 ms, but the library held only 27 songs.
+- [ ] By eye, on a release build: Statistics scrolls well.
+- [ ] The light theme and Spanish on the phone, and TalkBack by ear: only its labels were read, on the emulator.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
       checks and their closing task open.
 - [ ] Twelve artists show in Japanese script, as the files carry them. Perceptor's side: its draft spec `179`.
-
-## Features not built
-
-- [ ] 043 Listening statistics: spec not built yet.

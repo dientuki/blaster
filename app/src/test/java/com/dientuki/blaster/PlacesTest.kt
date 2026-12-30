@@ -164,4 +164,14 @@ class PlacesTest {
         )
         saved.numbersAreUnique()
     }
+
+    // Spec 043, REQ-5
+    @Test
+    fun `keeps Statistics and what it opens in Settings`() {
+        val artist = start.go(Section.Settings).open(Route.Statistics).open(Route.ArtistAlbums, "Artist")
+
+        assertEquals(Section.Settings, artist.highlighted)
+        assertEquals(Route.Statistics, artist.back()!!.current.route)
+        assertEquals(Route.Settings, artist.backTimes(2).current.route)
+    }
 }

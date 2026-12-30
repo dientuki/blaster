@@ -19,6 +19,8 @@ enum class GridView(val gridAtFirst: Boolean) {
     Artist(true),
     Genre(true),
     History(false),
+    // Spec 043, REQ-6
+    Statistics(false),
 }
 
 private fun keyOf(view: GridView) = booleanPreferencesKey("grid_${view.name.lowercase()}")

@@ -25,37 +25,37 @@ The user decided on 2026-12-29 to widen the "Scope" of `docs/discovery.md` with 
 
 **What is counted**
 
-- [ ] **REQ-1 (Period)**: The user must be able to choose a month, a year or all time, and to go back to any month or year since the first time a song was heard. It must open in the current month.
-- [ ] **REQ-2 (Total)**: For the period, it must show how many times songs were heard. It must show no time: how long each one sounded is not kept. Decided.
-- [ ] **REQ-3 (Most heard)**: It must list the artists, albums, genres and songs heard most in the period, most first, up to 50 of each. Between two heard as often, the one heard last goes first.
-- [ ] **REQ-4 (Several values)**: A song with several artists or genres must count once for each of them. So their counts add up to more than the total, and no percentage may be shown.
-- [ ] **REQ-5 (Open and play)**: Tapping an artist, an album or a genre must open its screen, and tapping a song must play it, as History does.
-- [ ] **REQ-6 (List or chart)**: The top of the screen must be a list or a chart, as the user chooses, and the choice must be kept after the app is closed. Changing it must change neither the period nor the tab. Decided.
-- [ ] **REQ-7 (With nothing)**: With nothing heard in the period, the screen must say so.
-- [ ] **REQ-8 (Up to date)**: What is heard must show the next time the screen is opened, at the latest.
+- [x] **REQ-1 (Period)**: The user must be able to choose a month, a year or all time, and to go back to any month or year since the first time a song was heard. It must open in the current month.
+- [x] **REQ-2 (Total)**: For the period, it must show how many times songs were heard. It must show no time: how long each one sounded is not kept. Decided.
+- [x] **REQ-3 (Most heard)**: It must list the artists, albums, genres and songs heard most in the period, most first, up to 50 of each. Between two heard as often, the one heard last goes first.
+- [x] **REQ-4 (Several values)**: A song with several artists or genres must count once for each of them. So their counts add up to more than the total, and no percentage may be shown.
+- [x] **REQ-5 (Open and play)**: Tapping an artist, an album or a genre must open its screen, and tapping a song must play it, as History does.
+- [x] **REQ-6 (List or chart)**: The top of the screen must be a list or a chart, as the user chooses, and the choice must be kept after the app is closed. Changing it must change neither the period nor the tab. Decided.
+- [x] **REQ-7 (With nothing)**: With nothing heard in the period, the screen must say so.
+- [x] **REQ-8 (Up to date)**: What is heard must show the next time the screen is opened, at the latest.
 
 **Files that move or go away**
 
-- [ ] **REQ-9 (A file that moved)**: The times a song was heard must follow it when its file is moved or renamed. Once a scan has ended, if the path of what was heard is lost and the library has a song, available at that
+- [x] **REQ-9 (A file that moved)**: The times a song was heard must follow it when its file is moved or renamed. Once a scan has ended, if the path of what was heard is lost and the library has a song, available at that
       moment, with the same title, the same artists and the same album, those times must count for that song, added to its own. If several match, one with the same file name goes first, and the same one must be
       chosen every time, as in `035`, REQ-8. Decided.
 - [ ] **REQ-10 (When a path is lost)**: A path is lost when a scan of its folder no longer finds the file, or when its folder is not among the user's. A card that is out or a folder out of reach does not lose any: its
       songs must not be given to others.
 - [ ] **REQ-11 (It stays followed)**: A song already followed must stay so after a wiped or rescanned library. One whose library was wiped before a scan could see the change cannot be followed: only the path of what was heard is
       kept, and the library is where its title, artists and album come from.
-- [ ] **REQ-12 (Only what was heard)**: Following must reach what the mixes (`016`) read, since it is the same record. Favorites, the playlists, the last queue and History must not change.
-- [ ] **REQ-13 (Songs that are gone)**: A song heard that cannot be played and was not found elsewhere must be greyed among the songs, and must count in the total. While it is in Library, greyed, it must count for its
+- [x] **REQ-12 (Only what was heard)**: Following must reach what the mixes (`016`) read, since it is the same record. Favorites, the playlists, the last queue and History must not change.
+- [x] **REQ-13 (Songs that are gone)**: A song heard that cannot be played and was not found elsewhere must be greyed among the songs, and must count in the total. While it is in Library, greyed, it must count for its
       artists, album and genres too. Otherwise it must count for none of them, and with nothing known of it, it must be shown by its file name.
 
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (Fast)**: With 100,000 times heard and 5,941 songs, changing the period must show its lists within 500 ms, without stutter.
-- [ ] **NFR-2 (Private)**: Nothing may leave the phone (Article III), and it stays out of Android's backup, as what was heard does today (`031`).
+- [x] **NFR-2 (Private)**: Nothing may leave the phone (Article III), and it stays out of Android's backup, as what was heard does today (`031`).
 - [ ] **NFR-3 (Playback first)**: Opening it, or following songs after a scan, must cut no music.
-- [ ] **NFR-4 (Failure)**: If what was heard cannot be read, the screen must say so. It must not look like having heard nothing. If following a song cannot be saved, nothing must be lost and it must be tried again after the
+- [x] **NFR-4 (Failure)**: If what was heard cannot be read, the screen must say so. It must not look like having heard nothing. If following a song cannot be saved, nothing must be lost and it must be tried again after the
       next scan.
-- [ ] **NFR-5 (Dates)**: Months and years must follow the phone's calendar and time zone.
-- [ ] **NFR-6 (No time lost)**: Following must neither drop nor repeat any time a song was heard: the total of every period must be the same before and after.
+- [x] **NFR-5 (Dates)**: Months and years must follow the phone's calendar and time zone.
+- [x] **NFR-6 (No time lost)**: Following must neither drop nor repeat any time a song was heard: the total of every period must be the same before and after.
 
 ## Interface
 
@@ -96,19 +96,19 @@ No new entity and no new field. What is kept of each time a song was heard stays
 
 On the phone, everything is done on Soundwave, with test songs in `music dev` (Article XV).
 
-- [ ] **AC-1**: Given a song heard three times and another once, when Statistics opens, then the first is above the second with a longer bar, and the total is 4.
-- [ ] **AC-2**: Given a song with two artists and three genres heard once, then each of the five has 1, and the total is 1.
-- [ ] **AC-3**: When an artist, an album and a genre of the lists are tapped, then the screen of each opens; when a song is tapped, then it plays.
-- [ ] **AC-4**: Given a song heard twice, when its file is moved to another folder of `music dev` and renamed, and the scan ends, then the song has its 2 times under its own title and can be played, and the total has not changed.
-- [ ] **AC-5 (failure)**: Given a song heard and then taken out of `music dev`, when it is scanned, then the song is greyed, does nothing when tapped, and the total has not changed.
-- [ ] **AC-6**: Given a new install, when Statistics opens, then it says that nothing was heard, and Settings says nothing under its row.
-- [ ] **AC-7**: Given a month and the Genres tab chosen, when the button at the right of the title is tapped, then the top changes, its icon too, and the month and the tab are the same. After the app is force-stopped, the top is as it was left.
-- [ ] **AC-8**: Given the chart, when a month is tapped, then the lists are of that month; when it is tapped again, of the whole year; and when a year is tapped in All time, its months show.
-- [ ] **AC-9 (failure)**: `bin/test` passes a test in which reading what was heard fails: the caller is told, and does not get an empty list; and one in which saving a followed song fails: what was heard is as it was.
-- [ ] **AC-10**: `bin/test` passes tests of the first and last moment of each period, in more than one time zone; of ties; and of the counts of a song with the four genres of `second_disc.opus`.
-- [ ] **AC-11**: `bin/test` passes tests of following: a path lost and found by its data, two that match, one with another album, a folder out of reach, a song with times of its own, and one that is not found; and that the total of each period does not change.
-- [ ] **AC-12**: Given the screen as a list and as a chart, scrolled and not, in both themes, then it is as in the mockup.
-- [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-1**: Given a song heard three times and another once, when Statistics opens, then the first is above the second with a longer bar, and the total is 4.
+- [x] **AC-2**: Given a song with two artists and three genres heard once, then each of the five has 1, and the total is 1.
+- [x] **AC-3**: When an artist, an album and a genre of the lists are tapped, then the screen of each opens; when a song is tapped, then it plays.
+- [x] **AC-4**: Given a song heard twice, when its file is moved to another folder of `music dev` and renamed, and the scan ends, then the song has its 2 times under its own title and can be played, and the total has not changed.
+- [x] **AC-5 (failure)**: Given a song heard and then taken out of `music dev`, when it is scanned, then the song is greyed, does nothing when tapped, and the total has not changed.
+- [x] **AC-6**: Given a new install, when Statistics opens, then it says that nothing was heard, and Settings says nothing under its row.
+- [x] **AC-7**: Given a month and the Genres tab chosen, when the button at the right of the title is tapped, then the top changes, its icon too, and the month and the tab are the same. After the app is force-stopped, the top is as it was left.
+- [x] **AC-8**: Given the chart, when a month is tapped, then the lists are of that month; when it is tapped again, of the whole year; and when a year is tapped in All time, its months show.
+- [x] **AC-9 (failure)**: `bin/test` passes a test in which reading what was heard fails: the caller is told, and does not get an empty list; and one in which saving a followed song fails: what was heard is as it was.
+- [x] **AC-10**: `bin/test` passes tests of the first and last moment of each period, in more than one time zone; of ties; and of the counts of a song with the four genres of `second_disc.opus`.
+- [x] **AC-11**: `bin/test` passes tests of following: a path lost and found by its data, two that match, one with another album, a folder out of reach, a song with times of its own, and one that is not found; and that the total of each period does not change.
+- [x] **AC-12**: Given the screen as a list and as a chart, scrolled and not, in both themes, then it is as in the mockup.
+- [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

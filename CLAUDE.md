@@ -100,6 +100,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `HomeSections.kt` | Which sections Home shows and in which order: the rules, pure Kotlin, and the choice kept in DataStore |
 | `History.kt`, `HomeRows.kt`, `HomeScreen.kt` | What was heard, kept in `playlists`; the rules of Recently played, Recently added and Random, pure Kotlin; and Home |
 | `Listening.kt` | How long a song has sounded and when it counts as heard, pure Kotlin; and the record of it in `playlists` |
+| `Statistics.kt`, `StatisticsScreen.kt` | Spec `043`: what was heard most in a period, pure Kotlin; and its screen, a list or a chart |
+| `FollowedListens.kt` | Spec `043`: what was heard follows its file when it is moved or renamed, after a scan |
 | `Mixes.kt`, `MixCards.kt`, `DailyArtist.kt` | The mixes: their rules and renewal, pure Kotlin; the row of cards and when it is made again; and the artist of the day, kept in DataStore |
 | `Radio.kt` | Radio: what is similar to a song, album, artist or genre, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
@@ -322,5 +324,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   section on Home with the most used. Checked on the phone over `adb`, and on the emulator with Android 11 the light theme,
   Spanish, the update and the backup. Left: the SD card, the time with the whole library, by ear that no music cuts, the
   scrolling on a release build, and the screens beside the mockup.
+- Spec `043` (Listening statistics) is built: Settings, Statistics shows the artists, albums, genres and songs heard most in a
+  month, a year or all time, and what was heard follows a moved file. Checked on the phone over `adb`, and on the emulator with
+  Android 11 the light theme and Spanish. Left: the SD card, a wiped library, the whole library, by ear that no music cuts, and
+  the scrolling on a release build.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

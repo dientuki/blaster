@@ -376,4 +376,25 @@
     <string name="smart_save_failed">The rules could not be saved.</string>
     <string name="smart_heard_failed">What you have heard could not be read.</string>
     <string name="home_playlists_text">Needs at least 3 playlists, Favorites included.</string>
+    <string name="stats_title">Statistics</string>
+    <plurals name="stats_this_month">
+        <item quantity="one">%,d time heard this month</item>
+        <item quantity="other">%,d times heard this month</item>
+    </plurals>
+    <string name="stats_show_chart">Show as chart</string>
+    <string name="stats_month">Month</string>
+    <string name="stats_year">Year</string>
+    <string name="stats_all">All time</string>
+    <string name="stats_by_year">By year</string>
+    <string name="stats_earlier">Earlier</string>
+    <string name="stats_later">Later</string>
+    <plurals name="stats_heard">
+        <item quantity="one">%,d time heard</item>
+        <item quantity="other">%,d times heard</item>
+    </plurals>
+    <plurals name="stats_times">
+        <item quantity="one">%,d time</item>
+        <item quantity="other">%,d times</item>
+    </plurals>
+    <string name="stats_empty">Nothing heard in this period.</string>
 </resources>
