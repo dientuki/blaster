@@ -384,24 +384,6 @@ private fun rememberRadio(app: BlasterApplication, player: Player?): RadioAction
                     Log.i(PLAYBACK_LOG, "Radio ${origin.text}: started with ${songs.size}, $took ms")
                 }
             },
-            similar = {
-                scope.launch {
-                    val current = player?.currentMediaItem?.mediaId ?: return@launch
-                    val song = app.library.value?.song(current) ?: return@launch
-                    val origin = RadioOrigin.OfSong(current)
-                    val songs = find(origin) { seed, folders ->
-                        val leftOut = app.queueEditor.value?.takenOut.orEmpty()
-                        radioGroup(seed, listOf(song), folders, Random.Default, leftOut).songs
-                    }
-                    if (player.currentMediaItem?.mediaId != current) return@launch
-                    if (songs.isEmpty()) {
-                        app.notices.trySend(Notice.NothingSimilar)
-                        return@launch
-                    }
-                    player.turnIntoRadio(songs, origin, app.library.value?.radioName(origin))
-                    app.afterQueue.value = AfterQueue.Stop
-                }
-            },
         )
     }
 }

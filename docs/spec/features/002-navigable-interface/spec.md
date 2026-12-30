@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.73.0
+spec_version: 0.74.0
 created_at: 2026-12-24
 last_updated: 2026-12-30
 status: Approved
@@ -355,11 +355,12 @@ which controls appear. Where it and this spec differ, the spec wins.
       an album or a playlist (changed for spec `034`).
 - [ ] **REQ-30 (When the queue ends)**: Now playing must offer, right of next, a menu with Stop,
       Continue with the album, Similar songs, Random album and Repeat the queue. The button shows
-      the chosen one, Stop at first, and all can always be chosen. Choosing Similar songs
-      turns what is playing into the radio of the current song, at once (spec `009`, REQ-6), and it is
-      shown as chosen during any radio, however it was started. The other choices stop a radio from
-      adding songs, and act when the last song ends, as spec `034` says. Playing anything else shows Stop
-      again. Added by the user on 2026-12-24, and changed on 2026-12-28 for spec `034`; until then only Similar songs acted.
+      the chosen one, Stop at first, and all can always be chosen. Every choice acts
+      when the last song ends, as spec `034` says; Similar songs then goes on with the radio of that song (spec `009`,
+      REQ-6), and it is shown as chosen during any radio, however it was started. The other choices stop a radio from
+      adding songs. Playing anything else shows Stop
+      again. Added by the user on 2026-12-24, and changed on 2026-12-28 for spec `034`; until then only Similar songs acted. Until 2026-12-30
+      Similar songs replaced the queue at once.
 - [x] **REQ-12 (Choosing a song)**: Tapping a song in an album or in Tracks, or Play on an album,
       must make it the current song and start it from the beginning. The list
       it was chosen from becomes the queue; Play starts at the first song.
@@ -948,7 +949,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `after_similar` | `Similar songs` | Menu of REQ-30 |
 | `after_random_album` | `Random album` | Menu of REQ-30 |
 | `after_repeat` | `Repeat the queue` | Menu of REQ-30 |
-| `radio_nothing_similar` | `No similar songs found.` | Failure: notice of REQ-41 when a radio is asked for or Similar songs is chosen |
+| `radio_nothing_similar` | `No similar songs found.` | Failure: notice of REQ-41 when a radio is asked for |
 | `action_shuffle` | `Shuffle` | Spoken: shuffle button |
 | `action_after_queue` | `When the queue ends` | Spoken: the button of REQ-30 |
 | `sleep_timer` | `Sleep timer` | Heading of the sheet of REQ-81, and spoken: its button |

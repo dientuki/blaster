@@ -7,9 +7,11 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // Spec 034, REQ-3 NFR-3
 fun Library.albumOfLast(last: Song, folders: Set<String>): List<Song> {
@@ -26,6 +28,20 @@ fun Library.albumAtRandom(last: Song, folders: Set<String>, remembered: String?,
     return others.firstOrNull { it.id == remembered } ?: others.randomOrNull(random)
 }
 
+// Spec 009, REQ-6 REQ-11
+fun Library.similarToLast(
+    last: Song,
+    queue: List<Song>,
+    folders: Set<String>,
+    unnamed: Set<String>,
+    random: Random,
+    leftOut: Set<String>,
+): List<Song> {
+    val seed = seedOf(RadioOrigin.OfSong(last.id), unnamed) ?: return emptyList()
+    return radioGroup(seed, queue.filterNot { it.id == last.id } + last, folders, random, leftOut).songs
+}
+
+// Spec 009, REQ-6
 // Spec 034, REQ-3 REQ-4 REQ-5 REQ-6 REQ-7 REQ-9
 @OptIn(UnstableApi::class)
 class QueueEnd(
@@ -36,6 +52,7 @@ class QueueEnd(
     private val itemOf: (Song) -> MediaItem,
     private val stops: () -> Boolean = { false },
     private val leftOut: () -> Set<String> = { emptySet() },
+    private val unnamed: () -> Set<String> = { emptySet() },
 ) {
     // Spec 041, REQ-4
     private val ruling get() = if (stops()) AfterQueue.Stop else choice.value
@@ -45,6 +62,7 @@ class QueueEnd(
         private set
     private var broughtFor = AfterQueue.Stop
     private var random: String? = null
+    private var similarTo: String? = null
     private var adding: Job? = null
 
     val albumBrought get() = brought > 0 && broughtFor == AfterQueue.Album
@@ -61,6 +79,7 @@ class QueueEnd(
         adding?.cancel()
         brought = 0
         random = null
+        similarTo = null
         choice.value = atEnd
     }
 
@@ -105,7 +124,7 @@ class QueueEnd(
     }
 
     private fun isDue(player: Player): Boolean =
-        (ruling == AfterQueue.Album || ruling == AfterQueue.RandomAlbum) &&
+        (ruling == AfterQueue.Album || ruling == AfterQueue.RandomAlbum || ruling == AfterQueue.Similar) &&
             player.nextInOrder() == C.INDEX_UNSET
 
     private suspend fun bring(player: QueuePlayer, chosen: AfterQueue) {
@@ -113,12 +132,22 @@ class QueueEnd(
         if (brought > 0 || ruling != chosen || player.radio != null || !isDue(player)) return
         val last = player.currentMediaItem?.let(::songOf) ?: return
         val from = library() ?: return
-        val songs = if (chosen == AfterQueue.Album) {
-            from.albumOfLast(last, connected)
-        } else {
-            val album = from.albumAtRandom(last, connected, random, Random.Default)
-            random = album?.id
-            album?.songs.orEmpty().filter { it.canSound(connected) }
+        val songs = when (chosen) {
+            AfterQueue.Album -> from.albumOfLast(last, connected)
+            AfterQueue.Similar -> {
+                val queue = List(player.mediaItemCount) { songOf(player.getMediaItemAt(it)) }
+                val nameless = unnamed()
+                val out = leftOut()
+                similarTo = last.id
+                withContext(Dispatchers.Default) {
+                    from.similarToLast(last, queue, connected, nameless, Random.Default, out)
+                }
+            }
+            else -> {
+                val album = from.albumAtRandom(last, connected, random, Random.Default)
+                random = album?.id
+                album?.songs.orEmpty().filter { it.canSound(connected) }
+            }
         }.filterNot { it.path in leftOut() }
         if (songs.isEmpty()) return
         brought = songs.size
@@ -127,13 +156,15 @@ class QueueEnd(
     }
 
     private fun start(player: QueuePlayer) {
-        val album = random.takeIf { broughtFor == AfterQueue.RandomAlbum }
+        val origin = when (broughtFor) {
+            AfterQueue.RandomAlbum -> random?.let(RadioOrigin::OfAlbum)
+            AfterQueue.Similar -> similarTo?.let(RadioOrigin::OfSong)
+            else -> null
+        }
         brought = 0
         random = null
-        album?.let {
-            val origin = RadioOrigin.OfAlbum(it)
-            player.markRadio(origin, library()?.radioName(origin))
-        }
+        similarTo = null
+        origin?.let { player.markRadio(it, library()?.radioName(it)) }
         choice.value = AfterQueue.Stop
     }
 }
