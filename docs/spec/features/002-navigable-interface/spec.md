@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.73.0
+spec_version: 0.74.0
 created_at: 2026-12-24
 last_updated: 2026-12-30
 status: Approved
@@ -328,7 +328,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       in an album's when all its songs are. Tapping it adds or takes out, as spec `015` says, and leaves
       the sheet open. A change that cannot be saved closes the sheet and shows a notice, and the heart
       goes on showing what is saved. An artist's sheet has none (REQ-55), but that of a selection has it (REQ-88). Added by the user on
-      2026-12-24, for spec `015`.
+      2026-12-24, for spec `015`. An album whose songs are all in Favorites must show it on its cover, in a grid, in a list and on its
+      own screen: a red heart in a circle of the colour of the app's background, in both themes, at the bottom right. Decided by the
+      user on 2026-12-30: until then it was at the top right.
 - [x] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
       the same column, whatever the length of the duration beside them, up to 99:59. A song with no known duration, as a greyed one may be, must leave the place of
       the duration empty, and its heart must not move into it. Added by the user on 2026-12-28.
