@@ -67,6 +67,7 @@ In:
 - Smart playlists: the user makes rules, and Blaster finds the songs that meet them (added on 2026-12-29 by spec `042`).
 - The playlists on Home, the most used first (added on 2026-12-29 by spec `042`).
 - Statistics: what was heard most, by month, by year and in all, kept on the phone (added on 2026-12-29 by spec `043`).
+- The audio output in use, shown in the player, and chosen for Blaster alone if the phone allows it (added on 2026-12-30 by spec `045`).
 
 Out:
 
