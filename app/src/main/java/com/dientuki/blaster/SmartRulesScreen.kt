@@ -28,6 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -383,6 +385,10 @@ private fun CountBar(spec: SmartSpec, counted: Counted?, onOpen: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SongsFound(songs: List<Song>, onDismiss: () -> Unit) {
+    // Spec 046, REQ-1 REQ-4
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val notices = remember { SnackbarHostState() }
+    UndoNotice(app, notices)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -399,19 +405,26 @@ private fun SongsFound(songs: List<Song>, onDismiss: () -> Unit) {
                 contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 12.dp),
             ) {
                 items(songs, key = { it.path }) { song ->
-                    ListRow(
-                        title = song.title,
-                        subtitle = joinedArtists(song),
-                        greyed = !song.available,
-                        trailing = {
-                            FavoriteMark(song)
-                            Duration(song.seconds)
-                        },
-                    ) {
-                        Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+                    SwipeRow(
+                        onFavorite = favoriteSwipe(song),
+                        surface = MaterialTheme.colorScheme.surfaceContainer,
+                    ) { actions ->
+                        ListRow(
+                            title = song.title,
+                            subtitle = joinedArtists(song),
+                            greyed = !song.available,
+                            actions = actions,
+                            trailing = {
+                                FavoriteMark(song)
+                                Duration(song.seconds)
+                            },
+                        ) {
+                            Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+                        }
                     }
                 }
             }
+            SnackbarHost(notices)
         }
     }
 }

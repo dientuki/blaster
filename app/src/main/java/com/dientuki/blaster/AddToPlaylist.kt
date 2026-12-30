@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
 // Spec 008, REQ-1 REQ-3 REQ-4 REQ-5
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AddToPlaylistSheet(songs: List<Song>, onDismiss: () -> Unit) {
+fun AddToPlaylistSheet(songs: List<Song>, onAdded: () -> Unit = {}, onDismiss: () -> Unit) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val playlists by app.playlists.all.collectAsState()
     var ticked by remember { mutableStateOf(emptySet<Long>()) }
@@ -57,8 +57,10 @@ fun AddToPlaylistSheet(songs: List<Song>, onDismiss: () -> Unit) {
         if (sending) return
         sending = true
         scope.launch {
-            app.playlists.send(songs, ticked.toList(), newName).await()
+            val saved = app.playlists.send(songs, ticked.toList(), newName).await()
             onDismiss()
+            // Spec 046, REQ-9
+            if (saved) onAdded()
         }
     }
 

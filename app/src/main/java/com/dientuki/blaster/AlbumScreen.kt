@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,8 +35,15 @@ fun AlbumScreen(
 ) {
     val discs = album.songs.groupBy { it.disc }
     val showOptions = rememberAlbumOptions(navigate)
+    // Spec 046, REQ-6
+    val shown = remember(album) { discs.values.flatten() }
+    val (picks, chosen) = rememberSelecting(Tab.Tracks, shown, { it.path }, { it.available })
     Column(Modifier.fillMaxSize()) {
-        TitleBar(album.artists.joinToString(stringResource(R.string.detail_separator)), onBack)
+        if (picks.active) {
+            SelectionBar(Tab.Tracks, shown, chosen, { it.path }, { it.available }, { listOf(it) })
+        } else {
+            TitleBar(album.artists.joinToString(stringResource(R.string.detail_separator)), onBack)
+        }
         AlbumHeader(
             album = album,
             onPlay = { album.songs.firstOrNull { it.available }?.let { play(album.songs, it) } },
@@ -53,26 +61,38 @@ fun AlbumScreen(
                 }
                 itemsIndexed(songs, key = { _, song -> "song:${song.id}" }, contentType = { _, _ -> "song" }) { index, song ->
                     val sounding = song.path == LocalCurrentSong.current?.path
-                    ListRow(
-                        title = song.title,
-                        subtitle = joinedArtists(song),
-                        highlighted = sounding,
-                        onClick = { play(album.songs, song) }.takeIf { song.available },
-                        greyed = !song.available,
-                        titleLines = SONG_TITLE_LINES,
-                        sounding = sounding,
-                        trailing = {
-                            FavoriteMark(song)
-                            Duration(song.seconds)
-                            SongOptions(song, onPlay = { play(album.songs, song) }, navigate = navigate, fromAlbum = true)
-                        },
-                    ) {
-                        Text(
-                            text = (index + 1).toString(),
-                            modifier = Modifier.width(22.dp),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    SwipeRow(enabled = !picks.active, onFavorite = favoriteSwipe(song)) { actions ->
+                        ListRow(
+                            title = song.title,
+                            subtitle = joinedArtists(song),
+                            highlighted = sounding,
+                            onClick = if (picks.active) {
+                                picks.tap(song)
+                            } else {
+                                { play(album.songs, song) }.takeIf { song.available }
+                            },
+                            onLongClick = picks.start(song),
+                            selected = picks.selected(song),
+                            numbered = true,
+                            actions = actions,
+                            greyed = !song.available,
+                            titleLines = SONG_TITLE_LINES,
+                            sounding = sounding,
+                            trailing = {
+                                FavoriteMark(song)
+                                Duration(song.seconds)
+                                if (!picks.active) {
+                                    SongOptions(song, onPlay = { play(album.songs, song) }, navigate = navigate, fromAlbum = true)
+                                }
+                            },
+                        ) {
+                            Text(
+                                text = (index + 1).toString(),
+                                modifier = Modifier.width(22.dp),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }

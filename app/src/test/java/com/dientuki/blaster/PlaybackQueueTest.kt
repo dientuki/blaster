@@ -1,6 +1,7 @@
 // Defends against a queue saved by halves, brought back wrong or replaced without being asked.
 package com.dientuki.blaster
 
+import androidx.media3.common.MediaItem
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -205,6 +206,71 @@ class PlaybackQueueTest : PlaybackBench() {
         assertTrue(app.nowPlaying.value!!.shuffled)
         assertFalse(app.nowPlaying.value!!.radio)
     }
+
+    // Spec 046, NFR-3
+    @Test
+    fun `a long list is added at the end in parts, with and without shuffle`() {
+        val long = longList()
+        library(one, two, three, *long)
+        for (shuffled in listOf(false, true)) {
+            start()
+            play(one, two, three, shuffled = shuffled)
+            val before = queued()
+
+            controller.addToQueue(long.map(::song))
+            await("the whole queue") { app.nowPlaying.value?.queue?.size == 3 + long.size }
+
+            assertEquals(before + long.map { it.name }, queued())
+            assertEquals(0, app.nowPlaying.value!!.missing)
+            stopService()
+            app.nowPlaying.value = null
+        }
+    }
+
+    @Test
+    fun `a long list is played next in parts, with and without shuffle`() {
+        val long = longList()
+        library(one, two, three, *long)
+        for (shuffled in listOf(false, true)) {
+            start()
+            play(one, two, three, shuffled = shuffled)
+            val before = queued()
+
+            controller.playNext(long.map(::song))
+            await("the whole queue") { app.nowPlaying.value?.queue?.size == 3 + long.size }
+
+            assertEquals(before.take(1) + long.map { it.name } + before.drop(1), queued())
+            stopService()
+            app.nowPlaying.value = null
+        }
+    }
+
+    @Test
+    fun `an edit finishes the adding first and a new queue drops it`() {
+        val long = longList()
+        start(one, two, three, *long)
+        play(one, two, three)
+        val player = running.sessions.single().player
+        val items = long.map(::song).map { item(it) }
+
+        player.addMediaItems(items)
+        player.removeMediaItem(2)
+        assertEquals(2 + long.size, player.mediaItemCount)
+
+        player.setMediaItems(items.take(1), true)
+        player.addMediaItems(items)
+        player.setMediaItems(items.take(2), true)
+        advance(500)
+        assertEquals(2, player.mediaItemCount)
+    }
+
+    private fun longList() = (1..2_300).map { Made("long $it") }.toTypedArray()
+
+    private fun item(song: Song) = MediaItem.Builder()
+        .setMediaId(song.id)
+        .setUri("content://made/${song.path}")
+        .setTag(song)
+        .build()
 
     private fun startRadio() {
         controller.playRadio(many.take(7).map(::song), RadioOrigin.OfSong(song(many[0]).id), name = null)

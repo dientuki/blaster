@@ -37,7 +37,13 @@ class QueuePlayer(
     private val onLoaded: (QueuePlayer) -> Unit,
     private val onAsked: (QueuePlayer, Long, Int) -> Unit,
     private val editor: () -> QueueEditor?,
+    private val onLongAdd: (QueuePlayer) -> Unit,
 ) : ForwardingPlayer(player) {
+    // Spec 046, NFR-3
+    private class Adding(val items: List<MediaItem>, var done: Int, val at: Int, val next: Boolean)
+
+    private var adding: Adding? = null
+
     private class Asked(val items: List<MediaItem>, val at: Long, val rest: QueueRest?)
 
     // Spec 034, REQ-12
@@ -131,6 +137,7 @@ class QueuePlayer(
 
     // Spec 034, REQ-12
     fun addPart(): Boolean {
+        if (adding != null) return addedPart()
         val waiting = rest ?: return false
         if (!waiting.isEmpty) {
             val current = player.currentMediaItemIndex
@@ -149,6 +156,25 @@ class QueuePlayer(
         return false
     }
 
+    // Spec 046, NFR-3
+    private fun addedPart(): Boolean {
+        val waiting = adding ?: return rest != null
+        val part = waiting.items.subList(waiting.done, minOf(waiting.done + REST_PART, waiting.items.size))
+        val at = waiting.at + waiting.done
+        insert(at, part, waiting.next, if (waiting.done == 0) player.currentMediaItemIndex else at - 1)
+        waiting.done += part.size
+        if (waiting.done < waiting.items.size) return true
+        adding = null
+        if (rest != null) return true
+        loading = false
+        onLoaded(this)
+        return false
+    }
+
+    fun finishAdding() {
+        while (adding != null) addedPart()
+    }
+
     private fun setOrder(order: List<Int>) {
         if (order.size != player.mediaItemCount) return
         player.setShuffleOrder(DefaultShuffleOrder(order.toIntArray(), System.nanoTime()))
@@ -161,13 +187,18 @@ class QueuePlayer(
         ?: Pending(emptyList(), emptyList())
 
     val missingIds: List<String>
-        get() = rest?.let { if (player.shuffleModeEnabled) it.idsBefore + it.idsAfter else it.idsAfter }.orEmpty()
+        get() = adding?.let { waiting -> waiting.items.drop(waiting.done).map { it.mediaId } }.orEmpty() +
+            rest?.let { if (player.shuffleModeEnabled) it.idsBefore + it.idsAfter else it.idsAfter }.orEmpty()
 
     // Spec 044, REQ-1
-    fun drop(index: Int) = player.removeMediaItem(index)
+    fun drop(index: Int) {
+        finishAdding()
+        player.removeMediaItem(index)
+    }
 
     // Spec 044, REQ-2 REQ-3
     fun restore(at: Int, item: MediaItem, turn: Int) {
+        finishAdding()
         if (!player.shuffleModeEnabled) {
             player.addMediaItem(at, item)
             return
@@ -180,12 +211,14 @@ class QueuePlayer(
 
     // Spec 044, REQ-4
     fun dropFollowing() {
+        finishAdding()
         rest?.dropAfter()
         player.removeMediaItems(player.currentMediaItemIndex + 1, player.mediaItemCount)
         finishIfEmpty()
     }
 
     fun keepHeard() {
+        finishAdding()
         val current = player.currentMediaItemIndex
         val order = player.playOrder()
         val heard = order.take(order.indexOf(current))
@@ -213,6 +246,7 @@ class QueuePlayer(
     }
 
     fun bringBack(items: List<MediaItem>, at: Int, order: List<Int>?, whenDone: () -> Unit) {
+        finishAdding()
         val current = player.currentMediaItemIndex
         player.removeMediaItems(current + 1, player.mediaItemCount)
         player.removeMediaItems(0, current)
@@ -224,6 +258,7 @@ class QueuePlayer(
     }
 
     fun finishLoading() {
+        finishAdding()
         while (addPart()) Unit
     }
 
@@ -309,6 +344,7 @@ class QueuePlayer(
             it.items.size == mediaItems.size && it.items.firstOrNull() === mediaItems.firstOrNull()
         }
         asked = null
+        adding = null
         rest = null
         loading = false
         editor()?.newQueue(queue?.takenOut.orEmpty())
@@ -356,6 +392,7 @@ class QueuePlayer(
     }
 
     override fun setMediaItems(mediaItems: List<MediaItem>, resetPosition: Boolean) {
+        adding = null
         rest = null
         loading = false
         editor()?.newQueue(emptySet())
@@ -372,6 +409,7 @@ class QueuePlayer(
     // Spec 034, REQ-7
     override fun setShuffleModeEnabled(shuffleModeEnabled: Boolean) {
         if (shuffleModeEnabled != player.shuffleModeEnabled) {
+            finishAdding()
             editor()?.changed()
             end.takeBack(this)
         }
@@ -381,6 +419,7 @@ class QueuePlayer(
     override fun removeMediaItem(index: Int) = removeMediaItems(index, index + 1)
 
     override fun removeMediaItems(fromIndex: Int, toIndex: Int) {
+        finishAdding()
         editor()?.changed()
         end.takeBack(this)
         if (toIndex >= player.mediaItemCount) rest?.dropAfter()
@@ -390,6 +429,7 @@ class QueuePlayer(
 
     // Spec 034, REQ-10
     override fun moveMediaItem(currentIndex: Int, newIndex: Int) {
+        finishAdding()
         editor()?.changed()
         if (!player.shuffleModeEnabled) {
             player.moveMediaItem(currentIndex, newIndex)
@@ -418,7 +458,7 @@ class QueuePlayer(
         editor()?.changed()
         finishLoading()
         end.takeBack(this)
-        insert(player.mediaItemCount, mediaItems, next = false)
+        add(player.mediaItemCount, mediaItems, next = false)
     }
 
     override fun addMediaItem(index: Int, mediaItem: MediaItem) = addMediaItems(index, listOf(mediaItem))
@@ -430,18 +470,31 @@ class QueuePlayer(
             return
         }
         editor()?.changed()
+        finishAdding()
         end.takeBack(this)
-        insert(index.coerceAtMost(player.mediaItemCount), mediaItems, next)
+        add(index.coerceAtMost(player.mediaItemCount), mediaItems, next)
+    }
+
+    // Spec 046, NFR-3
+    private fun add(at: Int, items: List<MediaItem>, next: Boolean) {
+        if (items.size <= REST_PART) {
+            insert(at, items, next)
+            return
+        }
+        adding = Adding(items, 0, at, next)
+        loading = true
+        addedPart()
+        onLongAdd(this)
     }
 
     // Spec 002, REQ-51
-    private fun insert(at: Int, items: List<MediaItem>, next: Boolean) {
+    private fun insert(at: Int, items: List<MediaItem>, next: Boolean, follows: Int = player.currentMediaItemIndex) {
         if (!player.shuffleModeEnabled) {
             player.addMediaItems(at, items)
             return
         }
         val order = player.playOrder()
-        val after = player.currentMediaItemIndex.takeIf { next }
+        val after = follows.takeIf { next }
         player.addMediaItems(at, items)
         val reordered = orderWith(order, at, items.size, after).toIntArray()
         player.setShuffleOrder(DefaultShuffleOrder(reordered, System.nanoTime()))

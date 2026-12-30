@@ -50,6 +50,7 @@ class QueueEditor(
 
     fun takeOut(place: Int, id: String) {
         val player = player() ?: return
+        player.finishAdding()
         if (place !in 0 until player.mediaItemCount || place == player.currentMediaItemIndex) return
         val item = player.getMediaItemAt(place)
         if (item.mediaId != id) return
@@ -68,6 +69,7 @@ class QueueEditor(
 
     fun clear() {
         val player = player() ?: return
+        player.finishAdding()
         if (player.mediaItemCount == 0) return
         val radio = player.radio
         val atEnd = choice.value
