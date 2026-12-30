@@ -3,7 +3,7 @@ title: Collection Header
 spec_version: 0.1.0
 created_at: 2026-12-30
 last_updated: 2026-12-30
-status: Draft
+status: Approved
 ---
 
 # SPEC: Collection Header (`spec.md`)

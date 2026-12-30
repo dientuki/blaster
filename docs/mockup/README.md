@@ -51,8 +51,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - The widget is one, named Player, drawn at the sizes, in columns x rows, that change its layout: one row (cover, ambilight, title,
   artist and buttons), 2x2 (cover, with the line and buttons over it) and three or more columns (cover over a blurred copy). A long title scrolls. With
   a song it is always dark. With nothing playing it has the app's icon in the cover's place and dimmed buttons, and follows the theme.
-- Library tabs: Artists, Albums, Genres, Tracks. All are drawn by one grid or list with the same
+- Library tabs: Artists, Albums, Genres, Decades, Tracks. All are drawn by one grid or list with the same
   margins; Artists, Albums and Genres are headed by initial letter, and the letter stays at the top.
+- Decades (spec `047`) go from the newest to the oldest, with no headings and "No year" last. One opens like a genre, on its albums by year.
 - The title bar and tabs slide away as the list scrolls down and come back on scrolling up. Pulling
   down at the top shows the refresh animation and starts a scan; a thin bar under the tabs shows its
   progress.
@@ -94,7 +95,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   but History start as a grid.
 - A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
 - An artist, a genre and a decade are headed by their cover, how many songs and albums they have, Play, shuffle and options (spec `048`). As the list goes down the header shrinks to
-  one row that stays; three more covers come out from under the first. In landscape it is in the title bar. Of a decade (spec `047`) only that is drawn here; its tab is still to be drawn.
+  one row that stays; three more covers come out from under the first. In landscape it is in the title bar.
 - With no cover, an album shows a disc and a song a note.
 - Album detail: Play and shuffle in a header that stays in place, and a heading per disc when there
   are several, which stays below it.

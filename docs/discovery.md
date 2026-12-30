@@ -70,6 +70,8 @@ In:
 - Editing the queue, and saving it as a playlist (added on 2026-12-30 by spec `044`).
 - The audio output in use, shown in the player, and chosen for Blaster alone if the phone allows it (added on 2026-12-30 by spec `045`).
 - Swiping a song to Favorites or out of a playlist, and acting on several songs, albums, artists or genres at once (added on 2026-12-30 by spec `046`).
+- Browsing Library by decade, and playing one (added on 2026-12-30 by spec `047`).
+- A header with the cover and the buttons for an artist, a genre and a decade, that shrinks as the list goes down, and a drawn cover of their own for albums (added on 2026-12-30 by spec `048`).
 
 Out:
 

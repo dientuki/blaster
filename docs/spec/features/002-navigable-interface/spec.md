@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.75.0
+spec_version: 0.76.0
 created_at: 2026-12-24
 last_updated: 2026-12-30
 status: Approved
@@ -97,10 +97,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       `nav_library`, as Playlists and Settings are. The app's name stays on Blaster's lock screen; Now playing is headed by its own
       name since 2026-12-28, by the user's decision. Added by
       the user on 2026-12-28.
-- [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres and Tracks, and at the
+- [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres, Decades (REQ-90) and Tracks, and at the
       right of its title sort, list or grid and search. Tracks has shuffle in the place of list or grid: it plays
       the whole library shuffled (spec `034`), and is dimmed when no song can be played. Sort works as
-      REQ-64 says, and search as REQ-67. Changed by the user on 2026-12-26, and on 2026-12-28 for spec `034`.
+      REQ-64 says, and search as REQ-67. Each tab is as wide as its name needs, and they share the room left over; where they do not fit, as with a large text, they scroll sideways
+      and the chosen one is in sight. Changed by the user on 2026-12-26, on 2026-12-28 for spec `034`, and on 2026-12-30 for spec `047`.
 - [x] **REQ-6 (Artists and Genres)**: Both must be grouped by initial letter, each entry with a
       cover from one of its songs and its album and song counts. Tapping an artist must open their
       albums, never loose tracks; tapping a genre, the screen of REQ-27. An artist's cover must be
@@ -109,25 +110,25 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [x] **REQ-7 (Albums)**: Albums must show cover, title and album artist. Tapping one must open
       its detail.
 - [x] **REQ-8 (Tracks)**: Tracks must always be a list, with cover, title, artists and duration.
-- [x] **REQ-9 (Grid or list)**: The toggle must switch Artists, Albums, Genres and the albums of an
-      artist or genre between grid and list. In list, each entry is a row with the same cover and
+- [x] **REQ-9 (Grid or list)**: The toggle must switch Artists, Albums, Genres, Decades and the albums of an
+      artist, genre or decade between grid and list. In list, each entry is a row with the same cover and
       text as in grid. Tracks must not show the toggle.
-- [ ] **REQ-49 (Grid or list is remembered)**: The albums of an artist, like Library and a genre, must
-      be a grid at first, and History a list. Each of these four must keep the choice the user last
-      made there, for every artist or genre alike and after the app is closed. Library's tabs share
+- [ ] **REQ-49 (Grid or list is remembered)**: The albums of an artist, like Library, a genre and a decade, must
+      be a grid at first, and History a list. Each of these five must keep the choice the user last
+      made there, for every artist, genre or decade alike and after the app is closed. Library's tabs share
       one choice. Added by the user on 2026-12-24.
-- [ ] **REQ-64 (Sort)**: In Artists and Genres, and in the albums of an artist, the sort button must open no
-      menu: each tap reverses the list at once, by name in the first two and by year in the third. Its icon must
+- [ ] **REQ-64 (Sort)**: In Artists, Genres and Decades, and in the albums of an artist, the sort button must open no
+      menu: each tap reverses the list at once, by name in the first two and by year in the others. Its icon must
       say the order in place, and only its arrow changes: beside A over Z, down for A to Z and up for Z to A;
       by year, beside a calendar, down for newest first and up for oldest first. In Albums and Tracks the icon is always the
       same, an arrow beside lines, and opens a small menu under it, like that of REQ-30: Name, Year and Date
       added for albums, Name and Date added for songs. The chosen one is highlighted, with an arrow: down for A
       to Z and newest first, up for the reverse. Choosing it again reverses it; choosing another starts from A or
-      from the newest. Every list starts by name, from A, except the albums of an artist: by year, newest first.
+      from the newest. Every list starts by name, from A, except Decades and the albums of an artist or of a decade: by year, newest first.
       What the orders are and how they are kept is in spec `021`. Added by the user on 2026-12-26.
-- [x] **REQ-67 (Search)**: The search button of Library and of a genre must put, in place of the title and the
+- [x] **REQ-67 (Search)**: The search button of Library, of a genre and of a decade must put, in place of the title and the
       buttons beside it, the back arrow, a text field with the keyboard up, and a close button. The tabs stay. The empty
-      field must say what it searches: artists, albums, genres or songs, by the tab. From the second letter, the view must
+      field must say what it searches: artists, albums, genres, decades or songs, by the tab. From the second letter, the view must
       show only what matches: the same grid or list, order, headings, marks and options, without the entries that do not
       match nor their headings. Changing tab must keep the text and search the new tab with it. With no match, the view must
       say so, with the text typed; for now that is only text. The close button must close the search at once, and leave
@@ -148,7 +149,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [x] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
       must be drawn by the same component, with the same margins and spacing; the only difference
-      is that Artists, Albums and Genres have letter headings (Albums by title). Albums has instead a heading per
+      is that Artists, Albums and Genres have letter headings (Albums by title), and Decades none. Albums has instead a heading per
       year when sorted by year, with "No year" at the end, and none by date added (changed by the user on
       2026-12-26, for spec `021`). A heading must stay at the top while
       its entries scroll under it. Added by the user on 2026-12-24.
@@ -160,9 +161,15 @@ which controls appear. Where it and this spec differ, the spec wins.
       a back arrow and the tabs Artists, Albums and Tracks, that behave as Library's do and hold only
       that genre's artists, albums and songs. Changed by the user on 2026-12-26. Between the title bar and the tabs
       it has the header of REQ-89, since 2026-12-30.
-- [ ] **REQ-89 (Header of an artist, a genre and a decade)**: The screen of an artist (REQ-10), of a genre (REQ-27) and of a decade (spec `047`) must have a header in two sizes under the title bar, which does not change. In the last two the tabs go under it; that of an artist has none, and its albums go there. The headings of a list stay under all of it, as REQ-25 says, such as the years of a decade.
+- [ ] **REQ-90 (Decades)**: The tab Decades must have an entry for each decade of the albums in the library, drawn as a genre's: a cover, its name, its album and song counts and an options button, in grid or list. They go from the newest to the oldest, with no headings,
+      and "No year", with the albums that have none, is last in both orders. A decade is named by two digits, as "90s", and an old one by four, as "1920s" (spec `047`, REQ-5).
+      Tapping one must open a screen as that of a genre (REQ-27), headed by its name, with the tabs Artists, Albums and Tracks holding only what is of that decade; it opens on Albums, which is by year, with a heading per year, and "No year" has none.
+      What it does is in spec `047`. Added by the user on 2026-12-30.
+- [ ] **REQ-91 (Decade options)**: The options button of a decade must open the sheet of REQ-71, headed by its cover, name and counts, with the same entries in the same order: Play, Shuffle, Play decade radio, Play next, Add to queue, Add to playlist and New smart playlist, which "No year" does not have.
+      They take the decade's available songs, album by album in the order of its Albums tab; a decade with no available song opens no sheet. Holding a decade selects it (REQ-88). The screen of a decade has the same button in its header (REQ-89). Added by the user on 2026-12-30, for spec `047`.
+- [ ] **REQ-89 (Header of an artist, a genre and a decade)**: The screen of an artist (REQ-10), of a genre (REQ-27) and of a decade (REQ-90) must have a header in two sizes under the title bar, which does not change. In the last two the tabs go under it; that of an artist has none, and its albums go there. The headings of a list stay under all of it, as REQ-25 says, such as the years of a decade.
       - **Large**, with the list at its top: as in the album detail, at the left the cover it has in Library; at its right, one under another, its song count, its album count and, muted, the years of an artist's or a genre's albums, as "1997 - 2019", or the three main genres of a decade;
-        and under them Play, Shuffle and the options button, which opens the sheet of REQ-55 or REQ-71. The name is only in the title bar.
+        and under them Play, Shuffle and the options button, which opens the sheet of REQ-55, REQ-71 or REQ-91. The name is only in the title bar.
       - **Small**, once the list has scrolled: one row with the same cover, small, and the same three buttons. From under the cover three more come out to the right, each partly covered by the one before. At the left of Play are, muted and one under the other, the number of albums with a disc
         after it and the number of songs with a note after it. The title bar, this row and the tabs stay, and only the list moves.
       - **From one to the other** the cover shrinks and grows with the finger, and the text beside it fades.
@@ -211,7 +218,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       - its album, in any list of albums, and each of its artists, in any list of artists, while shown as
         a list and not as a grid.
 
-      A genre's tabs do the same as Library's. The genres, the queue, History and Home have none. In the
+      A genre's tabs do the same as Library's. The genres, the decades, the queue, History and Home have none. In the
       light theme the bars of a row are fainter still and their caps grey, so the text reads. Paused, they
       fall to nothing, and with no current song there are none. They do not change the colour of the
       title: it is yellow in an album (REQ-11), and elsewhere the same as in the other rows. How they
@@ -358,7 +365,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       - **An entry selected** has a tick in a red circle over its darkened cover, and its row a faint accent colour; in a grid, the cover has a red edge, and those not selected an empty circle in a corner. The options buttons and the handles go away meanwhile. The hearts and durations stay.
       - **The title bar** becomes that of the selection, or the search bar if there is one: an X that cancels it, how many are selected, as "3 songs" or "4 albums", and at the right a button that selects all, or none, and the options button. The tabs stay, dimmed. The mini
         player and the bottom bar do not change.
-      - **The options button** opens the bottom sheet of REQ-51, headed by a cover made of those of the selection (REQ-73), how many are selected and, under it, how long they last, as "11 min"; for albums, artists and genres, "37 songs · 2 h 30 min". At their right it has the heart
+      - **The options button** opens the bottom sheet of REQ-51, headed by a cover made of those of the selection (REQ-73), how many are selected and, under it, how long they last, as "11 min"; for albums, artists, genres and decades, "37 songs · 2 h 30 min". At their right it has the heart
         (REQ-56), and no information. Under it: Play, Shuffle, Play next, Add to queue and Add to playlist and, in a playlist made by hand, "Remove from playlist".
 
       The back gesture and the X end the selection, and so does each of those entries once done; Add to playlist, when the songs are added. The heart leaves the sheet open and shows a notice with "Undo". Chosen by the user on 2026-12-30, for spec `046`.
@@ -732,7 +739,11 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `tab_artists` | `Artists` | Library tab |
 | `tab_albums` | `Albums` | Library tab |
 | `tab_genres` | `Genres` | Library tab |
+| `tab_decades` | `Decades` | Library tab |
 | `tab_tracks` | `Tracks` | Library tab |
+| `decade_name` | `%02ds` | A decade, in REQ-90: "90s" |
+| `decade_name_old` | `%ds` | The same, one that would share its two digits with a newer one: "1920s" |
+| `decade_count` | `%d decade` / `%d decades` | Decades selected, in REQ-88 (plural) |
 | `album_count` | `%d album` / `%d albums` | Artist entry (plural) |
 | `song_count` | `%d song` / `%d songs` | Artist, genre, playlist and folder entries (plural) |
 | `artist_count` | `%d artist` / `%d artists` | Artists selected, in REQ-88 (plural) |
@@ -810,7 +821,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `smart_example_most_text` | `Most heard first, up to 50 songs` | Under it |
 | `smart_example_favorites` | `Favorites I forgot` | Example, and its name |
 | `smart_example_favorites_text` | `Favorite, and not heard in 90 days` | Under it |
-| `smart_new` | `New smart playlist` | Title, and option of an artist and a genre |
+| `smart_new` | `New smart playlist` | Title, and option of an artist, a genre and a decade |
 | `smart_edit` | `Edit rules` | Title, option of a smart playlist, and spoken: the box with its rules |
 | `smart_save` | `Save` | Title bar |
 | `smart_add_rule` | `Add a rule` | Button, and heading of its sheet |
@@ -1013,6 +1024,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `search_artists` | `Search artists` | Field of REQ-67 with nothing typed, in Artists |
 | `search_albums` | `Search albums` | The same, in Albums |
 | `search_genres` | `Search genres` | The same, in Genres |
+| `search_decades` | `Search decades` | The same, in Decades |
 | `search_tracks` | `Search songs` | The same, in Tracks |
 | `search_nothing` | `Nothing found for “%s”.` | No result of REQ-67, with the text typed |
 | `action_show_grid` | `Show as grid` | Spoken: toggle while in list |
@@ -1044,10 +1056,11 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `info_bitrate` | `BITRATE` | Information, first row |
 | `info_kbps` | `%1$d kbps` | Information, first row |
 | `info_more` | `Info for geeks` | Information, unfolds the other tags |
-| `action_collection_options` | `Options for %s` | Spoken: an album's, artist's or genre's options button |
+| `action_collection_options` | `Options for %s` | Spoken: an album's, artist's, genre's or decade's options button |
 | `option_play_album_radio` | `Play album radio` | Sheet of REQ-53 |
 | `option_play_artist_radio` | `Play artist radio` | Sheet of REQ-55 |
 | `option_play_genre_radio` | `Play genre radio` | Sheet of REQ-71 |
+| `option_play_decade_radio` | `Play decade radio` | Sheet of REQ-91 |
 | `info_songs` | `SONGS` | Album information |
 | `info_discs` | `DISCS` | Album information |
 | `info_duration` | `DURATION` | Album information |
@@ -1170,6 +1183,7 @@ REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
 REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`; REQ-85 and what changed in REQ-15 on 2026-12-30, by those of `044`; the other REQ-85, and what changed for it in REQ-13 and REQ-22, by those of `045`; REQ-87, REQ-88 and what changed with them on 2026-12-30 in REQ-15, REQ-32, REQ-53, REQ-55, REQ-57, REQ-60, REQ-71 and REQ-84, by those of `046`.
+REQ-90 and REQ-91, and what changed with them on 2026-12-30 in REQ-5, REQ-9, REQ-25, REQ-49, REQ-64 and REQ-67, are checked by the acceptance criteria of spec `047`; REQ-89 and the two covers of REQ-47, by those of `048`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 

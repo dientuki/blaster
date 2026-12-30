@@ -4,6 +4,12 @@
 .lead,.ib{width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center}
 .tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}
 .tabs span{flex:1;text-align:center;padding:14px 0 11px;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs.five span{flex:1 1 auto}
+.scrim{position:absolute;inset:0;background:#00000099}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--container);border-radius:28px 28px 0 0;padding-bottom:12px}
+.grab{width:32px;height:4px;border-radius:2px;background:var(--muted);margin:16px auto 12px}
+.sh{display:flex;align-items:center;gap:14px;padding:4px 12px 14px 24px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.it{display:flex;align-items:center;gap:20px;height:56px;padding:0 24px;font-size:16px}
 .tabs .on{color:var(--primary);border-color:var(--primary)}
 .view{flex:1;min-height:0;overflow:hidden;padding:12px 12px 8px;display:flex;flex-direction:column;gap:4px}
 .view>*{flex:none}
