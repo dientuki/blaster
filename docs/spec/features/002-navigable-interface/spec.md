@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.70.0
+spec_version: 0.71.0
 created_at: 2026-12-24
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 status: Approved
 ---
 
@@ -383,6 +383,14 @@ which controls appear. Where it and this spec differ, the spec wins.
       spec `026`).
 - [ ] **REQ-15 (Queue)**: It must show the current song and the ones that follow it. Each of these has a handle to drag it
       to another place, which changes the order they sound in, and tapping one jumps to it (spec `034`). Changed by the user on 2026-12-28.
+      - **In the title bar**, under "Queue", it must say how many songs are left, how long they last and the time they end, as "12 songs · 43 min · Ends at 22:41". "∞" takes the place of the time while the music
+        goes on by itself, and with more than 24 hours left there is neither (spec `044`, REQ-8). At the right, a button opens the options of REQ-85.
+      - **Swiping a song to the left**, as a notification, must take it out. The row follows the finger, and "Remove" with a bin shows behind it, on the colour of errors. Let go past a third of the row, it leaves and those below close the gap;
+        before, it goes back. To the right it does nothing, and the handle still only moves. The current song cannot be swiped. A notice then says it was removed, with "Undo".
+
+      Both added by the user on 2026-12-30, for spec `044`. With no current song there is neither total nor button.
+- [ ] **REQ-85 (Queue options)**: The button of REQ-15 must open the system's bottom sheet, headed by the name of the queue, which is what it was made from (spec `044`, REQ-9), as "Pier 3 radio" or "Iron Tide", with no cover, and under it the songs and the length of
+      REQ-15. It has "Save as playlist", which opens the dialog of a new playlist (REQ-61) with that title, and "Clear queue", dimmed when nothing follows, after which a notice offers "Undo". Chosen by the user on 2026-12-30.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause
       state, whichever of them changed it.
@@ -690,6 +698,20 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `queue_title` | `Queue` | Queue title |
 | `queue_now_playing` | `Now playing` | Queue heading |
 | `queue_up_next` | `Up next` | Queue heading |
+| `queue_length_hours` | `%1$d h %2$d min` | Queue title bar and sheet of REQ-85: a length of an hour or more; a shorter one is `sleep_minutes_short` |
+| `queue_ends_at` | `Ends at %s` | Queue title bar, after the length |
+| `queue_endless` | `∞` | Queue title bar, in place of the end time |
+| `queue_endless_spoken` | `Goes on without end` | Spoken: that symbol |
+| `queue_options` | `Queue options` | Spoken: the button that opens REQ-85 |
+| `queue_radio` | `%s radio` | Heading of REQ-85, for a radio |
+| `queue_remove` | `Remove` | Behind a song of the queue being swiped |
+| `queue_remove_song` | `Remove %s from the queue` | Spoken: the same without the gesture |
+| `queue_song_removed` | `Removed from the queue.` | Notice of REQ-15 |
+| `queue_undo` | `Undo` | Button of the notices of REQ-15 and REQ-85 |
+| `queue_save` | `Save as playlist` | Sheet of REQ-85, and title of its dialog |
+| `queue_saved` | `%s saved.` | Notice after saving |
+| `queue_clear` | `Clear queue` | Sheet of REQ-85 |
+| `queue_cleared` | `Queue cleared.` | Notice of REQ-85 |
 | `playlist_favorites` | `Favorites` | Entry in Playlists and heading of its screen |
 | `playlists_empty` | `No playlists yet.` | Playlists with none |
 | `playlist_new` | `New playlist` | Button in Playlists and in the sheet of REQ-61, and dialog title |
@@ -1083,7 +1105,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`; REQ-85 and what changed in REQ-15 on 2026-12-30, by those of `044`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 

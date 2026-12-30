@@ -17,6 +17,7 @@ English. The covers are nine works of art in the public domain, listed under "Co
 | `widget.html` | The widget |
 | `smart-playlists.css`, `smart-playlists.js` | The phones of smart playlists in `playlists.html`, which work |
 | `statistics.css`, `statistics.js` | The phones of Statistics in `settings.html`, which work |
+| `queue.css`, `queue.js` | The phones of the queue in `now-playing.html`, which work |
 | `mockup.css`, `mockup.js` | The two palettes, the covers and the styles; the choice of theme |
 
 Theme, at the top of every page, shows each screen dark, light or both side by side. A screen is drawn once, in the dark
@@ -95,6 +96,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   are several, which stays below it.
 - Now playing: a position bar that can be tapped or dragged, shuffle, dimmed only during a radio, and the choice of what happens when the queue
   ends (spec `034`).
+- The queue says under its title the songs left, their length and the time they end, or ∞ when the music goes on by itself (spec `044`). A song swiped to the left leaves it, with Undo in the
+  notice. Its options are a bottom sheet headed by what the queue was made from: Save as playlist and Clear queue. Its phones work, and are drawn by a script; the
+  choice above them changes what is playing.
 - Tracks has a shuffle button, for the whole library, where the other tabs have grid or list.
 - Folders: connected, unavailable or access lost (tapping it opens
   the system's picker at that folder); an animation takes the place of a song count not
