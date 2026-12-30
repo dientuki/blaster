@@ -19,6 +19,7 @@ English. The covers are nine works of art in the public domain, listed under "Co
 | `statistics.css`, `statistics.js` | The phones of Statistics in `settings.html`, which work |
 | `queue.css`, `queue.js` | The phones of the queue in `now-playing.html`, which work |
 | `selection.css`, `selection.js` | The phones of swiping and selecting in `library.html`, which work; they also use the styles of smart playlists and the queue |
+| `header.css`, `header.js` | The phones of the header of an artist, a genre and a decade in `library.html`, which work |
 | `mockup.css`, `mockup.js` | The two palettes, the covers and the styles; the choice of theme |
 
 Theme, at the top of every page, shows each screen dark, light or both side by side. A screen is drawn once, in the dark
@@ -73,7 +74,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Add to playlist replaces the options sheet with one of the playlists to tick, "New playlist" first and Add in sight.
   Creating, renaming and deleting a playlist ask in a dialog; the one to rename starts with its name. The notices and the empty playlist are not drawn.
 - Music that cannot be played is greyed, cover included. Library with no folders invites the user to add
-  one. The other empty states, the drawn cover of a file with none, the "#" heading and the names given
+  one. The other empty states, the "#" heading and the names given
   to missing data are not drawn.
 - Long Library lists have a fast-scroll handle at the right, shown while scrolling; dragging it
   shows a bubble with the letter, or with the year or month in an order by date.
@@ -92,6 +93,9 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - Grid or list is remembered for Library, a genre, an artist's albums and History, each on its own. All
   but History start as a grid.
 - A genre opens with its own Albums and Tracks tabs; an artist opens their albums.
+- An artist, a genre and a decade are headed by their cover, how many songs and albums they have, Play, shuffle and options (spec `048`). As the list goes down the header shrinks to
+  one row that stays; three more covers come out from under the first. In landscape it is in the title bar. Of a decade (spec `047`) only that is drawn here; its tab is still to be drawn.
+- With no cover, an album shows a disc and a song a note.
 - Album detail: Play and shuffle in a header that stays in place, and a heading per disc when there
   are several, which stays below it.
 - Now playing: a position bar that can be tapped or dragged, shuffle, dimmed only during a radio, and the choice of what happens when the queue

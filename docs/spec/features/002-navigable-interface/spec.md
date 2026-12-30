@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.73.0
+spec_version: 0.74.0
 created_at: 2026-12-24
 last_updated: 2026-12-30
 status: Approved
@@ -140,7 +140,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       genre's name. A genre's albums show their album artist and year; an artist's show the year and,
       beside it, the album's song count, with no artist, in grid and in list (changed by the user on 2026-12-25). An artist's albums include
       any album with a song of theirs, compilations too. At the right of an artist's title are sort (REQ-64) and
-      grid or list.
+      grid or list. Under the title an artist has the header of REQ-89, since 2026-12-30.
 - [ ] **REQ-11 (Album detail)**: It must show cover, title, album artist, year, genres, a Play
       button and the numbered songs with artists and duration, the current song highlighted. The header, with its buttons, stays in place
       while the songs scroll under it, and with several discs each disc heading stays right below it. Its title bar names the album's artists, next to the back arrow, as well
@@ -154,11 +154,24 @@ which controls appear. Where it and this spec differ, the spec wins.
       its entries scroll under it. Added by the user on 2026-12-24.
 - [x] **REQ-26 (Collapsing header)**: In Library, the title bar and the tabs must slide away little
       by little as the list scrolls down, and come back as soon as it scrolls up. Added by the user
-      on 2026-12-24.
+      on 2026-12-24. Under the header of REQ-89 they stay, except the tabs in landscape.
 
 - [ ] **REQ-27 (A genre)**: The screen of a genre must be Library headed by the genre's name, with
       a back arrow and the tabs Artists, Albums and Tracks, that behave as Library's do and hold only
-      that genre's artists, albums and songs. Changed by the user on 2026-12-26.
+      that genre's artists, albums and songs. Changed by the user on 2026-12-26. Between the title bar and the tabs
+      it has the header of REQ-89, since 2026-12-30.
+- [ ] **REQ-89 (Header of an artist, a genre and a decade)**: The screen of an artist (REQ-10), of a genre (REQ-27) and of a decade (spec `047`) must have a header in two sizes under the title bar, which does not change. In the last two the tabs go under it; that of an artist has none, and its albums go there. The headings of a list stay under all of it, as REQ-25 says, such as the years of a decade.
+      - **Large**, with the list at its top: as in the album detail, at the left the cover it has in Library; at its right, one under another, its song count, its album count and, muted, the years of an artist's or a genre's albums, as "1997 - 2019", or the three main genres of a decade;
+        and under them Play, Shuffle and the options button, which opens the sheet of REQ-55 or REQ-71. The name is only in the title bar.
+      - **Small**, once the list has scrolled: one row with the same cover, small, and the same three buttons. From under the cover three more come out to the right, each partly covered by the one before. At the left of Play are, muted and one under the other, the number of albums with a disc
+        after it and the number of songs with a note after it. The title bar, this row and the tabs stay, and only the list moves.
+      - **From one to the other** the cover shrinks and grows with the finger, and the text beside it fades.
+      - **Play** has its word in both sizes in English. In Spanish, and wherever the word does not fit, it is a round button with only its icon in the small one.
+      - With nothing to play the three buttons are dimmed (REQ-43). During a search (REQ-67) the header is not there; during a selection (REQ-88) it is dimmed, as the tabs.
+
+      - **In landscape** it is always the small one, and it goes in the title bar, between the name and the buttons at the right. Only that bar stays: the tabs slide away as in REQ-26. A name that does not fit is cut with an ellipsis.
+
+      How it behaves is in spec `048`. Added by the user on 2026-12-30.
 
 - [x] **REQ-28 (Several discs)**: In an album with more than one disc, the detail must head each
       disc's songs, numbered from 1, with a heading that stays at the top while they scroll under
@@ -207,7 +220,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-69 (Battery saver)**: While Android's battery saver is on, and unless the user chose otherwise in Eye candy (REQ-76), there must be no
       comet (REQ-75) and no visualizer anywhere (REQ-63), its place on Now playing and on Blaster's lock screen left empty; covers, halo and background must change
-      at once (REQ-68); and a title of the widget that does not fit must stay still, cut at its end with an ellipsis (REQ-24). Everything
+      at once (REQ-68); the covers and counts of the small header must appear and leave at once (REQ-89); and a title of the widget that does not fit must stay still, cut at its end with an ellipsis (REQ-24). Everything
       else stays the same. How it behaves is in specs `032` and `037`. Added by the user on 2026-12-27, and changed on
       2026-12-28.
 - [ ] **REQ-75 (Comet)**: While music plays, a comet must cross the ambilight (REQ-34) of Now playing and of Blaster's lock screen from time to
@@ -240,6 +253,8 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-47 (Covers)**: Covers must be those inside the music files, cropped to a square. Where there
       is none, or while it loads, a drawn cover, the same for all, must take its place without moving
       anything; the system's media card shows no picture then. Added on 2026-12-24, for spec `007`.
+      Since 2026-12-30 (spec `048`) there are two drawn covers, on the same square and in the same colours: a disc, the one of REQ-89, for an album and for what is made of albums, as an artist, a genre, a decade or
+      a selection of them; and the note, as until then, for a song and for everything else.
 - [ ] **REQ-48 (Long song titles)**: In every list of songs, a title that does not fit on one line must
       go on to a second one, and only then be cut with an ellipsis. The mini player and the names of
       albums, artists and genres keep to one line. Added by the user on 2026-12-24.
@@ -313,14 +328,14 @@ which controls appear. Where it and this spec differ, the spec wins.
       radio of the artist, as Play song radio does for a song (spec `009`); Add to playlist opens the
       sheet of REQ-61 with those songs; an artist with no available song opens no sheet. Added by the
       user on 2026-12-24. The last entry is New smart playlist, which opens REQ-82 with a first rule, that artist: 2026-12-29, for spec `042`.
-      Holding an artist, which opened the sheet, selects it since 2026-12-30 (REQ-88).
+      Holding an artist, which opened the sheet, selects it since 2026-12-30 (REQ-88). The artist's screen has the same button in its header (REQ-89), also since that day.
 
-- [x] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, which
+- [ ] **REQ-71 (Genre options)**: In the grid or list of genres, each genre must have the same options button, which
       opens the same sheet, headed by its cover, name and counts, with no favorite and no information: Play, Shuffle, Play
       genre radio, Play next, Add to queue and Add to playlist. It has no Go to artist or Go to album. They take the genre's
       available songs in the order chosen in the Tracks tab of a genre. Play genre radio starts the radio of the genre (spec
       `033`); Add to playlist opens the sheet of REQ-61 with those songs; a genre with no available song opens no sheet.
-      The screen of a genre (REQ-27) has no options button. Added by the user on 2026-12-28. The last entry is New smart playlist, as for an
+      The screen of a genre (REQ-27) has the same button in its header (REQ-89) since 2026-12-30; until then it had none. Added by the user on 2026-12-28. The last entry is New smart playlist, as for an
       artist, with that genre: 2026-12-29, for spec `042`. Holding a genre, which opened the sheet, selects it since 2026-12-30 (REQ-88).
 
 - [x] **REQ-56 (Favorite)**: The favorite button of a sheet is an outlined heart, and when marked a
@@ -721,6 +736,7 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `genre_count` | `%d genre` / `%d genres` | Genres selected, in REQ-88 (plural) |
 | `artist_counts` | `%1$s / %2$s` | Artist and genre entries: albums, then songs |
 | `detail_separator` | ` · ` | Between artists, or details on one line |
+| `year_range` | `%1$d - %2$d` | The years of an artist or a genre, in REQ-89 |
 | `genre_separator` | `, ` | Between genres in the album detail |
 | `disc_number` | `Disc %d` | Disc heading in the album detail |
 | `queue_title` | `Queue` | Queue title |
