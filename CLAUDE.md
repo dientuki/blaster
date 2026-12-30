@@ -57,7 +57,7 @@ even while upgrades may wipe it: Room refuses to open a changed schema under the
 `PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. `PlaylistMigrationTest`
 demands that migration and its test data for each new version. The debug APK carries the exported schemas, which the
 test reads from its assets; the release APK does not. It is at
-version 7 (spec `034`), and no APK built before it may be installed over it. Nor may one built before spec
+version 8 (spec `042`), and no APK built before it may be installed over it. Nor may one built before spec
 `017`: it cannot read a saved album queue.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
@@ -79,6 +79,9 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
 | `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
+| `SmartRules.kt`, `SmartPlaylists.kt` | Spec `042`: a smart playlist's rules, orders and limit, pure Kotlin; and their saving in `playlists` and the songs that meet them |
+| `SmartRulesScreen.kt`, `SmartRuleSheets.kt`, `SmartWords.kt` | Spec `042`: the screen of the rules and its sheets, and a rule in words |
+| `HomePlaylists.kt` | Spec `042`: which playlists Home shows and in which order, pure Kotlin, and the count of their uses |
 | `PlaylistCovers.kt` | Spec `036`: which covers make that of a playlist or a mix, pure Kotlin, and the composable that draws it, with the heart of Favorites; the same arrangement drawn as one picture |
 | `LookAlikes.kt`, `CoverLooks.kt` | Spec `036`: which covers look the same though their files differ, pure Kotlin; and the small print of each, kept in private storage |
 | `SavedCovers.kt` | Spec `036`: the covers made of several, saved once as a picture in the cache: its name and in which order they are made, pure Kotlin; their making in the background and the deleting of those no one uses |
@@ -315,5 +318,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   the queue, and what is left shows there and on both lock screens. Checked on the phone over `adb`, in the dark theme, and both
   lock screens and the light theme on the emulator with Android 11. On Android 11 a long artist name cuts what is left off the
   system's card. Left: by ear, a locked phone, and Spanish and the light theme on the phone.
+- Spec `042` (Smart playlists) is built: playlists made of rules, which find their songs by themselves, and a Playlists
+  section on Home with the most used. Checked on the phone over `adb`, and on the emulator with Android 11 the light theme,
+  Spanish, the update and the backup. Left: the SD card, the time with the whole library, by ear that no music cuts, the
+  scrolling on a release build, and the screens beside the mockup.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

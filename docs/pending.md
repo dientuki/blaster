@@ -407,6 +407,19 @@ and 17. T009 to T012 stay open for these.
 - In Spanish, "Esta canción" beside the moon cuts the title of Now playing to "Sonando aho…" (seen on the emulator with Android 17). It
   stays so unless the user asks.
 
+### 042 Smart playlists
+
+Checked on 2026-12-30 on Soundwave over Wi-Fi, in the dark theme and in English, and on the emulator with Android 11 for the light theme,
+Spanish, the update over the version before and Android's backup. Every criterion holds. T022 and T026 stay open for these.
+
+- [ ] REQ-12: take the SD card out with a smart playlist open: its songs are greyed and do not play.
+- [ ] NFR-3, by ear: no music cuts while rules are edited. The log showed no underrun.
+- [ ] NFR-1: with the whole library, 20 smart playlists and some 100,000 listens, each count under 300 ms. Only 46 songs were read: 0 to 4 ms.
+- [ ] By eye, on a release build: Playlists and Home scroll well.
+- [ ] T022: the rules screen and its sheets beside `docs/mockup/playlists.html`, whose working phones did not load in the preview.
+- [ ] The light theme and Spanish on the phone, and TalkBack by ear: only its labels were read, on the emulator.
+- Not a criterion: in landscape with the mini player, the rules have little room and scroll. It stays so unless the user asks.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone
@@ -415,4 +428,4 @@ and 17. T009 to T012 stay open for these.
 
 ## Features not built
 
-- [ ] 042 Smart playlists and 043 Listening statistics: specs not built yet.
+- [ ] 043 Listening statistics: spec not built yet.
