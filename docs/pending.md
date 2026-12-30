@@ -35,6 +35,24 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
 - [ ] AC-15: the widget when the theme changes, with spec `011`. Light with no song and dark with one were seen.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
 
+### 004 Loudness measurement
+
+Checked on 2026-12-29 and 2026-12-30. Listening was checked on Soundwave over Wi-Fi (AC-10, AC-12, AC-13, AC-14). The background measuring could
+not be, because it needs the phone locked: it was checked on the emulator with Android 11 (AC-2 to AC-5, AC-7, AC-8). The test files were
+made with `ffmpeg` in a subfolder of `music dev`, since removed: excerpts with no gain in the four formats, two of them cut to 60%, and the
+fixtures with gains. T010 to T016 stay open for these.
+
+- [ ] AC-2, AC-7 and AC-8, **phone locked** (USB, T012): five songs with no gain are measured within 0.5 dB of `ffmpeg`; a song whose file
+      carries a gain never appears; a cut Opus and a cut FLAC are marked not measurable and not tried again. Also with Blaster's lock screen.
+- [ ] AC-6, by ear and in the log, **phone locked**: music playing while others are measured has no cut.
+- [ ] AC-3 and AC-4 with a real restart and the real cable (T014).
+- [ ] AC-9: take the SD card out while it measures; the songs stay pending and are measured with the card back.
+- [ ] Not a criterion: after the first nights, how many songs each one measured. About 11 nights of 8 hours are expected for 5,941 songs.
+- NFR-1 on Android 17 (emulator, 2026-12-30): it starts and stops, but it started 23 minutes after locking, when the screen woke: Android
+  holds back periodic work with the screen off. Android 11 started within 17 minutes, also after a restart. It stays so unless the user asks.
+- [ ] T010, **phone locked**: a turn on Soundwave writes its start and its end in the log. Unlocked, it wrote "not measuring, unlocked".
+- A phone with no screen lock at all is never locked: there, only listening measures.
+
 ### 020 Gapless albums
 
 Checked on 2026-12-26 on Soundwave, driven over `adb`. The test music is on the computer, in
@@ -381,5 +399,4 @@ waiting, a wait of 15 minutes with the app closed, and swiping the mini player a
 
 ## Features not built
 
-- [ ] 004 Loudness measurement: spec and plan approved and tasks written on 2026-12-29, for after publishing. It starts with T001.
 - [ ] 041 Sleep timer, 042 Smart playlists and 043 Listening statistics: specs in draft, for after publishing.

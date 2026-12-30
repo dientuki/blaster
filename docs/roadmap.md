@@ -70,13 +70,13 @@ The steps are in [`play-store.md`](play-store.md); tick them there.
 
 ## After publishing
 
-The user chose these on 2026-12-29. Each is worked on in a session of its own. `004` is approved, with its plan and
-tasks; the others have a draft with its open questions:
+The user chose these on 2026-12-29. Each is worked on in a session of its own. `004` is built, with checks left in
+[`pending.md`](pending.md); the others have a draft with its open questions:
 
 - [ ] [`041`](spec/features/041-sleep-timer/spec.md): sleep timer.
 - [ ] [`042`](spec/features/042-smart-playlists/spec.md): smart playlists, made of rules, and the playlists on Home.
 - [ ] [`043`](spec/features/043-listening-statistics/spec.md): listening statistics.
-- [ ] [`004`](spec/features/004-loudness-measurement/spec.md): loudness measurement.
+- [x] [`004`](spec/features/004-loudness-measurement/spec.md): loudness measurement.
 - [ ] More languages. *No spec.*
 
 Not planned: an equalizer, lyrics and Android Auto, left out by the user on 2026-12-29; and a sync of our own, which needs the

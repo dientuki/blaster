@@ -184,6 +184,7 @@ open class PlaybackService : MediaSessionService() {
             val resumed = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
             scope.launch {
                 val restored = lastRead.await()
+                app.loudness.read()
                 if (restored == null) {
                     resumed.setException(UnsupportedOperationException("No queue to resume"))
                     return@launch
@@ -470,6 +471,8 @@ open class PlaybackService : MediaSessionService() {
     private fun restore(player: QueuePlayer) {
         scope.launch {
             val restored = lastRead.await() ?: return@launch
+            // Spec 004, REQ-10
+            app.loudness.read()
             if (player.mediaItemCount > 0) return@launch
             player.setMediaItems(expect(restored), restored.place, restored.positionMs)
             app.lingerAgain()
@@ -559,7 +562,14 @@ open class PlaybackService : MediaSessionService() {
             DefaultAudioSink.Builder(context)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
-                .setAudioProcessors(arrayOf(TrackGainProcessor { album.id }, SpectrumProcessor(feed, app.spectrumWatch)))
+                .setAudioProcessors(
+                    arrayOf(
+                        // Spec 004, REQ-8
+                        LoudnessProcessor(app.loudness::isPending, app.loudness::heard),
+                        TrackGainProcessor({ album.id }, app.loudness::gains),
+                        SpectrumProcessor(feed, app.spectrumWatch),
+                    ),
+                )
                 .build()
     }
 

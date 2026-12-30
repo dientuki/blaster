@@ -55,6 +55,15 @@ internal fun findAudio(bytes: ByteArray): Int? =
         first.version == second.version && first.sampleRate == second.sampleRate
     }
 
+// Spec 004, NFR-5
+fun readMp3StatedDurationMs(channel: FileChannel): Long? {
+    val bytes = channel.bytesAt(id3Size(channel.bytesAt(0, ID3_HEADER_SIZE)), AUDIO_WINDOW)
+    val start = findAudio(bytes) ?: return null
+    val frame = bytes.frameAt(start) ?: return null
+    val frames = bytes.statedFrames(start, frame) ?: return null
+    return frames * frame.samples * 1000 / frame.sampleRate
+}
+
 // Spec 012, REQ-8 NFR-2
 fun readMp3DurationMs(channel: FileChannel): Long? {
     val tagSize = id3Size(channel.bytesAt(0, ID3_HEADER_SIZE))

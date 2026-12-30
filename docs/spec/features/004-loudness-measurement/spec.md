@@ -113,18 +113,18 @@ While the hold lasts, wiping the database means measuring the whole library agai
 
 ## Acceptance Criteria
 
-- [ ] **AC-1**: `bin/test` passes tests with the reference signals of EBU Tech 3341: a stereo 1 kHz
+- [x] **AC-1**: `bin/test` passes tests with the reference signals of EBU Tech 3341: a stereo 1 kHz
       tone at -23 dBFS measures -23 LUFS within 0.1, and stays there with quieter passages before
       and after it.
 - [ ] **AC-2**: Given five songs without gains, when the phone is locked and charging for long enough,
       then `bin/logcat` shows a track gain for each, within 0.5 dB of what `ffmpeg` calculates for
       the same files on the computer.
-- [ ] **AC-3**: Given the app swiped away, when the phone is locked and plugged in, then measuring
+- [x] **AC-3**: Given the app swiped away, when the phone is locked and plugged in, then measuring
       starts within 20 minutes; the same holds after a reboot, without opening the app.
-- [ ] **AC-4**: Given measuring in progress, when the phone is unlocked, and in a second try
+- [x] **AC-4**: Given measuring in progress, when the phone is unlocked, and in a second try
       unplugged, then the log shows it stopping within 5 seconds; when both conditions hold again,
       then it continues with the songs left and repeats none.
-- [ ] **AC-5**: Given the phone unlocked and charging, or locked and not charging, when 30 minutes
+- [x] **AC-5**: Given the phone unlocked and charging, or locked and not charging, when 30 minutes
       pass, then nothing is measured in the background.
 - [ ] **AC-6**: Given music playing with the phone locked and charging, when several songs are
       measured, then no cut is heard.
@@ -137,20 +137,23 @@ While the hold lasts, wiping the database means measuring the whole library agai
 - [ ] **AC-9 (failure)**: Given measuring in progress on the SD card, when the card is taken out,
       then the app does not crash and those songs stay pending; with the card back, they are
       measured.
-- [ ] **AC-10**: Given a song without a gain, when it is heard to the end with the phone
+- [x] **AC-10**: Given a song without a gain, when it is heard to the end with the phone
       unplugged, then the log shows it measured; when another is skipped halfway, then it is not.
-- [ ] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains
+- [x] **AC-11**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains
       no permission.
-- [ ] **AC-12**: Given the crossfade on, when a song without a gain is heard to its end, then what the log shows is within 0.5 dB of what
+- [x] **AC-12**: Given the crossfade on, when a song without a gain is heard to its end, then what the log shows is within 0.5 dB of what
       `ffmpeg` calculates for its file.
-- [ ] **AC-13**: Given a song without a gain in its file, when it is played before being measured, then the log of the player shows no
+- [x] **AC-13**: Given a song without a gain in its file, when it is played before being measured, then the log of the player shows no
       gain and volume 1; when it is played again once measured, then it shows the measured gain and the volume that
       follows from it.
-- [ ] **AC-14**: Given an album with no gains in its files and all its songs measured, when it plays in order, then the log shows the
+- [x] **AC-14**: Given an album with no gains in its files and all its songs measured, when it plays in order, then the log shows the
       same album gain for each song, within 0.5 dB of what `ffmpeg` calculates for all of them joined. Given an
       album with one file that carries a gain, then the log shows no album gain for any of its songs.
 
 AC-3's restart, AC-4's unplugging, AC-9's SD card and what only an ear can tell are for the user to do by hand (Article XV).
+
+Seen on 2026-12-29 and 2026-12-30: AC-10, AC-12, AC-13 and AC-14 on the phone, within 0.05 dB of `ffmpeg`; AC-3 to AC-5 on the emulator with
+Android 11, which also showed AC-2, AC-7 and AC-8. Those three stay unticked until seen on the phone, locked (`docs/pending.md`).
 
 ## Out of Scope
 

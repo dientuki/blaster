@@ -10,7 +10,7 @@ there is out until a spec adds it.
 
 ## Stack
 
-Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance. Coroutines
+Kotlin + Jetpack Compose + Media3 (ExoPlayer, `MediaSessionService`) + Room + Glance + WorkManager. Coroutines
 and `Flow` for async, Coil for covers, DataStore for preferences. Tests are JUnit on the JVM; Robolectric (Android 11)
 is for the database migrations and playback, with `room-testing` for the first and Media3's test utilities (a clock moved
 by hand, players with no sound) for the second. None of them reaches the APK.
@@ -44,7 +44,7 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 `PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
 `PlaybackKeysTest`, `PlaybackQueueTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018` and `040`). `BlasterApplication` and
 `PlaybackService` are `open` only for it: it replaces the loop that guards the main thread, which never ends in a test,
-and the builder of each player.
+the scheduling of the background measuring and the builder of each player.
 
 JVM tests are in `app/src/test/`, and the real `.opus` fixtures (Article IX) in its `resources/`:
 five seconds of two songs as Perceptor filed them, a copy of one with R128 gains, and `real_end.opus`, the last
@@ -67,7 +67,9 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | :-- | :-- |
 | `tags/` | The Opus, MP3, FLAC and M4A readers, chosen by `SongFormat` from the file's extension: each format returns `SongTags`, or `null` for an unreadable file, and the length, and may skip a file it cannot play (an M4A with ALAC or other audio). MP3 and M4A tags take the names Opus uses |
 | `ScanPlan.kt`, `SongRows.kt` | The scan's rules, pure Kotlin: what to read, restore or mark as gone, the date a song was added, and how tags become rows and albums |
-| `LibraryDatabase.kt` | The Room database: songs, albums, artists, genres, their links and the unreadable files |
+| `LibraryDatabase.kt` | The Room database: songs, albums, artists, genres, their links, the unreadable files and what was measured |
+| `Loudness.kt`, `LoudnessStore.kt` | Spec `004`: the loudness of EBU R128 and the gains that follow, pure Kotlin; and the measured gains, kept in the library's database and in memory |
+| `LoudnessWorker.kt`, `LoudnessProcessor.kt` | Spec `004`: the measuring in the background while the phone is locked and charging, with Android's decoders; and the audio step that measures what is heard whole |
 | `FolderFiles.kt`, `LibraryScanner.kt` | Lists the folders through `DocumentsContract`, and the scan that fills the database |
 | `Library.kt`, `LibraryBuilder.kt` | The music model and how the scanned rows become it, pure Kotlin |
 | `Sorting.kt`, `SortChoice.kt` | The orders of the lists and their headings, pure Kotlin; and the order chosen in each place, kept in DataStore |
@@ -303,5 +305,10 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   Settings has the fades on pause, play and change of output. Checked on the phone over `adb`: the pause, the switches and the lengths in the log. On the emulator with
   Android 17 and the app closed the system ends the wait after 10 minutes, and the queue comes back paused. Left: headphones,
   Bluetooth, vibrate, a call, the widget, two days of waiting and the fades by ear.
+- Spec `004` (Loudness measurement) is built: songs without a track gain are measured while the phone is locked and charging,
+  and from a playback heard whole; the player uses the gain after that of the file. The library is at version 4. Listening was
+  checked on the phone over `adb`, within 0.05 dB of `ffmpeg`; the background measuring, on the emulator with Android 11. The
+  whole library is some 11 nights of 8 hours. Left: the background measuring on the phone, locked, a real restart and cable,
+  the SD card and by ear that no music cuts. On the emulator with Android 17 it started 23 minutes after locking, not within 20.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

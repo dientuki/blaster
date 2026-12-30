@@ -83,6 +83,8 @@ class Made(
 
 class BenchApplication : BlasterApplication() {
     override fun guardMainThread() = Unit
+
+    override fun scheduleLoudness() = Unit
 }
 
 class FakeDocuments : ContentProvider() {

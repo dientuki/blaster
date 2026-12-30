@@ -41,13 +41,15 @@ check_release_manifest() {
 
 check_release_code() {
     local usage=app/build/outputs/mapping/release/usage.txt
-    local class removed found=""
+    local class removed found="" worker="com.dientuki.blaster.LoudnessWorker"
     [ -f "$usage" ] || die "The report of R8 is missing: $usage"
-    for class in androidx.work.OverwritingInputMerger com.dientuki.blaster.PlayerAction; do
-        removed="$(awk -v class="$class" '
+    for class in androidx.work.OverwritingInputMerger com.dientuki.blaster.PlayerAction "$worker"; do
+        local parameters=""
+        [ "$class" != "$worker" ] || parameters="android.content.Context,androidx.work.WorkerParameters"
+        removed="$(awk -v class="$class" -v constructor="void <init>($parameters)" '
             $0 == class { print "whole"; exit }
             /^[^ ]/ { inside = ($0 == class ":") }
-            inside && /^ .* void <init>\(\)$/ { print "constructor"; exit }
+            inside && /^ / && substr($0, length($0) - length(constructor) + 1) == constructor { print "constructor"; exit }
         ' "$usage")"
         [ -z "$removed" ] || found+=$'\n'"$class ($removed)"
     done

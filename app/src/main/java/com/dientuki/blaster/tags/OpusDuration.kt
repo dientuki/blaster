@@ -6,6 +6,7 @@ import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 
 private const val PAGE_HEADER_SIZE = 27
+private const val CAPTURE_SIZE = 5
 private const val SERIAL_OFFSET = 14
 private const val FLAGS_OFFSET = 5
 private const val CONTINUED_PACKET = 1
@@ -29,6 +30,13 @@ fun readOpusDurationMs(channel: FileChannel): Long? {
     val serial = head.littleEndian().getInt(SERIAL_OFFSET)
     val end = lastPosition(channel.bytesAt(maxOf(0, channel.size() - OPUS_TAIL_SIZE), OPUS_TAIL_SIZE), serial) ?: return null
     return (end - preSkip).takeIf { it > 0 }?.let { it / SAMPLES_PER_MILLISECOND }
+}
+
+// Spec 004, NFR-5
+fun endsMidPage(channel: FileChannel): Boolean {
+    val tail = channel.bytesAt(maxOf(0, channel.size() - OPUS_TAIL_SIZE), OPUS_TAIL_SIZE)
+    val last = (tail.size - CAPTURE_SIZE downTo 0).firstOrNull { tail.isPageAt(it) } ?: return true
+    return pageAt(tail, last) == null
 }
 
 private fun lastPosition(tail: ByteArray, serial: Int): Long? =
@@ -81,7 +89,7 @@ private fun pagesFromEnd(tail: ByteArray): Sequence<Page> =
     (tail.size - PAGE_HEADER_SIZE downTo 0).asSequence().mapNotNull { pageAt(tail, it) }
 
 private fun pageAt(tail: ByteArray, start: Int): Page? {
-    if (!tail.isPageAt(start)) return null
+    if (!tail.isPageAt(start) || start + PAGE_HEADER_SIZE > tail.size) return null
     val segments = tail[start + SEGMENT_COUNT_OFFSET].toInt() and 0xFF
     val data = start + PAGE_HEADER_SIZE + segments
     if (data > tail.size) return null
