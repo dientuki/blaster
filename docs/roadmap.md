@@ -5,7 +5,7 @@
 This file holds the order and nothing else; the detail stays in the document each line links to. Tick a line when it is done and
 merged into `master`, and move "Next" with it. A line marked *no spec* starts with `/specify`.
 
-**Next:** install `v0.2.0-beta.4` on the phone and see the widget work there: [`011`](spec/features/011-widget/spec.md), AC-9.
+**Next:** the checks of stage 1 that need the user: [`pending.md`](pending.md).
 
 **Meanwhile:** look for the 12 testers of stage 4. It takes longest and depends on nothing else here.
 
@@ -18,8 +18,7 @@ merged into `master`, and move "Next" with it. A line marked *no spec* starts wi
 
 ## Stage 1: it does not fail
 
-- [ ] The widget works in the release build: today it never stops loading. [`011`](spec/features/011-widget/tasks.md), BUG-5 and BUG-6,
-      T015 to T017.
+- [x] The widget works in the release build. [`011`](spec/features/011-widget/tasks.md), BUG-5 and BUG-6, seen by the user on 2026-12-30.
 - [x] No key freezes the app. [`018`](spec/features/018-external-controls/tasks.md), BUG-3, fixed on 2026-12-28.
 - [x] The bars of the visualizer move smoothly. `028`, BUG-1 and BUG-2, seen by the user on 2026-12-27.
 - [ ] The checks that need the user, in as few sittings as possible. [`pending.md`](pending.md) lists them all:

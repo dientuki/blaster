@@ -125,8 +125,6 @@ Checked on 2026-12-27 on Soundwave over Wi-Fi. T012 stays open for these.
 - [ ] AC-6 and `002` AC-15: with no song in the widget and Soundwave closed, change the system theme; the widget changes
       with it.
 - [ ] AC-2: restart the phone; the widget draws.
-- [ ] AC-9 (BUG-5, BUG-6), with the next version installed: place Blaster's widget, see it draw, and tap previous, play
-      and next.
 - [ ] Not a criterion: by eye, that the moving title does not stutter or jump where it starts again.
 - The widget added for the check was removed: add it again to use it.
 

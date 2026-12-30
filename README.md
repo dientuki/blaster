@@ -71,8 +71,8 @@ and open it on your phone, or [build it yourself](#build-it).
 
 | | |
 | :-- | :-- |
-| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, favorites, radio, visualizer, lock screen |
-| **Built, waiting for a last check** | The widget in the published APK, and the Spanish texts |
+| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, favorites, radio, visualizer, lock screen, widget |
+| **Built, waiting for a last check** | The Spanish texts |
 | **Still to be checked** | Taking the SD card out, restarting the phone, calls and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
 | **Next** | A clearer first use, and Google Play: the steps are in [`docs/roadmap.md`](docs/roadmap.md). Later, measuring the volume of songs that don't carry it |
 
