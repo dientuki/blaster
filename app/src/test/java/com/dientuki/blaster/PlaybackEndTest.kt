@@ -160,7 +160,7 @@ class PlaybackEndTest : PlaybackBench() {
         choose(AfterQueue.Album)
         queueSize(4)
 
-        controller.turnIntoRadio(listOf(song(three)), RadioOrigin.OfSong(song(seven).id))
+        controller.turnIntoRadio(listOf(song(three)), RadioOrigin.OfSong(song(seven).id), name = null)
         choose(AfterQueue.Stop)
         advance(500)
 
@@ -207,7 +207,7 @@ class PlaybackEndTest : PlaybackBench() {
     @Test
     fun `stops adding songs to a radio that is repeated`() {
         start(one, two, three, four, five, six, seven, eight, nine)
-        controller.playRadio(listOf(song(one), song(two)), RadioOrigin.OfSong(song(one).id))
+        controller.playRadio(listOf(song(one), song(two)), RadioOrigin.OfSong(song(one).id), name = null)
         await("the radio") { current() == "one" }
         advanceUntil("the radio to grow", 5_000) { queued().size > 2 }
 
@@ -241,7 +241,7 @@ class PlaybackEndTest : PlaybackBench() {
     fun `stops a repeated queue where every song fails`() {
         Bench.bad += listOf(one, two, three).map { it.path }
         start(one, two, three)
-        controller.playQueue(listOf(one, two, three).map(::song), song(one))
+        controller.playQueue(listOf(one, two, three).map(::song), song(one), name = null)
         choose(AfterQueue.Repeat)
 
         advance(20_000)
@@ -391,7 +391,7 @@ class PlaybackEndTest : PlaybackBench() {
     fun `keeps a song added while the queue is loading after all of it`() {
         val songs = long()
 
-        controller.playQueue(songs.map(::song), song(songs[0]))
+        controller.playQueue(songs.map(::song), song(songs[0]), name = null)
         controller.addToQueue(listOf(song(songs[7])))
         advanceUntil("the whole queue") { app.nowPlaying.value?.queue?.size == songs.size + 1 }
 

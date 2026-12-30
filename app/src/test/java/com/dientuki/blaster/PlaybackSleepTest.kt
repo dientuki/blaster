@@ -171,7 +171,7 @@ class PlaybackSleepTest : PlaybackBench() {
     @Test
     fun `a time pauses a radio and a repeated queue`() {
         start(one, two, three, four)
-        controller.playRadio(listOf(song(one), song(two)), RadioOrigin.OfSong(song(one).id))
+        controller.playRadio(listOf(song(one), song(two)), RadioOrigin.OfSong(song(one).id), name = null)
         await("the radio") { current() == "one" }
         advance(500)
         choose(until(1_000))
@@ -325,7 +325,7 @@ class PlaybackSleepTest : PlaybackBench() {
     fun `end of the queue adds nothing to a radio, which goes on when turned off`() {
         start(one, two, three, four, five, six, seven)
         choose(Sleep.QueueEnd)
-        controller.playRadio(listOf(song(one), song(two)), RadioOrigin.OfSong(song(one).id))
+        controller.playRadio(listOf(song(one), song(two)), RadioOrigin.OfSong(song(one).id), name = null)
         await("the radio") { current() == "one" }
         controller.seekToNext()
         advance(1_000)
@@ -343,7 +343,7 @@ class PlaybackSleepTest : PlaybackBench() {
         choose(Sleep.QueueEnd)
         controller.addToQueue(listOf(song(two)))
         await("the song added") { queued().size == 3 }
-        controller.playQueue(listOf(song(two), song(one)), song(two))
+        controller.playQueue(listOf(song(two), song(one)), song(two), name = null)
         await("the other queue") { current() == "two" }
         advanceUntil("the pause") { !controller.playWhenReady }
         idle()

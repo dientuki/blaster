@@ -362,7 +362,7 @@ abstract class PlaybackBench {
     protected fun savedQueue(): SavedQueue? = read { database ->
         val state = database.queue().state() ?: return@read null
         val songs = database.queue().songs()
-        SavedQueue(songs.map { it.path }, songs.map { it.turn }, state.place, state.positionMs, state.shuffled, state.kind, state.origin, state.atEnd)
+        SavedQueue(songs.map { it.path }, songs.map { it.turn }, state.place, state.positionMs, state.shuffled, state.kind, state.origin, state.atEnd, queueNameOf(state.name), database.queue().takenOut().toSet())
     }
 
     protected fun <T> read(query: suspend (PlaylistDatabase) -> T): T {
@@ -376,8 +376,8 @@ abstract class PlaybackBench {
 
     protected fun song(made: Made): Song = app.library.value!!.songAt(made.path)!!
 
-    protected fun play(vararg songs: Made, from: Made = songs.first(), shuffled: Boolean = false, kind: QueueKind = QueueKind.Ordinary) {
-        controller.playQueue(songs.map(::song), song(from), shuffled, kind)
+    protected fun play(vararg songs: Made, from: Made = songs.first(), shuffled: Boolean = false, kind: QueueKind = QueueKind.Ordinary, name: QueueName? = null) {
+        controller.playQueue(songs.map(::song), song(from), shuffled, kind, name)
         await("${from.name} to be the current song") { current() == from.name }
     }
 

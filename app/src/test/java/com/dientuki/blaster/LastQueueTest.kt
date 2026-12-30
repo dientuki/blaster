@@ -200,6 +200,18 @@ class LastQueueTest {
 
         override suspend fun songs() = songs
 
+        var out = emptyList<QueueTakenOutEntity>()
+
+        override suspend fun takenOut() = out.map { it.path }
+
+        override suspend fun clearTakenOut() {
+            out = emptyList()
+        }
+
+        override suspend fun insertTakenOut(paths: List<QueueTakenOutEntity>) {
+            out = paths
+        }
+
         override suspend fun clearSongs() {
             songs = emptyList()
         }
@@ -288,5 +300,29 @@ class LastQueueTest {
 
         queue.save(saved(listOf(one, two), place = 1), playing = true)
         assertEquals(1, queue.restored().await()!!.place)
+    }
+
+    // Spec 044, NFR-2 NFR-5
+    @Test
+    fun `keeps the name and the songs taken out, and names an album and a radio saved before`() {
+        val library = libraryOf(one, two, track("5", albumId = "b"))
+        val songs = listOf(one, two)
+
+        val named = restored(
+            saved(songs).copy(name = QueueName.Favorites, takenOut = setOf(three.path)),
+            sources(library),
+        )!!
+        fun from(kind: QueueKind, origin: String?) =
+            restored(saved(songs, kind = kind, origin = origin), sources(library))!!.name
+
+        assertEquals(QueueName.Favorites, named.name)
+        assertEquals(QueueName.Favorites, named.nowPlaying().name)
+        assertEquals(setOf(three.path), named.takenOut)
+        assertEquals(QueueName.Own("album a"), from(QueueKind.Album, one.path))
+        assertEquals(QueueName.Radio("title 2"), from(QueueKind.SongRadio, two.path))
+        assertEquals(QueueName.Radio("album a"), from(QueueKind.AlbumRadio, one.path))
+        assertEquals(QueueName.Radio("Nina"), from(QueueKind.ArtistRadio, "Nina"))
+        assertNull(from(QueueKind.Playlist, null))
+        assertNull(from(QueueKind.Ordinary, null))
     }
 }

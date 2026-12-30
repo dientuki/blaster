@@ -35,6 +35,7 @@ class QueueEnd(
     private val folders: suspend () -> Set<String>,
     private val itemOf: (Song) -> MediaItem,
     private val stops: () -> Boolean = { false },
+    private val leftOut: () -> Set<String> = { emptySet() },
 ) {
     // Spec 041, REQ-4
     private val ruling get() = if (stops()) AfterQueue.Stop else choice.value
@@ -45,6 +46,16 @@ class QueueEnd(
     private var broughtFor = AfterQueue.Stop
     private var random: String? = null
     private var adding: Job? = null
+
+    val albumBrought get() = brought > 0 && broughtFor == AfterQueue.Album
+
+    fun lost() {
+        brought--
+    }
+
+    fun regained() {
+        brought++
+    }
 
     fun load(atEnd: AfterQueue) {
         adding?.cancel()
@@ -108,7 +119,7 @@ class QueueEnd(
             val album = from.albumAtRandom(last, connected, random, Random.Default)
             random = album?.id
             album?.songs.orEmpty().filter { it.canSound(connected) }
-        }
+        }.filterNot { it.path in leftOut() }
         if (songs.isEmpty()) return
         brought = songs.size
         broughtFor = chosen
@@ -119,7 +130,10 @@ class QueueEnd(
         val album = random.takeIf { broughtFor == AfterQueue.RandomAlbum }
         brought = 0
         random = null
-        album?.let { player.markRadio(RadioOrigin.OfAlbum(it)) }
+        album?.let {
+            val origin = RadioOrigin.OfAlbum(it)
+            player.markRadio(origin, library()?.radioName(origin))
+        }
         choice.value = AfterQueue.Stop
     }
 }

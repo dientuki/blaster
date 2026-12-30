@@ -36,6 +36,7 @@ class QueuePlayer(
     private val separator: String,
     private val onLoaded: (QueuePlayer) -> Unit,
     private val onAsked: (QueuePlayer, Long, Int) -> Unit,
+    private val editor: () -> QueueEditor?,
 ) : ForwardingPlayer(player) {
     private class Asked(val items: List<MediaItem>, val at: Long, val rest: QueueRest?)
 
@@ -133,16 +134,93 @@ class QueuePlayer(
         val waiting = rest ?: return false
         if (!waiting.isEmpty) {
             val current = player.currentMediaItemIndex
-            val order = if (player.shuffleModeEnabled) player.playOrder() else null
+            val order = if (player.shuffleModeEnabled && waiting.order == null) player.playOrder() else null
             val (at, items) = waiting.next(player.mediaItemCount)
+            if (at == 0) editor()?.addedAtStart(items.size)
             player.addMediaItems(at, items)
             if (order != null) reshuffle(order, current, at, items.size)
         }
         if (!waiting.isEmpty) return true
         rest = null
+        waiting.order?.let { setOrder(it) }
+        waiting.whenDone()
         loading = false
         onLoaded(this)
         return false
+    }
+
+    private fun setOrder(order: List<Int>) {
+        if (order.size != player.mediaItemCount) return
+        player.setShuffleOrder(DefaultShuffleOrder(order.toIntArray(), System.nanoTime()))
+    }
+
+    // Spec 044, NFR-3
+    class Pending(val before: List<MediaItem>, val after: List<MediaItem>)
+
+    fun pending(): Pending = rest?.let { Pending(it.items(it.idsBefore), it.items(it.idsAfter)) }
+        ?: Pending(emptyList(), emptyList())
+
+    val missingIds: List<String>
+        get() = rest?.let { if (player.shuffleModeEnabled) it.idsBefore + it.idsAfter else it.idsAfter }.orEmpty()
+
+    // Spec 044, REQ-1
+    fun drop(index: Int) = player.removeMediaItem(index)
+
+    // Spec 044, REQ-2 REQ-3
+    fun restore(at: Int, item: MediaItem, turn: Int) {
+        if (!player.shuffleModeEnabled) {
+            player.addMediaItem(at, item)
+            return
+        }
+        val order = player.playOrder().map { if (it >= at) it + 1 else it }
+        player.addMediaItem(at, item)
+        val place = turn.coerceIn(0, order.size)
+        setOrder(order.take(place) + at + order.drop(place))
+    }
+
+    // Spec 044, REQ-4
+    fun dropFollowing() {
+        rest?.dropAfter()
+        player.removeMediaItems(player.currentMediaItemIndex + 1, player.mediaItemCount)
+        finishIfEmpty()
+    }
+
+    fun keepHeard() {
+        val current = player.currentMediaItemIndex
+        val order = player.playOrder()
+        val heard = order.take(order.indexOf(current))
+        val before = heard.filter { it < current }.sorted()
+        val after = heard.filter { it > current }.sorted()
+        val items = (before + after).map(player::getMediaItemAt)
+        rest = null
+        loading = false
+        player.removeMediaItems(current + 1, player.mediaItemCount)
+        player.removeMediaItems(0, current)
+        player.addMediaItems(0, items.take(before.size))
+        player.addMediaItems(items.drop(before.size))
+        val moved = (before + after).withIndex().associate { (index, was) ->
+            was to if (index < before.size) index else index + 1
+        }
+        setOrder(heard.map(moved::getValue) + before.size)
+        onLoaded(this)
+    }
+
+    private fun finishIfEmpty() {
+        if (rest?.isEmpty != true) return
+        rest = null
+        loading = false
+        onLoaded(this)
+    }
+
+    fun bringBack(items: List<MediaItem>, at: Int, order: List<Int>?, whenDone: () -> Unit) {
+        val current = player.currentMediaItemIndex
+        player.removeMediaItems(current + 1, player.mediaItemCount)
+        player.removeMediaItems(0, current)
+        val byId = items.associateBy { it.mediaId }
+        val ids = items.map { it.mediaId }
+        rest = QueueRest(ids.subList(0, at), ids.subList(at + 1, ids.size), REST_PART, byId::get, order, whenDone)
+        loading = true
+        if (items.size <= REST_PART) finishLoading()
     }
 
     fun finishLoading() {
@@ -233,6 +311,7 @@ class QueuePlayer(
         asked = null
         rest = null
         loading = false
+        editor()?.newQueue(queue?.takenOut.orEmpty())
         end.load(queue?.atEnd ?: AfterQueue.Stop)
         if (queue == null) {
             expected = null
@@ -250,9 +329,12 @@ class QueuePlayer(
         if (queue.shuffled) {
             player.setShuffleOrder(DefaultShuffleOrder(queue.order.toIntArray(), System.nanoTime()))
         }
-        if (queue.fromPlaylist) player.playlistMetadata = playlistMark
-        queue.album?.let { player.playlistMetadata = albumMark(it) }
-        queue.radio?.let { player.markRadio(it) }
+        player.playlistMetadata = when {
+            queue.fromPlaylist -> playlistMark(queue.name)
+            queue.album != null -> albumMark(queue.album, queue.name)
+            else -> namedMark(queue.name)
+        }
+        queue.radio?.let { player.markRadio(it, queue.name) }
         loading = false
         onLoaded(this)
     }
@@ -276,6 +358,7 @@ class QueuePlayer(
     override fun setMediaItems(mediaItems: List<MediaItem>, resetPosition: Boolean) {
         rest = null
         loading = false
+        editor()?.newQueue(emptySet())
         end.load(AfterQueue.Stop)
         player.setMediaItems(mediaItems, resetPosition)
     }
@@ -288,13 +371,17 @@ class QueuePlayer(
 
     // Spec 034, REQ-7
     override fun setShuffleModeEnabled(shuffleModeEnabled: Boolean) {
-        if (shuffleModeEnabled != player.shuffleModeEnabled) end.takeBack(this)
+        if (shuffleModeEnabled != player.shuffleModeEnabled) {
+            editor()?.changed()
+            end.takeBack(this)
+        }
         player.shuffleModeEnabled = shuffleModeEnabled
     }
 
     override fun removeMediaItem(index: Int) = removeMediaItems(index, index + 1)
 
     override fun removeMediaItems(fromIndex: Int, toIndex: Int) {
+        editor()?.changed()
         end.takeBack(this)
         if (toIndex >= player.mediaItemCount) rest?.dropAfter()
         if (fromIndex == 0) rest?.dropBefore()
@@ -303,6 +390,7 @@ class QueuePlayer(
 
     // Spec 034, REQ-10
     override fun moveMediaItem(currentIndex: Int, newIndex: Int) {
+        editor()?.changed()
         if (!player.shuffleModeEnabled) {
             player.moveMediaItem(currentIndex, newIndex)
             return
@@ -312,7 +400,10 @@ class QueuePlayer(
         player.setShuffleOrder(DefaultShuffleOrder(reordered, System.nanoTime()))
     }
 
-    fun bring(items: List<MediaItem>) = insert(player.mediaItemCount, items, next = false)
+    fun bring(items: List<MediaItem>) {
+        finishLoading()
+        insert(player.mediaItemCount, items, next = false)
+    }
 
     fun dropFrom(index: Int) = player.removeMediaItems(index, player.mediaItemCount)
 
@@ -324,6 +415,7 @@ class QueuePlayer(
     override fun addMediaItem(mediaItem: MediaItem) = addMediaItems(listOf(mediaItem))
 
     override fun addMediaItems(mediaItems: List<MediaItem>) {
+        editor()?.changed()
         finishLoading()
         end.takeBack(this)
         insert(player.mediaItemCount, mediaItems, next = false)
@@ -337,6 +429,7 @@ class QueuePlayer(
             addMediaItems(mediaItems)
             return
         }
+        editor()?.changed()
         end.takeBack(this)
         insert(index.coerceAtMost(player.mediaItemCount), mediaItems, next)
     }

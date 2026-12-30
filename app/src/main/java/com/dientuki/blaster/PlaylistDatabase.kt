@@ -243,7 +243,12 @@ data class QueueStateEntity(
     val origin: String?,
     @ColumnInfo(defaultValue = "Stop") val atEnd: AfterQueue = AfterQueue.Stop,
     @PrimaryKey val id: Int = 0,
+    val name: String? = null,
 )
+
+// Spec 044, REQ-5
+@Entity(tableName = "queue_taken_out")
+data class QueueTakenOutEntity(@PrimaryKey val path: String)
 
 @Dao
 interface QueueDao {
@@ -259,6 +264,15 @@ interface QueueDao {
     @Insert
     suspend fun insert(songs: List<QueueSongEntity>)
 
+    @Query("SELECT path FROM queue_taken_out")
+    suspend fun takenOut(): List<String>
+
+    @Query("DELETE FROM queue_taken_out")
+    suspend fun clearTakenOut()
+
+    @Insert
+    suspend fun insertTakenOut(paths: List<QueueTakenOutEntity>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun setState(state: QueueStateEntity)
 
@@ -267,7 +281,13 @@ interface QueueDao {
 
     // Spec 018, NFR-1
     @Transaction
-    suspend fun replace(songs: List<QueueSongEntity>, state: QueueStateEntity) {
+    suspend fun replace(
+        songs: List<QueueSongEntity>,
+        state: QueueStateEntity,
+        takenOut: List<QueueTakenOutEntity> = emptyList(),
+    ) {
+        clearTakenOut()
+        insertTakenOut(takenOut)
         clearSongs()
         insert(songs)
         setState(state)
@@ -346,6 +366,7 @@ interface LoadSpeedDao {
 // Spec 019, NFR-4
 // Spec 016, NFR-1
 // Spec 042, NFR-2 NFR-5
+// Spec 044, NFR-5
 @Database(
     entities = [
         FavoriteEntity::class,
@@ -359,8 +380,9 @@ interface LoadSpeedDao {
         SmartPlaylistEntity::class,
         SmartRuleEntity::class,
         PlaylistUseEntity::class,
+        QueueTakenOutEntity::class,
     ],
-    version = 8,
+    version = 9,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
@@ -369,6 +391,7 @@ interface LoadSpeedDao {
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
 )
 abstract class PlaylistDatabase : RoomDatabase() {

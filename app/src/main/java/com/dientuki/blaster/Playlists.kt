@@ -51,11 +51,16 @@ class Playlists(
         .map { saved -> saved.map(SavedPlaylist::toPlaylist).sortedByName { it.name } }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    fun send(songs: List<Song>, ids: List<Long>, newName: String? = null): Deferred<Boolean> = scope.async {
+    fun send(
+        songs: List<Song>,
+        ids: List<Long>,
+        newName: String? = null,
+        added: (List<String>) -> Unit = onAdded,
+    ): Deferred<Boolean> = scope.async {
         val names = all.value.orEmpty().filter { it.id in ids }.map { it.name } + listOfNotNull(newName?.trim())
         saving(onSaveFailed) {
             dao.send(songs.map { it.path }, ids, newName?.trim())
-            if (songs.isNotEmpty()) onAdded(names)
+            if (songs.isNotEmpty()) added(names)
         }
     }
 

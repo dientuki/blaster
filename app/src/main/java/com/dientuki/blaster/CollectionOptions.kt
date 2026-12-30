@@ -48,8 +48,8 @@ fun rememberAlbumOptions(
 // Spec 002, REQ-55
 @Composable
 fun rememberArtistOptions(
-    play: (List<Song>, Song) -> Unit,
-    shuffle: (List<Song>) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
     navigate: (Route, String) -> Unit,
 ): (Group) -> Unit {
     var chosen by remember { mutableStateOf<Group?>(null) }
@@ -65,8 +65,8 @@ fun rememberArtistOptions(
             subtitle = albumAndSongCounts(artist),
             onDismiss = close,
         ) {
-            PlayOption(songs, play, close)
-            ShuffleOption(songs, shuffle, close)
+            PlayOption(songs, { list, from -> play(list, from, QueueName.Own(artist.name)) }, close)
+            ShuffleOption(songs, { shuffle(it, QueueName.Own(artist.name)) }, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_artist_radio)) {
                 close()
                 radio.play(RadioOrigin.OfArtist(artist.name))
@@ -86,8 +86,8 @@ fun rememberArtistOptions(
 // Spec 033, REQ-1
 @Composable
 fun rememberGenreOptions(
-    play: (List<Song>, Song) -> Unit,
-    shuffle: (List<Song>) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
     navigate: (Route, String) -> Unit,
 ): (Group) -> Unit {
     var chosen by remember { mutableStateOf<Group?>(null) }
@@ -103,8 +103,8 @@ fun rememberGenreOptions(
             subtitle = albumAndSongCounts(genre),
             onDismiss = close,
         ) {
-            PlayOption(songs, play, close)
-            ShuffleOption(songs, shuffle, close)
+            PlayOption(songs, { list, from -> play(list, from, QueueName.Own(genre.name)) }, close)
+            ShuffleOption(songs, { shuffle(it, QueueName.Own(genre.name)) }, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_genre_radio)) {
                 close()
                 radio.play(RadioOrigin.OfGenre(genre.name))
@@ -122,13 +122,13 @@ fun rememberGenreOptions(
 
 // Spec 016, REQ-1 REQ-15
 @Composable
-fun rememberMixOptions(play: (List<Song>, Song) -> Unit): (MixCard) -> Unit {
+fun rememberMixOptions(play: PlayQueue): (MixCard) -> Unit {
     var chosen by remember { mutableStateOf<MixCard?>(null) }
     val close = { chosen = null }
     val addToPlaylist = rememberAddToPlaylist()
     chosen?.let { mix ->
         OptionsSheet(cover = null, title = mix.title, subtitle = "", onDismiss = close, covers = mix.covers) {
-            PlayOption(mix.songs, play, close)
+            PlayOption(mix.songs, { list, from -> play(list, from, mix.name) }, close)
             QueueOptions(mix.songs, close, addToPlaylist)
         }
     }

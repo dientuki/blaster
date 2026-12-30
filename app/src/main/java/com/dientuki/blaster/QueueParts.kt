@@ -25,11 +25,19 @@ class QueueRest(
     after: List<String>,
     private val size: Int,
     private val itemOf: (String) -> MediaItem?,
+    val order: List<Int>? = null,
+    val whenDone: () -> Unit = {},
 ) {
     private var before = before
     private var after = after
 
     val isEmpty: Boolean get() = before.isEmpty() && after.isEmpty()
+
+    val idsBefore: List<String> get() = before
+
+    val idsAfter: List<String> get() = after
+
+    fun items(ids: List<String>): List<MediaItem> = ids.mapNotNull(itemOf)
 
     fun next(atEnd: Int): Pair<Int, List<MediaItem>> {
         if (after.isNotEmpty()) {

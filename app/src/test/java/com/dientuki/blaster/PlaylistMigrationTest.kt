@@ -83,6 +83,7 @@ private fun data(origin: String?): Map<Int, List<Rows>> = mapOf(
         ),
         Rows("playlist_use", listOf("kind", "playlistId", "times", "latest"), listOf(listOf("Favorites", 0L, 3L, 5L))),
     ),
+    9 to listOf(Rows("queue_taken_out", listOf("path"), listOf(listOf(AWKWARD), listOf(QUOTED)))),
 )
 
 @RunWith(RobolectricTestRunner::class)
@@ -257,6 +258,21 @@ class PlaylistMigrationTest {
             }
             database.close()
         }
+    }
+
+    // Spec 044, NFR-5
+    @Test
+    fun `a last queue from before has no name and nothing taken out, and keeps an awkward one`() = runBlocking {
+        create(8, "album:x")
+        val database = openPlaylistDatabase(context)
+        val queue = database.queue()
+
+        assertEquals(null, queue.state()!!.name)
+        assertEquals(emptyList<String>(), queue.takenOut())
+        queue.replace(queue.songs(), queue.state()!!.copy(name = "own:$AWKWARD"), listOf(QueueTakenOutEntity(QUOTED)))
+        assertEquals("own:$AWKWARD", queue.state()!!.name)
+        assertEquals(listOf(QUOTED), queue.takenOut())
+        database.close()
     }
 
     @Test

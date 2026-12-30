@@ -134,9 +134,15 @@ fun Library.startRadio(seed: RadioSeed, folders: Set<String>, random: Random): L
 }
 
 // Spec 009, REQ-2 REQ-5 REQ-10 REQ-12
-fun Library.radioGroup(seed: RadioSeed, queue: List<Song>, folders: Set<String>, random: Random): RadioGroup {
+fun Library.radioGroup(
+    seed: RadioSeed,
+    queue: List<Song>,
+    folders: Set<String>,
+    random: Random,
+    leftOut: Set<String> = emptySet(),
+): RadioGroup {
     val queued = queue.mapTo(HashSet()) { it.id }
-    val (own, others) = tracks.filter { it.canSound(folders) }.partition { seed.isOwn(it) }
+    val (own, others) = tracks.filter { it.canSound(folders) && it.path !in leftOut }.partition { seed.isOwn(it) }
     val ownCount = when (seed.origin) {
         is RadioOrigin.OfSong -> 0
         is RadioOrigin.OfAlbum -> minOf((own.size + 1) / 2, MOST_OWN_OF_ALBUM)

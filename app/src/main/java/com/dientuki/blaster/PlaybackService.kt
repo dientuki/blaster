@@ -88,6 +88,7 @@ open class PlaybackService : MediaSessionService() {
     private var turns = emptyList<Int>()
     private var restoredFrom: Library? = null
     private var crossfader: Crossfader? = null
+    private var editor: QueueEditor? = null
     private var gate: SoundGate? = null
     private var sleep: SleepWatch? = null
     private var playback: HandlerThread? = null
@@ -113,6 +114,7 @@ open class PlaybackService : MediaSessionService() {
             folders = { app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() } },
             itemOf = ::mediaItem,
             stops = { app.sleep.value == Sleep.QueueEnd },
+            leftOut = { editor?.takenOut.orEmpty() },
         )
     }
     // Spec 018, NFR-3
@@ -235,6 +237,18 @@ open class PlaybackService : MediaSessionService() {
             text = { resources.sleepText(it) },
             onChange = ::followSleep,
         )
+        // Spec 044, REQ-1 REQ-11
+        editor = QueueEditor(
+            scope = scope,
+            player = { crossfader?.active?.player },
+            end = queueEnd,
+            choice = app.afterQueue,
+            edited = ::followEdit,
+            load = ::fillRest,
+        ) { songs, name ->
+            app.playlists.send(songs, emptyList(), name) { app.queueSaved(name) }
+        }
+        app.queueEditor.value = editor
         val first = deck(audioAttributes, thread.looper, sounds = true)
         app.spectrum.value = first.heard
         ejection = releaseBeforeEjection()
@@ -299,6 +313,23 @@ open class PlaybackService : MediaSessionService() {
         goOnWithRadio(player)
     }
 
+    // Spec 044, REQ-1 REQ-4
+    @OptIn(UnstableApi::class)
+    private fun followEdit(player: QueuePlayer) {
+        queueEnd.follow(player)
+        goOnWithRadio(player)
+        refresh(player, reordered = true)
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun fillRest(player: QueuePlayer) {
+        filling?.cancel()
+        filling = scope.launch {
+            while (player.addPart()) yield()
+            followEdit(player)
+        }
+    }
+
     // Spec 017, REQ-9 NFR-7
     @OptIn(UnstableApi::class)
     private fun deck(attributes: AudioAttributes, looper: Looper, sounds: Boolean): Deck {
@@ -319,6 +350,7 @@ open class PlaybackService : MediaSessionService() {
                 keep(it)
             },
             onAsked = ::fill,
+            editor = { editor },
         )
         exo.addListener(shuffleFromCurrent(exo))
         exo.addListener(skipFailed(exo, player))
@@ -473,6 +505,7 @@ open class PlaybackService : MediaSessionService() {
             turns = turnsOf(order)
             paths = turns.map { queue[it].path }
         }
+        val missing = crossfader?.active?.player?.missingIds.orEmpty()
         val nowPlaying = NowPlaying(
             queue = queue,
             index = order.indexOf(player.currentMediaItemIndex),
@@ -481,6 +514,10 @@ open class PlaybackService : MediaSessionService() {
             radio = player.radio != null,
             order = order,
             repeats = player.repeatMode == Player.REPEAT_MODE_ALL,
+            name = player.queueName,
+            missing = missing.size,
+            missingSeconds = missing.sumOf { id -> app.library.value?.song(id)?.takeIf { it.available }?.seconds?.toLong() ?: 0L },
+            albumBrought = queueEnd.albumBrought,
         )
         publish(nowPlaying)
         lockScreen?.update(nowPlaying)
@@ -569,6 +606,8 @@ open class PlaybackService : MediaSessionService() {
             kind = origin?.first ?: if (fromPlaylist) QueueKind.Playlist else QueueKind.Ordinary,
             origin = origin?.second,
             atEnd = app.afterQueue.value,
+            name = player.queueName,
+            takenOut = editor?.takenOut.orEmpty(),
         )
         app.lastQueue.save(queue, player.isPlaying)
     }
@@ -691,7 +730,8 @@ open class PlaybackService : MediaSessionService() {
     }
 
     // Spec 009, REQ-4 REQ-5 NFR-1 NFR-2 NFR-3
-    private fun goOnWithRadio(player: Player) {
+    @OptIn(UnstableApi::class)
+    private fun goOnWithRadio(player: QueuePlayer) {
         adding?.cancel()
         val origin = player.radio
         if (origin == null) {
@@ -707,13 +747,15 @@ open class PlaybackService : MediaSessionService() {
         adding = scope.launch { addGroup(player, library, kept) }
     }
 
-    private suspend fun addGroup(player: Player, library: Library, seed: RadioSeed) {
+    @OptIn(UnstableApi::class)
+    private suspend fun addGroup(player: QueuePlayer, library: Library, seed: RadioSeed) {
         val started = SystemClock.elapsedRealtime()
         val folders = app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() }
         val queue = songsOf(player)
-        val group = withContext(Dispatchers.Default) { library.radioGroup(seed, queue, folders, Random.Default) }
+        val leftOut = editor?.takenOut.orEmpty()
+        val group = withContext(Dispatchers.Default) { library.radioGroup(seed, queue, folders, Random.Default, leftOut) }
         if (player.radio != seed.origin || songsOf(player).map { it.id } != queue.map { it.id }) return
-        player.addMediaItems(group.songs.map(::mediaItem))
+        player.bring(group.songs.map(::mediaItem))
         val took = SystemClock.elapsedRealtime() - started
         Log.i(PLAYBACK_LOG, "Radio ${seed.origin.text}: added ${group.songs.size}, left ${group.left}, $took ms")
     }
@@ -793,6 +835,8 @@ open class PlaybackService : MediaSessionService() {
         crossfader = null
         gate = null
         sleep = null
+        editor = null
+        app.queueEditor.value = null
         app.crossfading.value = null
         app.spectrum.value = null
         playback?.quitSafely()

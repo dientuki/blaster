@@ -29,8 +29,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -63,6 +65,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
@@ -94,29 +97,43 @@ fun BlasterApp() {
         moveTo(from.open(route, argument))
     }
     // Spec 015, REQ-10
-    fun playFrom(songs: List<Song>, from: Song, shuffled: Boolean, kind: QueueKind) {
-        player?.playQueue(songs, from, shuffled, kind)
+    fun playFrom(songs: List<Song>, from: Song, shuffled: Boolean, kind: QueueKind, name: QueueName?) {
+        player?.playQueue(songs, from, shuffled, kind, name)
     }
     // Spec 042, REQ-22 NFR-9
-    fun playAll(songs: List<Song>, from: Song, kind: QueueKind, of: PlaylistRef? = null) {
+    fun playAll(songs: List<Song>, from: Song, kind: QueueKind, name: QueueName?, of: PlaylistRef? = null) {
         if (!from.available) return
-        playFrom(songs, from, shuffled = false, kind)
+        playFrom(songs, from, shuffled = false, kind, name)
         if (player != null) of?.let(app.playlistUses::add)
     }
-    fun shuffleAll(songs: List<Song>, kind: QueueKind, of: PlaylistRef? = null) {
+    fun shuffleAll(songs: List<Song>, kind: QueueKind, name: QueueName?, of: PlaylistRef? = null) {
         val first = songs.filter { it.available }.randomOrNull() ?: return
-        playFrom(songs, first, shuffled = true, kind)
+        playFrom(songs, first, shuffled = true, kind, name)
         if (player != null) of?.let(app.playlistUses::add)
     }
-    val playOf: (PlaylistRef, List<Song>, Song) -> Unit = { ref, songs, from ->
-        playAll(songs, from, QueueKind.Playlist, ref)
+    // Spec 044, REQ-9
+    fun nameOf(ref: PlaylistRef): QueueName? = when (ref.kind) {
+        PlaylistKind.Favorites -> QueueName.Favorites
+        PlaylistKind.Manual -> app.playlists.all.value?.find { it.id == ref.id }?.name?.let(QueueName::Own)
+        PlaylistKind.Smart -> app.smartPlaylists.all.value?.find { it.id == ref.id }?.name?.let(QueueName::Own)
     }
-    val shuffleOf: (PlaylistRef, List<Song>) -> Unit = { ref, songs -> shuffleAll(songs, QueueKind.Playlist, ref) }
-    val play: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Ordinary) }
-    val shuffle: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Ordinary) }
+    fun albumName(of: Song?): QueueName? =
+        of?.let { app.library.value?.album(it.albumId) }?.title?.let(QueueName::Own)
+    val playOf: (PlaylistRef, List<Song>, Song) -> Unit = { ref, songs, from ->
+        playAll(songs, from, QueueKind.Playlist, nameOf(ref), ref)
+    }
+    val shuffleOf: (PlaylistRef, List<Song>) -> Unit = { ref, songs ->
+        shuffleAll(songs, QueueKind.Playlist, nameOf(ref), ref)
+    }
+    val play: PlayQueue = { songs, from, name -> playAll(songs, from, QueueKind.Ordinary, name) }
+    val shuffle: ShuffleQueue = { songs, name -> shuffleAll(songs, QueueKind.Ordinary, name) }
     // Spec 017, REQ-6
-    val playAlbum: (List<Song>, Song) -> Unit = { songs, from -> playAll(songs, from, QueueKind.Album) }
-    val shuffleAlbum: (List<Song>) -> Unit = { songs -> shuffleAll(songs, QueueKind.Album) }
+    val playAlbum: (List<Song>, Song) -> Unit = { songs, from ->
+        playAll(songs, from, QueueKind.Album, albumName(from))
+    }
+    val shuffleAlbum: (List<Song>) -> Unit = { songs ->
+        shuffleAll(songs, QueueKind.Album, albumName(songs.firstOrNull()))
+    }
     val library by app.library.collectAsStateWithLifecycle()
     // Spec 042, REQ-6
     val drawn = rememberSaveable { Random.nextLong() }
@@ -160,6 +177,7 @@ fun BlasterApp() {
     ScanTrigger(app)
     val notices = remember { SnackbarHostState() }
     PlaybackNotices(app, notices)
+    UndoNotice(app, notices)
 
     val radio = rememberRadio(app, player)
     // Spec 028, REQ-2
@@ -311,8 +329,8 @@ fun BlasterApp() {
                             )
                         }
                         Route.Settings -> SettingsScreen(navigate)
-                        Route.History -> HistoryScreen(back, play)
-                        Route.Statistics -> StatisticsScreen(back, navigate, play)
+                        Route.History -> HistoryScreen(back) { songs, from -> play(songs, from, QueueName.History) }
+                        Route.Statistics -> StatisticsScreen(back, navigate) { songs, from -> play(songs, from, null) }
                         Route.HomeSettings -> HomeSettingsScreen(back)
                         Route.LockSettings -> LockSettingsScreen(back)
                         Route.CrossfadeSettings -> CrossfadeSettingsScreen(back)
@@ -354,7 +372,7 @@ private fun rememberRadio(app: BlasterApplication, player: Player?): RadioAction
                         app.notices.trySend(Notice.NothingSimilar)
                         return@launch
                     }
-                    player.playRadio(songs, origin)
+                    player.playRadio(songs, origin, app.library.value?.radioName(origin))
                     val took = SystemClock.elapsedRealtime() - tapped
                     Log.i(PLAYBACK_LOG, "Radio ${origin.text}: started with ${songs.size}, $took ms")
                 }
@@ -365,14 +383,15 @@ private fun rememberRadio(app: BlasterApplication, player: Player?): RadioAction
                     val song = app.library.value?.song(current) ?: return@launch
                     val origin = RadioOrigin.OfSong(current)
                     val songs = find(origin) { seed, folders ->
-                        radioGroup(seed, listOf(song), folders, Random.Default).songs
+                        val leftOut = app.queueEditor.value?.takenOut.orEmpty()
+                        radioGroup(seed, listOf(song), folders, Random.Default, leftOut).songs
                     }
                     if (player.currentMediaItem?.mediaId != current) return@launch
                     if (songs.isEmpty()) {
                         app.notices.trySend(Notice.NothingSimilar)
                         return@launch
                     }
-                    player.turnIntoRadio(songs, origin)
+                    player.turnIntoRadio(songs, origin, app.library.value?.radioName(origin))
                     app.afterQueue.value = AfterQueue.Stop
                 }
             },
@@ -429,6 +448,28 @@ private fun OrderPlaylists(
     }
 }
 
+// Spec 044, REQ-2 REQ-4
+@Composable
+private fun UndoNotice(app: BlasterApplication, notices: SnackbarHostState) {
+    val editor by app.queueEditor.collectAsState()
+    val removed = stringResource(R.string.queue_song_removed)
+    val cleared = stringResource(R.string.queue_cleared)
+    val undo = stringResource(R.string.queue_undo)
+    LaunchedEffect(editor) {
+        val edits = editor ?: return@LaunchedEffect
+        edits.offer.collectLatest { offer ->
+            if (offer == null) return@collectLatest
+            notices.currentSnackbarData?.dismiss()
+            val result = notices.showSnackbar(
+                message = if (offer.cleared) cleared else removed,
+                actionLabel = undo,
+                duration = SnackbarDuration.Indefinite,
+            )
+            if (result == SnackbarResult.ActionPerformed) edits.undo()
+        }
+    }
+}
+
 // Spec 002, REQ-41
 @Composable
 private fun PlaybackNotices(app: BlasterApplication, notices: SnackbarHostState) {
@@ -468,6 +509,7 @@ private fun textOf(context: Context, notice: Notice): String = when (notice) {
     Notice.PlaylistExportFailed -> context.getString(R.string.playlist_export_failed)
     Notice.RulesSaveFailed -> context.getString(R.string.smart_save_failed)
     Notice.HeardFailed -> context.getString(R.string.smart_heard_failed)
+    is Notice.QueueSaved -> context.getString(R.string.queue_saved, notice.name)
     is Notice.PlaylistImported -> if (notice.notFound == 0) {
         context.getString(R.string.playlist_imported, notice.name)
     } else {

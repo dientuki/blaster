@@ -67,7 +67,7 @@ class PlaybackSoundTest : PlaybackBench() {
     fun `play without sound waits, says why each time, and starts with sound`() {
         start(one, two)
         setVolume(0)
-        controller.playQueue(listOf(song(one), song(two)), song(one), false, QueueKind.Ordinary)
+        controller.playQueue(listOf(song(one), song(two)), song(one), false, QueueKind.Ordinary, name = null)
         await("the wait") { controller.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE }
         advance(1_000)
         assertWaiting()

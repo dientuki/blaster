@@ -54,15 +54,21 @@ fun rememberController(): Player? {
 // Spec 007, REQ-10
 // Spec 015, REQ-10
 // Spec 017, REQ-6
-fun Player.playQueue(songs: List<Song>, from: Song, shuffled: Boolean = false, kind: QueueKind = QueueKind.Ordinary) {
+fun Player.playQueue(
+    songs: List<Song>,
+    from: Song,
+    shuffled: Boolean = false,
+    kind: QueueKind = QueueKind.Ordinary,
+    name: QueueName?,
+) {
     val playable = playableOf(songs)
     val start = playable.indexOfFirst { it.id == from.id }
     if (start < 0) return
     shuffleModeEnabled = false
     playlistMetadata = when (kind) {
-        QueueKind.Playlist -> playlistMark
-        QueueKind.Album -> albumMark(from.albumId)
-        else -> MediaMetadata.EMPTY
+        QueueKind.Playlist -> playlistMark(name)
+        QueueKind.Album -> albumMark(from.albumId, name)
+        else -> namedMark(name)
     }
     setMediaItems(playable.map(::itemOf), start, 0)
     shuffleModeEnabled = shuffled
@@ -84,29 +90,29 @@ val Player.radio: RadioOrigin?
         ?.let { radioOriginOf(it.station?.toString()) }
 
 // Spec 009, REQ-3
-fun Player.playRadio(songs: List<Song>, origin: RadioOrigin) {
-    playQueue(songs, songs.first())
-    markRadio(origin)
+fun Player.playRadio(songs: List<Song>, origin: RadioOrigin, name: QueueName?) {
+    playQueue(songs, songs.first(), name = name)
+    markRadio(origin, name)
 }
 
 // Spec 009, REQ-6
-fun Player.turnIntoRadio(songs: List<Song>, origin: RadioOrigin) {
+fun Player.turnIntoRadio(songs: List<Song>, origin: RadioOrigin, name: QueueName?) {
     stopRadio()
     shuffleModeEnabled = false
     val current = currentMediaItemIndex
     removeMediaItems(current + 1, mediaItemCount)
     removeMediaItems(0, current)
     addMediaItems(songs.map(::itemOf))
-    markRadio(origin)
+    markRadio(origin, name)
 }
 
 // Spec 009, REQ-7
 fun Player.stopRadio() {
-    if (radio != null) playlistMetadata = MediaMetadata.EMPTY
+    if (radio != null) playlistMetadata = namedMark(queueName)
 }
 
-fun Player.markRadio(origin: RadioOrigin) {
-    playlistMetadata = MediaMetadata.Builder()
+fun Player.markRadio(origin: RadioOrigin, name: QueueName? = queueName) {
+    playlistMetadata = namedMark(name).buildUpon()
         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
         .setStation(origin.text)
         .build()
@@ -120,13 +126,21 @@ fun Player.addToQueue(songs: List<Song>) = enqueue(songs) { addMediaItems(it) }
 private fun Player.enqueue(songs: List<Song>, add: Player.(List<MediaItem>) -> Unit) {
     val playable = playableOf(songs)
     if (playable.isEmpty()) return
-    if (mediaItemCount == 0) playQueue(playable, playable.first()) else add(playable.map(::itemOf))
+    if (mediaItemCount == 0) playQueue(playable, playable.first(), name = null) else add(playable.map(::itemOf))
 }
 
-val playlistMark = MediaMetadata.Builder().setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
+// Spec 044, REQ-9
+val Player.queueName: QueueName?
+    get() = queueNameOf(playlistMetadata.subtitle?.toString())
+
+fun namedMark(name: QueueName?): MediaMetadata =
+    if (name == null) MediaMetadata.EMPTY else MediaMetadata.Builder().setSubtitle(name.text).build()
+
+fun playlistMark(name: QueueName?): MediaMetadata =
+    namedMark(name).buildUpon().setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST).build()
 
 // Spec 017, REQ-6
-fun albumMark(albumId: String): MediaMetadata = MediaMetadata.Builder()
+fun albumMark(albumId: String, name: QueueName?): MediaMetadata = namedMark(name).buildUpon()
     .setMediaType(MediaMetadata.MEDIA_TYPE_ALBUM)
     .setStation(albumId)
     .build()

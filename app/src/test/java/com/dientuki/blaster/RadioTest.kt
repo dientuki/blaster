@@ -349,6 +349,22 @@ class RadioTest {
         assertTrue(library.start(RadioOrigin.OfGenre("Ska")).isEmpty())
     }
 
+    // Spec 044, REQ-5
+    @Test
+    fun `brings no song that was taken out`() {
+        val library = libraryOf(ska(10))
+        val out = setOf("path3", "path4")
+        val songs = library.radioGroup(
+            library.seed(RadioOrigin.OfSong("ska0")),
+            listOf(library.song("ska0")!!),
+            folders,
+            Random(1),
+            out,
+        ).songs
+
+        assertEquals((1..9).map { "ska$it" }.toSet() - setOf("ska3", "ska4"), songs.map { it.id }.toSet())
+    }
+
     private fun Library.seed(origin: RadioOrigin) = seedOf(origin, setOf(UNKNOWN, VARIOUS))!!
 
     private fun Library.start(origin: RadioOrigin, seed: Int = 1) = startRadio(seed(origin), folders, Random(seed))
@@ -375,6 +391,7 @@ class RadioTest {
         albumId = album,
         genres = genres.toList(),
         folder = folder,
+        path = "path" + id.takeLastWhile(Char::isDigit),
         available = available,
     )
 
