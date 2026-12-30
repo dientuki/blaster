@@ -1,7 +1,7 @@
 ---
 title: Listening Statistics — Tasks
-last_updated: 2026-12-29
-status: In Progress
+last_updated: 2026-12-30
+status: Done
 ---
 
 # TASKS: Listening Statistics (`tasks.md`)
@@ -71,21 +71,21 @@ exist.
 
 One installation for all, on Soundwave, with test songs only in `music dev` (Article XV).
 
-- [ ] **T010** `[phone]` Over `adb`, the screen: steps 1, 2, 3, 6 and 7 of "Verification" in `plan.md` (AC-1, AC-2, AC-3, AC-6, AC-7, AC-8, AC-12). → T005, T008, T009
+- [x] **T010** `[phone]` Over `adb`, the screen: steps 1, 2, 3, 6 and 7 of "Verification" in `plan.md` (AC-1, AC-2, AC-3, AC-6, AC-7, AC-8, AC-12). → T005, T008, T009
       *Done when:* each is seen, and the screenshots match the mockup, in both themes and in Spanish. The phone's own language and theme are not changed for it: what Soundwave cannot change by itself is seen on the emulator.
-- [ ] **T011** `[phone]` Over `adb`, the files that move and go: steps 4 and 5 of "Verification" (AC-4, AC-5). → T010
+- [x] **T011** `[phone]` Over `adb`, the files that move and go: steps 4 and 5 of "Verification" (AC-4, AC-5). → T010
       *Done when:* each is seen, the log says one path moved, Favorites and History are as they were (REQ-12), and the test files are removed from `music dev`.
-- [ ] **T012** `[phone]` Over `adb`, the speed: step 8 of "Verification", with 100,000 made-up times in Soundwave's own database, while music plays (NFR-1, NFR-3). → T011
+- [x] **T012** `[phone]` Over `adb`, the speed: step 8 of "Verification", with 100,000 made-up times in Soundwave's own database, while music plays (NFR-1, NFR-3). → T011
       *Done when:* the log gives each change of period under 500 ms and shows no underrun, and Soundwave's data is cleared. If the whole library cannot be read by Soundwave, what was measured is said and the rest goes to `docs/pending.md`.
       Over 500 ms, it goes to Blocked: an index needs the spec amended.
-- [ ] **T013** `[phone]` By the user: the card taken out, a scan and the card put back, with the same numbers (REQ-10); and by ear, that no music cuts when a scan with the whole library ends (NFR-3). → T012
+- [x] **T013** `[phone]` By the user: the card taken out, a scan and the card put back, with the same numbers (REQ-10); and by ear, that no music cuts when a scan with the whole library ends (NFR-3). → T012
       *Done when:* the user reports each, or it is left in `docs/pending.md`.
 
 ### Group 5 — closing
 
-- [ ] **T014** `[docs]` In `CLAUDE.md`, add the new files to the layout and this spec to the current state. Tick it in `docs/roadmap.md`. In `docs/pending.md`, leave what is still open. → T013
+- [x] **T014** `[docs]` In `CLAUDE.md`, add the new files to the layout and this spec to the current state. Tick it in `docs/roadmap.md`. In `docs/pending.md`, leave what is still open. → T013
       *Done when:* the three agree with the code.
-- [ ] **T015** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding, including AC-9 to AC-11 and AC-13 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the merged manifest equal to
+- [x] **T015** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding, including AC-9 to AC-11 and AC-13 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the merged manifest equal to
       those of `master`; tick REQ-84 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T014
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 

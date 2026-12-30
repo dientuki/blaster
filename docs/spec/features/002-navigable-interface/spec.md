@@ -498,7 +498,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [x] **REQ-83 (A smart playlist)**: It must open a screen like that of REQ-60, but its songs have no handle, and their sheet is that of REQ-51 alone, with no "Remove from playlist". Under the
       header, and fixed as it is, a box says its rules in words, up to two lines, with a pencil; tapping it opens REQ-82. With no song, the screen says that none meets the rules.
       Chosen by the user on 2026-12-29, for spec `042`.
-- [ ] **REQ-84 (Statistics)**: Statistics must be a screen opened from Settings and only from there, which belongs to Settings, with the mini player and the bottom bar. It is one page that scrolls whole:
+- [x] **REQ-84 (Statistics)**: Statistics must be a screen opened from Settings and only from there, which belongs to Settings, with the mini player and the bottom bar. It is one page that scrolls whole:
       - **Title bar**: back, "Statistics", and at the right a button that changes the top of the page between a list and a chart. Its icon is what it changes to: a chart while in list, a list while in chart. The
         period and the tab stay as they were.
       - **Top, as a list**, the one at first: Month, Year and All time, one of them chosen; under them the month or the year in words between two arrows, to the one before and the one after, dimmed where there is
