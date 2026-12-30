@@ -34,7 +34,11 @@ class QueueEnd(
     private val library: () -> Library?,
     private val folders: suspend () -> Set<String>,
     private val itemOf: (Song) -> MediaItem,
+    private val stops: () -> Boolean = { false },
 ) {
+    // Spec 041, REQ-4
+    private val ruling get() = if (stops()) AfterQueue.Stop else choice.value
+
     // Spec 034, REQ-6 REQ-7
     var brought = 0
         private set
@@ -58,7 +62,7 @@ class QueueEnd(
         if (player.loading) return
         adding?.cancel()
         val radio = player.radio
-        val repeat = if (choice.value == AfterQueue.Repeat && radio == null) {
+        val repeat = if (ruling == AfterQueue.Repeat && radio == null) {
             Player.REPEAT_MODE_ALL
         } else {
             Player.REPEAT_MODE_OFF
@@ -71,10 +75,10 @@ class QueueEnd(
                 start(player)
                 return
             }
-            if (choice.value == broughtFor && radio == null && player.nextInOrder() >= own) return
+            if (ruling == broughtFor && radio == null && player.nextInOrder() >= own) return
             takeBack(player)
         }
-        if (radio == null && isDue(player)) adding = scope.launch { bring(player, choice.value) }
+        if (radio == null && isDue(player)) adding = scope.launch { bring(player, ruling) }
     }
 
     fun takeBack(player: QueuePlayer) {
@@ -90,12 +94,12 @@ class QueueEnd(
     }
 
     private fun isDue(player: Player): Boolean =
-        (choice.value == AfterQueue.Album || choice.value == AfterQueue.RandomAlbum) &&
+        (ruling == AfterQueue.Album || ruling == AfterQueue.RandomAlbum) &&
             player.nextInOrder() == C.INDEX_UNSET
 
     private suspend fun bring(player: QueuePlayer, chosen: AfterQueue) {
         val connected = folders()
-        if (brought > 0 || choice.value != chosen || player.radio != null || !isDue(player)) return
+        if (brought > 0 || ruling != chosen || player.radio != null || !isDue(player)) return
         val last = player.currentMediaItem?.let(::songOf) ?: return
         val from = library() ?: return
         val songs = if (chosen == AfterQueue.Album) {

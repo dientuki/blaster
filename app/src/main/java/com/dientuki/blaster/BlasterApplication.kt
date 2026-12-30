@@ -144,6 +144,8 @@ open class BlasterApplication : Application() {
     // Spec 009, REQ-11
     val unnamedArtists by lazy { unknownArtists + inEveryLanguage(R.string.various_artists) }
     val afterQueue = MutableStateFlow(AfterQueue.Stop)
+    // Spec 041, NFR-4
+    val sleep = MutableStateFlow<Sleep?>(null)
     private val libraryStore by lazy { LibraryStore(this, scope, libraryDatabase, libraryFolders, coverFiles, coverLooks, languages, unknownArtists) }
     val library by lazy { libraryStore.library }
 

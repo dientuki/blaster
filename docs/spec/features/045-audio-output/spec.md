@@ -1,0 +1,120 @@
+---
+title: Audio Output
+spec_version: 0.4.0
+created_at: 2026-12-30
+last_updated: 2026-12-30
+status: Approved
+---
+
+# SPEC: Audio Output (`spec.md`)
+
+## Context & Goal
+
+Blaster does not say where the music sounds. With Bluetooth headphones, a speaker at home and the phone's own, the user finds out by listening, and at night that means waking someone up.
+
+Once this ships, Now playing and Blaster's lock screen show an icon of the output in use. While there is more than one, tapping it opens a sheet that names it and lets the user choose another, also with the phone locked.
+The idea came from Nori, compared with Blaster on the user's phone on 2026-12-30.
+
+The user also asked whether the output can be changed for Blaster alone. Android lets an app ask for an output for its own sound, without moving that of the others, but it takes it as a preference and not
+as an order. Whether the phone of record obeys has not been checked, so changing the output is written here as conditional: REQ-5 comes first.
+
+It widens the "Scope" of `docs/discovery.md`, by the user's decision of 2026-12-30.
+
+## Requirements
+
+"Output" means one that music can go through: the phone's speaker, wired, USB or Bluetooth. The earpiece and those only for calls do not count.
+
+### Functional Requirements
+
+- [ ] **REQ-1 (Show it)**: Now playing and Blaster's lock screen must always show the icon of the one through which Blaster sounds, by its kind (phone speaker, wired, USB, Bluetooth). Its name must be read by
+      TalkBack and seen in the sheet of REQ-4: the one the device gives itself for Bluetooth and USB, and a text of Blaster's for the speaker and wired headphones.
+- [ ] **REQ-2 (Nothing to choose)**: With the phone's speaker as the only output, its icon must be there but dimmed, and do nothing when tapped; TalkBack must say its name and that it is disabled. It must become active when there is more than one output, also
+      if the speaker is the one in use. Decided by the user on 2026-12-30.
+- [ ] **REQ-3 (Follows the change)**: It must change, and be dimmed or active, by itself when headphones are connected or disconnected, or when the output is changed from Android. While paused, it must show where the music would sound.
+- [ ] **REQ-4 (Choose it)**: Tapping the output must open a bottom sheet to choose one for Blaster alone, if REQ-5 holds:
+      - the sheet must list Automatic, which leaves the choice to Android as today and says under it which output that is now, and the outputs connected at that moment, with the choice marked;
+      - it must follow what is connected and disconnected while it is open, and close if only one output is left;
+      - choosing one must close the sheet and move the music there without pausing it, and other apps must go on sounding where they did. While paused, it must stay paused and sound there on play;
+      - if the chosen output is disconnected, the music must pause, as when headphones are unplugged (`001`, REQ-11), and the choice must go back to Automatic;
+      - if the speaker is the one chosen and the headphones are disconnected, the music must go on, as it already sounded there;
+      - if Android does not obey, Blaster must keep showing the real output, the choice must go back to the one before, and a notice must say that it could not be changed.
+- [ ] **REQ-5 (Check first)**: Before REQ-4 is built, it must be seen on the phone of record, with Bluetooth headphones connected:
+      - whether Android moves only Blaster's sound to the speaker and back;
+      - whether the volume keys then change the volume of the speaker. Android keeps a volume for each output, and the keys may go on changing that of the headphones, which would leave the music on the speaker with no way to turn it down;
+      - whether the wait of `040` then reads the volume of the output that really sounds.
+
+      If the first or the second fails, REQ-4 is taken out or becomes Android's own panel, which moves the sound of the whole phone, as the user decides. REQ-1 to REQ-3 do not depend on it.
+- [ ] **REQ-6 (How long the choice lasts)**: A chosen output must be kept until it is disconnected or Blaster's process ends; then the choice is Automatic. The speaker, which is never disconnected, must be kept until no other output is left. It is not remembered for
+      the next time something is connected.
+- [ ] **REQ-7 (Lock screen)**: On Blaster's lock screen the output must be shown and changed with the same sheet, without unlocking the phone. If REQ-4 becomes Android's own panel, it is only shown there, as that panel is not Blaster's and may ask to unlock.
+      The system's media card is drawn by Android and does not change.
+
+### Non-Functional & Operational Requirements
+
+- [ ] **NFR-1 (True)**: The output shown must be the one that sounds, never the one asked for. It must be right within 1 second of a change.
+- [ ] **NFR-2 (Fades and waiting)**: Changing the output must follow `040`: the fade in on output change, if it is on, and the wait when the new output has its volume at zero.
+- [ ] **NFR-3 (Both players)**: During a crossfade (`017`) both songs must sound through the same output.
+- [ ] **NFR-4 (Battery)**: Knowing the output must not look for it over and over, nor do any work while no screen shows it.
+- [ ] **NFR-5 (Failure)**: If the name cannot be read, the kind must be shown alone, as "Bluetooth". It must never be blank or show an address.
+- [ ] **NFR-6 (Followable)**: `bin/logcat` must show each change of output with its kind, what was asked for and what Android gave. The name of the device must not be logged.
+
+## Interface
+
+What the screens show is in spec `002`, REQ-85, with what changed for it in REQ-13 and REQ-22, and in `docs/mockup/now-playing.html` and `docs/mockup/lock-screen.html`, as Article XIV asks. The user chose it on 2026-12-30 among four
+sketches; the others were the name under the title, under the buttons, and between the two times of the song.
+
+## Android Surface Delta
+
+| Kind | Change | Article |
+| :-- | :-- | :-- |
+| Permission | None expected. The plan must confirm that the name of a Bluetooth output is read without one on Android 11 and on 17. If it needs `BLUETOOTH_CONNECT`, only the kind is shown there | III, IV |
+| Component | None | VII |
+| Dependency | None | X, XIII |
+| Minimum API | Nothing above API 30 | IV |
+
+## User-Facing Text
+
+| Resource name | English | Spanish | Shown when |
+| :-- | :-- | :-- | :-- |
+| `output_speaker` | `Phone speaker` | `Parlante del teléfono` | The music sounds through it |
+| `output_wired` | `Wired headphones` | `Auriculares con cable` | Wired headphones |
+| `output_usb` | `USB audio` | `Audio USB` | A USB output with no name |
+| `output_bluetooth` | `Bluetooth` | `Bluetooth` | A Bluetooth output with no name |
+| `output_other` | `Other output` | `Otra salida` | Any other kind with no name |
+| `output_spoken` | `Playing on %s` | `Suena en %s` | Spoken by TalkBack |
+| `output_title` | `Play Blaster on` | `Reproducir Blaster en` | Title of the sheet of REQ-4 |
+| `output_automatic` | `Automatic` | `Automática` | Entry of that sheet |
+| `output_automatic_now` | `Now: %s` | `Ahora: %s` | Under Automatic, with the output Android uses |
+| `output_failed` | `The output could not be changed.` | `No se pudo cambiar la salida.` | Notice of REQ-4 |
+
+From `output_title` on, they are only needed if REQ-4 stays.
+
+## Data Model Changes
+
+None.
+
+## Acceptance Criteria
+
+On the phone, everything is done on Soundwave (Article XV). Connecting and disconnecting headphones is done by the user.
+
+- [ ] **AC-1**: Given music on the phone's speaker, when Bluetooth headphones are connected, then Now playing shows the icon of headphones within 1 second, and the sheet their name; when they are disconnected, then the music pauses and the icon is that of the speaker, dimmed.
+- [ ] **AC-2**: Given the phone locked with Blaster's lock screen and music on the headphones, when the icon is tapped and the speaker chosen, then the music moves there without pausing and the phone stays locked.
+- [ ] **AC-3**: Given music on the headphones, when the output is changed from Android's own panel, then the icon of Now playing is that of the new one.
+- [ ] **AC-4 (REQ-5)**: Given headphones connected and a video sounding in another app, when Blaster is asked to use the speaker, then Blaster sounds through the speaker and the video stays on the headphones. *By the user, by ear.*
+- [ ] **AC-5**: Given the speaker chosen for Blaster alone, when Automatic is chosen, then the music goes back to the headphones without pausing.
+- [ ] **AC-6 (failure)**: Given the headphones chosen for Blaster, when they are turned off, then the music pauses, nothing sounds through the speaker, and the choice is Automatic.
+- [ ] **AC-7 (failure)**: Given an output that Android does not grant, when it is chosen, then the notice appears and the icon is still that of the real one.
+- [ ] **AC-8**: Given the speaker chosen and Bluetooth headphones connected, when the volume keys are pressed, then the music on the speaker gets louder and quieter. *By the user, by ear.*
+- [ ] **AC-9**: Given the speaker chosen, when the headphones are turned off, then the music goes on through the speaker without pausing.
+- [ ] **AC-10**: Given nothing connected, then the icon of the speaker is dimmed on Now playing and on the lock screen, and tapping it does nothing; given the sheet open, when the headphones are turned off, then it closes.
+- [ ] **AC-11**: `bin/test` passes tests of the text for each kind of output, with and without a name, and of what is shown when the one asked for is not the one given.
+- [ ] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+
+## Out of Scope
+
+- **Chromecast and other outputs over the network.** Article III.
+- **Two outputs at once.** Not asked for.
+- **An equalizer or a volume for each output.** The equalizer was left out by the user on 2026-12-29.
+- **Connecting or pairing Bluetooth devices.** Android does it; Blaster only lists what is connected.
+- **Going on by itself when headphones are connected again.** It is another change, against `001`, REQ-11, and `018`, NFR-5, and needs a decision of its own.
+- **The widget.** It has no room for one more text.

@@ -13,7 +13,7 @@ English. The covers are nine works of art in the public domain, listed under "Co
 | `library.html` | Library and its tabs, an album, the information of a song, search |
 | `settings.html` | Settings and its pages, Folders, History and Statistics |
 | `lock-screen.html` | Blaster's lock screen |
-| `now-playing.html` | Now playing, upright and in landscape, its sleep timer, and the queue |
+| `now-playing.html` | Now playing, upright and in landscape, its sleep timer, its audio output, and the queue |
 | `widget.html` | The widget |
 | `smart-playlists.css`, `smart-playlists.js` | The phones of smart playlists in `playlists.html`, which work |
 | `statistics.css`, `statistics.js` | The phones of Statistics in `settings.html`, which work |
@@ -111,6 +111,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - The sleep timer (spec `041`) is a moon in the title bar of Now playing, which becomes what is left: minutes, "This song" or the songs left. Its
   sheet has four times, End of the song and End of the queue, and Turn off while it runs. The lock screens show what is left, with nothing to tap; the system's
   card, drawn roughly, shows it after the artist.
+- The audio output (spec `045`) is an icon at the left of the moon, dimmed while the phone's speaker is the only one. Its sheet lists Automatic and each output; the lock
+  screen has both, and changes it without unlocking.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
   as tall as the cover. Blaster's lock screen is the same with its own buttons.
 - The ambilight of Now playing is behind the bottom bar too.

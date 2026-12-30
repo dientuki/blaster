@@ -29,6 +29,8 @@ fun NowPlayingScreen(nowPlaying: NowPlaying?, player: Player?, navigate: (Route,
         // Spec 002, REQ-13 REQ-70
         title = stringResource(R.string.queue_now_playing),
         barEnd = {
+            // Spec 041, REQ-7
+            SleepButton(nowPlaying)
             IconAction(
                 icon = R.drawable.ic_queue,
                 description = stringResource(R.string.action_show_queue),

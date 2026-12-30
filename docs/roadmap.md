@@ -73,9 +73,10 @@ The steps are in [`play-store.md`](play-store.md); tick them there.
 The user chose these on 2026-12-29. Each is worked on in a session of its own. `004` is built, with checks left in
 [`pending.md`](pending.md); the others have a draft with its open questions:
 
-- [ ] [`041`](spec/features/041-sleep-timer/spec.md): sleep timer.
+- [x] [`041`](spec/features/041-sleep-timer/spec.md): sleep timer.
 - [ ] [`042`](spec/features/042-smart-playlists/spec.md): smart playlists, made of rules, and the playlists on Home.
 - [ ] [`043`](spec/features/043-listening-statistics/spec.md): listening statistics.
+- [ ] [`045`](spec/features/045-audio-output/spec.md): the audio output in use, and choosing it.
 - [x] [`004`](spec/features/004-loudness-measurement/spec.md): loudness measurement.
 - [ ] More languages. *No spec.*
 

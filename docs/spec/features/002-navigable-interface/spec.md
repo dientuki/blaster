@@ -353,7 +353,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       mini player (REQ-4) shows what sounds, and tapping it is the only way to open Now playing. Added by the user on
       2026-12-26, for spec `029`; until then all of them opened Now playing.
 - [ ] **REQ-13 (Now playing)**: Under a title bar with the app's icon and its own name, `queue_now_playing`, and, at its
-      right, the sleep timer (REQ-81) and the access to the queue, it must show the current song's cover, almost as wide as the screen; its title
+      right, the audio output (REQ-85), the sleep timer (REQ-81) and the access to the queue, it must show the current song's cover, almost as wide as the screen; its title
       and every artist, with the favorite button (REQ-56) and the options button (the sheet of REQ-51)
       at their right; on one row the album and, at the right, its genres; the visualizer (REQ-63), the
       real position and length of what sounds, and previous, play/pause and next. The album takes the
@@ -371,6 +371,14 @@ which controls appear. Where it and this spec differ, the spec wins.
       - With no current song (REQ-40) the moon is dimmed, as the other buttons. In landscape (REQ-72) all of it is the same.
 
       What it does is in spec `041`. Chosen by the user on 2026-12-29, among four sketches.
+- [ ] **REQ-85 (Audio output)**: At the left of the sleep timer, Now playing must have a button with the icon of the output through which Blaster
+      sounds: a speaker, headphones, USB or Bluetooth. Its name is not written there; it is spoken. With only one output, the phone's speaker, the button must be in its place, dimmed and doing nothing. With more, tapping it opens a bottom sheet, "Play Blaster on", with a row for each choice, one
+      under the other: Automatic first, which says under it the output that Android uses now, and then each output connected, with its icon and its name. The one chosen is marked with the accent colour. Tapping
+      one makes the choice and closes the sheet, which also closes if only one output is left. If the rows do not fit, they scroll.
+      - **On Blaster's lock screen** the same button must be there, before what is left of the sleep timer, and open the same sheet without unlocking the phone.
+      - With no current song (REQ-40) it is dimmed, as the other buttons. In landscape (REQ-72) all of it is the same.
+
+      What it does is in spec `045`. Chosen by the user on 2026-12-30, among four sketches.
 - [ ] **REQ-42 (Seeking)**: On Now playing and on Blaster's lock screen, tapping the position bar must
       take the song to that point, and dragging along it must move the bar and the elapsed time with
       the finger and take the song there on release. A paused song stays paused. With no current song,
@@ -558,7 +566,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-22 (Lock screen)**: While music plays and the phone is locked, turning the screen on
       must show Blaster's screen over the lock screen. It is laid out as Now playing (REQ-13), with the
-      time, in the phone's 12 or 24 hour format, in place of the queue button, and before it what is left of the sleep timer (REQ-81), while one runs; a heart, which does
+      time, in the phone's 12 or 24 hour format, in place of the queue button, and before it the audio output (REQ-85) and what is left of the sleep timer (REQ-81), while one runs; a heart, which does
       nothing, only when the song is a favorite; and under the position, previous, play/pause and next,
       all working. It has no options button, shuffle, menu of REQ-30 or bottom bar. Changed by the user
       on 2026-12-26.
@@ -933,6 +941,16 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `sleep_minutes_left` | `%d minute left` / `%d minutes left` | Top of the sheet, and spoken (plural) |
 | `sleep_songs_left` | `%d song left` / `%d songs left` | Top of the sheet, and spoken (plural) |
 | `sleep_song_left` | `Until the song ends` | Top of the sheet, and spoken, where the button says "This song" |
+| `output_title` | `Play Blaster on` | Heading of the sheet of REQ-85 |
+| `output_automatic` | `Automatic` | Sheet of REQ-85 |
+| `output_automatic_now` | `Now: %s` | Sheet of REQ-85, under Automatic: the output Android uses |
+| `output_speaker` | `Phone speaker` | Sheet of REQ-85, and spoken |
+| `output_wired` | `Wired headphones` | The same |
+| `output_usb` | `USB audio` | The same, a USB output with no name |
+| `output_bluetooth` | `Bluetooth` | The same, a Bluetooth output with no name |
+| `output_other` | `Other output` | The same, any other kind with no name |
+| `output_spoken` | `Playing on %s` | Spoken: the button of REQ-85 |
+| `output_failed` | `The output could not be changed.` | Notice, when Android does not obey |
 | `lock_swipe` | `Swipe to unlock` | Lock screen |
 | `lock_channel_name` | `Lock screen` | Notification channel in system settings |
 | `widget_name` | `Player` | Widget picker |
@@ -1105,7 +1123,7 @@ REQ-64 is checked by the acceptance criteria of spec `021`.
 REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
-REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`; REQ-85 and what changed in REQ-15 on 2026-12-30, by those of `044`.
+REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`; REQ-85 and what changed in REQ-15 on 2026-12-30, by those of `044`; the other REQ-85, and what changed for it in REQ-13 and REQ-22, by those of `045`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 
