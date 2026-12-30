@@ -137,8 +137,10 @@ class PlaylistsTest {
         assertFalse(playlists.move(1, two.path, 0).await())
         assertFalse(playlists.rename(1, "Autumn").await())
         assertFalse(playlists.delete(1).await())
+        // Spec 046, AC-13
+        assertEquals(null, playlists.takeOut(1, listOf(one.path, two.path)).await())
 
-        assertEquals(5, failures.size)
+        assertEquals(6, failures.size)
         assertEquals(before, playlists.all.value)
         assertEquals(sent, added.size)
     }

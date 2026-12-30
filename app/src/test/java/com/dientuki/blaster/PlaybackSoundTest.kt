@@ -64,6 +64,22 @@ class PlaybackSoundTest : PlaybackBench() {
     }
 
     @Test
+    fun `a queue that waits brings back the mini player that a long pause took away`() {
+        sounding()
+        controller.pause()
+        idle()
+        shadowOf(Looper.getMainLooper()).idleFor(61, TimeUnit.SECONDS)
+        assertFalse(app.miniPlayerVisible.value)
+
+        setVolume(0)
+        controller.playQueue(listOf(song(two), song(three)), song(two), false, QueueKind.Ordinary, name = null)
+        await("the wait") { controller.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE }
+        advance(100)
+
+        assertTrue(app.miniPlayerVisible.value)
+    }
+
+    @Test
     fun `play without sound waits, says why each time, and starts with sound`() {
         start(one, two)
         setVolume(0)

@@ -104,6 +104,9 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `FollowedListens.kt` | Spec `043`: what was heard follows its file when it is moved or renamed, after a scan |
 | `Mixes.kt`, `MixCards.kt`, `DailyArtist.kt` | The mixes: their rules and renewal, pure Kotlin; the row of cards and when it is made again; and the artist of the day, kept in DataStore |
 | `QueueEditor.kt`, `QueueSheet.kt` | Spec `044`: taking a song out of the queue, clearing it and undoing either, and saving it as a playlist; and the sheet of the queue's options |
+| `Undo.kt` | Spec `046`: the one change to Favorites or a playlist that can be undone, and putting songs back in their places |
+| `SwipeRow.kt` | Spec `046`: the row that is swiped right to Favorites or left out of a list |
+| `Selection.kt`, `SelectionBar.kt` | Spec `046`: what is selected and in which order it acts, pure Kotlin; and the bar, the ticks and the sheet of a selection |
 | `QueueName.kt`, `QueueLeft.kt` | Spec `044`: what a queue was made from and how that is written; and the songs and time left, pure Kotlin |
 | `Radio.kt` | Radio: what is similar to a song, album, artist or genre, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
@@ -116,7 +119,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `OutputWatch.kt`, `TrackRoute.kt`, `AudioOutput.kt` | Spec `045`: inside the service, the output in use and the choice given to both players; the device a player's sound really reaches; and the button and its sheet |
 | `Fades.kt`, `FadesSetting.kt` | Spec `040`: the lengths of the fades and the level at each moment, pure Kotlin; and the three choices |
 | `Sleep.kt`, `SleepWatch.kt`, `SleepTimer.kt` | Spec `041`: the choice of the sleep timer and what is left, pure Kotlin; what pauses when it ends, inside the service; and the moon, its sheet and the note on Blaster's lock screen |
-| `QueueEnd.kt` | What follows the last song: the albums "When the queue ends" brings, and Repeat the queue |
+| `QueueEnd.kt` | What follows the last song: the albums or similar songs "When the queue ends" brings, and Repeat the queue |
 | `QueueParts.kt`, `LoadSpeeds.kt` | A long queue loaded in parts: how big a part is, by what the phone took the last times, and where the first one starts |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 gain, the album's in an album played in order and the track's elsewhere: from decibels to a volume, pure Kotlin, and the audio step that applies it |
@@ -220,7 +223,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   another app starting to play.
 - Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:
   they were seen again beside the mockup on 2026-12-27. Blaster's lock screen and its preview in Settings follow the
-  system theme since that day. Left: unlocking, a call, the lock screen in both themes and the widget when the theme changes.
+  system theme since that day. Since 2026-12-30 the heart of a favorite album is red, at the bottom right of its cover, seen on
+  the phone in the light theme. Left: unlocking, a call, the lock screen in both themes, the widget when the theme changes and
+  that heart in the dark theme.
 - Spec `003` is implemented. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - Spec `005` is built. Left: the SD card, a restart, and access lost or a folder renamed in Android's Files app.
@@ -243,7 +248,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
   are left.
 - Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built. Left: M4A files really downloaded from YouTube.
-- Spec `009` (Radio) is built. Left: the SD card.
+- Spec `009` (Radio) is built. Since 2026-12-30 Similar songs, in "When the queue ends", waits for the last song (BUG-1): checked on the
+  phone over `adb`. Left: by ear what radios bring.
   A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
   mark is there.
 - Spec `018` (External controls) is built: play with Blaster closed brings the last queue back (checked with `adb`'s
@@ -338,6 +344,10 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   saved as a playlist; its title bar says the songs, the length and when it ends. Checked on the phone over `adb`, and on the
   emulator with Android 11 the 12-hour format, Spanish and the light theme. Left: by ear and by hand, TalkBack, a restart, the
   SD card, and the whole library.
+- Spec `046` (Swipe and selection) is built: a song is swiped right into Favorites and, in a playlist or Favorites, left out of
+  it, with Undo; holding selects songs, albums, artists or genres, to act on all of them. Checked on the phone over `adb`, and on
+  the emulator with Android 11 the dark theme and Spanish. Left: by hand and by ear, TalkBack, the whole library on a release
+  build, a locked phone and the SD card.
 - Spec `045` (Audio output) is built: Now playing and Blaster's lock screen show the output in use and, with more than one, a
   sheet chooses it for Blaster alone. Merged by the user's decision before the check of REQ-5: whether Android moves only
   Blaster and whether the volume keys follow is unchecked, as is everything with real headphones. Checked on the phone over

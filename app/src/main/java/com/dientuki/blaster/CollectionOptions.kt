@@ -1,10 +1,12 @@
 package com.dientuki.blaster
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -200,6 +202,58 @@ fun rememberPlaylistOptions(
         }
     }
     return { chosen = it }
+}
+
+// Spec 046, REQ-9 REQ-10 REQ-11 REQ-13 REQ-14 REQ-15 REQ-16
+@Composable
+fun SelectionSheet(
+    kind: Tab,
+    count: Int,
+    songs: List<Song>,
+    playlistId: Long?,
+    onDone: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    var adding by remember { mutableStateOf(false) }
+    val playable = remember(songs) { playableOf(songs) }
+    if (adding) {
+        AddToPlaylistSheet(playable, onAdded = onDone, onDismiss = onDismiss)
+        return
+    }
+    val player = LocalPlayer.current
+    val length = lengthText(lengthMsOf(songs))
+    val notices = remember { SnackbarHostState() }
+    UndoNotice(app, notices)
+    OptionsSheet(
+        cover = null,
+        title = countOf(kind, count),
+        subtitle = if (kind == Tab.Tracks) {
+            length
+        } else {
+            pluralStringResource(R.plurals.song_count, songs.size, songs.size) +
+                stringResource(R.string.detail_separator) + length
+        },
+        onDismiss = onDismiss,
+        favorite = songs,
+        favoriteUndoable = true,
+        covers = remember(songs) { firstCovers(songs.asSequence()) },
+        notices = notices,
+    ) {
+        val enabled = playable.isNotEmpty()
+        PlayOption(playable, { list, from -> player?.playQueue(list, from, name = null) }, onDone, enabled)
+        ShuffleOption(playable, { list ->
+            list.randomOrNull()?.let { player?.playQueue(list, it, shuffled = true, name = null) }
+        }, onDone, enabled)
+        QueueOptions(playable, onDone, addToPlaylist = null, enabled = enabled)
+        Option(R.drawable.ic_add_to_playlist, stringResource(R.string.option_add_to_playlist), enabled) { adding = true }
+        if (playlistId != null) {
+            Option(R.drawable.ic_remove, stringResource(R.string.playlist_remove_song)) {
+                onDone()
+                app.changes.removeFromPlaylist(playlistId, songs)
+            }
+        }
+    }
 }
 
 @Composable

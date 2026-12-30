@@ -117,25 +117,25 @@ None.
 
 On the phone, everything is done on Soundwave (Article XV).
 
-- [ ] **AC-1**: Given a song that is not a favorite, when it is swiped to the right in Tracks, then its heart shows, a notice offers Undo and the song is first in Favorites; when Undo is tapped, then neither holds.
-- [ ] **AC-2**: The swipe to the right adds to Favorites in each screen of the table that says so, and the row does not move in those that do not.
-- [ ] **AC-3**: Given a favorite, when it is swiped to the right, then the row does not move and it is still a favorite.
-- [ ] **AC-4**: Given a playlist of five songs, when the third is swiped to the left, then it leaves; when Undo is tapped, then it is third again. The same in Favorites. In Tracks and in a smart playlist, the row does not move to the left.
-- [ ] **AC-5**: Given Tracks, when a song is held and two more are tapped, then the bar says "3 songs", nothing plays, and the sheet shows a cover made of theirs, "3 songs" and the sum of their lengths.
-- [ ] **AC-6**: Given those three songs, selected from the bottom to the top, when Play is tapped, then the queue has those three in the order of the list, it is called "Queue", and the selection ends. Shuffle, Play next, Add to queue and Add to
+- [x] **AC-1**: Given a song that is not a favorite, when it is swiped to the right in Tracks, then its heart shows, a notice offers Undo and the song is first in Favorites; when Undo is tapped, then neither holds.
+- [x] **AC-2**: The swipe to the right adds to Favorites in each screen of the table that says so, and the row does not move in those that do not.
+- [x] **AC-3**: Given a favorite, when it is swiped to the right, then the row does not move and it is still a favorite.
+- [x] **AC-4**: Given a playlist of five songs, when the third is swiped to the left, then it leaves; when Undo is tapped, then it is third again. The same in Favorites. In Tracks and in a smart playlist, the row does not move to the left.
+- [x] **AC-5**: Given Tracks, when a song is held and two more are tapped, then the bar says "3 songs", nothing plays, and the sheet shows a cover made of theirs, "3 songs" and the sum of their lengths.
+- [x] **AC-6**: Given those three songs, selected from the bottom to the top, when Play is tapped, then the queue has those three in the order of the list, it is called "Queue", and the selection ends. Shuffle, Play next, Add to queue and Add to
       playlist act on the same three.
-- [ ] **AC-7**: Given two artists with an album in common, when both are selected, then the songs of that album are counted, and added to the queue, once.
-- [ ] **AC-8**: Given two albums, one of them whole in Favorites, then the heart of the selection is not marked; when it is tapped, then the songs of both are in Favorites, each once; when it is undone, then Favorites is as it was, in the same order.
-- [ ] **AC-9**: Given a playlist, when two of its songs are selected and removed, then both leave; when Undo is tapped, then each is back in its place.
-- [ ] **AC-10**: Given a search in Tracks, when a song is held and Select all is tapped, then only the results are selected; on going back, the selection ends and the search is still there.
-- [ ] **AC-11**: Holding an album, an artist or a genre in Library selects it, and its options button opens the sheet it had before. Holding an album in Home, or a playlist, still opens its sheet.
-- [ ] **AC-12 (failure)**: Given a playlist whose files in `music dev` were deleted, when a greyed song is selected alone, then Play, Shuffle, Play next, Add to queue and Add to playlist are dimmed and "Remove from playlist" takes it out. In Tracks, a greyed song is neither
+- [x] **AC-7**: Given two artists with an album in common, when both are selected, then the songs of that album are counted, and added to the queue, once.
+- [x] **AC-8**: Given two albums, one of them whole in Favorites, then the heart of the selection is not marked; when it is tapped, then the songs of both are in Favorites, each once; when it is undone, then Favorites is as it was, in the same order.
+- [x] **AC-9**: Given a playlist, when two of its songs are selected and removed, then both leave; when Undo is tapped, then each is back in its place.
+- [x] **AC-10**: Given a search in Tracks, when a song is held and Select all is tapped, then only the results are selected; on going back, the selection ends and the search is still there.
+- [x] **AC-11**: Holding an album, an artist or a genre in Library selects it, and its options button opens the sheet it had before. Holding an album in Home, or a playlist, still opens its sheet.
+- [x] **AC-12 (failure)**: Given a playlist whose files in `music dev` were deleted, when a greyed song is selected alone, then Play, Shuffle, Play next, Add to queue and Add to playlist are dimmed and "Remove from playlist" takes it out. In Tracks, a greyed song is neither
       selected nor swiped.
-- [ ] **AC-13 (failure)**: `bin/test` passes a test in which saving the change to Favorites, or to a playlist, fails for several songs: nothing is changed and the notice is asked for.
-- [ ] **AC-14**: `bin/test` passes tests of the order of the songs of a selection, of a song in two entries, of the count and length with songs of unknown length, of Select all with greyed entries and with a search, of an entry that goes away, and of undoing in
+- [x] **AC-13 (failure)**: `bin/test` passes a test in which saving the change to Favorites, or to a playlist, fails for several songs: nothing is changed and the notice is asked for.
+- [x] **AC-14**: `bin/test` passes tests of the order of the songs of a selection, of a song in two entries, of the count and length with songs of unknown length, of Select all with greyed entries and with a search, of an entry that goes away, and of undoing in
       Favorites and in a playlist with the order kept.
-- [ ] **AC-15**: Given all of Tracks selected, when Add to queue is tapped, then the app does not freeze and the queue has all of them.
-- [ ] **AC-16**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-15**: Given all of Tracks selected, when Add to queue is tapped, then the app does not freeze and the queue has all of them.
+- [x] **AC-16**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

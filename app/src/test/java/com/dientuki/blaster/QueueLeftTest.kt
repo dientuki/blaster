@@ -84,6 +84,7 @@ class QueueLeftTest {
         assertEquals(true, isEndless(playing(listOf(song(1)), radio = true), AfterQueue.Stop))
         assertEquals(true, isEndless(queue, AfterQueue.Repeat))
         assertEquals(true, isEndless(queue, AfterQueue.RandomAlbum))
+        assertEquals(true, isEndless(queue, AfterQueue.Similar))
         assertEquals(false, isEndless(queue, AfterQueue.Stop))
         assertEquals(false, isEndless(queue, AfterQueue.Album))
         assertEquals(QueueEnds.Never, ahead(queue).endsAt(0, true, NOW))

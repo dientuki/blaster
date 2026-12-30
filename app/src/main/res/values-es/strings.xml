@@ -427,4 +427,21 @@
     <string name="output_automatic">Automática</string>
     <string name="output_automatic_now">Ahora: %s</string>
     <string name="output_failed">No se pudo cambiar la salida.</string>
+    <plurals name="artist_count">
+        <item quantity="one">%,d artista</item>
+        <item quantity="many">%,d de artistas</item>
+        <item quantity="other">%,d artistas</item>
+    </plurals>
+    <plurals name="genre_count">
+        <item quantity="one">%,d género</item>
+        <item quantity="many">%,d de géneros</item>
+        <item quantity="other">%,d géneros</item>
+    </plurals>
+    <string name="favorites_added">Se agregó a favoritos.</string>
+    <string name="favorites_removed">Se quitó de favoritos.</string>
+    <string name="playlist_song_removed">Se quitó de la lista.</string>
+    <string name="selection_start">Seleccionar</string>
+    <string name="selection_cancel">Cancelar la selección</string>
+    <string name="selection_all">Seleccionar todo</string>
+    <string name="selection_options">Opciones de la selección</string>
 </resources>

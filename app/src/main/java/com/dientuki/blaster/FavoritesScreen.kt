@@ -22,7 +22,10 @@ fun FavoritesScreen(
 ) {
     val app = LocalContext.current.applicationContext as BlasterApplication
     val saved by app.favorites.paths.collectAsState()
+    val spoken = stringResource(R.string.option_remove_from_favorites)
     PlaylistScreen(
+        swipesRight = false,
+        swipedOut = { song -> SwipeOut(spoken) { app.changes.removeFromFavorites(listOf(song)).await() } },
         name = stringResource(R.string.playlist_favorites),
         paths = saved ?: return,
         library = library,

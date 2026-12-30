@@ -13,13 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SwipeToDismissBox
-import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -31,14 +27,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,7 +43,6 @@ import java.util.Date
 import kotlinx.coroutines.delay
 
 private const val ROWS_BEFORE_NEXT = 3
-private const val SWIPE_SHARE = 1f / 3
 private const val TICK_MS = 1_000L
 private const val SEPARATOR_OF_LINE = " · "
 
@@ -130,8 +122,18 @@ fun QueueScreen(nowPlaying: NowPlaying?, player: Player?, onBack: () -> Unit) {
             item(key = "current-heading", contentType = "heading") { QueueHeading(R.string.queue_now_playing) }
             item(key = "current", contentType = "song") {
                 val song = nowPlaying.song
-                ListRow(song.title, joinedArtists(song), highlighted = true, greyed = greyed(song), titleLines = SONG_TITLE_LINES) {
-                    Cover(song.cover, Modifier.size(48.dp), greyed = greyed(song))
+                // Spec 046, REQ-1
+                SwipeRow(onFavorite = if (greyed(song)) null else favoriteSwipe(song)) { actions ->
+                    ListRow(
+                        song.title,
+                        joinedArtists(song),
+                        highlighted = true,
+                        greyed = greyed(song),
+                        titleLines = SONG_TITLE_LINES,
+                        actions = actions,
+                    ) {
+                        Cover(song.cover, Modifier.size(48.dp), greyed = greyed(song))
+                    }
                 }
             }
             if (upNext.isNotEmpty()) {
@@ -143,30 +145,24 @@ fun QueueScreen(nowPlaying: NowPlaying?, player: Player?, onBack: () -> Unit) {
                 val spoken = stringResource(R.string.playlist_move_song, song.title)
                 val remove = stringResource(R.string.queue_remove_song, song.title)
                 val takeOut = { editor?.takeOut(row.place, song.id) ?: Unit }
-                SwipeToRemove(
+                SwipeRow(
                     modifier = reorderable(reorder, key),
                     enabled = reorder.dragged == null,
-                    onRemove = takeOut,
-                ) {
+                    onFavorite = if (greyed(song)) null else favoriteSwipe(song),
+                    onRemove = SwipeOut(remove) {
+                        takeOut()
+                        true
+                    },
+                ) { actions ->
                     ListRow(
                         title = song.title,
                         subtitle = joinedArtists(song),
-                        modifier = Modifier
-                            .background(
-                                if (reorder.dragged == key) {
-                                    MaterialTheme.colorScheme.surfaceContainer
-                                } else {
-                                    MaterialTheme.colorScheme.background
-                                },
-                            )
-                            .semantics(mergeDescendants = true) {
-                                customActions = listOf(
-                                    CustomAccessibilityAction(remove) {
-                                        takeOut()
-                                        true
-                                    },
-                                )
-                            },
+                        modifier = if (reorder.dragged == key) {
+                            Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                        } else {
+                            Modifier
+                        },
+                        actions = actions,
                         greyed = greyed(song),
                         titleLines = SONG_TITLE_LINES,
                         onClick = { player?.jumpTo(row.place) ?: Unit }.takeUnless { greyed(song) },
@@ -197,44 +193,6 @@ fun QueueScreen(nowPlaying: NowPlaying?, player: Player?, onBack: () -> Unit) {
     }
 }
 
-// Spec 044, REQ-1
-@Composable
-private fun SwipeToRemove(
-    modifier: Modifier,
-    enabled: Boolean,
-    onRemove: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    val state = remember {
-        SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, positionalThreshold = { it * SWIPE_SHARE })
-    }
-    SwipeToDismissBox(
-        state = state,
-        modifier = modifier,
-        enableDismissFromStartToEnd = false,
-        gesturesEnabled = enabled,
-        onDismiss = { onRemove() },
-        backgroundContent = {
-            if (state.dismissDirection != SwipeToDismissBoxValue.EndToStart) return@SwipeToDismissBox
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val error = MaterialTheme.colorScheme.error
-                Text(stringResource(R.string.queue_remove), color = error, style = MaterialTheme.typography.bodyMedium)
-                Icon(painterResource(R.drawable.ic_delete), contentDescription = null, Modifier.size(20.dp), tint = error)
-            }
-        },
-    ) {
-        content()
-    }
-}
-
 private class Left(val lengthMs: Long, val ends: QueueEnds)
 
 // Spec 044, REQ-6 REQ-7
@@ -257,7 +215,7 @@ private fun queueLeft(ahead: Ahead, player: Player?, endless: Boolean): Left {
 }
 
 @Composable
-private fun lengthText(ms: Long): String {
+fun lengthText(ms: Long): String {
     val length = lengthOf(ms)
     return if (length.hours == 0) {
         stringResource(R.string.sleep_minutes_short, length.minutes)

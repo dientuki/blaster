@@ -20,6 +20,20 @@ media provider, after the music had paused; the queue came back paused (`007`).
 
 Many can be done together: everything that needs the SD card out, everything that needs a restart, and one call.
 
+### 046 Swipe and selection
+
+Checked on 2026-12-30 on Soundwave over Wi-Fi, debug build, driven over `adb`: every criterion, with 23 available songs.
+What differs from the plan: the actions for TalkBack could not be read with `uiautomator`, and only what is selected was seen
+in the accessibility tree.
+
+- [ ] By hand: swiping and scrolling holding the phone as usual, with no song added to Favorites or taken out by mistake (NFR-1).
+- [ ] TalkBack: each swipe has its action, and a selected entry is announced (NFR-6).
+- [ ] All 5,941 songs selected and added to the queue, played next and shuffled, on a release build (AC-15, NFR-3).
+- [ ] The scrolling of the lists on a release build (NFR-1).
+- [ ] With the phone locked, a selection made before is still there on unlocking.
+- [ ] By ear: swiping, selecting and taking a song out cut no music, and a swipe in the queue keeps it playing (`044`, AC-1).
+- [ ] The SD card taken out with songs selected, and put back: the greyed songs leave the selection (NFR-5).
+
 ### 001 Skeleton and playback
 
 - [ ] AC-6: only the update in place was seen; the build image was not rebuilt from scratch.
@@ -34,6 +48,8 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
 - [ ] AC-11: unlocking by pattern and by fingerprint. Swiping on Blaster's lock screen was seen to lead to the
       phone's own unlock.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
+- [ ] REQ-56 (T039), dark theme: the red heart at the bottom right of a favorite album's cover, in the grid, the list and on its
+      screen. Seen on the phone only in the light theme: changing the theme is a setting of the phone.
 
 ### 004 Loudness measurement
 
@@ -95,7 +111,10 @@ Checked on 2026-12-26 on Soundwave, driven over `adb`.
 
 ### 009 Radio
 
-- If radios feel short, lower the threshold of `Radio.kt`.
+T009 and T013 stay open for this.
+
+- [ ] T009, by ear: radios of ten very different songs, which songs do not belong and which radios are too short. If they feel
+      short, lower the threshold of `Radio.kt`.
 
 ### 010 Player
 

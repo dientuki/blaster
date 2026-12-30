@@ -11,6 +11,7 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Fixed, 2026-12-28 | [`002` Navigable interface](spec/features/002-navigable-interface/spec.md) | BUG-2 | REQ-72 | In landscape the play button of Now playing is flattened, not round |
 | Open | [`006` Library scan](spec/features/006-library-scan/spec.md) | BUG-1 | — | One scan of two folders found no file. Seen once, on 2026-12-24, and not explained |
 | Fixed, 2026-12-30 | [`008` Playlists](spec/features/008-playlists/spec.md) | BUG-1 | AC-2 | In landscape the keyboard hides the name field of a new playlist |
+| Fixed, 2026-12-30 | [`009` Radio](spec/features/009-radio/spec.md) | BUG-1 | REQ-6 | "Similar songs" in "When the queue ends" replaces the queue at once, instead of waiting for its end |
 | Fixed, 2026-12-27 | [`010` Player](spec/features/010-player/spec.md) | BUG-1 | REQ-5 | "Previous" cannot get past a song that fails |
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-1 | — | The widget works badly, as the user reports; what fails is still to be described |
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-2 | REQ-3 | A title that does not fit cannot scroll: it waits for a focus that the launcher does not give |
@@ -26,3 +27,4 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Open | [`019` Home screen](spec/features/019-home-screen/spec.md) | BUG-1 | REQ-6, AC-12 | An album tagged again moves ahead of those found by the same scan. The two rules disagree: the user has to choose one |
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-1 | REQ-1 | The bars move in jumps: the position they follow changes 8 times per second, and they show 6 different blocks |
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-2 | REQ-1 | The sound is analysed only 20 times per second, and less than half of it |
+| Fixed, 2026-12-30 | [`040` Pause without sound](spec/features/040-pause-without-sound/spec.md) | BUG-1 | REQ-5 | A queue chosen with the volume at zero, after a long pause, waits with no mini player to open Now playing |

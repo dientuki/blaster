@@ -25,9 +25,17 @@ fun HistoryScreen(onBack: () -> Unit, play: (List<Song>, Song) -> Unit) {
     val songs = remember(heard, library) { heard?.let(library::heardSongs) }
     val (asGrid, toggleGrid) = rememberGrid(GridView.History)
 
+    // Spec 046, REQ-6
+    val shown = remember(songs) { songs.orEmpty() }
+    val (picks, chosen) = rememberSelecting(Tab.Tracks, shown, { it.path }, { it.available }, ready = songs != null)
+
     Column(Modifier.fillMaxSize()) {
-        TitleBar(stringResource(R.string.settings_history), onBack) {
-            ViewToggle(asGrid, toggleGrid)
+        if (picks.active) {
+            SelectionBar(Tab.Tracks, shown, chosen, { it.path }, { it.available }, { listOf(it) })
+        } else {
+            TitleBar(stringResource(R.string.settings_history), onBack) {
+                ViewToggle(asGrid, toggleGrid)
+            }
         }
         if (songs == null) return@Column
         if (songs.isEmpty()) {
@@ -48,18 +56,25 @@ fun HistoryScreen(onBack: () -> Unit, play: (List<Song>, Song) -> Unit) {
                     asGrid = true,
                     greyed = greyed,
                     titleLines = SONG_TITLE_LINES,
-                    onClick = open,
+                    selected = picks.selected(song),
+                    onHold = picks.start(song),
+                    onClick = if (picks.active) picks.tap(song) else open,
                 )
             } else {
-                ListRow(
-                    title = song.title,
-                    subtitle = joinedArtists(song),
-                    onClick = open,
-                    greyed = greyed,
-                    titleLines = SONG_TITLE_LINES,
-                    trailing = { Duration(song.seconds) },
-                ) {
-                    Cover(cover, Modifier.size(48.dp), greyed = greyed)
+                SwipeRow(enabled = !picks.active, onFavorite = favoriteSwipe(song)) { actions ->
+                    ListRow(
+                        title = song.title,
+                        subtitle = joinedArtists(song),
+                        onClick = if (picks.active) picks.tap(song) else open,
+                        onLongClick = picks.start(song),
+                        selected = picks.selected(song),
+                        actions = actions,
+                        greyed = greyed,
+                        titleLines = SONG_TITLE_LINES,
+                        trailing = { Duration(song.seconds) },
+                    ) {
+                        Cover(cover, Modifier.size(48.dp), greyed = greyed)
+                    }
                 }
             }
         }
