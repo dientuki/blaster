@@ -69,12 +69,14 @@ None.
 
 - [x] **AC-1 (failure)**: Given the widget on the home screen, when the app is installed over itself,
       then the widget draws and its buttons work, with no "Problem loading widget".
-- [ ] **AC-2**: Given the widget on the home screen, when the phone restarts, then it draws. Waits for the user (`docs/pending.md`).
+- [x] **AC-2**: Given the widget on the home screen, when the phone restarts, then it draws.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-3**: Given a song playing, when the widget is resized to 2x2, 4x1, 4x2, 5x2, 3x3 and 4x3
       (columns x rows), then each shows what spec `002`, REQ-24, describes for it.
 - [x] **AC-5**: Given the widget list, when it is opened, then Blaster offers one widget, named Player.
-- [ ] **AC-6**: Given the widget on the home screen with no current song, when the system theme changes, then the widget
-      changes with it. Waits for the user (`docs/pending.md`).
+- [x] **AC-6**: Given the widget on the home screen with no current song, when the system theme changes, then the widget
+      changes with it.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-7**: Given no current song, when the widget is looked at, then it shows the app's icon and
       dimmed buttons, as spec `002`, REQ-24, says.
 - [x] **AC-8**: Given a song whose title does not fit, when the widget is at 4x1 and at 2x2, then the title, or the

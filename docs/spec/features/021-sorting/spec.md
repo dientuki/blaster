@@ -108,9 +108,9 @@ None. The choice is a preference, like that of grid or list.
 - [x] **AC-4**: Given an order chosen, when the app is closed from recents and opened, then it is still chosen.
 - [x] **AC-5**: Given an order other than the first, when an album is opened and the user goes back, then the
       list is at the same place.
-- [ ] **AC-6 (failure)**: Given Albums by Year, when the SD card is taken out, then its albums are greyed in the
-      same places and nothing crashes; with the card back, they recover. *Waiting for the user: the card was not taken
-      out.*
+- [x] **AC-6 (failure)**: Given Albums by Year, when the SD card is taken out, then its albums are greyed in the
+      same places and nothing crashes; with the card back, they recover.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-7**: `bin/build`, `bin/test` and `bin/lint` exit 0, with tests of each order in both directions, ties,
       and missing values.
 - [x] **AC-8**: Given Artists, when sort is tapped, then no menu opens and the list goes from Z to A, with

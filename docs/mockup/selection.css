@@ -1,0 +1,26 @@
+.phone .bar{gap:0}.phone .bar h1{padding-left:4px}
+.phone .bar.picking{background:var(--container)}
+.tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}
+.phone .tabs button{flex:1;height:46px;text-align:center;font-size:14px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent}
+.phone .tabs button.on{color:var(--primary);border-color:var(--primary)}
+.song.sel{background:color-mix(in srgb,var(--primary) 16%,var(--bg))}
+.song{border-radius:8px;-webkit-touch-callout:none}
+.song .pic,.cell .pic{position:relative}
+.song.sel .pic::after,.cell.sel .pic::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#0000008C}
+.tick{position:absolute;z-index:1;display:flex;align-items:center;justify-content:center;color:#fff;border-radius:50%;box-sizing:border-box}
+.song .tick{inset:12px;width:24px;height:24px}
+.cell .tick{top:8px;left:8px;width:28px;height:28px;border:2px solid #fff;background:#00000059}
+.sel .tick{background:var(--primary);border-color:var(--primary)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px}
+.cell{user-select:none;-webkit-touch-callout:none;cursor:pointer;min-width:0;touch-action:pan-y}
+.cell .pic{aspect-ratio:1;border-radius:10px;margin-bottom:6px}
+.cell.sel .pic{outline:3px solid var(--primary);outline-offset:-3px}
+.cell .line{display:flex;align-items:center}.cell .t{white-space:nowrap}
+.cell .fav{position:absolute;right:8px;bottom:8px;width:26px;height:26px;border-radius:50%;background:#00000080;color:#fff;display:flex;align-items:center;justify-content:center}
+.lane .under{justify-content:flex-start;background:var(--primary-fill);color:var(--primary)}
+.lane.ready .under{background:var(--primary);color:#fff}
+.head2{display:flex;align-items:center;gap:14px;padding:0 12px 14px 24px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.head2 .mosaic{width:48px;height:48px;border-radius:8px}
+.lane.moving .under{display:none}.lane.moving.right .under:not(.left),.lane.moving.left .under.left{display:flex}
+.under.left{justify-content:flex-end!important;background:var(--tonal)!important;color:var(--error)!important}
+.scroll{isolation:isolate}

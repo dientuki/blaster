@@ -39,8 +39,9 @@ The user decided on 2026-12-29 to widen the "Scope" of `docs/discovery.md` with 
 - [x] **REQ-9 (A file that moved)**: The times a song was heard must follow it when its file is moved or renamed. Once a scan has ended, if the path of what was heard is lost and the library has a song, available at that
       moment, with the same title, the same artists and the same album, those times must count for that song, added to its own. If several match, one with the same file name goes first, and the same one must be
       chosen every time, as in `035`, REQ-8. Decided.
-- [ ] **REQ-10 (When a path is lost)**: A path is lost when a scan of its folder no longer finds the file, or when its folder is not among the user's. A card that is out or a folder out of reach does not lose any: its
+- [x] **REQ-10 (When a path is lost)**: A path is lost when a scan of its folder no longer finds the file, or when its folder is not among the user's. A card that is out or a folder out of reach does not lose any: its
       songs must not be given to others.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **REQ-11 (It stays followed)**: A song already followed must stay so after a wiped or rescanned library. One whose library was wiped before a scan could see the change cannot be followed: only the path of what was heard is
       kept, and the library is where its title, artists and album come from.
 - [x] **REQ-12 (Only what was heard)**: Following must reach what the mixes (`016`) read, since it is the same record. Favorites, the playlists, the last queue and History must not change.

@@ -144,10 +144,10 @@ The time of the last scan is kept too; `/plan-feature` decides where.
 - [x] **AC-5**: Given a first scan in progress, when the user leaves the app for a minute and returns,
       then it has advanced or finished; when the app is force-stopped halfway and opened, then it
       continues without reading again the songs already read.
-- [ ] **AC-6 (failure)**: Given a scan in progress, when the SD card is ejected, then the app does not
+- [x] **AC-6 (failure)**: Given a scan in progress, when the SD card is ejected, then the app does not
       crash and the folder shows as unavailable with its last count; with the card back and the app
       open, the scan carries on by itself.
-      Not tried yet: waiting for an ejection of the card.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-7 (failure)**: Given an empty file named `broken.opus` and a text file with the same extension
       in the folder, when it is scanned, then the other songs are read, Settings says that 2 files
       could not be read, the log names them, and the next scan does not open them again.

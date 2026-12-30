@@ -1,6 +1,6 @@
 ---
 title: Playlists — Tasks
-last_updated: 2026-12-25
+last_updated: 2026-12-30
 status: In Progress
 ---
 
@@ -116,7 +116,7 @@ of the spec's table enters `strings.xml` with the task that first shows it.
          and no made-up name appears (AC-1).
       2. Create "Road", send it a song from Tracks and play it: 1 song, with its cover (AC-2). Turn the phone on
          its side with the dialog open: the keyboard does not hide Create.
-      3. Send a song to two playlists at once: it is last in both, and its options show them as already holding
+      3. Send a song to two playlists at once: it is first in both (last, until T016), and its options show them as already holding
          it (AC-3). Send another to a new playlist with one ticked: it is in both (AC-4).
       4. Try " road ", "favorites" and a blank name: none is created, and what was typed stays (AC-5).
       5. Tap the third song of a playlist of several albums: the queue follows it, and Shuffle and Random album
@@ -165,6 +165,27 @@ of the spec's table enters `strings.xml` with the task that first shows it.
       015 if T013 confirmed it. → T002, T013, T014
       *Done when:* no box is left open, or the feature stays open with what is missing in
       `docs/pending.md`.
+
+### Group 6 — songs sent go first (spec 0.6.0, 2026-12-30)
+
+- [ ] **T016** `[app]` In `Playlists.kt`, make `withAdded` put the missing songs before those saved, in the order sent, each once; those
+      already there keep their place (REQ-3, REQ-4, REQ-5). In `PlaylistsTest.kt`, change its test and add one that sends several songs to a
+      playlist that has others, one of them already in it. Leave `ImportCopy.kt` as it is.
+      *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, with the tests of the imports unchanged.
+- [ ] **T019** `[app]` Fix BUG-1 of `spec.md` ("Bugs found"): in landscape, with the keyboard open, the dialog for a name in `AddToPlaylist.kt`
+      gives the field no room. Check every place that opens that dialog.
+      *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, and on the emulator (`bin/emulator start 30`) the field, what is typed in it
+      and Create are all in sight in landscape and in portrait.
+- [ ] **T017** `[phone]` On Soundwave, over `adb` (Article XV). → T016, T019
+      1. Send a song to two playlists with songs: it is first in both, and their covers show its own (AC-3).
+      2. Send an album to a playlist that holds one of its songs: the rest go first, in the album's order, and that one keeps its place.
+      3. Join a `.m3u8` with a playlist: what was missing goes last.
+
+      4. In landscape, tap +, then Playlist, and type a name: the field and Create are in sight (BUG-1).
+
+      *Done when:* the four are seen holding.
+- [ ] **T018** `[docs]` Tick REQ-3, REQ-4 and AC-3 in `spec.md`, and mark BUG-1 Fixed there and in `docs/bugs.md`. → T017
+      *Done when:* the boxes say what was seen.
 
 ## Blocked
 

@@ -55,8 +55,9 @@ It is built after spec `029`, whose navigation it relies on: Library remembers i
 - [x] **REQ-9 (The queue)**: Tapping a song found, or Play in its options, must do the same as with no search: the queue
       is the whole list of that tab, in its order, starting at that song, and not only the songs found.
       Decided by the user on 2026-12-26.
-- [ ] **REQ-10 (Coming back)**: Opening a result, or Now playing, and going back must show the search, with the same text,
+- [x] **REQ-10 (Coming back)**: Opening a result, or Now playing, and going back must show the search, with the same text,
       tab, results and position, and the keyboard down. So must turning the screen, another app and a locked phone.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **REQ-11 (Leaving Library)**: Leaving by a button of the bottom bar must close the search: the place that
       Library remembers (`002`, REQ-65) is kept without it, so the whole tab shows when the user returns. Tapping
       Library while in Library does nothing, and must not close it. Decided by the user on 2026-12-26.
@@ -112,8 +113,9 @@ None.
       view returns, where it was before the search.
 - [x] **AC-7 (failure)**: Given text that matches nothing, then the view says so, with that text; given
       `%%`, `""` or `**`, then the app does not close and says the same, unless a name holds them.
-- [ ] **AC-8 (failure)**: Given a song on the SD card, when the card is taken out and the song is searched, then
+- [x] **AC-8 (failure)**: Given a song on the SD card, when the card is taken out and the song is searched, then
       it is greyed and tapping it does nothing.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-9**: Given the whole library, when a word is typed quickly, then the letters appear with no delay.
 - [x] **AC-10**: Given a song found in Tracks, when it is tapped, then it plays, and the queue goes on with the songs that
       follow it in the whole of Tracks.

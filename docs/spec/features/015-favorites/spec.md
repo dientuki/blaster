@@ -134,11 +134,13 @@ version on.
 - [x] **AC-5**: Given Favorites with songs of several albums, when its third song is tapped, then it
       sounds, the queue follows the order of Favorites, and Shuffle and Random album are enabled; when the
       song that sounds is taken out, then it goes on and the queue does not change.
-- [ ] **AC-6**: Given songs in Favorites, when the app is closed from recents and opened, and when the
+- [x] **AC-6**: Given songs in Favorites, when the app is closed from recents and opened, and when the
       phone is restarted, then the same songs are there in the same order.
-- [ ] **AC-7 (failure)**: Given Favorites with songs on the SD card and in internal storage, when the card
+      *Seen on the emulator with Android 11, 2026-12-30.*
+- [x] **AC-7 (failure)**: Given Favorites with songs on the SD card and in internal storage, when the card
       is ejected, then its songs are greyed in their place and do nothing when tapped, Play sounds the
       others, and the count does not change; with the card back, they recover by themselves.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-8 (failure)**: Given a test song in Favorites, when its file is taken away and a scan ends, then
       it is still there, greyed, and its options let it be taken out. Given it was not taken out, when the
       file is put back and scanned, then it can be played.

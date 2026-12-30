@@ -120,16 +120,18 @@ they need a volume of at least one step.
 - [x] **AC-1**: Given a song playing, when the volume of the music is taken to zero, then it pauses; when it is raised, then it goes on from the same place. Both within 1 second.
 - [x] **AC-2**: Given a song paused by the user, when the volume goes to zero and back, then it stays paused.
 - [x] **AC-3**: Given the volume at zero, when play is tapped in the app, then nothing sounds, the controls show a pause and the notice appears; when the volume is raised, then the song starts.
-- [ ] **AC-4**: Given a song playing, when the user puts the phone on vibrate and then on silent, then it goes on if it is still heard, and pauses if the phone leaves it without sound. *By the user: the
-      agent may not change that setting.*
+- [x] **AC-4**: Given a song playing, when the user puts the phone on vibrate and then on silent, then it goes on if it is still heard, and pauses if the phone leaves it without sound.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-5**: Given music waiting with the speaker at zero, when headphones with their volume up are connected, then it goes on, rising from silence. Given music paused by the user instead, then nothing starts.
 - [ ] **AC-6 (failure)**: Given music waiting on headphones with their volume at zero, when they are disconnected and the speaker has volume, then nothing sounds.
 - [x] **AC-7 (failure)**: Given music waiting, when another app plays a video and the volume is raised, then the video goes on and Blaster stays paused, also after the video ends.
-- [ ] **AC-8 (failure)**: Given music waiting, when a call comes in and the volume of the music is raised during it, then nothing sounds until the call ends.
+- [x] **AC-8 (failure)**: Given music waiting, when a call comes in and the volume of the music is raised during it, then nothing sounds until the call ends.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-9**: Given music waiting, the app closed from recents and the phone locked, when two days pass and the volume is raised, then the music goes on. Before that, the same after one hour.
 - [x] **AC-10 (failure)**: Given music waiting, when Blaster is force-stopped, the volume raised and the app opened, then the queue is there, paused, and nothing sounds.
-- [ ] **AC-11**: Given Fade out on, when pause is tapped in the app, in the notification and in the widget, then the music fades away and `bin/logcat` shows 400 ms; given Fade in on, when play is tapped,
+- [x] **AC-11**: Given Fade out on, when pause is tapped in the app, in the notification and in the widget, then the music fades away and `bin/logcat` shows 400 ms; given Fade in on, when play is tapped,
       then it rises and the log shows 800 ms. With both off, neither happens.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **AC-12**: Given Fade in off and Fade in on output change on, when headphones are connected with music playing, then the music rises from silence in them; with that switch off too, it does not.
 - [ ] **AC-13**: Given Fade out and Fade in on, when pause and play are tapped quickly several times, also during a crossfade, then the music ends at its own level, with no jump.
 - [x] **AC-18**: Given the crossfade off and the three switches on, when a song ends or next is tapped, then there is no fade; given the crossfade on and the three off, then songs cross as

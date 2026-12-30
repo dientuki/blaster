@@ -1,8 +1,8 @@
 ---
 title: Playlists
-spec_version: 0.5.0
+spec_version: 0.6.0
 created_at: 2026-12-24
-last_updated: 2026-12-29
+last_updated: 2026-12-30
 status: Approved
 ---
 
@@ -36,12 +36,13 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
       Playlists, where it starts empty, and while sending songs, where it starts with them.
 - [x] **REQ-2 (Name)**: A name must not be blank, nor equal to another playlist's or to "Favorites",
       ignoring case and the spaces around it. A refused name must be explained and what was typed kept.
-- [x] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
-      several playlists in one go, and to a new one. It goes at the end of each.
-- [x] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
-      REQ-55), the user must be able to send all their available songs in the same way. They go at the
-      end of each playlist, in the album's order, and an artist's album by album. Decided by the user on
-      2026-12-24.
+- [ ] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
+      several playlists in one go, and to a new one. It goes first in each, so that the playlist's cover
+      (`036`), made of its first songs, changes with it. Changed by the user on 2026-12-30; until then it went last.
+- [ ] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
+      REQ-55), the user must be able to send all their available songs in the same way. They go first
+      in each playlist, before those it had, in the album's order, and an artist's album by album. Decided by the user on
+      2026-12-24; that they go first and not last, on 2026-12-30.
 - [x] **REQ-5 (Once each)**: A playlist must hold a song at most once. When choosing playlists, those
       that already hold the song, or all the songs being sent, must be told apart and not be offered
       again. One that holds only some of them must get the ones missing, and those it had keep their
@@ -137,7 +138,7 @@ Article VIII is on hold.
       there are no playlists yet, and no made-up name appears.
 - [x] **AC-2**: When the user creates "Road" from Playlists and sends a song to it from Tracks, then
       "Road" shows 1 song, with that song's cover, and playing it sounds that song.
-- [x] **AC-3**: Given two playlists, when a song is sent to both in one go, then it is last in each;
+- [ ] **AC-3**: Given two playlists with songs, when a song is sent to both in one go, then it is first in each and their covers show its own;
       when its options are opened again, then both appear as already holding it.
 - [x] **AC-4**: When a song is sent to a new playlist, then the playlist exists with that song in it.
 - [x] **AC-5 (failure)**: Given "Road", when the user tries to create " road ", then the app says the
@@ -150,9 +151,10 @@ Article VIII is on hold.
       closed from recents and opened, then the playlist is as it was left.
 - [x] **AC-8**: Given a playlist sounding, when it is deleted and confirmed, then it leaves the list,
       the music goes on with the same queue, and its songs are still in Library.
-- [ ] **AC-9 (failure)**: Given a playlist with songs on the SD card and in internal storage, when the
+- [x] **AC-9 (failure)**: Given a playlist with songs on the SD card and in internal storage, when the
       card is ejected, then its songs are greyed in their place and do nothing when tapped, Play sounds
       the others, and the count does not change; with the card back, they recover by themselves.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-10 (failure)**: Given a test song in a playlist, when its file is taken away and a scan ends,
       then it is still there, greyed, and can be taken out; when the file is put back unchanged and
       scanned, then it can be played.
@@ -178,6 +180,15 @@ Article VIII is on hold.
 
 The test song of AC-10 goes in a folder made for the test, and only it is removed afterwards
 (Article II).
+
+## Bugs found
+
+- **BUG-1** — **Open. 2026-12-30, AC-2: in landscape the keyboard hides the name field.** Seen on the emulator with
+  Android 11, debug build.
+  - Steps: turn the phone, open Playlists, tap +, tap Playlist, and type.
+  - Expected: the field with what is typed, and Create. Seen: the title, Cancel and Create; the field has no room and
+    what is typed cannot be read. Create is not hidden.
+  - Not tried on the phone, nor in the other dialogs that ask for a name.
 
 ## Out of Scope
 

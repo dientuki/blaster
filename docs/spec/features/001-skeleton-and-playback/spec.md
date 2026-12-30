@@ -49,10 +49,11 @@ codec.
       the screen off, or swipes the app away from recents while it is playing.
 - [x] **REQ-10 (Media notification)**: While the clip plays, the system media notification must
       show its title and a working play/pause control. Tapping it must open the app.
-- [ ] **REQ-11 (Interruptions)**: Playback must pause for a phone call or when another app starts
+- [x] **REQ-11 (Interruptions)**: Playback must pause for a phone call or when another app starts
       playing media, and when headphones are disconnected. It must not resume by itself after
       headphones are disconnected. Connecting headphones may start the music only while it waits for sound (spec `040`,
       REQ-4).
+      *Seen on the emulator with Android 11, 2026-12-30.*
 
 ### Non-Functional & Operational Requirements
 
@@ -136,7 +137,8 @@ None.
       notification, then the app opens with the button showing Play.
 - [x] **AC-11**: Given the clip has reached its end, when the user taps Play, then it plays again
       from the beginning.
-- [ ] **AC-12 (failure)**: Given the clip playing, when a phone call comes in, then it pauses.
+- [x] **AC-12 (failure)**: Given the clip playing, when a phone call comes in, then it pauses.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-13 (failure)**: Given the clip playing through headphones, when they are disconnected,
       then it pauses and nothing sounds through the speaker.
       *Seen by the user on 2026-12-26, turning off Bluetooth headphones.*

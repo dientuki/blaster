@@ -69,6 +69,7 @@ In:
 - Statistics: what was heard most, by month, by year and in all, kept on the phone (added on 2026-12-29 by spec `043`).
 - Editing the queue, and saving it as a playlist (added on 2026-12-30 by spec `044`).
 - The audio output in use, shown in the player, and chosen for Blaster alone if the phone allows it (added on 2026-12-30 by spec `045`).
+- Swiping a song to Favorites or out of a playlist, and acting on several songs, albums, artists or genres at once (added on 2026-12-30 by spec `046`).
 
 Out:
 

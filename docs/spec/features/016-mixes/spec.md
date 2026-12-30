@@ -140,8 +140,9 @@ installed, no older APK may be installed over it.
       is opened again, then "Because you played" is there, names a song heard before, and opens with it.
 - [x] **AC-3**: Given nothing heard yet, when Home opens, then Because you played, Not heard in a while and
       On repeat are not shown, and Never played is.
-- [ ] **AC-4 (failure)**: Given songs on the SD card in a mix, when the card is taken out, then the mix
+- [x] **AC-4 (failure)**: Given songs on the SD card in a mix, when the card is taken out, then the mix
       holds none of them, and playing it shows no error.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-5 (failure)**: Given songs with no year, when the decade mix is played, then none of them is
       in the queue.
 - [x] **AC-6 (failure)**: Given no library folder, when Home opens, then the For you row is not there and

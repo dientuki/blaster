@@ -63,7 +63,8 @@ A **rule** compares one thing of a song with a value, as in "Genre is Metal". "H
 - [ ] **REQ-10 (As a playlist)**: It must be in Playlists with the user's, told apart by an icon at the left of its song count (a brain for a smart one, a hand for one made by hand, none for Favorites), there and on the playlist's own screen, with its cover (`036`), its song count, and the options Play, Shuffle, Play next, Add to queue, Rename, Export
       and Delete (`038`, REQ-20), and one more to edit its rules.
 - [ ] **REQ-11 (Not by hand)**: Its songs must not be added, taken out or moved by hand, and it must not be offered where the user adds a song to a playlist.
-- [ ] **REQ-12 (Songs out of reach)**: A song whose card is out must be shown greyed if it meets the rules, as in any playlist, and must not be played.
+- [x] **REQ-12 (Songs out of reach)**: A song whose card is out must be shown greyed if it meets the rules, as in any playlist, and must not be played.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [ ] **REQ-13 (A value that is gone)**: A rule that names a genre or an artist no longer in the library must stay as written and find nothing. It must work again by itself if they come back.
 
 **Copies**

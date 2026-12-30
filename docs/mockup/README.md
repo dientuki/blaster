@@ -18,6 +18,7 @@ English. The covers are nine works of art in the public domain, listed under "Co
 | `smart-playlists.css`, `smart-playlists.js` | The phones of smart playlists in `playlists.html`, which work |
 | `statistics.css`, `statistics.js` | The phones of Statistics in `settings.html`, which work |
 | `queue.css`, `queue.js` | The phones of the queue in `now-playing.html`, which work |
+| `selection.css`, `selection.js` | The phones of swiping and selecting in `library.html`, which work; they also use the styles of smart playlists and the queue |
 | `mockup.css`, `mockup.js` | The two palettes, the covers and the styles; the choice of theme |
 
 Theme, at the top of every page, shows each screen dark, light or both side by side. A screen is drawn once, in the dark
@@ -80,8 +81,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   song: Play, Play song radio, Play next, Add to queue, Add to playlist, Go to artist, Go to album (not from that
   album). The radio entries, here and in the sheets of an album, an artist and a genre,
   start a radio (spec `009`); in the mockup they only close the sheet.
-- Albums, artists and genres have an options button in their grid or list, and open the same sheet when
-  held. A genre's is an artist's with Play genre radio. An artist's has Play, Shuffle, Play artist radio, Play next, Add to queue and Add to
+- Albums, artists and genres have an options button in their grid or list, which opens the same sheet. Holding one selects it, but in Home, where it opens the sheet. A genre's is an artist's with Play genre radio. An artist's has Play, Shuffle, Play artist radio, Play next, Add to queue and Add to
   playlist, with no favorite or information.
 - An album's sheet: Play and Shuffle (not from its detail), Play album radio, Play next, Add to queue, Add to playlist. Its Information sums up
   songs, discs, duration, format, bitrate and size.
@@ -99,6 +99,8 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - The queue says under its title the songs left, their length and the time they end, or ∞ when the music goes on by itself (spec `044`). A song swiped to the left leaves it, with Undo in the
   notice. Its options are a bottom sheet headed by what the queue was made from: Save as playlist and Clear queue. Its phones work, and are drawn by a script; the
   choice above them changes what is playing.
+- Swiping a song to the right adds it to Favorites, and to the left takes it out of a playlist or of Favorites, with Undo in the notice (spec `046`). Holding a song, an album, an artist or a genre selects it: the title bar
+  counts what is selected, and its options are the usual sheet, headed by a cover made of theirs, how many and how long. Its phones work, and are drawn by a script; there the entries of the sheet only close it. The hearts in History and Statistics, and an artist's albums, are not drawn.
 - Tracks has a shuffle button, for the whole library, where the other tabs have grid or list.
 - Folders: connected, unavailable or access lost (tapping it opens
   the system's picker at that folder); an animation takes the place of a song count not

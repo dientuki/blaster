@@ -161,13 +161,15 @@ minutes. The folders are kept apart (006, NFR-7) and stay.
       the disc; the log shows the gain of each.
 - [ ] **AC-6**: Given Tracks with the whole library, when it is scrolled end to end and a song in the
       middle is tapped, then it scrolls smoothly and the song sounds within 2 seconds.
-- [ ] **AC-7 (failure)**: Given a song of the SD card playing with the app on screen, when the card is
+- [x] **AC-7 (failure)**: Given a song of the SD card playing with the app on screen, when the card is
       ejected, then playback pauses with a notice, and Player keeps the song, the queue and the
       position. When play is tapped, then the notice comes back. With the card in again, nothing sounds
       until play is tapped, and then the song goes on from where it was.
-- [ ] **AC-8 (failure)**: Given the card ejected, then its songs, and the albums, artists and genres that
+      *Seen on the emulator with Android 11, 2026-12-30.*
+- [x] **AC-8 (failure)**: Given the card ejected, then its songs, and the albums, artists and genres that
       only have songs there, are greyed with their covers, and tapping a grey song does nothing; with
       the card back, they recover by themselves.
+      *Seen on the emulator with Android 11, 2026-12-30.*
 - [x] **AC-9 (failure)**: Given a test song copied to a library folder and scanned, when it is chosen
       right after its file is taken away, and before another scan, then the notice says that it could
       not be played and the next song sounds; after a scan it is grey.
