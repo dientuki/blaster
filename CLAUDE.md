@@ -116,7 +116,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `OutputWatch.kt`, `TrackRoute.kt`, `AudioOutput.kt` | Spec `045`: inside the service, the output in use and the choice given to both players; the device a player's sound really reaches; and the button and its sheet |
 | `Fades.kt`, `FadesSetting.kt` | Spec `040`: the lengths of the fades and the level at each moment, pure Kotlin; and the three choices |
 | `Sleep.kt`, `SleepWatch.kt`, `SleepTimer.kt` | Spec `041`: the choice of the sleep timer and what is left, pure Kotlin; what pauses when it ends, inside the service; and the moon, its sheet and the note on Blaster's lock screen |
-| `QueueEnd.kt` | What follows the last song: the albums "When the queue ends" brings, and Repeat the queue |
+| `QueueEnd.kt` | What follows the last song: the albums or similar songs "When the queue ends" brings, and Repeat the queue |
 | `QueueParts.kt`, `LoadSpeeds.kt` | A long queue loaded in parts: how big a part is, by what the phone took the last times, and where the first one starts |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
 | `TrackGain.kt`, `TrackGainProcessor.kt` | The R128 gain, the album's in an album played in order and the track's elsewhere: from decibels to a volume, pure Kotlin, and the audio step that applies it |
@@ -243,7 +243,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
 - Spec `013` (FLAC) is implemented and checked on the phone, where a 96 kHz file plays too. Two checks by ear
   are left.
 - Spec `014` (M4A with AAC, MP3, Opus or FLAC audio) is built. Left: M4A files really downloaded from YouTube.
-- Spec `009` (Radio) is built. Left: the SD card.
+- Spec `009` (Radio) is built. Since 2026-12-30 Similar songs, in "When the queue ends", waits for the last song (BUG-1): that is left to
+  check on the phone, and the SD card.
   A radio is a queue marked in the player's `playlistMetadata`; `PlaybackService` adds songs while the
   mark is there.
 - Spec `018` (External controls) is built: play with Blaster closed brings the last queue back (checked with `adb`'s

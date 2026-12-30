@@ -43,7 +43,7 @@ fun aheadOf(nowPlaying: NowPlaying, toCome: List<Song>, playable: (Song) -> Bool
 }
 
 fun isEndless(nowPlaying: NowPlaying, atEnd: AfterQueue): Boolean =
-    nowPlaying.radio || atEnd == AfterQueue.Repeat || atEnd == AfterQueue.RandomAlbum
+    nowPlaying.radio || atEnd == AfterQueue.Repeat || atEnd == AfterQueue.RandomAlbum || atEnd == AfterQueue.Similar
 
 class Length(val hours: Int, val minutes: Int)
 

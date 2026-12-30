@@ -116,6 +116,7 @@ open class PlaybackService : MediaSessionService() {
             itemOf = ::mediaItem,
             stops = { app.sleep.value == Sleep.QueueEnd },
             leftOut = { editor?.takenOut.orEmpty() },
+            unnamed = { app.unnamedArtists },
         )
     }
     // Spec 018, NFR-3

@@ -32,12 +32,12 @@ app closed (NFR-2). A group that arrives when the mark or the queue have changed
 **The queue is the memory of the radio.** Songs heard stay in the queue, before the current one, and nothing
 takes songs out of it. "Never repeated" (REQ-5) is then "not in the queue", with no list to maintain.
 
-**"Similar songs" changes the queue around the current song.** Shuffle is turned off, the songs after and
-before the current one are removed, the new ones are added, and the queue gets the mark. The current song is
-never replaced, so it does not cut. `playQueue` would start it again.
+**"Similar songs" waits for the last song.** Changed on 2026-12-30 (BUG-1). It is one more choice of `QueueEnd` (spec `034`): with the
+last song sounding it asks `radioGroup` for songs similar to it, off the main thread, and brings them; when the first of them
+starts, the queue gets the mark of a radio of that last song, and `goOnWithRadio` adds the rest.
 
-**The menu shows what is true.** While the mark is there the menu shows "Similar songs"; `afterQueue` never
-holds that value and goes back to Stop when a radio starts. Choosing another entry clears the mark and leaves
+**The menu shows what is true.** While the mark is there the menu shows "Similar songs"; `afterQueue` holds
+that value only until the radio it waits for starts, and goes back to Stop then. Choosing another entry clears the mark and leaves
 the queue. When a radio ends in any way, the menu is already in Stop (REQ-7).
 
 **Which folders are connected is asked each time.** With the app closed nobody listens to `LibraryStore`, so
@@ -164,7 +164,7 @@ None.
 | Two song changes in a row ask for two groups | Silent: 100 songs, some repeated | One group at a time; the queue is compared before adding |
 | The songs look available with their card out and the app closed | Playback pauses on a song that cannot be reached | The folders are asked before each group |
 | The origin disappears during a radio | Silent: it stops growing | The service keeps the origin it worked out at the start |
-| "Similar songs" with shuffle on | Silent: the new songs play in another order, or the current one is lost | Shuffle is turned off first; AC-5 is also done with shuffle on |
+| "Similar songs" with shuffle on | Silent: the new songs sound before the queue ends | They are brought after the last one in the shuffled order; a test of `PlaybackEndTest` covers it |
 | Many songs in a row that fail | It skips through group after group | No song is repeated, so it ends (010, NFR-1) |
 | Genres written in different ways, `Hip hop` and `Hip-Hop` | Silent: they do not count as shared | Known limit: Library also lists them apart |
 | A notice asked for while another shows | The second one is dropped, as in 010 | Harmless: what sounds has not changed |
@@ -208,8 +208,8 @@ On the phone:
    are adjusted here.
 4. Tap next until 5 are left: the queue grows with no cut (AC-3). Again with the app closed from recents and
    the phone locked, with next from the lock screen (AC-4).
-5. An album on its second song, "Similar songs": no cut, and the album is gone from the queue. Again with
-   shuffle on, paused, and from Tracks (AC-5).
+5. An album on its third song, "Similar songs": the queue does not change until its last song sounds, and the similar
+   ones follow it. Again with shuffle on (AC-5).
 6. "Stop" during a radio, then next until the end: nothing is added and it stops. Play an album during a
    radio: only the album, shuffle enabled, menu in "Stop" (AC-10).
 7. A test song with no genre and an artist of its own, in a folder made for the test: its radio shows the

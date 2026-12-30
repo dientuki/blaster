@@ -95,17 +95,6 @@ fun Player.playRadio(songs: List<Song>, origin: RadioOrigin, name: QueueName?) {
     markRadio(origin, name)
 }
 
-// Spec 009, REQ-6
-fun Player.turnIntoRadio(songs: List<Song>, origin: RadioOrigin, name: QueueName?) {
-    stopRadio()
-    shuffleModeEnabled = false
-    val current = currentMediaItemIndex
-    removeMediaItems(current + 1, mediaItemCount)
-    removeMediaItems(0, current)
-    addMediaItems(songs.map(::itemOf))
-    markRadio(origin, name)
-}
-
 // Spec 009, REQ-7
 fun Player.stopRadio() {
     if (radio != null) playlistMetadata = namedMark(queueName)

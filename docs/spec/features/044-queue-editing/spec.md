@@ -45,14 +45,14 @@ each song with a card on top, were left out. "What follows" is every song after 
       not known, must count as a song and add nothing to the length.
 - [ ] **REQ-7 (Time it ends)**: It must show the time of day at which the music will end if nothing is changed, and keep it right while the music is paused, a song is skipped or the queue changes. It must follow the phone's 12
       or 24-hour format. It need not take off what songs overlap while they cross (`017`).
-- [ ] **REQ-8 (When no time is shown)**: With a radio, Repeat the queue or Random album, which go on by themselves, "∞" must take the place of the end time. With more than 24 hours left there must be neither, since a time alone would mislead. The sleep timer (`041`) must not
+- [ ] **REQ-8 (When no time is shown)**: With a radio, Repeat the queue, Random album or Similar songs, which go on by themselves, "∞" must take the place of the end time. With more than 24 hours left there must be neither, since a time alone would mislead. The sleep timer (`041`) must not
       change the time shown: it is that of the queue, and the timer shows its own.
 
 **What it was made from**
 
 - [ ] **REQ-9 (Name)**: A queue must have the name of what it was made from: the album, the playlist, Favorites, the artist, the genre, the mix, Tracks or History; and a radio, that of its song, album, artist or genre, as "Pier 3 radio". When it is not known, as with a
       queue that starts by adding songs with nothing playing, it is "Queue".
-- [ ] **REQ-10 (The name stays)**: Taking songs out, adding, moving, shuffling and clearing must not change the name, nor must a radio that stops adding songs. It must change only when another queue starts, or when the queue becomes a radio, by choosing Similar songs or after Random album
+- [ ] **REQ-10 (The name stays)**: Taking songs out, adding, moving, shuffling and clearing must not change the name, nor must a radio that stops adding songs. It must change only when another queue starts, or when the queue becomes a radio, after Similar songs or after Random album
       (`034`, REQ-4). Renaming or deleting the playlist later must not change it.
 
 **Keeping it**

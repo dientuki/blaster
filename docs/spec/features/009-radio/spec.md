@@ -1,8 +1,8 @@
 ---
 title: Radio
-spec_version: 0.4.2
+spec_version: 0.5.0
 created_at: 2026-12-25
-last_updated: 2026-12-26
+last_updated: 2026-12-30
 status: Approved
 ---
 
@@ -17,7 +17,7 @@ hand, one album or list at a time.
 
 Once this ships, the user picks a song, an album or an artist, and Blaster plays music from the library
 that resembles it, and goes on adding more while there is any. "Similar songs" is the same thing, by the
-user's decision on 2026-12-25: the radio of the song that is sounding. Everything comes from the tags
+user's decision on 2026-12-25: the radio of the song that is sounding (since 2026-12-30, that of the last song of the queue, once it ends). Everything comes from the tags
 already in the library, with no network.
 
 It delivers entry 009 of `docs/spec/roadmap.md`, "Playlist from a song", with changes the user decided on
@@ -28,7 +28,7 @@ playing a radio is not in its scope, so approving this spec widens it on purpose
 ## Requirements
 
 "The origin" is the song, album or artist a radio starts from. The origin of "Similar songs" is
-the current song at the moment it is chosen. A radio keeps its origin until it ends.
+the last song of the queue. A radio keeps its origin until it ends.
 
 ### Functional Requirements
 
@@ -54,11 +54,13 @@ the current song at the moment it is chosen. A radio keeps its origin until it e
 - [x] **REQ-5 (No repeats)**: A radio must never add a song it has already added, nor one that is in the
       queue. When no similar song is left, it adds nothing more and ends with its last song. A song the user takes out of a radio does
       not come back to it (spec `044`, REQ-5).
-- [ ] **REQ-6 (Similar songs)**: Choosing "Similar songs" must turn what is playing into the radio of the
-      current song: the rest of the queue, before and after it, is removed and replaced by up to 50 similar
-      songs, and it goes on as REQ-4 and REQ-5 say. The song must go on from where it is, without a cut, or
-      stay paused. Example of the user's, on 2026-12-25: with an album playing, choosing it on the second
-      song removes the album from the queue and leaves that song and 50 similar ones.
+- [ ] **REQ-6 (Similar songs)**: Choosing "Similar songs" must change nothing in the queue: every song that is left must sound
+      first. While the last song sounds, up to 50 songs similar to it, none of them in the queue, must be listed after it, as spec
+      `034`, REQ-6 and REQ-7, says of what the other entries bring. When the first of them starts, the queue must become the radio of
+      that last song, which goes on as REQ-4 and REQ-5 say. Example: with an album playing, choosing it on the third song of six lets
+      the fourth, fifth and sixth sound, and then the similar ones. Changed by the user on 2026-12-30 (BUG-1): until then it replaced
+      the rest of the queue at once, as decided on 2026-12-25. "Play song radio" and the others, asked for in the options of a song,
+      album, artist or genre, still replace the queue at once (REQ-3).
 - [x] **REQ-7 (The menu during a radio)**: While a radio plays, however it was started, the menu of 002,
       REQ-30 must show "Similar songs" as chosen. Choosing another entry must make the radio stop adding
       songs, and keep those already in the queue. Playing anything else ends the radio, and the menu goes
@@ -81,7 +83,8 @@ the current song at the moment it is chosen. A radio keeps its origin until it e
 - [x] **REQ-11 (Nothing similar)**: With an origin that has no genre, similar songs must be the others by
       its artists; "Unknown artist" and "Various artists" do not count as an artist. When there is no
       similar song, a notice must say so, and what sounds and the queue must stay as they were,
-      and so must the choice in the menu.
+      and so must the choice in the menu. "Similar songs" looks for them only when the last song sounds: with none, the music
+      stops when it ends, with no notice, as Continue with the album does (`034`, AC-11).
 - [x] **REQ-12 (Available only)**: A radio must take only songs that can be played at the moment they are
       added (007, REQ-7), from any connected folder and of any format.
 
@@ -128,9 +131,10 @@ None. Genres in their order, artists and years are already in the database.
       new songs was in the radio before.
 - [x] **AC-4**: Given the same radio with the phone locked and the app closed from recents, when 5 songs are
       left, then the music goes on beyond the first 50.
-- [x] **AC-5**: Given an album playing on its second song, when "Similar songs" is chosen, then the song goes on
-      without a cut and the queue holds it and up to 50 similar songs in place of the album; the same from a
-      queue of Tracks. When 5 are left, then the new ones are similar to that second song.
+- [ ] **AC-5**: Given an album playing on its third song of six, when "Similar songs" is chosen, then the queue does not change and
+      the other three songs sound; while the last one does, then the queue lists up to 50 similar songs after it, and the first of
+      them follows with the menu still showing "Similar songs"; the same with shuffle on. When another entry is chosen during the last
+      song, then the similar ones leave the queue.
 - [x] **AC-6 (failure)**: Given music playing and a test song with no genre whose artist has no other song,
       when its radio is asked for, then the notice shows, and the song that sounds and the queue do not
       change.
@@ -171,3 +175,11 @@ folder made for the test, and only it is removed afterwards (Article II).
 - **Telling two recordings of a song apart.** The same song on an album and on a compilation is two files,
   so a radio may hold both.
 - **Going on with a radio after the playback service stops.** The queue is forgotten then (002, REQ-17).
+
+## Bugs found
+
+- **BUG-1** — **"Similar songs" does not wait for the end of the queue (REQ-6, as changed).** Reported by the user on 2026-12-30, and
+  seen that day on the emulator with Android 11: with an album of six on its third song, choosing it in "When the queue ends" left
+  that song and 15 similar ones, and the rest of the album never sounded. It was what REQ-6 asked for, against the name of the
+  menu, so the requirement changed. **Fixed on 2026-12-30** and
+  seen on the same emulator, also with shuffle on and with Stop chosen on the last song; it is left to see on the phone (T015).

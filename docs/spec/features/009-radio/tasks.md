@@ -1,6 +1,6 @@
 ---
 title: Radio — Tasks
-last_updated: 2026-12-25
+last_updated: 2026-12-30
 status: In Progress
 ---
 
@@ -112,9 +112,7 @@ No database is touched, so T009 installs over the current version without a new 
          repeated (AC-3).
       2. Start another, close the app from recents and lock the phone; tap next on the lock screen past the
          first 50: the music goes on (AC-4).
-      3. Play an album and, on its second song, choose "Similar songs": the song goes on with no cut, and
-         similar songs take the album's place. The same with shuffle on, with the song paused, which
-         stays paused, and from Tracks. Next until 5 are left: the new ones resemble that second song (AC-5).
+      3. Moved to T015 on 2026-12-30 (AC-5).
       4. In a radio, the menu shows "Similar songs", and Shuffle and Random album are disabled. Choose "Stop"
          with more than 5 left and tap next to the end: nothing is added and the music ends. Play an album
          during a radio: only the album is in the queue, Shuffle is enabled and the menu shows "Stop"
@@ -124,15 +122,25 @@ No database is touched, so T009 installs over the current version without a new 
 - [ ] **T011** `[phone]` Check the failures. → T009
       1. With music playing, the radio of a test song with no genre, whose artist has no other song, in a
          folder made for the test: the notice shows, and the song that sounds and the queue do not change
-         (AC-6). The same choosing "Similar songs" while it plays: the notice shows and the menu does not
-         change.
+         (AC-6).
       2. Start a radio from a song in internal storage, eject the SD card and tap next until songs are added:
          none of the new ones is from the card. With the card still out, start another: none is either, and it
          sounds (AC-7).
 
       *Done when:* the user confirms the two. Only the files put there for the test are deleted (Article II).
 
-### Group 6 — docs
+### Group 6 — "Similar songs" waits for the end of the queue (BUG-1, 2026-12-30)
+
+- [x] **T014** `[app]` In `QueueEnd.kt`, bring the songs similar to the last one as it brings an album, and mark the radio when the first
+      of them starts. `AfterQueue.kt` only chooses; `turnIntoRadio` and `RadioActions.similar` go away. "∞" is shown while it is chosen
+      (`044`, REQ-8) (REQ-6).
+      *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0, with `PlaybackEndTest` covering: the queue finished first, with and
+      without crossfade and shuffled; another choice made on the last song; nothing similar.
+- [ ] **T015** `[phone]` An album on its third song, "Similar songs": the queue does not change, its other songs sound, and on the last one
+      the similar songs are listed and follow it. The same with shuffle on; and choosing Stop on the last song takes them away (AC-5). → T014
+      *Done when:* it is seen on the phone. All of it can be observed over `adb`, through the queue on screen.
+
+### Group 7 — docs
 
 - [x] **T012** `[docs]` Update `CLAUDE.md`: `Radio.kt` in its table, what `AfterQueue.kt` does now, and the current
       state. Add to `docs/pending.md` whatever is left open. → T008

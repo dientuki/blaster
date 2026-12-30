@@ -90,7 +90,7 @@ val LocalPlayer = compositionLocalOf<Player?> { null }
 
 val LocalCurrentSong = compositionLocalOf<Song?> { null }
 
-class RadioActions(val play: (RadioOrigin) -> Unit, val similar: () -> Unit)
+class RadioActions(val play: (RadioOrigin) -> Unit)
 
 val LocalRadio = compositionLocalOf<RadioActions> { error("No radio provided") }
 
