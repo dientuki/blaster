@@ -48,6 +48,8 @@ next in the app and the notification. T011, T013, T016, T019 and T035 stay open 
 - [ ] AC-11: unlocking by pattern and by fingerprint. Swiping on Blaster's lock screen was seen to lead to the
       phone's own unlock.
 - AC-5 names made-up music that 007 deleted, so it can no longer be checked as written.
+- [ ] REQ-56 (T039), dark theme: the red heart at the bottom right of a favorite album's cover, in the grid, the list and on its
+      screen. Seen on the phone only in the light theme: changing the theme is a setting of the phone.
 
 ### 004 Loudness measurement
 

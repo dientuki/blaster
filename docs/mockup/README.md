@@ -101,6 +101,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   choice above them changes what is playing.
 - Swiping a song to the right adds it to Favorites, and to the left takes it out of a playlist or of Favorites, with Undo in the notice (spec `046`). Holding a song, an album, an artist or a genre selects it: the title bar
   counts what is selected, and its options are the usual sheet, headed by a cover made of theirs, how many and how long. Its phones work, and are drawn by a script; there the entries of the sheet only close it. The hearts in History and Statistics, and an artist's albums, are not drawn.
+- The cover of a favorite has a red heart at its bottom right, in a circle of the colour of the app's background, in both themes.
 - Tracks has a shuffle button, for the whole library, where the other tabs have grid or list.
 - Folders: connected, unavailable or access lost (tapping it opens
   the system's picker at that folder); an animation takes the place of a song count not

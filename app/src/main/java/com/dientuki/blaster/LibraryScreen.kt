@@ -921,7 +921,7 @@ fun CoverEntry(
             selected = selected,
             trailing = { options() },
         ) {
-            FavoriteCover(favorite) { Cover(cover, Modifier.size(56.dp), greyed = greyed) }
+            FavoriteCover(favorite, small = true) { Cover(cover, Modifier.size(56.dp), greyed = greyed) }
         }
     }
 }

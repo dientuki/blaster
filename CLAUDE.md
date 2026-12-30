@@ -223,7 +223,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   another app starting to play.
 - Spec `002` is built, and nothing in it is made up any more. Its screens changed on 2026-12-26, after that pass:
   they were seen again beside the mockup on 2026-12-27. Blaster's lock screen and its preview in Settings follow the
-  system theme since that day. Left: unlocking, a call, the lock screen in both themes and the widget when the theme changes.
+  system theme since that day. Since 2026-12-30 the heart of a favorite album is red, at the bottom right of its cover, seen on
+  the phone in the light theme. Left: unlocking, a call, the lock screen in both themes, the widget when the theme changes and
+  that heart in the dark theme.
 - Spec `003` is implemented. The scan of `006` calls the tag reader. The phone applies the Opus header
   output gain by itself (checked 2026-12-24), so no code does it.
 - Spec `005` is built. Left: the SD card, a restart, and access lost or a folder renamed in Android's Files app.

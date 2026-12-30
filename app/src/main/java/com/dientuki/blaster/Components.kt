@@ -274,23 +274,29 @@ fun FavoriteMark(song: Song) {
     )
 }
 
+// Spec 002, REQ-56
 @Composable
-fun FavoriteCover(favorite: Boolean, modifier: Modifier = Modifier, cover: @Composable () -> Unit) {
+fun FavoriteCover(
+    favorite: Boolean,
+    modifier: Modifier = Modifier,
+    small: Boolean = false,
+    cover: @Composable () -> Unit,
+) {
     Box(modifier) {
         cover()
         if (favorite) {
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(4.dp)
-                    .size(22.dp)
-                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.75f), CircleShape),
+                    .align(Alignment.BottomEnd)
+                    .padding(if (small) 4.dp else 8.dp)
+                    .size(if (small) 22.dp else 26.dp)
+                    .background(MaterialTheme.colorScheme.background, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     painterResource(R.drawable.ic_favorite_filled),
                     contentDescription = stringResource(R.string.playlist_favorites),
-                    modifier = Modifier.size(13.dp),
+                    modifier = Modifier.size(if (small) 13.dp else 15.dp),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
