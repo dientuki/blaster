@@ -445,6 +445,29 @@ format, Spanish and the light theme. Every criterion holds. T017 and T020 stay o
 - [ ] NFR-2 after a restart of the phone: the edited queue and its name come back. Seen only after ending the app.
 - [ ] A greyed song with the SD card taken out.
 
+### 045 Audio output
+
+Built and merged on 2026-12-30 with no headphones connected, by the user's decision: the check of REQ-5 is still to be done, and only the user's headphones and ear can do it. Seen on Soundwave over Wi-Fi: the dimmed button with only the
+speaker, and the output in the log. Seen on the emulator with Android 11, with a made-up Bluetooth output: the sheet, the lock screen, a rotation and a choice that Android does not obey. **Do the first four before publishing**: if one of the
+first two fails, the choice is taken out or becomes Android's own panel, as the user decides (REQ-4).
+
+With Bluetooth headphones connected, by day, since it sounds on the speaker. `bin/logcat` shows "Output: ..., asked ..., given ..., Android uses ...".
+
+- [ ] REQ-5 and AC-4: with a video in another app, choose Phone speaker: only Blaster moves, the video stays on the headphones; then Automatic, and it comes back with no pause (AC-5).
+- [ ] REQ-5 and AC-8: with the speaker chosen, the volume keys make the speaker louder and quieter. Not measured; Android 11 may go on changing the volume of the headphones, which would leave no way to turn the speaker down.
+- [ ] REQ-5 and NFR-2: which volume the wait of `040` then reads: zero on the headphones must not stop the speaker, and zero on the speaker must make it wait. The fade in on output change too.
+- [ ] REQ-5 and AC-9: with the speaker chosen, turn the headphones off: the music goes on, with no pause.
+- [ ] AC-1 and T009: connect and disconnect them: the icon changes within 1 second, the sheet shows their name, and unplugged the music pauses. Also with a wired or USB output, if there is one.
+- [ ] AC-6: with the headphones chosen, turn them off: the music pauses, nothing sounds on the speaker, and the choice is Automatic.
+- [ ] AC-10 and T007: with the sheet open, turn the headphones off: it closes.
+- [ ] AC-3: change the output from Android's own panel: the icon follows.
+- [ ] AC-2: with the phone locked on Blaster's lock screen, choose the speaker: it moves with no pause and the phone stays locked.
+- [ ] T010, by ear: a crossfade with the speaker chosen sounds in one place; an album without gaps and a song of each format sound as before.
+- [ ] TalkBack: the name of the output and "disabled" are read on the button. Not tried.
+- [ ] The name of a Bluetooth output on Android 17, where no permission is asked: without a name, "Bluetooth".
+- [ ] The sheet in Spanish, seen only as texts that `TranslationTest` passes.
+- Not a criterion: on the phone, with the sleep timer running, the title of Now playing is cut to "Now playi…" by the new button. The mockup has the same spacing and barely fits. It stays so unless the user asks.
+
 ## Loose ends
 
 - [ ] Tasks: those of the pass are ticked only in `012` and `013`. The `tasks.md` of the others still show their phone

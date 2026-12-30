@@ -10,7 +10,8 @@ status: Approved
 ## Approach
 
 **The feature is in two halves, and the second waits for a check.** Showing the output (REQ-1 to REQ-3) depends on nothing. Choosing it (REQ-4, REQ-6 and the change from the lock screen in REQ-7) depends on REQ-5, which has not
-been seen: no headphones were connected on 2026-12-30. What is written here about choosing is how it is built if the check passes. **No step marked (choice) starts until its result is in the table below.** The user approved the plan on 2026-12-30 with the check still to be done.
+been seen: no headphones were connected on 2026-12-30. What is written here about choosing is how it is built if the check passes. **No step marked (choice) starts until its result is in the table below.** The user approved the plan on 2026-12-30 with the check still to be done. Later the same day, with no headphones connected, the user lifted the gate: "que la 45 llegue a master sola, que quede en pending el checqueo manual". The steps marked (choice) are built with the
+table still empty, and the check is in `docs/pending.md`.
 
 ### The check (REQ-5)
 
@@ -56,6 +57,9 @@ polled (NFR-4). The choice, `app.outputChoice`, lives in the application, beside
 
 Reused: `SoundGate` and its fade on output change, `PhoneSound`'s list of devices, the listener per player as `gate.follow` and `sleep.follow`, `IconAction`, the look of the sheet of `SleepTimer.kt`, `app.notices` and `PlaybackBench.connect`.
 
+**As built.** `OutputWatch` itself gives the choice to the two players, which it follows one by one. The wait of `040` goes on reading `getStreamVolume`, and reads it again after a choice: which volume that is with a chosen output is one
+of the open questions of the check, so NFR-2 stays as it was.
+
 ## New Concepts
 
 | Concept | What it is | Closest in TypeScript/React |
@@ -70,7 +74,7 @@ Reused: `SoundGate` and its fade on output change, `PhoneSound`'s list of device
 
 | File | New / Modified | What changes |
 | :-- | :-- | :-- |
-| `Outputs.kt` | New | Pure: `OutputKind`, `Output`, `OutputState`; which device counts, its kind and name, the one shown, what a disconnection does, and whether the choice was obeyed |
+| `Outputs.kt` | New | Pure: `OutputKind`, `SoundOutput`, `OutputState`; which device counts, its kind and name, the one shown, what a disconnection does, and whether the choice was obeyed |
 | `OutputWatch.kt` | New | In the service: joins devices, `MediaRouter` and `TrackRoute`, publishes the state, writes the log; **(choice)** applies the choice and undoes it |
 | `TrackRoute.kt` | New | The wrapper of the audio output that tells the real device |
 | `AudioOutput.kt` | New | The button; **(choice)** the sheet |

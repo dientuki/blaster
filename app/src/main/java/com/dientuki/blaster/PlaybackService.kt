@@ -91,6 +91,7 @@ open class PlaybackService : MediaSessionService() {
     private var editor: QueueEditor? = null
     private var gate: SoundGate? = null
     private var sleep: SleepWatch? = null
+    private var outputs: OutputWatch? = null
     private var playback: HandlerThread? = null
     private var seed: RadioSeed? = null
     private val ejected = mutableSetOf<String>()
@@ -223,6 +224,8 @@ open class PlaybackService : MediaSessionService() {
             choices = app.fades.current,
             // Spec 041, REQ-8
             over = { sleep?.expire() == true },
+            // Spec 045, REQ-4
+            followsAndroid = { outputs?.followsAndroid != false },
         ) {
             app.notices.trySend(Notice.NoSound)
         }
@@ -249,6 +252,17 @@ open class PlaybackService : MediaSessionService() {
             app.playlists.send(songs, emptyList(), name) { app.queueSaved(name) }
         }
         app.queueEditor.value = editor
+        // Spec 045, REQ-1
+        outputs = OutputWatch(
+            context = this,
+            scope = scope,
+            state = app.output,
+            choice = app.outputChoice,
+            crossfader = { crossfader },
+            gate = { gate },
+        ) {
+            app.notices.trySend(Notice.OutputFailed)
+        }
         val first = deck(audioAttributes, thread.looper, sounds = true)
         app.spectrum.value = first.heard
         ejection = releaseBeforeEjection()
@@ -283,6 +297,7 @@ open class PlaybackService : MediaSessionService() {
                 // Spec 041, REQ-6
                 sleep?.tell()
                 show(deck)
+                outputs?.refresh()
             },
             onEnd = { app.crossfading.value = null },
         )
@@ -304,6 +319,7 @@ open class PlaybackService : MediaSessionService() {
             }
         }
         sleep?.start()
+        outputs?.start()
     }
 
     // Spec 041, REQ-4 REQ-5 REQ-7
@@ -335,7 +351,8 @@ open class PlaybackService : MediaSessionService() {
     private fun deck(attributes: AudioAttributes, looper: Looper, sounds: Boolean): Deck {
         val feed = SpectrumFeed()
         val album = AlbumInOrder()
-        val exo = playerBuilder(renderers(feed, album), sources(), looper)
+        val route = trackRoute()
+        val exo = playerBuilder(renderers(feed, album, route), sources(), looper)
             .setAudioAttributes(attributes, sounds)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
@@ -360,6 +377,7 @@ open class PlaybackService : MediaSessionService() {
         exo.addListener(noteSettled())
         exo.addListener(gate!!.follow(exo))
         exo.addListener(sleep!!.follow(exo))
+        exo.addListener(outputs!!.follow(exo, route))
         player.addListener(publisher(exo))
         player.addListener(keepRadioGoing(exo))
         return Deck(exo, player, heardBy(exo, feed))
@@ -412,6 +430,9 @@ open class PlaybackService : MediaSessionService() {
             if (playbackState != Player.STATE_IDLE) settled = true
         }
     }
+
+    // Spec 045, NFR-1
+    protected open fun trackRoute() = TrackRoute()
 
     // Spec 026, NFR-4
     @OptIn(UnstableApi::class)
@@ -626,13 +647,15 @@ open class PlaybackService : MediaSessionService() {
 
     // Spec 010, REQ-1
     @OptIn(UnstableApi::class)
-    private fun renderers(feed: SpectrumFeed, album: AlbumInOrder) = object : DefaultRenderersFactory(this) {
+    private fun renderers(feed: SpectrumFeed, album: AlbumInOrder, route: TrackRoute) = object : DefaultRenderersFactory(this) {
         override fun buildAudioSink(
             context: Context,
             enableFloatOutput: Boolean,
             enableAudioOutputPlaybackParams: Boolean,
         ): AudioSink =
             DefaultAudioSink.Builder(context)
+                // Spec 045, REQ-1
+                .setAudioOutputProvider(route.provider(context))
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
                 .setAudioProcessors(
@@ -824,6 +847,7 @@ open class PlaybackService : MediaSessionService() {
     override fun onDestroy() {
         listening.start(null)
         gate?.release()
+        outputs?.release()
         scope.cancel()
         ejection?.let(::unregisterReceiver)
         session?.run {
@@ -835,6 +859,7 @@ open class PlaybackService : MediaSessionService() {
         crossfader = null
         gate = null
         sleep = null
+        outputs = null
         editor = null
         app.queueEditor.value = null
         app.crossfading.value = null

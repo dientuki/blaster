@@ -103,12 +103,12 @@ On the phone, everything is done on Soundwave (Article XV). Connecting and disco
 - [ ] **AC-4 (REQ-5)**: Given headphones connected and a video sounding in another app, when Blaster is asked to use the speaker, then Blaster sounds through the speaker and the video stays on the headphones. *By the user, by ear.*
 - [ ] **AC-5**: Given the speaker chosen for Blaster alone, when Automatic is chosen, then the music goes back to the headphones without pausing.
 - [ ] **AC-6 (failure)**: Given the headphones chosen for Blaster, when they are turned off, then the music pauses, nothing sounds through the speaker, and the choice is Automatic.
-- [ ] **AC-7 (failure)**: Given an output that Android does not grant, when it is chosen, then the notice appears and the icon is still that of the real one.
+- [x] **AC-7 (failure)**: Given an output that Android does not grant, when it is chosen, then the notice appears and the icon is still that of the real one.
 - [ ] **AC-8**: Given the speaker chosen and Bluetooth headphones connected, when the volume keys are pressed, then the music on the speaker gets louder and quieter. *By the user, by ear.*
 - [ ] **AC-9**: Given the speaker chosen, when the headphones are turned off, then the music goes on through the speaker without pausing.
 - [ ] **AC-10**: Given nothing connected, then the icon of the speaker is dimmed on Now playing and on the lock screen, and tapping it does nothing; given the sheet open, when the headphones are turned off, then it closes.
-- [ ] **AC-11**: `bin/test` passes tests of the text for each kind of output, with and without a name, and of what is shown when the one asked for is not the one given.
-- [ ] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-11**: `bin/test` passes tests of the text for each kind of output, with and without a name, and of what is shown when the one asked for is not the one given.
+- [x] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

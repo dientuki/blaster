@@ -38,6 +38,7 @@ sealed interface Notice {
     data object RulesSaveFailed : Notice
     data object HeardFailed : Notice
     data class QueueSaved(val name: String) : Notice
+    data object OutputFailed : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
@@ -159,6 +160,9 @@ open class BlasterApplication : Application() {
 
     // Spec 025, REQ-3
     val crossfading = MutableStateFlow<Crossfading?>(null)
+    // Spec 045, REQ-1 REQ-6
+    val output = MutableStateFlow(OutputState())
+    val outputChoice = MutableStateFlow<SoundOutput?>(null)
     // Spec 044, REQ-1
     val queueEditor = MutableStateFlow<QueueEditor?>(null)
 

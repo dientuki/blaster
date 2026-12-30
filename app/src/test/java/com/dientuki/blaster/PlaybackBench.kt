@@ -135,8 +135,13 @@ class FakeRenderer(clock: FakeClock, looper: Looper, listener: androidx.media3.e
     @Volatile
     var breaking: String? = null
 
+    @Volatile
+    var asked: AudioDeviceInfo? = null
+        private set
+
     override fun handleMessage(messageType: Int, message: Any?) {
         if (messageType == Renderer.MSG_SET_VOLUME) volume = message as Float
+        if (messageType == Renderer.MSG_SET_PREFERRED_AUDIO_DEVICE) asked = message as AudioDeviceInfo?
         super.handleMessage(messageType, message)
     }
 
@@ -200,6 +205,7 @@ object Bench {
     val looks = mutableListOf<Looper>()
     val players = mutableListOf<ExoPlayer>()
     val renderers = mutableListOf<FakeRenderer>()
+    val routes = mutableListOf<TrackRoute>()
     val lengths = mutableMapOf<String, Int?>()
     val bad = mutableSetOf<String>()
 }
@@ -232,6 +238,8 @@ private class MadeSources : MediaSource.Factory {
 }
 
 class BenchService : PlaybackService() {
+    override fun trackRoute() = TrackRoute().also { Bench.routes += it }
+
     override fun playerBuilder(renderers: RenderersFactory, sources: MediaSource.Factory, looper: Looper): ExoPlayer.Builder {
         Bench.looks += looper
         val fake = RenderersFactory { events, _, audio, _, _ ->
@@ -269,6 +277,7 @@ abstract class PlaybackBench {
         Bench.looks.clear()
         Bench.players.clear()
         Bench.renderers.clear()
+        Bench.routes.clear()
         Bench.lengths.clear()
         Bench.bad.clear()
         FakeDocuments.gone.clear()
@@ -294,6 +303,7 @@ abstract class PlaybackBench {
         idle()
         Bench.players.clear()
         Bench.renderers.clear()
+        Bench.routes.clear()
     }
 
     protected fun treeOf(volume: String): String =
@@ -417,10 +427,11 @@ abstract class PlaybackBench {
         announce("android.media.STREAM_MUTE_CHANGED_ACTION")
     }
 
-    protected fun connect(type: Int = AudioDeviceInfo.TYPE_WIRED_HEADPHONES): AudioDeviceInfo {
+    protected fun connect(type: Int = AudioDeviceInfo.TYPE_WIRED_HEADPHONES, name: String = ""): AudioDeviceInfo {
         val device = AudioDeviceInfoBuilder.newBuilder().setType(type).build()
         val port = ReflectionHelpers.getField<Any>(device, "mPort")
         ReflectionHelpers.setField(port, "mRole", SINK_ROLE)
+        ReflectionHelpers.setField(port, "mName", name)
         ReflectionHelpers.setField(ReflectionHelpers.getField<Any>(port, "mHandle"), "mId", ++devices)
         shadowOf(audio).addOutputDevice(device, true)
         idle()
