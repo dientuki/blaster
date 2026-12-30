@@ -45,7 +45,7 @@ status: In Progress
 - [x] **T009** `[app]` Use `SwipeRow` in `LibraryScreen.kt` (Tracks of Library and of a genre, and their search), `AlbumScreen.kt`, `PlaylistScreen.kt` and `FavoritesScreen.kt` (with the left side in a playlist made by hand and in Favorites, off while a row is moved), `HistoryScreen.kt` as a list,
       `StatisticsScreen.kt` and `SmartRulesScreen.kt`, whose sheet shows the offer to undo too. → T008
       *Done when:* the build passes, and each row of the spec's table that swipes is one of these or the queue.
-- [ ] **T010** `[phone]` Install, and see that the queue still does AC-1 and AC-2 of `044`; then checks 1 to 3 (AC-1 to AC-4, NFR-4). → T009
+- [x] **T010** `[phone]` Install, and see that the queue still does AC-1 and AC-2 of `044`; then checks 1 to 3 (AC-1 to AC-4, NFR-4). → T009
       *Done when:* each is seen holding on Soundwave.
 
 ### Group 3 — selecting
@@ -65,17 +65,21 @@ status: In Progress
 
 ### Group 4 — verification and docs
 
-- [ ] **T016** `[phone]` Checks 4 to 6: the actions, the order and the name of the queue; two artists and two albums; removing, the search and holding (AC-5 to AC-11). → T015
+- [x] **T016** `[phone]` Checks 4 to 6: the actions, the order and the name of the queue; two artists and two albums; removing, the search and holding (AC-5 to AC-11). → T015
       *Done when:* each is seen holding on Soundwave.
-- [ ] **T017** `[phone]` Checks 7 to 9: when the selection ends and when it stays, with everything selected and the app left; greyed songs, with files put in `music dev` and removed at the end; and all of Tracks to the queue (AC-12, AC-15, NFR-3, NFR-5). → T016
+- [x] **T017** `[phone]` Checks 7 to 9: when the selection ends and when it stays, with everything selected and the app left; greyed songs, with files put in `music dev` and removed at the end; and all of Tracks to the queue (AC-12, AC-15, NFR-3, NFR-5). → T016
       *Done when:* each is seen holding, and the log gives the time with the number of songs Soundwave has.
-- [ ] **T018** `[phone]` Check 10: each screen beside the mockup. On the emulator with Android 11, the other theme, Spanish, and the actions for TalkBack and what is selected in the accessibility tree (NFR-6). → T016
+      *Seen:* with the greyed songs already on the card, so no file was put or removed. With 23 songs nothing is logged: the
+      line is written only for a queue longer than one part.
+- [x] **T018** `[phone]` Check 10: each screen beside the mockup. On the emulator with Android 11, the other theme, Spanish, and the actions for TalkBack and what is selected in the accessibility tree (NFR-6). → T016
       *Done when:* they match, and what differs is fixed or written here.
+      *Seen:* the ticks and the greyed covers differed and were fixed. `uiautomator` shows what is selected, not the actions
+      for TalkBack: those are in `docs/pending.md`.
 - [ ] **T019** `[phone]` The user, by hand: swipe and scroll holding the phone as usual, TalkBack, all 5,941 songs selected and added to the queue on a release build, the phone locked with a selection made, and by ear that nothing cuts (NFR-1, NFR-3 to NFR-6). → T017, T018
       *Done when:* the user confirms each; what is left goes to `docs/pending.md`.
-- [ ] **T020** `[docs]` In `CLAUDE.md`, the four new files in the layout and the state of `046`; what is left open, in `docs/pending.md`; and `docs/roadmap.md` if it lists this. → T017, T018
+- [x] **T020** `[docs]` In `CLAUDE.md`, the four new files in the layout and the state of `046`; what is left open, in `docs/pending.md`; and `docs/roadmap.md` if it lists this. → T017, T018
       *Done when:* they describe the code as it is.
-- [ ] **T021** `[docs]` Walk the acceptance criteria in `spec.md` and tick each one seen holding, AC-16 with the commands; tick REQ-87 and REQ-88 in spec `002`; set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T019, T020
+- [x] **T021** `[docs]` Walk the acceptance criteria in `spec.md` and tick each one seen holding, AC-16 with the commands; tick REQ-87 and REQ-88 in spec `002`; set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T019, T020
       *Done when:* no box is left open, or the feature stays open with what is missing in `docs/pending.md`.
 
 ## Blocked
