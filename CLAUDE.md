@@ -104,6 +104,9 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `FollowedListens.kt` | Spec `043`: what was heard follows its file when it is moved or renamed, after a scan |
 | `Mixes.kt`, `MixCards.kt`, `DailyArtist.kt` | The mixes: their rules and renewal, pure Kotlin; the row of cards and when it is made again; and the artist of the day, kept in DataStore |
 | `QueueEditor.kt`, `QueueSheet.kt` | Spec `044`: taking a song out of the queue, clearing it and undoing either, and saving it as a playlist; and the sheet of the queue's options |
+| `Undo.kt` | Spec `046`: the one change to Favorites or a playlist that can be undone, and putting songs back in their places |
+| `SwipeRow.kt` | Spec `046`: the row that is swiped right to Favorites or left out of a list |
+| `Selection.kt`, `SelectionBar.kt` | Spec `046`: what is selected and in which order it acts, pure Kotlin; and the bar, the ticks and the sheet of a selection |
 | `QueueName.kt`, `QueueLeft.kt` | Spec `044`: what a queue was made from and how that is written; and the songs and time left, pure Kotlin |
 | `Radio.kt` | Radio: what is similar to a song, album, artist or genre, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
@@ -339,6 +342,10 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   saved as a playlist; its title bar says the songs, the length and when it ends. Checked on the phone over `adb`, and on the
   emulator with Android 11 the 12-hour format, Spanish and the light theme. Left: by ear and by hand, TalkBack, a restart, the
   SD card, and the whole library.
+- Spec `046` (Swipe and selection) is built: a song is swiped right into Favorites and, in a playlist or Favorites, left out of
+  it, with Undo; holding selects songs, albums, artists or genres, to act on all of them. Checked on the phone over `adb`, and on
+  the emulator with Android 11 the dark theme and Spanish. Left: by hand and by ear, TalkBack, the whole library on a release
+  build, a locked phone and the SD card.
 - Spec `045` (Audio output) is built: Now playing and Blaster's lock screen show the output in use and, with more than one, a
   sheet chooses it for Blaster alone. Merged by the user's decision before the check of REQ-5: whether Android moves only
   Blaster and whether the volume keys follow is unchecked, as is everything with real headphones. Checked on the phone over

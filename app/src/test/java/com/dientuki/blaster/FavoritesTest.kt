@@ -68,6 +68,24 @@ class FavoritesTest {
         scope.cancel()
     }
 
+    // Spec 046, AC-13
+    @Test
+    fun `changes nothing and raises the notice when a change to several songs cannot be saved`() = runBlocking {
+        val scope = CoroutineScope(coroutineContext + Job())
+        var failures = 0
+        val favorites = Favorites(FailingDao(listOf(one.path)), scope) { failures++ }
+        favorites.paths.first { it != null }
+
+        assertEquals(null, favorites.add(album).await())
+        assertEquals(null, favorites.remove(album.map { it.path }).await())
+        assertEquals(null, favorites.change(album).await())
+        assertFalse(favorites.putBack(listOf(one.path), listOf(two.path)).await())
+
+        assertEquals(4, failures)
+        assertEquals(listOf(one.path), favorites.paths.value)
+        scope.cancel()
+    }
+
     private class FailingDao(saved: List<String>) : FavoriteDao {
         private val rows = MutableStateFlow(saved)
 

@@ -72,6 +72,9 @@ fun PlaylistScreen(
     onDelete: (() -> Unit)? = actions?.delete,
     known: Boolean = true,
     summary: (@Composable () -> Unit)? = null,
+    swipesRight: Boolean = true,
+    swipedOut: ((Song) -> SwipeOut)? = null,
+    playlistId: Long? = null,
 ) {
     var order by remember(paths) { mutableStateOf(paths) }
     val unknownArtist = stringResource(R.string.unknown_artist)
@@ -92,16 +95,24 @@ fun PlaylistScreen(
         },
     )
 
+    // Spec 046, REQ-6 REQ-10
+    val selectable: (Song) -> Boolean = { it.available || swipedOut != null }
+    val (picks, chosen) = rememberSelecting(Tab.Tracks, songs, { it.path }, selectable, ready = known)
+
     Column(Modifier.fillMaxSize()) {
-        // Spec 038, REQ-12 REQ-15
-        TitleBar("", onBack) {
-            IconAction(
-                R.drawable.ic_share,
-                stringResource(R.string.playlist_export),
-                enabled = known && songs.isNotEmpty(),
-            ) {
-                scope.launch {
-                    if (!sharePlaylist(context, name, order, library, app.unknownArtists)) app.exportFailed()
+        if (picks.active) {
+            SelectionBar(Tab.Tracks, songs, chosen, { it.path }, selectable, { listOf(it) }, playlistId)
+        } else {
+            // Spec 038, REQ-12 REQ-15
+            TitleBar("", onBack) {
+                IconAction(
+                    R.drawable.ic_share,
+                    stringResource(R.string.playlist_export),
+                    enabled = known && songs.isNotEmpty(),
+                ) {
+                    scope.launch {
+                        if (!sharePlaylist(context, name, order, library, app.unknownArtists)) app.exportFailed()
+                    }
                 }
             }
         }
@@ -127,53 +138,60 @@ fun PlaylistScreen(
         ) {
             items(songs, key = { it.path }, contentType = { "song" }) { song ->
                 val spoken = stringResource(R.string.playlist_move_song, song.title)
-                ListRow(
-                    title = song.title,
-                    subtitle = joinedArtists(song),
-                    modifier = if (actions == null) {
-                        Modifier
-                    } else {
-                        reorderable(reorder, song.path).then(
-                            if (reorder.dragged == song.path) {
-                                Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
-                            } else {
-                                Modifier
-                            },
-                        )
-                    },
-                    onClick = { play(songs, song) }.takeIf { song.available },
-                    greyed = !song.available,
-                    titleLines = SONG_TITLE_LINES,
-                    sounding = song.path == LocalCurrentSong.current?.path,
-                    trailing = {
-                        FavoriteMark(song)
-                        Duration(song.seconds)
-                        if (actions != null) {
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .reorderHandle(reorder, song.path)
-                                    .semantics { contentDescription = spoken },
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    painterResource(R.drawable.ic_drag),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                val movable = actions != null && !picks.active
+                SwipeRow(
+                    modifier = if (movable) reorderable(reorder, song.path) else Modifier,
+                    enabled = reorder.dragged == null && !picks.active,
+                    onFavorite = if (swipesRight) favoriteSwipe(song) else null,
+                    onRemove = swipedOut?.invoke(song),
+                ) { offered ->
+                    ListRow(
+                        title = song.title,
+                        subtitle = joinedArtists(song),
+                        modifier = if (reorder.dragged == song.path) {
+                            Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                        } else {
+                            Modifier
+                        },
+                        onClick = if (picks.active) picks.tap(song) else { { play(songs, song) }.takeIf { song.available } },
+                        onLongClick = picks.start(song),
+                        selected = picks.selected(song),
+                        actions = offered,
+                        greyed = !song.available,
+                        titleLines = SONG_TITLE_LINES,
+                        sounding = song.path == LocalCurrentSong.current?.path,
+                        trailing = {
+                            FavoriteMark(song)
+                            Duration(song.seconds)
+                            if (movable) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .reorderHandle(reorder, song.path)
+                                        .semantics { contentDescription = spoken },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        painterResource(R.drawable.ic_drag),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            if (!picks.active) {
+                                SongOptions(
+                                    song = song,
+                                    onPlay = { play(songs, song) },
+                                    navigate = navigate,
+                                    openGreyed = true,
+                                    onRemove = actions?.let { { it.remove(song) } },
                                 )
                             }
-                        }
-                        SongOptions(
-                            song = song,
-                            onPlay = { play(songs, song) },
-                            navigate = navigate,
-                            openGreyed = true,
-                            onRemove = actions?.let { { it.remove(song) } },
-                        )
-                    },
-                ) {
-                    Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+                        },
+                    ) {
+                        Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+                    }
                 }
             }
         }
@@ -248,7 +266,12 @@ fun UserPlaylistScreen(
     shuffle: (List<Song>) -> Unit,
 ) {
     val app = LocalContext.current.applicationContext as BlasterApplication
+    val spoken = stringResource(R.string.playlist_remove_song)
     PlaylistScreen(
+        playlistId = playlist.id,
+        swipedOut = { song ->
+            SwipeOut(spoken) { app.changes.removeFromPlaylist(playlist.id, listOf(song)).await() }
+        },
         name = playlist.name,
         mark = markOf(PlaylistKind.Manual),
         paths = playlist.paths,
@@ -264,7 +287,7 @@ fun UserPlaylistScreen(
         play = play,
         shuffle = shuffle,
         actions = PlaylistActions(
-            remove = { app.playlists.remove(playlist.id, it.path) },
+            remove = { app.changes.removeFromPlaylist(playlist.id, listOf(it)) },
             move = { path, to -> app.playlists.move(playlist.id, path, to).await() },
             delete = { app.playlists.delete(playlist.id) },
         ),

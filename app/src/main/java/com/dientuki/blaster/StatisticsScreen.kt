@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -125,14 +126,22 @@ fun StatisticsScreen(onBack: () -> Unit, navigate: (Route, String) -> Unit, play
     val read = moments
     val failed = (read != null && read.moments == null) || (heard != null && heard.statistics == null)
 
+    // Spec 046, REQ-6
+    val ranked = remember(heard) { heard?.statistics?.songs.orEmpty().map { it.item } }
+    val (picks, chosen) = rememberSelecting(Tab.Tracks, ranked, { it.path }, { it.available }, ready = heard?.statistics != null)
+
     Column(Modifier.fillMaxSize()) {
-        TitleBar(stringResource(R.string.stats_title), onBack) {
-            if (!failed) {
-                IconAction(
-                    icon = if (asChart) R.drawable.ic_list else R.drawable.ic_statistics,
-                    description = stringResource(if (asChart) R.string.action_show_list else R.string.stats_show_chart),
-                    onClick = toggle,
-                )
+        if (picks.active) {
+            SelectionBar(Tab.Tracks, ranked, chosen, { it.path }, { it.available }, { listOf(it) })
+        } else {
+            TitleBar(stringResource(R.string.stats_title), onBack) {
+                if (!failed) {
+                    IconAction(
+                        icon = if (asChart) R.drawable.ic_list else R.drawable.ic_statistics,
+                        description = stringResource(if (asChart) R.string.action_show_list else R.string.stats_show_chart),
+                        onClick = toggle,
+                    )
+                }
             }
         }
         if (failed) {
@@ -156,7 +165,7 @@ fun StatisticsScreen(onBack: () -> Unit, navigate: (Route, String) -> Unit, play
             }
             stickyHeader(key = "tabs") {
                 Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-                    Tabs(Tab.entries, tab) { tab = it }
+                    Tabs(Tab.entries, tab, enabled = !picks.active) { tab = it }
                 }
             }
             if (statistics.songs.isEmpty()) {
@@ -170,7 +179,7 @@ fun StatisticsScreen(onBack: () -> Unit, navigate: (Route, String) -> Unit, play
                     Tab.Artists -> groups(statistics.artists) { navigate(Route.ArtistAlbums, it) }
                     Tab.Genres -> groups(statistics.genres) { navigate(Route.GenreAlbums, it) }
                     Tab.Albums -> albums(statistics.albums) { navigate(Route.AlbumDetail, it) }
-                    Tab.Tracks -> songs(statistics.songs, play)
+                    Tab.Tracks -> songs(statistics.songs, play, picks)
                 }
             }
         }
@@ -196,22 +205,27 @@ private fun LazyListScope.albums(found: List<Ranked<Album>>, open: (String) -> U
     }
 }
 
-private fun LazyListScope.songs(found: List<Ranked<Song>>, play: (List<Song>, Song) -> Unit) {
+private fun LazyListScope.songs(found: List<Ranked<Song>>, play: (List<Song>, Song) -> Unit, picks: Selecting<Song>) {
     val all = found.map { it.item }
     itemsIndexed(found, key = { _, it -> "song:${it.item.path}" }) { at, entry ->
         val song = entry.item
         // Spec 043, REQ-13
         val artists = if (LocalLibrary.current.songAt(song.path) == null) null else joinedArtists(song)
-        HeardRow(
-            at,
-            entry.times,
-            found.first().times,
-            song.title,
-            artists,
-            greyed = !song.available,
-            onClick = { play(all, song) }.takeIf { song.available },
-        ) {
-            Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+        SwipeRow(enabled = !picks.active, onFavorite = favoriteSwipe(song)) { actions ->
+            HeardRow(
+                at,
+                entry.times,
+                found.first().times,
+                song.title,
+                artists,
+                greyed = !song.available,
+                onClick = if (picks.active) picks.tap(song) else { { play(all, song) }.takeIf { song.available } },
+                onHold = picks.start(song),
+                selected = picks.selected(song),
+                actions = actions,
+            ) {
+                Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)
+            }
         }
     }
 }
@@ -225,6 +239,9 @@ private fun HeardRow(
     subtitle: String?,
     greyed: Boolean,
     onClick: (() -> Unit)?,
+    onHold: (() -> Unit)? = null,
+    selected: Boolean? = null,
+    actions: List<CustomAccessibilityAction> = emptyList(),
     cover: @Composable () -> Unit,
 ) {
     val bar = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
@@ -250,6 +267,9 @@ private fun HeardRow(
             .padding(horizontal = 12.dp),
         greyed = greyed,
         onClick = onClick,
+        onLongClick = onHold,
+        selected = selected,
+        actions = actions,
         trailing = {
             Text(
                 text = String.format(LocalConfiguration.current.locales[0], "%,d", times),

@@ -304,6 +304,13 @@ open class BlasterApplication : Application() {
         )
     }
 
+    // Spec 046, REQ-4
+    val undo by lazy { Undo(scope) { queueEditor.value?.changed() } }
+    val changes by lazy { UndoableChanges(favorites, playlists, undo, scope) }
+
+    // Spec 046, REQ-9 NFR-5
+    val selection = MutableStateFlow<Selection?>(null)
+
     // Spec 008, NFR-6
     private fun queue(notice: Notice) {
         scope.launch { notices.send(notice) }

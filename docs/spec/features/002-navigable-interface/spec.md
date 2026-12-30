@@ -332,12 +332,12 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [x] **REQ-74 (Hearts in one column)**: In every list of songs that marks the favorites with a heart, the hearts must be one under another, in
       the same column, whatever the length of the duration beside them, up to 99:59. A song with no known duration, as a greyed one may be, must leave the place of
       the duration empty, and its heart must not move into it. Added by the user on 2026-12-28.
-- [ ] **REQ-87 (Swiping a song)**: In the lists of songs that spec `046` names, the row must follow the finger to a side, and what will happen must show behind it.
+- [x] **REQ-87 (Swiping a song)**: In the lists of songs that spec `046` names, the row must follow the finger to a side, and what will happen must show behind it.
       - **To the right**, a heart and "Add to favorites" on a faint accent colour, which becomes solid once past a third of the row, where letting go adds the song. The row always goes back to its place, now with its heart. The row of a favorite, or of a greyed song, does not move.
       - **To the left**, in a playlist and in Favorites, "Remove" with a bin, as in the queue (REQ-15). Past a third of the row it leaves and those below close the gap; before, it goes back. Elsewhere the row does not move to that side.
 
       A notice then says what was done, with "Undo". Chosen by the user on 2026-12-30, for spec `046`.
-- [ ] **REQ-88 (Selecting)**: In the lists and grids that spec `046` names, holding an entry must select it, and from then on tapping one selects it or takes it out.
+- [x] **REQ-88 (Selecting)**: In the lists and grids that spec `046` names, holding an entry must select it, and from then on tapping one selects it or takes it out.
       - **An entry selected** has a tick in a red circle over its darkened cover, and its row a faint accent colour; in a grid, the cover has a red edge, and those not selected an empty circle in a corner. The options buttons and the handles go away meanwhile. The hearts and durations stay.
       - **The title bar** becomes that of the selection, or the search bar if there is one: an X that cancels it, how many are selected, as "3 songs" or "4 albums", and at the right a button that selects all, or none, and the options button. The tabs stay, dimmed. The mini
         player and the bottom bar do not change.
