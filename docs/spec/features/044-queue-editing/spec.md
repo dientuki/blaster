@@ -107,23 +107,23 @@ The names of REQ-9 are those of the music, or `playlist_favorites`, `tab_tracks`
 
 On the phone, everything is done on Soundwave (Article XV).
 
-- [ ] **AC-1**: Given an album playing, when the second song under "Up next" is swiped to the left, then the music does not cut, the total goes down by one song, and that song does not sound. When a song is swiped to the right, or let go before a third of
+- [x] **AC-1**: Given an album playing, when the second song under "Up next" is swiped to the left, then the music does not cut, the total goes down by one song, and that song does not sound. When a song is swiped to the right, or let go before a third of
       the row, then it stays.
-- [ ] **AC-2**: Given a song just taken out, when Undo is tapped, then it is back in its place.
-- [ ] **AC-3**: Given an album shuffled, when a song is taken out and shuffle is turned off, then the album is in its order without that song.
-- [ ] **AC-4**: Given a queue of ten songs with Repeat the queue chosen, when it is cleared, then the current song goes on, nothing follows, the menu shows Stop, the music stops when the song ends, and the album it came from is whole in Library. When it is cleared and Undo is
+- [x] **AC-2**: Given a song just taken out, when Undo is tapped, then it is back in its place.
+- [x] **AC-3**: Given an album shuffled, when a song is taken out and shuffle is turned off, then the album is in its order without that song.
+- [x] **AC-4**: Given a queue of ten songs with Repeat the queue chosen, when it is cleared, then the current song goes on, nothing follows, the menu shows Stop, the music stops when the song ends, and the album it came from is whole in Library. When it is cleared and Undo is
       tapped, then the songs and Repeat the queue are back.
-- [ ] **AC-5**: Given a radio, when it is cleared, then no song is added. Given a radio with a song taken out, when it adds songs, also after the app's process is ended and the app opened, then that song is not among them.
-- [ ] **AC-6**: Given a queue of three songs, then the time shown is now plus what is left of them; when the music is paused for a minute, then the time is one minute later. With the phone in 12-hour format, it is shown in that format.
-- [ ] **AC-7**: Given a radio, Repeat the queue or Random album chosen, then "∞" is shown in place of the end time; given all of Tracks shuffled, then neither is. The number of songs and their length are shown in all of them.
-- [ ] **AC-8**: Given queues from an album, a playlist, an artist, a genre, a mix, Tracks, and the radio of a song, then the sheet of each is headed by its name; when songs are moved and taken out, and the app's process is ended and the app opened, then the name is the same
+- [x] **AC-5**: Given a radio, when it is cleared, then no song is added. Given a radio with a song taken out, when it adds songs, also after the app's process is ended and the app opened, then that song is not among them.
+- [x] **AC-6**: Given a queue of three songs, then the time shown is now plus what is left of them; when the music is paused for a minute, then the time is one minute later. With the phone in 12-hour format, it is shown in that format.
+- [x] **AC-7**: Given a radio, Repeat the queue or Random album chosen, then "∞" is shown in place of the end time; given all of Tracks shuffled, then neither is. The number of songs and their length are shown in all of them.
+- [x] **AC-8**: Given queues from an album, a playlist, an artist, a genre, a mix, Tracks, and the radio of a song, then the sheet of each is headed by its name; when songs are moved and taken out, and the app's process is ended and the app opened, then the name is the same
       and the songs are still out.
-- [ ] **AC-9**: Given a reordered queue with a song in it twice and its first songs already heard, when it is saved as a playlist, then the playlist has all of them in the same order and that song once, and the queue goes on.
-- [ ] **AC-10 (failure)**: Given the dialog to save the queue, when the name is that of another playlist, then the dialog says so, what was typed is kept and nothing is saved.
-- [ ] **AC-11 (failure)**: Given a queue whose files in `music dev` were deleted, when a greyed song is taken out, then it goes away and the rest stay.
-- [ ] **AC-12**: `bin/test` passes tests, on the simulated player of `026`, of taking out and undoing with shuffle on and off, taking out during a crossfade, clearing and undoing during a radio, a radio that does not bring back a song, the length with songs of unknown
+- [x] **AC-9**: Given a reordered queue with a song in it twice and its first songs already heard, when it is saved as a playlist, then the playlist has all of them in the same order and that song once, and the queue goes on.
+- [x] **AC-10 (failure)**: Given the dialog to save the queue, when the name is that of another playlist, then the dialog says so, what was typed is kept and nothing is saved.
+- [x] **AC-11 (failure)**: Given a queue whose files in `music dev` were deleted, when a greyed song is taken out, then it goes away and the rest stay.
+- [x] **AC-12**: `bin/test` passes tests, on the simulated player of `026`, of taking out and undoing with shuffle on and off, taking out during a crossfade, clearing and undoing during a radio, a radio that does not bring back a song, the length with songs of unknown
       length, the cases with no end time, a save that fails, and the migration with its last queue.
-- [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

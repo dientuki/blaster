@@ -124,9 +124,13 @@ private fun PlaylistChoice(playlist: Playlist, checked: Boolean, there: Boolean,
 
 // Spec 008, REQ-1 REQ-2
 @Composable
-fun NewPlaylistDialog(onCreate: (String) -> Unit, onDismiss: () -> Unit) {
+fun NewPlaylistDialog(
+    onCreate: (String) -> Unit,
+    onDismiss: () -> Unit,
+    title: String = stringResource(R.string.playlist_new),
+) {
     NameDialog(
-        title = stringResource(R.string.playlist_new),
+        title = title,
         confirm = stringResource(R.string.playlist_create),
         onConfirm = onCreate,
         onDismiss = onDismiss,

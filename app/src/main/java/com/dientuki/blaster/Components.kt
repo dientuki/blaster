@@ -208,7 +208,12 @@ fun PlayButtons(enabled: Boolean, onPlay: () -> Unit, onShuffle: () -> Unit) {
 
 // Spec 002, REQ-62
 @Composable
-fun TitleBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun TitleBar(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    under: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -221,14 +226,16 @@ fun TitleBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable R
                 IconAction(R.drawable.ic_back, stringResource(R.string.action_back), onClick = onBack)
             }
         }
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f),
-            fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            under?.invoke()
+        }
         actions()
     }
 }

@@ -60,7 +60,7 @@ It widens the "Scope" of `docs/discovery.md`, by the user's decision of 2026-12-
 
 ## Interface
 
-What the screens show is in spec `002`, REQ-85, with what changed for it in REQ-13 and REQ-22, and in `docs/mockup/now-playing.html` and `docs/mockup/lock-screen.html`, as Article XIV asks. The user chose it on 2026-12-30 among four
+What the screens show is in spec `002`, REQ-86, with what changed for it in REQ-13 and REQ-22, and in `docs/mockup/now-playing.html` and `docs/mockup/lock-screen.html`, as Article XIV asks. The user chose it on 2026-12-30 among four
 sketches; the others were the name under the title, under the buttons, and between the two times of the song.
 
 ## Android Surface Delta

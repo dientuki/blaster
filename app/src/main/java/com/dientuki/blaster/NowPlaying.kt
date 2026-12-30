@@ -9,6 +9,12 @@ data class NowPlaying(
     // Spec 034, REQ-10 REQ-11
     val order: List<Int> = queue.indices.toList(),
     val repeats: Boolean = false,
+    // Spec 044, REQ-9
+    val name: QueueName? = null,
+    // Spec 044, NFR-3
+    val missing: Int = 0,
+    val missingSeconds: Long = 0,
+    val albumBrought: Boolean = false,
 ) {
     val song: Song get() = queue[index]
 

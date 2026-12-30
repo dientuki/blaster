@@ -184,6 +184,7 @@ fun OptionsSheet(
     covers: List<File>? = null,
     heart: Dp? = null,
     mark: Mark? = null,
+    pictured: Boolean = true,
     options: @Composable ColumnScope.() -> Unit = {},
 ) {
     ModalBottomSheet(
@@ -199,7 +200,7 @@ fun OptionsSheet(
             ) {
                 if (covers != null) {
                     PlaylistCover(covers, Modifier.size(48.dp), heart = heart)
-                } else {
+                } else if (pictured) {
                     Cover(cover, Modifier.size(48.dp))
                 }
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES, mark = mark)

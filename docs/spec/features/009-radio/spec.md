@@ -52,7 +52,8 @@ the current song at the moment it is chosen. A radio keeps its origin until it e
       added at the end, similar to the origin and not to the song that sounds then. What sounds and the
       order of the songs already in the queue must not change.
 - [x] **REQ-5 (No repeats)**: A radio must never add a song it has already added, nor one that is in the
-      queue. When no similar song is left, it adds nothing more and ends with its last song.
+      queue. When no similar song is left, it adds nothing more and ends with its last song. A song the user takes out of a radio does
+      not come back to it (spec `044`, REQ-5).
 - [ ] **REQ-6 (Similar songs)**: Choosing "Similar songs" must turn what is playing into the radio of the
       current song: the rest of the queue, before and after it, is removed and replaced by up to 50 similar
       songs, and it goes on as REQ-4 and REQ-5 say. The song must go on from where it is, without a cut, or

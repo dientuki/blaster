@@ -254,7 +254,7 @@ class PlaybackFailureTest : PlaybackBench() {
     }
 
     private fun choose(vararg songs: Made, from: Made = songs.first()) {
-        controller.playQueue(songs.map(::song), song(from))
+        controller.playQueue(songs.map(::song), song(from), name = null)
         idle()
     }
 

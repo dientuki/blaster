@@ -353,7 +353,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       mini player (REQ-4) shows what sounds, and tapping it is the only way to open Now playing. Added by the user on
       2026-12-26, for spec `029`; until then all of them opened Now playing.
 - [ ] **REQ-13 (Now playing)**: Under a title bar with the app's icon and its own name, `queue_now_playing`, and, at its
-      right, the audio output (REQ-85), the sleep timer (REQ-81) and the access to the queue, it must show the current song's cover, almost as wide as the screen; its title
+      right, the audio output (REQ-86), the sleep timer (REQ-81) and the access to the queue, it must show the current song's cover, almost as wide as the screen; its title
       and every artist, with the favorite button (REQ-56) and the options button (the sheet of REQ-51)
       at their right; on one row the album and, at the right, its genres; the visualizer (REQ-63), the
       real position and length of what sounds, and previous, play/pause and next. The album takes the
@@ -371,7 +371,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       - With no current song (REQ-40) the moon is dimmed, as the other buttons. In landscape (REQ-72) all of it is the same.
 
       What it does is in spec `041`. Chosen by the user on 2026-12-29, among four sketches.
-- [ ] **REQ-85 (Audio output)**: At the left of the sleep timer, Now playing must have a button with the icon of the output through which Blaster
+- [ ] **REQ-86 (Audio output)**: At the left of the sleep timer, Now playing must have a button with the icon of the output through which Blaster
       sounds: a speaker, headphones, USB or Bluetooth. Its name is not written there; it is spoken. With only one output, the phone's speaker, the button must be in its place, dimmed and doing nothing. With more, tapping it opens a bottom sheet, "Play Blaster on", with a row for each choice, one
       under the other: Automatic first, which says under it the output that Android uses now, and then each output connected, with its icon and its name. The one chosen is marked with the accent colour. Tapping
       one makes the choice and closes the sheet, which also closes if only one output is left. If the rows do not fit, they scroll.
@@ -397,7 +397,7 @@ which controls appear. Where it and this spec differ, the spec wins.
         before, it goes back. To the right it does nothing, and the handle still only moves. The current song cannot be swiped. A notice then says it was removed, with "Undo".
 
       Both added by the user on 2026-12-30, for spec `044`. With no current song there is neither total nor button.
-- [ ] **REQ-85 (Queue options)**: The button of REQ-15 must open the system's bottom sheet, headed by the name of the queue, which is what it was made from (spec `044`, REQ-9), as "Pier 3 radio" or "Iron Tide", with no cover, and under it the songs and the length of
+- [x] **REQ-85 (Queue options)**: The button of REQ-15 must open the system's bottom sheet, headed by the name of the queue, which is what it was made from (spec `044`, REQ-9), as "Pier 3 radio" or "Iron Tide", with no cover, and under it the songs and the length of
       REQ-15. It has "Save as playlist", which opens the dialog of a new playlist (REQ-61) with that title, and "Clear queue", dimmed when nothing follows, after which a notice offers "Undo". Chosen by the user on 2026-12-30.
 - [ ] **REQ-16 (One state)**: The mini player, Now playing, the queue, the media notification, the
       lock screen and the widget must always show the same current song and the same play/pause
@@ -566,7 +566,7 @@ which controls appear. Where it and this spec differ, the spec wins.
 
 - [ ] **REQ-22 (Lock screen)**: While music plays and the phone is locked, turning the screen on
       must show Blaster's screen over the lock screen. It is laid out as Now playing (REQ-13), with the
-      time, in the phone's 12 or 24 hour format, in place of the queue button, and before it the audio output (REQ-85) and what is left of the sleep timer (REQ-81), while one runs; a heart, which does
+      time, in the phone's 12 or 24 hour format, in place of the queue button, and before it the audio output (REQ-86) and what is left of the sleep timer (REQ-81), while one runs; a heart, which does
       nothing, only when the song is a favorite; and under the position, previous, play/pause and next,
       all working. It has no options button, shuffle, menu of REQ-30 or bottom bar. Changed by the user
       on 2026-12-26.
@@ -941,15 +941,15 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `sleep_minutes_left` | `%d minute left` / `%d minutes left` | Top of the sheet, and spoken (plural) |
 | `sleep_songs_left` | `%d song left` / `%d songs left` | Top of the sheet, and spoken (plural) |
 | `sleep_song_left` | `Until the song ends` | Top of the sheet, and spoken, where the button says "This song" |
-| `output_title` | `Play Blaster on` | Heading of the sheet of REQ-85 |
-| `output_automatic` | `Automatic` | Sheet of REQ-85 |
-| `output_automatic_now` | `Now: %s` | Sheet of REQ-85, under Automatic: the output Android uses |
-| `output_speaker` | `Phone speaker` | Sheet of REQ-85, and spoken |
+| `output_title` | `Play Blaster on` | Heading of the sheet of REQ-86 |
+| `output_automatic` | `Automatic` | Sheet of REQ-86 |
+| `output_automatic_now` | `Now: %s` | Sheet of REQ-86, under Automatic: the output Android uses |
+| `output_speaker` | `Phone speaker` | Sheet of REQ-86, and spoken |
 | `output_wired` | `Wired headphones` | The same |
 | `output_usb` | `USB audio` | The same, a USB output with no name |
 | `output_bluetooth` | `Bluetooth` | The same, a Bluetooth output with no name |
 | `output_other` | `Other output` | The same, any other kind with no name |
-| `output_spoken` | `Playing on %s` | Spoken: the button of REQ-85 |
+| `output_spoken` | `Playing on %s` | Spoken: the button of REQ-86 |
 | `output_failed` | `The output could not be changed.` | Notice, when Android does not obey |
 | `lock_swipe` | `Swipe to unlock` | Lock screen |
 | `lock_channel_name` | `Lock screen` | Notification channel in system settings |

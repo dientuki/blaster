@@ -246,8 +246,8 @@ private fun SearchBar(
 fun LibraryScreen(
     visit: Int,
     navigate: (Route, String) -> Unit,
-    play: (List<Song>, Song) -> Unit,
-    shuffle: (List<Song>) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
     playAlbum: (List<Song>, Song) -> Unit,
     shuffleAlbum: (List<Song>) -> Unit,
 ) {
@@ -274,8 +274,8 @@ fun GenreScreen(
     visit: Int,
     onBack: () -> Unit,
     navigate: (Route, String) -> Unit,
-    play: (List<Song>, Song) -> Unit,
-    shuffle: (List<Song>) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
     playAlbum: (List<Song>, Song) -> Unit,
     shuffleAlbum: (List<Song>) -> Unit,
 ) {
@@ -338,14 +338,16 @@ private fun Browser(
     albums: List<Album>,
     tracks: List<Song>,
     navigate: (Route, String) -> Unit,
-    play: (List<Song>, Song) -> Unit,
-    shuffle: (List<Song>) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
     playAlbum: (List<Song>, Song) -> Unit,
     shuffleAlbum: (List<Song>) -> Unit,
     visit: Int,
     onBack: (() -> Unit)? = null,
 ) {
     val library = LocalLibrary.current
+    // Spec 044, REQ-9
+    val tracksName = if (onBack == null) QueueName.Tracks else QueueName.Own(title)
     val app = LocalContext.current.applicationContext as BlasterApplication
     val loaded by app.library.collectAsStateWithLifecycle()
     val empty = onBack == null && loaded?.tracks?.isEmpty() == true
@@ -419,7 +421,7 @@ private fun Browser(
                                 icon = R.drawable.ic_shuffle,
                                 description = stringResource(R.string.action_shuffle),
                                 enabled = sortedTracks.any { it.available },
-                                onClick = { shuffle(sortedTracks) },
+                                onClick = { shuffle(sortedTracks, tracksName) },
                             )
                         }
                         IconAction(R.drawable.ic_search, stringResource(R.string.action_search)) {
@@ -521,14 +523,14 @@ private fun Browser(
                         ListRow(
                             title = song.title,
                             subtitle = joinedArtists(song),
-                            onClick = { play(sortedTracks, song) }.takeIf { song.available },
+                            onClick = { play(sortedTracks, song, tracksName) }.takeIf { song.available },
                             greyed = !song.available,
                             titleLines = SONG_TITLE_LINES,
                             sounding = song.path == LocalCurrentSong.current?.path,
                             trailing = {
                                 FavoriteMark(song)
                                 Duration(song.seconds)
-                                SongOptions(song, onPlay = { play(sortedTracks, song) }, navigate = navigate)
+                                SongOptions(song, onPlay = { play(sortedTracks, song, tracksName) }, navigate = navigate)
                             },
                         ) {
                             Cover(song.cover, Modifier.size(48.dp), greyed = !song.available)

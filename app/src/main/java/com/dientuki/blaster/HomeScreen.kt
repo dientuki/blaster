@@ -68,7 +68,7 @@ fun HomeScreen(
     refreshes: Int,
     onRefresh: () -> Unit,
     navigate: (Route, String) -> Unit,
-    play: (List<Song>, Song) -> Unit,
+    play: PlayQueue,
     playAlbum: (List<Song>, Song) -> Unit,
     shuffleAlbum: (List<Song>) -> Unit,
     playPlaylist: (PlaylistRef, List<Song>, Song) -> Unit,
@@ -122,14 +122,16 @@ fun HomeScreen(
                         when (section) {
                             // Spec 019, REQ-1 REQ-12
                             HomeSection.RecentlyPlayed -> if (played.isNotEmpty()) {
-                                Section(section.title) { Tiles(played, navigate, play) }
+                                Section(section.title) {
+                                    Tiles(played, navigate) { songs, from -> play(songs, from, QueueName.History) }
+                                }
                             }
                             // Spec 016, REQ-1 REQ-3
                             // Spec 039, NFR-2
                             HomeSection.ForYou -> if (cards.isNotEmpty()) {
                                 Section(section.title) {
                                     key(mixes?.madeAt) {
-                                        MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first()) }, showMixOptions)
+                                        MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first(), it.name) }, showMixOptions)
                                     }
                                 }
                             }

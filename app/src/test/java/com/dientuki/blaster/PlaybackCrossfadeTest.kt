@@ -97,7 +97,7 @@ class PlaybackCrossfadeTest : PlaybackBench() {
 
     @Test
     fun `another queue leaves only the chosen song, at full volume`() =
-        changedByHand({ controller.playQueue(listOf(song(four)), song(four)) }, before = "four", during = "four")
+        changedByHand({ controller.playQueue(listOf(song(four)), song(four), name = null) }, before = "four", during = "four")
 
     private fun changedByHand(act: () -> Unit, before: String, during: String) {
         start(one, two, three, four)
@@ -155,7 +155,7 @@ class PlaybackCrossfadeTest : PlaybackBench() {
 
     @Test
     fun `a radio keeps its queue and mark after a crossfade`() = sameAfterwards {
-        controller.playRadio(listOf(song(one), song(two), song(three), song(four)), RadioOrigin.OfSong(song(one).id))
+        controller.playRadio(listOf(song(one), song(two), song(three), song(four)), RadioOrigin.OfSong(song(one).id), name = null)
         await("the radio") { app.nowPlaying.value?.radio == true }
     }
 

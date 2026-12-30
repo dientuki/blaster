@@ -47,7 +47,7 @@ class PlaybackQueueTest : PlaybackBench() {
     @Test
     fun `a radio is brought back as a radio`() {
         start(*many)
-        controller.playRadio(many.take(7).map(::song), RadioOrigin.OfSong(song(many[0]).id))
+        controller.playRadio(many.take(7).map(::song), RadioOrigin.OfSong(song(many[0]).id), name = null)
         await("the radio to be saved") { savedQueue()?.kind == QueueKind.SongRadio }
         controller.pause()
         advance(500)
@@ -98,7 +98,7 @@ class PlaybackQueueTest : PlaybackBench() {
         play(one, two)
         await("the first queue") { savedQueue()?.paths?.size == 2 }
 
-        controller.playQueue(listOf(song(three), song(four), song(five)), song(three))
+        controller.playQueue(listOf(song(three), song(four), song(five)), song(three), name = null)
         repeat(50) {
             advance(10)
             val saved = savedQueue()!!
@@ -207,7 +207,7 @@ class PlaybackQueueTest : PlaybackBench() {
     }
 
     private fun startRadio() {
-        controller.playRadio(many.take(7).map(::song), RadioOrigin.OfSong(song(many[0]).id))
+        controller.playRadio(many.take(7).map(::song), RadioOrigin.OfSong(song(many[0]).id), name = null)
         await("the radio") { app.nowPlaying.value?.radio == true && soundingSongs().size == 1 }
     }
 }

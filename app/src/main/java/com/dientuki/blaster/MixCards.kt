@@ -32,28 +32,17 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-private const val CENTURY = 100
-
-class MixCard(val title: String, val covers: List<File>, val songs: List<Song>)
+class MixCard(val title: String, val covers: List<File>, val songs: List<Song>, val name: QueueName)
 
 // Spec 016, REQ-3 REQ-4 NFR-3
 // Spec 036, REQ-8
 fun Library.mixCards(mixes: MixSet?, resources: Resources): List<MixCard> =
     mixes?.mixes.orEmpty().mapNotNull { mix ->
         val songs = shownSongs(mix)
-        if (songs.isEmpty()) null else MixCard(titleOf(mix, resources), firstCovers(songs.asSequence()), songs)
+        if (songs.isEmpty()) return@mapNotNull null
+        val name = QueueName.OfMix(mix.kind, mix.name, mix.decade)
+        MixCard(mixTitle(name, resources), firstCovers(songs.asSequence()), songs, name)
     }
-
-private fun titleOf(mix: Mix, resources: Resources): String = when (mix.kind) {
-    MixKind.BecauseYouPlayed -> resources.getString(R.string.mix_because_you_played, mix.name)
-    MixKind.NeverPlayed -> resources.getString(R.string.mix_never_played)
-    MixKind.Genre -> resources.getString(R.string.mix_genre, mix.name)
-    MixKind.Decade -> resources.getString(R.string.mix_decade, mix.decade % CENTURY)
-    MixKind.ArtistOfTheDay -> resources.getString(R.string.mix_artist_of_the_day)
-    MixKind.Together -> resources.getString(R.string.mix_together)
-    MixKind.NotHeard -> resources.getString(R.string.mix_not_heard)
-    MixKind.OnRepeat -> resources.getString(R.string.mix_on_repeat)
-}
 
 // Spec 002, REQ-58
 // Spec 036, REQ-14

@@ -37,6 +37,7 @@ sealed interface Notice {
     data class PlaylistImported(val name: String, val notFound: Int) : Notice
     data object RulesSaveFailed : Notice
     data object HeardFailed : Notice
+    data class QueueSaved(val name: String) : Notice
 }
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
@@ -158,6 +159,8 @@ open class BlasterApplication : Application() {
 
     // Spec 025, REQ-3
     val crossfading = MutableStateFlow<Crossfading?>(null)
+    // Spec 044, REQ-1
+    val queueEditor = MutableStateFlow<QueueEditor?>(null)
 
     // Spec 028, NFR-3
     val spectrumWatch by lazy {
@@ -279,6 +282,8 @@ open class BlasterApplication : Application() {
 
     // Spec 038, REQ-18
     fun exportFailed() = queue(Notice.PlaylistExportFailed)
+
+    fun queueSaved(name: String) = queue(Notice.QueueSaved(name))
 
     // Spec 018, REQ-3 NFR-6
     // Spec 034, REQ-12

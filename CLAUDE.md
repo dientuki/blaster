@@ -41,8 +41,8 @@ TypeScript/React equivalent (`docs/discovery.md` has the table).
 | `docs/screenshots/` | The pictures of the README, with made-up music, and the credits of their CC0 covers |
 | `docs/spec/features/NNN-slug/` | One directory per feature spec |
 
-`PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
-`PlaybackKeysTest`, `PlaybackQueueTest`, `PlaybackSleepTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018`, `040` and `041`). `BlasterApplication` and
+`PlaybackBench.kt` starts the real `PlaybackService` for `PlaybackCrossfadeTest`, `PlaybackEditTest`, `PlaybackEndTest`, `PlaybackFailureTest`,
+`PlaybackKeysTest`, `PlaybackQueueTest`, `PlaybackSleepTest`, `PlaybackSoundTest` and `PlaybackStateTest` (specs `026`, `018`, `040`, `041` and `044`). `BlasterApplication` and
 `PlaybackService` are `open` only for it: it replaces the loop that guards the main thread, which never ends in a test,
 the scheduling of the background measuring and the builder of each player.
 
@@ -57,7 +57,7 @@ even while upgrades may wipe it: Room refuses to open a changed schema under the
 `PlaylistDatabase` is the exception to the wiping: a change to its tables ships a migration. `PlaylistMigrationTest`
 demands that migration and its test data for each new version. The debug APK carries the exported schemas, which the
 test reads from its assets; the release APK does not. It is at
-version 8 (spec `042`), and no APK built before it may be installed over it. Nor may one built before spec
+version 9 (spec `044`), and no APK built before it may be installed over it. Nor may one built before spec
 `017`: it cannot read a saved album queue.
 
 The sources are in `com.dientuki.blaster`; only the file readers have a package of their own,
@@ -103,6 +103,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Statistics.kt`, `StatisticsScreen.kt` | Spec `043`: what was heard most in a period, pure Kotlin; and its screen, a list or a chart |
 | `FollowedListens.kt` | Spec `043`: what was heard follows its file when it is moved or renamed, after a scan |
 | `Mixes.kt`, `MixCards.kt`, `DailyArtist.kt` | The mixes: their rules and renewal, pure Kotlin; the row of cards and when it is made again; and the artist of the day, kept in DataStore |
+| `QueueEditor.kt`, `QueueSheet.kt` | Spec `044`: taking a song out of the queue, clearing it and undoing either, and saving it as a playlist; and the sheet of the queue's options |
+| `QueueName.kt`, `QueueLeft.kt` | Spec `044`: what a queue was made from and how that is written; and the songs and time left, pure Kotlin |
 | `Radio.kt` | Radio: what is similar to a song, album, artist or genre, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
@@ -328,5 +330,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   month, a year or all time, and what was heard follows a moved file. Checked on the phone over `adb`, and on the emulator with
   Android 11 the light theme and Spanish. Left: the SD card, a wiped library, the whole library, by ear that no music cuts, and
   the scrolling on a release build.
+- Spec `044` (Queue editing) is built: a song is swiped out of the queue, the queue is cleared, either is undone, and it is
+  saved as a playlist; its title bar says the songs, the length and when it ends. Checked on the phone over `adb`, and on the
+  emulator with Android 11 the 12-hour format, Spanish and the light theme. Left: by ear and by hand, TalkBack, a restart, the
+  SD card, and the whole library.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

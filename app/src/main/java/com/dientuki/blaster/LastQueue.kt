@@ -24,6 +24,8 @@ data class SavedQueue(
     val kind: QueueKind,
     val origin: String? = null,
     val atEnd: AfterQueue = AfterQueue.Stop,
+    val name: QueueName? = null,
+    val takenOut: Set<String> = emptySet(),
 ) {
     fun sameSongsAs(other: SavedQueue): Boolean =
         copy(place = other.place, positionMs = other.positionMs) == other
@@ -41,6 +43,8 @@ class RestoredQueue(
     val left: Int,
     val library: Library,
     val atEnd: AfterQueue,
+    val name: QueueName? = null,
+    val takenOut: Set<String> = emptySet(),
 ) {
     fun nowPlaying(): NowPlaying = NowPlaying(
         queue = order.map { songs[it] },
@@ -50,6 +54,7 @@ class RestoredQueue(
         radio = radio != null,
         order = order,
         repeats = atEnd == AfterQueue.Repeat && radio == null,
+        name = name,
     )
 }
 
@@ -105,7 +110,15 @@ fun restored(saved: SavedQueue, sources: QueueSources): RestoredQueue? {
         left = saved.paths.size - kept.size,
         library = sources.library,
         atEnd = saved.atEnd,
+        name = saved.name ?: saved.origin?.let { sources.library.nameOf(saved.kind, it) },
+        takenOut = saved.takenOut,
     )
+}
+
+// Spec 044, NFR-5
+private fun Library.nameOf(kind: QueueKind, saved: String): QueueName? = when (kind) {
+    QueueKind.Album -> albumAt(saved)?.let { album(it) }?.let { QueueName.Own(it.title) }
+    else -> radioOrigin(kind, saved)?.let { radioName(it) }
 }
 
 // Spec 018, REQ-8 NFR-6
@@ -176,6 +189,8 @@ class LastQueue(
             kind = state.kind,
             origin = state.origin,
             atEnd = state.atEnd,
+            name = queueNameOf(state.name),
+            takenOut = dao.takenOut().toSet(),
         )
     }
 
@@ -201,7 +216,9 @@ class LastQueue(
                                 queue.kind,
                                 queue.origin,
                                 queue.atEnd,
+                                name = queue.name?.text,
                             ),
+                            queue.takenOut.map(::QueueTakenOutEntity),
                         )
                     }
                     written = queue

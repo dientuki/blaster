@@ -24,7 +24,7 @@ together.
 
 ## Before starting
 
-Spec `002` (REQ-13, REQ-22, REQ-85), the mockup and the scope of `docs/discovery.md` already say what this feature changes.
+Spec `002` (REQ-13, REQ-22, REQ-86), the mockup and the scope of `docs/discovery.md` already say what this feature changes.
 
 **T004 is a gate.** T005 to T007 are not started until its results are in the table of `plan.md`. If the output cannot be moved for Blaster alone, or the volume keys do not follow it, stop: the user decides between taking the choice out and Android's
 own panel, and the spec, the plan and these tasks are changed first. T001 to T003 do not wait for it, but no version is published with them alone: the button would be active and do nothing.
@@ -41,7 +41,7 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
       `PlaybackOutputTest.kt` and what it needs of `PlaybackBench.kt`. → T001
       *Done when:* `bin/test` passes in `PlaybackOutputTest` connecting and disconnecting, playing and paused, and that the route of the player that left is ignored; the other `Playback…Test` files pass unchanged.
 - [ ] **T003** `[app]` Add the texts of `spec.md` to `strings.xml` in both languages, the icons, and in `AudioOutput.kt` the button, left of the sleep timer in `NowPlayingScreen.kt` and before what is left of it in `LockScreenActivity.kt`, dimmed with one
-      output (REQ-1, REQ-2, REQ-7; `002`, REQ-13, REQ-22, REQ-85). → T002
+      output (REQ-1, REQ-2, REQ-7; `002`, REQ-13, REQ-22, REQ-86). → T002
       *Done when:* `bin/build`, `bin/test` (with `TranslationTest`) and `bin/lint` exit 0.
 
 ### Group 2 — the check
@@ -57,7 +57,7 @@ The code is in `app/src/main/java/com/dientuki/blaster/`, the tests in `app/src/
       *Done when:* `bin/test` passes the cases of the choice in `PlaybackOutputTest`: a crossfade, not obeyed playing and paused, the three cases of unplugging with the notices in either order, and the choice after the service ends.
 - [ ] **T006** `[app]` Make the fade on output change and the wait for sound follow a chosen output, in `SoundGate.kt` and `PhoneSound.kt`, by what T004 found of the volume that is read (NFR-2). → T005
       *Done when:* `bin/test` passes both cases in `PlaybackOutputTest`, and `PlaybackSoundTest` unchanged.
-- [ ] **T007** `[app]` Write the sheet in `AudioOutput.kt`, opened by the button on both screens, and the notice in `BlasterApp.kt` (REQ-4, REQ-7; `002`, REQ-85). → T005
+- [ ] **T007** `[app]` Write the sheet in `AudioOutput.kt`, opened by the button on both screens, and the notice in `BlasterApp.kt` (REQ-4, REQ-7; `002`, REQ-86). → T005
       *Done when:* `bin/build`, `bin/test` and `bin/lint` exit 0; the sheet closes when one output is left, and outlives a rotation.
 
 ### Group 4 — the checks
@@ -76,7 +76,7 @@ One installation for all. The volume, the fades, the crossfade and the theme are
 - [ ] **T011** `[docs]` In `CLAUDE.md`, add this spec to the current state and the new files to the layout. Tick it in `docs/roadmap.md`. In `docs/pending.md`, leave what is still open, among it the name of a Bluetooth output on Android 17. → T008, T010
       *Done when:* the three agree with the code.
 - [ ] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding: AC-7 by the test of T005 and, only if Android ever refuses, on the phone; AC-11 and AC-12 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the
-      merged manifest against those of `master`. Tick REQ-85 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T011
+      merged manifest against those of `master`. Tick REQ-86 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T011
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
 ## Blocked
