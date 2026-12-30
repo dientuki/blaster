@@ -36,10 +36,10 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
       Playlists, where it starts empty, and while sending songs, where it starts with them.
 - [x] **REQ-2 (Name)**: A name must not be blank, nor equal to another playlist's or to "Favorites",
       ignoring case and the spaces around it. A refused name must be explained and what was typed kept.
-- [ ] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
+- [x] **REQ-3 (Send a song)**: From a song's options, the user must be able to send it to one or
       several playlists in one go, and to a new one. It goes first in each, so that the playlist's cover
       (`036`), made of its first songs, changes with it. Changed by the user on 2026-12-30; until then it went last.
-- [ ] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
+- [x] **REQ-4 (Send an album or an artist)**: From the options of an album or an artist (002, REQ-53 and
       REQ-55), the user must be able to send all their available songs in the same way. They go first
       in each playlist, before those it had, in the album's order, and an artist's album by album. Decided by the user on
       2026-12-24; that they go first and not last, on 2026-12-30.
@@ -57,10 +57,10 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
 - [x] **REQ-8 (Play)**: Tapping a song must play the playlist from it, and Play from its first song
       that can be played; the playlist, in its order and without its unavailable songs, becomes the
       queue.
-- [ ] **REQ-9 (Shuffle)**: A playlist must be playable shuffled. While the queue comes from a playlist,
+- [x] **REQ-9 (Shuffle)**: A playlist must be playable shuffled. While the queue comes from a playlist,
       Shuffle and "Random album" must be enabled (002, REQ-29 and REQ-30), whatever albums its songs
       belong to, also after Play next or Add to queue. A queue from Tracks or History keeps them
-      disabled.
+      disabled. *The last sentence no longer applies: since spec `034` any queue can be shuffled.*
 
 **Changing**
 
@@ -70,7 +70,7 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
       dragging it. Unavailable songs move too.
 - [x] **REQ-12 (Delete)**: The user must be able to delete a playlist, after confirming in a dialog that
       names it and says that the music files are not touched.
-- [ ] **REQ-16 (Rename)**: The user must be able to rename one of their playlists from its options in Playlists, in a
+- [x] **REQ-16 (Rename)**: The user must be able to rename one of their playlists from its options in Playlists, in a
       dialog that starts with its name. REQ-2 applies, but its own name is not a repeated one. Its songs and their
       order must not change. Favorites cannot be renamed. Added by the user on 2026-12-29.
 - [x] **REQ-13 (Queue apart)**: Changing or deleting a playlist must not change a queue already made
@@ -78,7 +78,7 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
 
 **Missing songs**
 
-- [ ] **REQ-14 (Greyed)**: A song that is unavailable (007, REQ-7) must stay in its place in the
+- [x] **REQ-14 (Greyed)**: A song that is unavailable (007, REQ-7) must stay in its place in the
       playlist, greyed, with its title, artists and cover, count as one of its songs and do nothing when
       tapped. It must recover by itself. A song the library does not know yet, as after a wipe, shows its
       file name and "Unknown artist", as in Favorites (002, REQ-57). A playlist with no available song must still open, with Play
@@ -89,8 +89,9 @@ shows the songs of a playlist, which this spec reuses, and stays the first entry
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Kept)**: A playlist and every change to it must survive closing the app, its process
+- [x] **NFR-1 (Kept)**: A playlist and every change to it must survive closing the app, its process
       being killed and restarting the phone. A change must be saved as soon as it is made.
+      *The restart was seen on the emulator with Android 11, 2026-12-30.*
 - [x] **NFR-2 (Scans)**: No scan, whatever it finds or misses, may take a song out of a playlist or
       change its order.
 - [x] **NFR-3 (Upgrades)**: Playlists must survive every upgrade of the app, also one that wipes the
@@ -138,7 +139,7 @@ Article VIII is on hold.
       there are no playlists yet, and no made-up name appears.
 - [x] **AC-2**: When the user creates "Road" from Playlists and sends a song to it from Tracks, then
       "Road" shows 1 song, with that song's cover, and playing it sounds that song.
-- [ ] **AC-3**: Given two playlists with songs, when a song is sent to both in one go, then it is first in each and their covers show its own;
+- [x] **AC-3**: Given two playlists with songs, when a song is sent to both in one go, then it is first in each and their covers show its own;
       when its options are opened again, then both appear as already holding it.
 - [x] **AC-4**: When a song is sent to a new playlist, then the playlist exists with that song in it.
 - [x] **AC-5 (failure)**: Given "Road", when the user tries to create " road ", then the app says the
@@ -174,7 +175,7 @@ Article VIII is on hold.
       missing songs are last, in the album's order, and the one it had is there once, in its place; when
       the album's options are used again, then the playlist appears as already holding it. When an artist
       is sent to a new playlist, then it holds their available songs, album by album.
-- [ ] **AC-16**: When "Road" is renamed to "Autumn" from its options, then it appears as "Autumn", in its place by name,
+- [x] **AC-16**: When "Road" is renamed to "Autumn" from its options, then it appears as "Autumn", in its place by name,
       with the same songs in the same order; "road" is accepted for "Road", another playlist's name or "favorites" is
       refused as taken, and Cancel changes nothing. The options of Favorites have no Rename.
 
@@ -183,12 +184,13 @@ The test song of AC-10 goes in a folder made for the test, and only it is remove
 
 ## Bugs found
 
-- **BUG-1** — **Open. 2026-12-30, AC-2: in landscape the keyboard hides the name field.** Seen on the emulator with
+- **BUG-1** — **Fixed, 2026-12-30. AC-2: in landscape the keyboard hides the name field.** Seen on the emulator with
   Android 11, debug build.
   - Steps: turn the phone, open Playlists, tap +, tap Playlist, and type.
   - Expected: the field with what is typed, and Create. Seen: the title, Cancel and Create; the field has no room and
     what is typed cannot be read. Create is not hidden.
-  - Not tried on the phone, nor in the other dialogs that ask for a name.
+  - Fix: in landscape the dialog for a name, the one every place opens, has no title and puts the field and its buttons in
+    one row. Seen on the emulator (new and renamed, with the text of a taken name) and on Soundwave (new).
 
 ## Out of Scope
 

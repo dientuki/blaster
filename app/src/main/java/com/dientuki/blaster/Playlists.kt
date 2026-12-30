@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.stateIn
 data class Playlist(val id: Long, val name: String, val paths: List<String>)
 
 // Spec 008, REQ-5
-fun withAdded(saved: List<String>, paths: List<String>): List<String> = (saved + paths).distinct()
+fun withAdded(saved: List<String>, paths: List<String>): List<String> = (paths - saved.toSet()).distinct() + saved
 
 // Spec 008, REQ-10
 fun <T> without(saved: List<T>, entry: T): List<T> = saved.filterNot { it == entry }

@@ -110,7 +110,7 @@ of the spec's table enters `strings.xml` with the task that first shows it.
 
 ### Group 4 — phone
 
-- [ ] **T010** `[phone]` Note how many favorites there are and the first three. Install once over the current version,
+- [x] **T010** `[phone]` Note how many favorites there are and the first three. Install once over the current version,
       without uninstalling, and check daily use. → T008, T009
       1. Library is there without a scan from scratch; Favorites is as noted; Playlists says there are none,
          and no made-up name appears (AC-1).
@@ -134,7 +134,7 @@ of the spec's table enters `strings.xml` with the task that first shows it.
          stutter; dragging to the edge scrolls the list; moving the first row does not make it jump (NFR-5).
 
       *Done when:* the user confirms the two.
-- [ ] **T012** `[phone]` Check what goes missing, with a playlist of songs on the SD card, in internal storage and in
+- [x] **T012** `[phone]` Check what goes missing, with a playlist of songs on the SD card, in internal storage and in
       a folder made for the test. → T010
       1. Eject the card: its songs are greyed in their place and do nothing, the count stays, and Play sounds
          the others. Put it back: they recover (AC-9).
@@ -143,7 +143,7 @@ of the spec's table enters `strings.xml` with the task that first shows it.
       3. Remove the test folder in Folders: its songs are greyed. Add it again and scan: they recover (AC-11).
 
       *Done when:* the user confirms the three. Only the files put there for the test are deleted (Article II).
-- [ ] **T013** `[phone]` Check that playlists and Favorites survive a wiped library, with a throwaway build that raises
+- [x] **T013** `[phone]` Check that playlists and Favorites survive a wiped library, with a throwaway build that raises
       the version of `LibraryDatabase` by one and is not committed. It takes two scans of some 8 minutes, and
       also closes T011 of 015. → T011, T012
       1. Install it and open it: the library is scanned again, and meanwhile the playlists and Favorites keep
@@ -168,15 +168,15 @@ of the spec's table enters `strings.xml` with the task that first shows it.
 
 ### Group 6 — songs sent go first (spec 0.6.0, 2026-12-30)
 
-- [ ] **T016** `[app]` In `Playlists.kt`, make `withAdded` put the missing songs before those saved, in the order sent, each once; those
+- [x] **T016** `[app]` In `Playlists.kt`, make `withAdded` put the missing songs before those saved, in the order sent, each once; those
       already there keep their place (REQ-3, REQ-4, REQ-5). In `PlaylistsTest.kt`, change its test and add one that sends several songs to a
       playlist that has others, one of them already in it. Leave `ImportCopy.kt` as it is.
       *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, with the tests of the imports unchanged.
-- [ ] **T019** `[app]` Fix BUG-1 of `spec.md` ("Bugs found"): in landscape, with the keyboard open, the dialog for a name in `AddToPlaylist.kt`
+- [x] **T019** `[app]` Fix BUG-1 of `spec.md` ("Bugs found"): in landscape, with the keyboard open, the dialog for a name in `AddToPlaylist.kt`
       gives the field no room. Check every place that opens that dialog.
       *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, and on the emulator (`bin/emulator start 30`) the field, what is typed in it
       and Create are all in sight in landscape and in portrait.
-- [ ] **T017** `[phone]` On Soundwave, over `adb` (Article XV). → T016, T019
+- [x] **T017** `[phone]` On Soundwave, over `adb` (Article XV). → T016, T019
       1. Send a song to two playlists with songs: it is first in both, and their covers show its own (AC-3).
       2. Send an album to a playlist that holds one of its songs: the rest go first, in the album's order, and that one keeps its place.
       3. Join a `.m3u8` with a playlist: what was missing goes last.
@@ -184,8 +184,11 @@ of the spec's table enters `strings.xml` with the task that first shows it.
       4. In landscape, tap +, then Playlist, and type a name: the field and Create are in sight (BUG-1).
 
       *Done when:* the four are seen holding.
-- [ ] **T018** `[docs]` Tick REQ-3, REQ-4 and AC-3 in `spec.md`, and mark BUG-1 Fixed there and in `docs/bugs.md`. → T017
+- [x] **T018** `[docs]` Tick REQ-3, REQ-4 and AC-3 in `spec.md`, and mark BUG-1 Fixed there and in `docs/bugs.md`. → T017
       *Done when:* the boxes say what was seen.
+
+T010, T012 and T013 were ticked on 2026-12-30 from the criteria of `spec.md` already seen holding (AC-1 to AC-15). T011 and
+T015 wait for NFR-5: a playlist of 1,000 songs.
 
 ## Blocked
 

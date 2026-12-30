@@ -1,6 +1,6 @@
 ---
 title: Navigable Interface
-spec_version: 0.72.0
+spec_version: 0.73.0
 created_at: 2026-12-24
 last_updated: 2026-12-30
 status: Approved
@@ -493,6 +493,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       cannot be confirmed; one already taken is explained in the dialog, which keeps what was typed. A notice
       says where the songs were added, and the sheet closes. When saving fails, the sheet closes and a notice
       says so. Favorites is not listed. Added on 2026-12-25, for spec `008`. Nor are smart playlists: 2026-12-29, for spec `042`.
+      The songs go first in each playlist: 2026-12-30, for spec `008`. In landscape the dialog for a name, new or renamed,
+      has no title and puts the field and its buttons in one row, so that the keyboard leaves them in sight: 2026-12-30.
 - [x] **REQ-82 (Rules of a smart playlist)**: Creating or editing a smart playlist must open a screen that belongs to Playlists, with the mini player and the bottom
       bar. From the top:
       - **Title bar**: a button to close it, "New smart playlist" or "Edit rules", and Save, dimmed with no name or no rule. Save opens the playlist (REQ-83).

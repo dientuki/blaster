@@ -91,7 +91,7 @@ Checked on 2026-12-26 on Soundwave, driven over `adb`.
 
 ### 008 Playlists
 
-- [ ] NFR-5: a playlist of 1,000 songs, dragging included.
+- [ ] NFR-5: a playlist of 1,000 songs, dragging included. T011 and T015 stay open for it.
 
 ### 009 Radio
 
