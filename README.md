@@ -23,23 +23,33 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 
 ## What you get
 
-- **A library that respects your tags.** Browse by artist, album, genre or track, as a grid or a list, sort it by name,
-  year or date added, and search it as you type.
+- **A library that respects your tags.** Browse by artist, album, genre, decade or track, as a grid or a list, sort it by
+  name, year or date added, and search it as you type. Choose which tabs you see and in which order.
 - **A Home that is yours.** What you played last, the albums you added last, a few at random, and up to
   eight mixes made from your own library: a genre, a decade, the artist of the day, what you have on repeat,
-  what you have never played.
-- **Radio without the internet.** Start from a song, an album, an artist or a genre, and Blaster keeps adding
-  similar songs from your own library. A rare genre in common counts for more than both being "Rock".
-- **Even volume.** Songs that carry loudness information play at a matching level, so you don't reach
-  for the volume button.
+  what you have never played. Your most used playlists are there too, and pulling down refreshes it.
+- **Radio without the internet.** Start from a song, an album, an artist, a genre or a decade, and Blaster keeps
+  adding similar songs from your own library. A rare genre in common counts for more than both being "Rock".
+- **Even volume.** Songs play at a matching level, so you don't reach for the volume button. Blaster measures the ones
+  that carry no loudness information while the phone is locked and charging, and never writes to the files.
 - **Crossfade that knows when to stay out.** Songs blend into each other for 1 to 12 seconds, while
   albums played in order are left as they were recorded, with no gap between their songs.
-- **A queue you control.** Shuffle an album, an artist or the whole library, drag songs to reorder them, and choose what
-  follows the last one: stop, its whole album, similar songs, a random album or the queue again.
+- **A queue you control.** Shuffle an album, an artist or the whole library, drag songs to reorder them, swipe one
+  out, undo it, or save it all as a playlist. Choose what follows the last song: stop, its whole album, similar songs,
+  a random album or the queue again.
 - **It picks up where you left off.** The last queue is there when you come back, paused at the same spot.
-- **Favorites and playlists**, reordered by dragging, each with a cover made from those of its songs.
+- **Favorites and playlists**, reordered by dragging, each with a cover made from those of its songs. Swipe a song to add it to
+  Favorites, or hold to select several and act on them all.
+- **Smart playlists.** Write the rules, and the playlist finds its songs by itself.
+- **What you really listen to.** The artists, albums, genres and songs you heard most in a month, a year or all time,
+  counted on your phone and kept there.
 - **Your playlists are yours to take.** Share one as a `.m3u8` file, bring in one made by another player, or save a
   copy of them all and bring it back on another phone.
+- **A sleep timer.** The music pauses after a time, at the end of the song or at the end of the queue.
+- **Music without interruptions.** Turn on Mute notifications and they stay silent while music plays; calls and alarms
+  still sound.
+- **Sound where you want it.** See which output is in use and choose another. Turn the volume down to zero and the music
+  waits for you, and it can fade when you pause, play or change the output.
 - **Some eye candy.** Bars that move with the music, a glow taken from the cover and a comet that crosses it. Turn off
   what you don't want, or let the battery saver do it.
 - **Controls where you need them.** A full-cover lock screen, a home screen widget that adapts to
@@ -71,10 +81,10 @@ and open it on your phone, or [build it yourself](#build-it).
 
 | | |
 | :-- | :-- |
-| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, favorites, radio, visualizer, lock screen, widget |
-| **Built, waiting for a last check** | The Spanish texts |
-| **Still to be checked** | Taking the SD card out, restarting the phone, calls and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
-| **Next** | A clearer first use, and Google Play: the steps are in [`docs/roadmap.md`](docs/roadmap.md). Later, measuring the volume of songs that don't carry it |
+| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, smart playlists, favorites, statistics, radio, sleep timer, visualizer, lock screen, widget |
+| **Built, waiting for a last check on a phone** | The Spanish texts, muting notifications, choosing the output with real headphones, and measuring the volume in the background |
+| **Still to be checked on a phone** | Taking the SD card out, restarting and calls, tried so far on an emulator, and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
+| **Next** | A clearer first use, and Google Play: the steps are in [`docs/roadmap.md`](docs/roadmap.md). Later, more languages |
 
 It needs Android 11 or later.
 
