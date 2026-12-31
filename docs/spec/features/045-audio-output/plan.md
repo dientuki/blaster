@@ -1,7 +1,7 @@
 ---
 title: Audio Output — Implementation Plan
 spec_version: 0.1.0
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -20,7 +20,7 @@ connected and the user's ear, because music comes out of the speaker. Afterwards
 
 | Question | How it is seen | Result |
 | :-- | :-- | :-- |
-| Does only Blaster move to the speaker, and back? | `routedDevice` in the log; a video in another app, by ear | Not checked |
+| Does only Blaster move to the speaker, and back? | `routedDevice` in the log; a video in another app, by ear | Partly: on 2026-12-31 Soundwave moved to the speaker in 1.4 seconds, and back in 1.1. A video in another app was not tried |
 | Do the volume keys then change the speaker? | The volume of each output in the phone's audio report (`dumpsys audio`, read only) before and after a key; by ear | Not checked |
 | Which volume does `getStreamVolume` read then? | The log, beside that report. Android 11 was seen to keep one volume per output: on 2026-12-30, 2 for the speaker and 15 for Bluetooth | Not checked |
 | Is a name read without a permission? | `productName` in the log | Not checked |
@@ -45,7 +45,15 @@ polled (NFR-4). The choice, `app.outputChoice`, lives in the application, beside
 
 `ExoPlayer.setPreferredAudioDevice` moves the sound without stopping it. `OutputWatch` gives it to both players, also to the second one when it is made, so that a crossfade never sounds in two places (NFR-3).
 
-**Whether Android obeyed** is asked once the music sounds: if within 1 second the track is not on the device chosen, the choice before comes back, with a notice. Chosen while paused, it is asked on the next play.
+**Whether Android obeyed** is asked once the music sounds: if within 4 seconds the track is not on the device chosen, the choice before comes back, with a notice. Chosen while paused, it is asked on the next play. It was 1 second until 2026-12-31, and
+the phone of record took 1.4 (`spec.md`, BUG-1). The 4 seconds are a limit, not a delay: `TrackRoute` tells as soon as the output changes. Measuring each phone and headphones beforehand was left out: it would move the sound without being asked to.
+
+**Around the change, the fades** (REQ-8). `SoundGate` fades out, then `OutputWatch` asks Android, and the gate fades in when the watch says that the sound has settled, on the new output or on the one before. They reuse the lengths and the
+level of `Fades.kt`, and are done only with `onOutput` on; with it off Android is asked at once and the gate does nothing. The music goes on at level zero in between, because a paused player tells no output. After giving up, the watch waits for the sound to be on the output before, or for a new limit, before the fade in, so a
+late change is not heard. While paused the gate does none of this: play goes through it as today, and the 4 seconds and the notice apply.
+
+A change made by Android is learnt from `PhoneSound`'s list of devices, which may come before or after the sound moves. The gate fades out only while `TrackRoute` still gives the output before; as soon as it gives the new one the level goes to zero and the fade in starts.
+How often there is time for the fade out is to be seen on the phone.
 
 **Unplugging** has two cases, and today ExoPlayer handles only one, by itself: it pauses on Android's "becoming noisy" notice.
 
@@ -101,6 +109,7 @@ The Kotlin files are in `app/src/main/java/com/dientuki/blaster/`, and the tests
 6. **(choice)** The sheet, on Now playing and on the lock screen, and the notice. *The emulator with Android 11 locked, then the phone.*
 7. **(choice)** The fade and the wait of `040` with a chosen output, with their tests. *`bin/test`.*
 8. The checks on the phone and the documents.
+9. BUG-1: the limit of 4 seconds and the fades of REQ-8, with their tests. *`bin/test`, then the phone, with the user.*
 
 ## Skills
 
@@ -131,6 +140,7 @@ None.
 | The second player of a crossfade does not have the choice | One song on each output for some seconds | It is given when the player is made and on each change; test |
 | The route is told on another thread, or for the player that left | The icon of an output that no longer sounds | The listener is on the main thread, and only the active player's counts; test |
 | Android's panel moves the sound to the speaker with headphones on | Android 11 may stop listing the headphones: the icon is the speaker, dimmed, though they are connected | It is true to what can be chosen. AC-3 is looked at with this in mind |
+| The music is left silent | A pause, a second choice, a crossfade, the wait of `040` or headphones turned off in the middle of the change, and nobody fades in | Each one ends the change or starts it again from the level heard; a test for each |
 | Two Bluetooth devices connected | Android 11 lists only the active one | Accepted: the sheet shows what Android lists |
 | The service ends with an output chosen, which is then disconnected | A choice of something that is not there | The choice is checked when the service starts; test |
 | Wrapping the audio output changes the sound | Gaps, or a format that no longer plays | The wrapper only listens. Playback of the four formats, gapless and the crossfade are heard again |
@@ -147,6 +157,7 @@ No tag is read, so no music fixture is owed.
 - `PlaybackOutputTest.kt`, on `PlaybackBench` — defends against music that goes on in the wrong place, or stops, with no error:
   - connecting and disconnecting, playing and paused; the route of the player that left ignored
   - **(choice)** both players get it, also in a crossfade; not obeyed, playing and paused; each case of unplugging, with the two orders of the notices; the choice after the service ends; the fade and the wait
+  - **BUG-1**: given after 1.4 seconds, never given, and given while it is being undone; chosen while paused, given and never given; changed by Android, told before and after the sound moves; all with Fade in on output change on and off; and what interrupts a change
 
 What Android really does with the sound is not tested on the simulated player: that is for the phone. The screens are compared with the mockup.
 
@@ -167,7 +178,8 @@ On the phone, on Soundwave, with `bin/logcat` open and the user connecting the h
 4. **AC-6, AC-9**: the headphones turned off with each one chosen; the log gives the order.
 5. **AC-2**: the phone locked, over USB or by the user; the emulator with Android 11 first, for how it looks.
 6. **AC-7**: the phone may never refuse, so it is proven by the test, and on the phone only if it happens.
-7. The crossfade with the speaker chosen, an album without gaps, and one song of each format, by ear.
+7. **AC-13**, several times each way: the fades by ear, and in the log how long Android took, to see that 4 seconds are enough.
+8. The crossfade with the speaker chosen, an album without gaps, and one song of each format, by ear.
 8. Both themes, landscape and Spanish, beside the mockup, also with the sleep timer running.
 9. **AC-11, AC-12**: the commands above; the merged manifest gains no permission.
 

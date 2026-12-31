@@ -1,8 +1,8 @@
 ---
 title: Audio Output
-spec_version: 0.4.0
+spec_version: 0.5.0
 created_at: 2026-12-30
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -34,10 +34,11 @@ It widens the "Scope" of `docs/discovery.md`, by the user's decision of 2026-12-
 - [ ] **REQ-4 (Choose it)**: Tapping the output must open a bottom sheet to choose one for Blaster alone, if REQ-5 holds:
       - the sheet must list Automatic, which leaves the choice to Android as today and says under it which output that is now, and the outputs connected at that moment, with the choice marked;
       - it must follow what is connected and disconnected while it is open, and close if only one output is left;
-      - choosing one must close the sheet and move the music there without pausing it, and other apps must go on sounding where they did. While paused, it must stay paused and sound there on play;
+      - choosing one must close the sheet and move the music there without pausing it, as REQ-8 says, and other apps must go on sounding where they did. While paused, it must stay paused and sound there on play;
       - if the chosen output is disconnected, the music must pause, as when headphones are unplugged (`001`, REQ-11), and the choice must go back to Automatic;
       - if the speaker is the one chosen and the headphones are disconnected, the music must go on, as it already sounded there;
-      - if Android does not obey, Blaster must keep showing the real output, the choice must go back to the one before, and a notice must say that it could not be changed.
+      - Android has up to 4 seconds from when it is asked. The music is taken there as soon as it obeys, so a phone that is quick is not made to wait;
+      - if by then it has not obeyed, Blaster must keep showing the real output, the choice must go back to the one before, and a notice must say that it could not be changed.
 - [ ] **REQ-5 (Check first)**: Before REQ-4 is built, it must be seen on the phone of record, with Bluetooth headphones connected:
       - whether Android moves only Blaster's sound to the speaker and back;
       - whether the volume keys then change the volume of the speaker. Android keeps a volume for each output, and the keys may go on changing that of the headphones, which would leave the music on the speaker with no way to turn it down;
@@ -48,11 +49,23 @@ It widens the "Scope" of `docs/discovery.md`, by the user's decision of 2026-12-
       the next time something is connected.
 - [ ] **REQ-7 (Lock screen)**: On Blaster's lock screen the output must be shown and changed with the same sheet, without unlocking the phone. If REQ-4 becomes Android's own panel, it is only shown there, as that panel is not Blaster's and may ask to unlock.
       The system's media card is drawn by Android and does not change.
+- [ ] **REQ-8 (Fades around the change)**: Fade in on output change (`040`, REQ-10), which is on at first, must decide what is heard when the output changes while the music sounds, whoever changes it. Decided by the user on 2026-12-31. With it on:
+      - changed by the user in the sheet, also to Automatic: the music fades out on the output in use, only then is Android asked for the other, and it fades in on it. In between it stays silent, with no pause, until it really sounds through the new one or
+        the 4 seconds of REQ-4 are over. If Android did not obey, it fades in where it was, and a late change must not be heard. What passes of the song in that silence is lost;
+      - changed by Android, as on connecting headphones: the same fade out and fade in, as far as Android lets it. Blaster does not decide when the sound moves, and may learn of it once it has: then there is nothing left to fade out, and it goes to silence and
+        fades in on the new one. It must never be heard fading out on the new one.
+
+      With it off there is no fade in either case: the music goes on sounding where it is until Android moves it, and if Android does not obey only the notice of REQ-4 is seen.
+
+      The fades last what those of `040`, REQ-9 do: 0.4 seconds out and 0.8 in. If the output does not change, as on choosing the one in use, there is no fade. Headphones disconnected still silence and pause the music at once (`040`, REQ-15).
+
+      While paused, the choice is only kept, and on play the music starts as the switches of `040` say, with no silence to wait for Android. If Android obeys once it already sounds, it fades in on the new output; if it does not in 4 seconds, the notice appears,
+      the music fades out, the choice is undone and it fades in where it was. Both only with that switch on.
 
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (True)**: The output shown must be the one that sounds, never the one asked for. It must be right within 1 second of a change.
-- [ ] **NFR-2 (Fades and waiting)**: Changing the output must follow `040`: the fade in on output change, if it is on, and the wait when the new output has its volume at zero.
+- [ ] **NFR-2 (Fades and waiting)**: The fades must be those of REQ-8. Every change of output must follow the wait of `040` when the new output has its volume at zero.
 - [ ] **NFR-3 (Both players)**: During a crossfade (`017`) both songs must sound through the same output.
 - [ ] **NFR-4 (Battery)**: Knowing the output must not look for it over and over, nor do any work while no screen shows it.
 - [ ] **NFR-5 (Failure)**: If the name cannot be read, the kind must be shown alone, as "Bluetooth". It must never be blank or show an address.
@@ -103,12 +116,22 @@ On the phone, everything is done on Soundwave (Article XV). Connecting and disco
 - [ ] **AC-4 (REQ-5)**: Given headphones connected and a video sounding in another app, when Blaster is asked to use the speaker, then Blaster sounds through the speaker and the video stays on the headphones. *By the user, by ear.*
 - [ ] **AC-5**: Given the speaker chosen for Blaster alone, when Automatic is chosen, then the music goes back to the headphones without pausing.
 - [ ] **AC-6 (failure)**: Given the headphones chosen for Blaster, when they are turned off, then the music pauses, nothing sounds through the speaker, and the choice is Automatic.
-- [x] **AC-7 (failure)**: Given an output that Android does not grant, when it is chosen, then the notice appears and the icon is still that of the real one.
+- [ ] **AC-7 (failure)**: Given an output that Android does not grant, when it is chosen, then the notice appears 4 seconds after Android is asked, the music goes on where it was, with the fades of REQ-8 if their switch is on, and the icon is still that of the real one.
 - [ ] **AC-8**: Given the speaker chosen and Bluetooth headphones connected, when the volume keys are pressed, then the music on the speaker gets louder and quieter. *By the user, by ear.*
 - [ ] **AC-9**: Given the speaker chosen, when the headphones are turned off, then the music goes on through the speaker without pausing.
 - [ ] **AC-10**: Given nothing connected, then the icon of the speaker is dimmed on Now playing and on the lock screen, and tapping it does nothing; given the sheet open, when the headphones are turned off, then it closes.
 - [x] **AC-11**: `bin/test` passes tests of the text for each kind of output, with and without a name, and of what is shown when the one asked for is not the one given.
 - [x] **AC-12**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+
+- [ ] **AC-13**: Given music on the headphones and Fade in on output change on, when the speaker is chosen, then the music fades out on the headphones and fades in on the speaker, and choosing Automatic does the same the other way, with no
+      notice; with that switch off, the same changes have no fade and no notice. *By the user, by ear; `bin/logcat` shows both fades and how long Android took.*
+- [ ] **AC-14**: `bin/test` passes tests of an output given after 1.4 seconds, which is kept with no notice, of one never given, of one given while the choice is being undone, of one chosen while paused, and of one changed by Android, each with Fade in on output change on and off.
+
+## Bugs found
+
+- **BUG-1** — **A choice that Android obeys is undone (REQ-4).** Seen by the user on the published version 0.2.0-beta.5 on 2026-12-30, and on Soundwave on 2026-12-31, on the phone of record with Bluetooth headphones: choosing the phone's speaker
+  gives the notice "The output could not be changed." and the music goes back to the headphones. The log of Soundwave: asked at 01:48:28.617, given up at 01:48:29.635, and the speaker ready at 01:48:29.995, 1.4 seconds after asking. Blaster waited only 1.
+  To be fixed with the 4 seconds of REQ-4 and the fades of REQ-8.
 
 ## Out of Scope
 

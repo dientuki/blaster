@@ -1,6 +1,6 @@
 ---
 title: Audio Output — Tasks
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 status: In Progress
 ---
 
@@ -83,6 +83,13 @@ One installation for all. The volume, the fades, the crossfade and the theme are
 - [x] **T012** `[docs]` Walk the acceptance criteria in `spec.md` and tick each box seen holding: AC-7 by the test of T005 and, only if Android ever refuses, on the phone; AC-11 and AC-12 by a last run of `bin/build`, `bin/test` and `bin/lint`, with the permissions of the
       merged manifest against those of `master`. Tick REQ-86 in spec `002`. Set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T011
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
+
+### Group 6 — BUG-1
+
+- [ ] **T013** `[app]` In `OutputWatch.kt` and `SoundGate.kt`, wait for Android up to 4 seconds and with Fade in on output change on, fade out before the change and in after it, also when Android makes it (REQ-4, REQ-8). With it, the cases of BUG-1 in `PlaybackOutputTest.kt`. → T005, T006
+      *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, with the cases that "Tests" of `plan.md` lists for BUG-1 (AC-7, AC-14).
+- [ ] **T014** `[phone]` On Soundwave, with the user and their Bluetooth headphones: several changes to the speaker and back, playing and paused, and connecting them with music on the speaker, with Fade in on output change on and off (AC-13). → T013
+      *Done when:* no change that Android obeys gives the notice, the log says how long each took, and the user hears no cut. Then BUG-1 is marked as fixed in `spec.md` and `docs/bugs.md`.
 
 ## Blocked
 

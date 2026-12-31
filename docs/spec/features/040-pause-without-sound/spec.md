@@ -2,7 +2,7 @@
 title: Pause Without Sound, and Fades
 spec_version: 0.1.0
 created_at: 2026-12-29
-last_updated: 2026-12-29
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -64,7 +64,7 @@ These change too, before any code is written:
       controls must show the pause at once.
 - [ ] **REQ-12 (Fade in)**: With it on, music that starts when nothing was sounding must rise from silence to its own level: on play, on choosing a song, and when it goes on by itself.
 - [ ] **REQ-13 (Fade in on output change)**: With it on, music must rise from silence whenever it begins to sound through another output, whether it was waiting or already
-      playing, also with Fade in off.
+      playing, also with Fade in off. While it is playing, a fade out on the output before comes first, as `045`, REQ-8 says; with it off there is neither.
 - [ ] **REQ-14 (Apart from the crossfade)**: These fades and the crossfade (`017`) must be independent: each has its own switches and its own lengths, and none turns on, turns off or
       changes the other. These act only when the music stops or starts to sound; the change from one song to another is not theirs, and stays as it is
       today, with the crossfade on or off. If the user pauses while two songs cross, what is sounding, both songs, fades out as one. Decided by the user on 2026-12-29.
