@@ -55,6 +55,7 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
     val eyeCandy by app.eyeCandy.current.collectAsState()
     val errors = unreadableCount(app)
     val home by app.homeChoice.current.collectAsStateWithLifecycle()
+    val tabs by app.libraryChoice.current.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize()) {
         TitleBar(stringResource(R.string.nav_settings))
@@ -69,8 +70,8 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
             val sections = home?.shown?.size
             SettingsRow(
                 R.drawable.ic_home,
-                stringResource(R.string.settings_home_screen),
-                sections?.let { pluralStringResource(R.plurals.home_sections_shown, it, it) },
+                stringResource(R.string.settings_home_library),
+                homeAndLibrary(sections, tabs?.shown?.size),
             ) { navigate(Route.HomeSettings, "") }
             SettingsRow(R.drawable.ic_lock, stringResource(R.string.settings_lock_screen), stringResource(lockStyle.label)) {
                 navigate(Route.LockSettings, "")
@@ -381,4 +382,15 @@ private fun SettingsRow(
             )
         }
     }
+}
+
+// Spec 049, REQ-1
+@Composable
+private fun homeAndLibrary(sections: Int?, tabs: Int?): String? {
+    if (sections == null || tabs == null) return null
+    return stringResource(
+        R.string.settings_home_library_summary,
+        pluralStringResource(R.plurals.home_sections_count, sections, sections),
+        pluralStringResource(R.plurals.library_tabs_count, tabs, tabs),
+    )
 }

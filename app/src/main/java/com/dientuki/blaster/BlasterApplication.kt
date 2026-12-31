@@ -51,7 +51,9 @@ open class BlasterApplication : Application() {
     val fades by lazy { FadesSetting(this, scope) }
     val gridChoice by lazy { GridChoice(this, scope) }
     val sortChoice by lazy { SortChoice(this, scope) }
-    val homeChoice by lazy { HomeChoice(this, scope) }
+    val homeChoice by lazy { ShownChoice(this, scope, "home_sections", ShownOrder(HomeSection.entries)) }
+    // Spec 049, REQ-10
+    val libraryChoice by lazy { ShownChoice(this, scope, "library_tabs", ShownOrder(Tab.entries, least = 1)) }
 
     override fun onCreate() {
         super.onCreate()
@@ -59,6 +61,7 @@ open class BlasterApplication : Application() {
         gridChoice.current
         sortChoice.current
         homeChoice.current
+        libraryChoice.current
         crossfade.current
         fades.current
         followLanguage()

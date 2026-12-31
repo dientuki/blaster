@@ -69,8 +69,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       those turned off there are not shown (REQ-20); the one above is the order at first. What the rows hold is in spec `019`, and what
       For you holds in spec `016`. Added by the user on 2026-12-25, and changed that day for specs
       `019` and `016`.
-- [x] **REQ-2 (Start)**: The app must open on Home. Library opens on the Artists tab. Changed by the
-      user on 2026-12-25; it opened on Library.
+- [x] **REQ-2 (Start)**: The app must open on Home. Library opens on the first tab that is on (REQ-5), which at first is Artists. Changed by
+      the user on 2026-12-25, when the app opened on Library, and on 2026-12-30 for spec `049`.
 - [x] **REQ-3 (Back)**: The system back gesture and the on-screen back arrow must both go up the current
       section, to the screen from which the one in view was opened, with its tab and scroll position kept. From
       the first screen of Library, Playlists or Settings, the gesture must go to Home, and from Home leave the app.
@@ -97,7 +97,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       `nav_library`, as Playlists and Settings are. The app's name stays on Blaster's lock screen; Now playing is headed by its own
       name since 2026-12-28, by the user's decision. Added by
       the user on 2026-12-28.
-- [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres, Decades (REQ-90) and Tracks, and at the
+- [ ] **REQ-5 (Tabs)**: Library must offer the tabs Artists, Albums, Genres, Decades (REQ-90) and Tracks, those turned on in
+      Settings and in the order chosen there (REQ-20; at first the five, in that order), and with a single one on no row
+      of tabs, the list taking its room (spec `049`). It must have, at the
       right of its title sort, list or grid and search. Tracks has shuffle in the place of list or grid: it plays
       the whole library shuffled (spec `034`), and is dimmed when no song can be played. Sort works as
       REQ-64 says, and search as REQ-67. Each tab is as wide as its name needs, and they share the room left over; where they do not fit, as with a large text, they scroll sideways
@@ -155,7 +157,8 @@ which controls appear. Where it and this spec differ, the spec wins.
       its entries scroll under it. Added by the user on 2026-12-24.
 - [x] **REQ-26 (Collapsing header)**: In Library, the title bar and the tabs must slide away little
       by little as the list scrolls down, and come back as soon as it scrolls up. Added by the user
-      on 2026-12-24. Under the header of REQ-89 they stay, except the tabs in landscape.
+      on 2026-12-24. Under the header of REQ-89 they stay, except the tabs in landscape. With a single tab of Library on,
+      the title bar slides away alone (spec `049`).
 
 - [ ] **REQ-27 (A genre)**: The screen of a genre must be Library headed by the genre's name, with
       a back arrow and the tabs Artists, Albums and Tracks, that behave as Library's do and hold only
@@ -561,12 +564,14 @@ which controls appear. Where it and this spec differ, the spec wins.
       with its path, where it is (internal storage or SD card), its song count and its state:
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
       add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
-- [ ] **REQ-20 (Settings)**: Settings must be grouped as Appearance (Home screen, Lock screen, Eye candy),
+- [ ] **REQ-20 (Settings)**: Settings must be grouped as Appearance (Home and Library, Lock screen, Eye candy),
       Playback (Crossfade, Fade on pause and play) and Library (Folders, History, Statistics, Rescan library, Errors, Backup, About), with
       red icons. Statistics opens REQ-84, and says under it how many times songs were heard this month, or nothing with none (spec `043`). Rescan library shows under it the progress of the scan while one runs, and otherwise
       the time of the last one, that none has finished, or that it failed. Errors lists the files that
-      could not be read, in connected folders, and is dimmed when there are none. Home screen offers each section of Home
-      with a switch and a handle to order them, says under Playlists that it needs at least 3 (spec `042`), and under its row says how many are shown (spec `023`). Backup says how
+      could not be read, in connected folders, and is dimmed when there are none. Home and Library has two tabs, Home and Library, and opens on
+      Home: each offers its sections or tabs with a switch and a handle to order them, says under Playlists that it needs at least 3
+      (spec `042`), and dims the switch of the only tab of Library left on. Under its row it says how many of each are on (specs
+      `023` and `049`). Backup says how
       many songs Favorites has and how many playlists there are, and has two buttons: Export opens Android's share sheet with
       the copy, and is dimmed with no favorites and no playlists, smart ones included (spec `024`); Import, under it and with its own explanation, opens
       Android's file picker to bring a copy back, and a notice says how it went (spec `035`). Lock screen shows a preview of each
@@ -941,9 +946,12 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `fades_output_text` | `When the sound moves to headphones, Bluetooth or the speaker` | Under it |
 | `no_sound_waiting` | `The volume is at zero. Music will start when you turn it up.` | Notice of REQ-80 |
 | `settings_rescan` | `Rescan library` | Settings row |
-| `settings_home_screen` | `Home screen` | Settings row and screen title |
-| `home_sections_shown` | `%d section shown` / `%d sections shown` | Under the Home screen row (plural) |
-| `home_drag_hint` | `Drag a section to change its order on Home.` | Home screen |
+| `settings_home_library` | `Home and Library` | Settings row and screen title |
+| `home_sections_count` | `%d section` / `%d sections` | First half of the text under that row (plural) |
+| `library_tabs_count` | `%d tab` / `%d tabs` | Second half of it (plural) |
+| `settings_home_library_summary` | `%1$s, %2$s` | Under the Home and Library row |
+| `home_drag_hint` | `Drag a section to change its order on Home.` | Home and Library, under the list of Home |
+| `library_drag_hint` | `Drag a tab to change its order. Library opens on the first one, and at least one stays on.` | Home and Library, under the list of Library |
 | `settings_errors` | `Errors` | Settings row and screen title |
 | `errors_none` | `No errors` | Under the Errors row |
 | `settings_backup` | `Backup` | Settings row and screen title |

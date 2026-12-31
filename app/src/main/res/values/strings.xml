@@ -227,12 +227,18 @@
     <string name="sort_oldest_first">Oldest first</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_playback">Playback</string>
-    <string name="settings_home_screen">Home screen</string>
-    <plurals name="home_sections_shown">
-        <item quantity="one">%d section shown</item>
-        <item quantity="other">%d sections shown</item>
+    <string name="settings_home_library">Home and Library</string>
+    <plurals name="home_sections_count">
+        <item quantity="one">%d section</item>
+        <item quantity="other">%d sections</item>
     </plurals>
+    <plurals name="library_tabs_count">
+        <item quantity="one">%d tab</item>
+        <item quantity="other">%d tabs</item>
+    </plurals>
+    <string name="settings_home_library_summary">%1$s, %2$s</string>
     <string name="home_drag_hint">Drag a section to change its order on Home.</string>
+    <string name="library_drag_hint">Drag a tab to change its order. Library opens on the first one, and at least one stays on.</string>
     <string name="crossfade_off">Off</string>
     <string name="crossfade_summary_albums">%d s, off for albums</string>
     <string name="crossfade_use">Use crossfade</string>

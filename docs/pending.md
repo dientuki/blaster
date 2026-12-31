@@ -20,6 +20,15 @@ media provider, after the music had paused; the queue came back paused (`007`).
 
 Many can be done together: everything that needs the SD card out, everything that needs a restart, and one call.
 
+### 049 Library Tabs Choice
+
+Checked on 2026-12-31 on Soundwave over Wi-Fi, debug build, driven over `adb`, in English and the light theme, and on the
+emulator with Android 11 no folders, Spanish and the largest text. Left:
+
+- [ ] REQ-3, NFR-1: by hand, drag tabs with the finger, and see that Library opens with no flash of another tab (T011).
+- [ ] NFR-4: after a restore of Android's backup the tabs chosen are back. Not tried.
+- [ ] The screens in the dark theme.
+
 ### 048 Collection Header
 
 Checked on 2026-12-30 on Soundwave over Wi-Fi, debug build, driven over `adb`, in English and the light theme, and on the

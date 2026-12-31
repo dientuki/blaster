@@ -97,7 +97,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Language.kt` | Spec `030`: a text in every language of Blaster, the new name of the queued songs with no artist, and the notification channels |
 | `Covers.kt` | The covers, saved once per picture in private storage and named by their hash |
 | `CoverFade.kt` | The fade of the cover when the song changes: the pile of pictures, how much of each is seen and how long it takes, pure Kotlin; and the composables that draw it |
-| `HomeSections.kt` | Which sections Home shows and in which order: the rules, pure Kotlin, and the choice kept in DataStore |
+| `ShownOrder.kt` | Which sections Home shows and which tabs Library shows, and in which order: the rules, pure Kotlin, and the choices kept in DataStore |
 | `History.kt`, `HomeRows.kt`, `HomeScreen.kt` | What was heard, kept in `playlists`; the rules of Recently played, Recently added and Random, pure Kotlin; and Home |
 | `Listening.kt` | How long a song has sounded and when it counts as heard, pure Kotlin; and the record of it in `playlists` |
 | `Statistics.kt`, `StatisticsScreen.kt` | Spec `043`: what was heard most in a period, pure Kotlin; and its screen, a list or a chart |
@@ -363,5 +363,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   Shuffle and options, which shrinks with the list, and an album with no cover shows a disc. Checked on the phone over `adb`,
   and on the emulator with Android 11 Spanish, the largest text, the dark theme and a folder out of reach. Left:
   `docs/pending.md`.
+- Spec `049` (Library tabs choice) is built: Settings, Home and Library chooses the tabs of Library and their order, and Library
+  opens on the first one. Checked on the phone over `adb`, and on the emulator with Android 11 no folders, Spanish and the
+  largest text. Left: `docs/pending.md`.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

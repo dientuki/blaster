@@ -221,13 +221,20 @@
     <string name="sort_oldest_first">Más antiguos primero</string>
     <string name="settings_appearance">Apariencia</string>
     <string name="settings_playback">Reproducción</string>
-    <string name="settings_home_screen">Pantalla de inicio</string>
-    <plurals name="home_sections_shown">
-        <item quantity="one">%d sección visible</item>
-        <item quantity="many">%d de secciones visibles</item>
-        <item quantity="other">%d secciones visibles</item>
+    <string name="settings_home_library">Inicio y Biblioteca</string>
+    <plurals name="home_sections_count">
+        <item quantity="one">%d sección</item>
+        <item quantity="many">%d de secciones</item>
+        <item quantity="other">%d secciones</item>
     </plurals>
+    <plurals name="library_tabs_count">
+        <item quantity="one">%d pestaña</item>
+        <item quantity="many">%d de pestañas</item>
+        <item quantity="other">%d pestañas</item>
+    </plurals>
+    <string name="settings_home_library_summary">%1$s, %2$s</string>
     <string name="home_drag_hint">Arrastrá una sección para cambiar su orden en Inicio.</string>
+    <string name="library_drag_hint">Arrastrá una pestaña para cambiar su orden. Biblioteca se abre en la primera, y siempre queda al menos una.</string>
     <string name="crossfade_off">Desactivado</string>
     <string name="crossfade_summary_albums">%d s, desactivado en álbumes</string>
     <string name="crossfade_use">Usar fundido</string>

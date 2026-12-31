@@ -61,6 +61,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -278,11 +279,15 @@ fun LibraryScreen(
     shuffleAlbum: (List<Song>) -> Unit,
 ) {
     val library = LocalLibrary.current
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    // Spec 049, REQ-5 REQ-6 NFR-1
+    val chosen by app.libraryChoice.current.collectAsStateWithLifecycle()
+    val tabs = chosen?.shown ?: return
     Browser(
         title = stringResource(R.string.nav_library),
         view = GridView.Library,
-        tabs = Tab.entries,
-        opensOn = Tab.Artists,
+        tabs = tabs,
+        opensOn = tabs.first(),
         artists = library.artists,
         albums = library.albums,
         tracks = library.tracks,
@@ -450,7 +455,10 @@ private fun Browser(
     val empty = inLibrary && loaded?.tracks?.isEmpty() == true
     val notices = remember { SnackbarHostState() }
     val pickFolder = rememberFolderPicker(app, notices)
-    var tab by rememberSaveable { mutableStateOf(opensOn) }
+    var kept by rememberSaveable { mutableStateOf(opensOn) }
+    // Spec 049, REQ-9
+    val tab = if (kept in tabs) kept else tabs.first()
+    SideEffect { kept = tab }
     // Spec 022, REQ-10 REQ-11
     var searchedIn by rememberSaveable { mutableStateOf<Int?>(null) }
     var typed by rememberSaveable { mutableStateOf("") }
@@ -602,7 +610,10 @@ private fun Browser(
                     }
                 }
     }
-    val tabRow: @Composable () -> Unit = { Tabs(tabs, tab, enabled = !selecting) { tab = it } }
+    // Spec 049, REQ-8
+    val tabRow: @Composable () -> Unit = {
+        if (tabs.size > 1) Tabs(tabs, tab, enabled = !selecting, title = Tab::title) { kept = it }
+    }
     val body: @Composable () -> Unit = {
             // Spec 002, REQ-31
             RefreshBox(onRefresh = { app.scanner.request() }, drop = if (headed) place.drop else 0.dp) {
@@ -955,7 +966,7 @@ fun ViewToggle(asGrid: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-fun Tabs(tabs: List<Tab>, selected: Tab, enabled: Boolean = true, onSelect: (Tab) -> Unit) {
+fun <T> Tabs(tabs: List<T>, selected: T, enabled: Boolean = true, title: (T) -> Int, onSelect: (T) -> Unit) {
     // Spec 046, REQ-7
     // Spec 047, NFR-5
     SharedWidths(Modifier.fillMaxWidth().greyedWhen(!enabled)) {
@@ -974,7 +985,7 @@ fun Tabs(tabs: List<Tab>, selected: Tab, enabled: Boolean = true, onSelect: (Tab
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = stringResource(tab.title),
+                    text = stringResource(title(tab)),
                     modifier = Modifier.padding(start = 8.dp, top = 14.dp, end = 8.dp, bottom = 11.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = color,
