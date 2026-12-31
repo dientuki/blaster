@@ -19,7 +19,7 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-4 | `002` REQ-24 | At 2x1, nearly square on the phone, the widget has no cover |
 | Fixed, 2026-12-30 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-5 | REQ-1 | In the release build the widget shows the loading spinner for ever: R8 removes a constructor that WorkManager needs |
 | Fixed, 2026-12-30 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-6 | `002` REQ-24 | In the release build the widget's buttons would do nothing: R8 removes the constructor of `PlayerAction` |
-| Open | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
+| Fixed, 2026-12-31 | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
 | Fixed, 2026-12-27 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |
 | Worked around | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-2 | — | A media button closed the app. Worked around in `UnnamedSender.kt`; the real fix is up to Media3 |
 | Fixed, 2026-12-28 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-3 | NFR-4 | A pause or next key after the process ended without stopping the service freezes the app |

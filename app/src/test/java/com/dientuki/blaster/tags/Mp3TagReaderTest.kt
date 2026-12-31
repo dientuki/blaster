@@ -88,6 +88,32 @@ class Mp3TagReaderTest {
     }
 
     @Test
+    fun `gives every renamed frame the name Opus uses`() {
+        val fields = readMp3Comments(ByteArrayInputStream(fixture("frame_names.mp3")))!!
+            .fields.associate { it.name to it.values }
+
+        mapOf(
+            "GROUPING" to "Cello suites",
+            "SUBTITLE" to "BWV 1007",
+            "CONDUCTOR" to "Ashkenazy",
+            "REMIXER" to "Yoshimura",
+            "COMPOSER" to "Bach",
+            "LYRICIST" to "Picander",
+            "LABEL" to "Aniplex",
+            "ISRC" to "JPSR00600001",
+            "BPM" to "72",
+            "COPYRIGHT" to "2006 Aniplex",
+            "ENCODEDBY" to "Haji",
+            "LANGUAGE" to "zxx",
+            "MEDIA" to "CD",
+            "TITLESORT" to "Prelude 1",
+            "ARTISTSORT" to "Hagi, Saya",
+            "ALBUMSORT" to "Bach, Hagi plays",
+            "ALBUMARTISTSORT" to "Various",
+        ).forEach { (name, value) -> assertEquals(name, listOf(value), fields[name]) }
+    }
+
+    @Test
     fun `reads text in every encoding`() {
         val accents = "Canción"
         val encodings = listOf(
