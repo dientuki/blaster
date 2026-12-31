@@ -269,7 +269,7 @@ fun BlasterApp() {
                         // Spec 029, NFR-4
                         Route.Library -> library?.let { LibraryScreen(visit, navigate, play, shuffle, playAlbum, shuffleAlbum) }
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->
-                            ArtistAlbumsScreen(artist, back, navigate, playAlbum, shuffleAlbum)
+                            ArtistAlbumsScreen(artist, back, navigate, play, shuffle, playAlbum, shuffleAlbum)
                         }
                         Route.GenreAlbums -> Found(library, { it.genre(screen.argument) }, back) { genre ->
                             GenreScreen(genre, visit, back, navigate, play, shuffle, playAlbum, shuffleAlbum)

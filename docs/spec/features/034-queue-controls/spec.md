@@ -126,6 +126,13 @@ handle uses `playlist_move_song`, and songs that fail use the notices of `010`.
       the last song, a queue where everything fails, the reorder with shuffle on and off, and the migration from version 5 with its last queue.
 - [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
+## Bugs found
+
+- **BUG-1** — **A very long queue can leave the app not responding.** With a shuffled queue of some 900 songs of two
+  seconds each, still loading in parts, Android showed "Soundwave isn't responding": the main thread was handing the
+  whole queue to the system's media session. Seen once, on 2026-12-30, on the emulator with Android 11 under load, during
+  spec `048`; not seen on the phone. Open.
+
 ## Out of Scope
 
 - **A shuffle button in a genre's Tracks tab.** The options of the genre have Shuffle already (`033`).

@@ -42,6 +42,14 @@ class DecadesTest {
         assertEquals(File("new"), library.decade("1990")!!.music.cover)
     }
 
+    // Spec 048, REQ-8
+    @Test
+    fun `orders the covers of a decade from its newest album`() {
+        val library = libraryOf(album("old", 1991, "old"), album("new", 1995, "new"), album("bare", 1999))
+
+        assertEquals(listOf("bare", "new", "old"), library.decade("1990")!!.music.coverOrder.map { it.id })
+    }
+
     // Spec 047, AC-10
     @Test
     fun `names the current decade and the nine before it by two digits`() {

@@ -1,6 +1,7 @@
 package com.dientuki.blaster
 
 import android.graphics.Bitmap
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,11 +74,17 @@ fun firstCovers(songs: Sequence<Song?>): List<File> {
 // Spec 002, REQ-73
 // Spec 036, REQ-13 NFR-2 NFR-3 NFR-5
 @Composable
-fun PlaylistCover(covers: List<File>, modifier: Modifier, radius: Dp = 8.dp, heart: Dp? = null) {
+fun PlaylistCover(
+    covers: List<File>,
+    modifier: Modifier,
+    radius: Dp = 8.dp,
+    heart: Dp? = null,
+    @DrawableRes missing: Int = R.drawable.cover_missing,
+) {
     Box(modifier.clip(RoundedCornerShape(radius)), contentAlignment = Alignment.Center) {
         when {
             covers.size > 1 -> Arranged(covers)
-            covers.size == 1 || heart == null -> Piece(covers.firstOrNull(), Modifier.fillMaxSize())
+            covers.size == 1 || heart == null -> Piece(covers.firstOrNull(), Modifier.fillMaxSize(), missing)
             else -> Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer))
         }
         if (heart != null) {
@@ -170,8 +177,8 @@ fun arrangedPicture(covers: List<Bitmap>, side: Int): Bitmap {
 }
 
 @Composable
-private fun Piece(cover: File?, modifier: Modifier) {
-    Cover(cover, modifier, radius = 0.dp)
+private fun Piece(cover: File?, modifier: Modifier, @DrawableRes missing: Int = R.drawable.cover_missing) {
+    Cover(cover, modifier, radius = 0.dp, missing = missing)
 }
 
 private fun Modifier.masked(erasures: List<DrawScope.() -> Unit>): Modifier =

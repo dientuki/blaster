@@ -20,6 +20,20 @@ media provider, after the music had paused; the queue came back paused (`007`).
 
 Many can be done together: everything that needs the SD card out, everything that needs a restart, and one call.
 
+### 048 Collection Header
+
+Checked on 2026-12-30 on Soundwave over Wi-Fi, debug build, driven over `adb`, in English and the light theme, and on the
+emulator with Android 11 Spanish, the largest text, the dark theme, animations and effects off, an unreadable cover and a
+folder out of reach. Left:
+
+- [ ] NFR-1: on a release build, the largest genre and decade scroll and shrink smoothly, and no music cuts.
+- [ ] NFR-6: with TalkBack, the counts are read in full and Play by its word when it is round. Not tried.
+- [ ] NFR-3: the header of a genre of the SD card, with the card out.
+- [ ] AC-2: Play and Shuffle of the header, on every tab, queue the same songs under the same name as the options. They share
+  the code; only the name of a shuffled genre was read.
+- [ ] AC-9: the note on the widget for a song with no cover. Its code did not change, and it was not looked at.
+- [ ] The header in Spanish on the phone, seen on the emulator alone.
+
 ### 047 Library Decades
 
 Checked on 2026-12-30 on Soundwave over Wi-Fi, debug build, driven over `adb`, and on the emulator with Android 11 the light theme,

@@ -91,23 +91,23 @@ None.
 
 On the phone, everything is done on Soundwave (Article XV), with test files in `music dev`.
 
-- [ ] **AC-1**: Given an artist, a genre and a decade with several albums, when each is opened, then its header is large, with its cover, counts, last line and three buttons, and the title bar is as before.
+- [x] **AC-1**: Given an artist, a genre and a decade with several albums, when each is opened, then its header is large, with its cover, counts, last line and three buttons, and the title bar is as before.
 - [ ] **AC-2**: Given each of them, when Play, then Shuffle, are tapped, on every tab if it has them, then the queue has the songs and the name that the same entry of its options gives, and the options button opens those options.
-- [ ] **AC-3**: Given a long list, when it is dragged down slowly, then the cover shrinks with the finger and the text fades; when the row is small, then three covers and the counts come out, and only the list goes on moving.
-- [ ] **AC-4**: Given the small header in the middle of the list, when the list is dragged up a little, then it stays small; when the list reaches its top, then the covers hide at once and it grows; when it is let go halfway, then it settles into one size.
-- [ ] **AC-5**: Given Albums far down and Tracks at its top, when the tab is changed back and forth, then the header is small in the first and large in the second; when the user goes to Home and back to Library, then it is as it was left, with nothing moving.
-- [ ] **AC-6**: Given a genre with one album and one with three, when their headers are small, then no cover comes out of the first and two out of the second, and both show the counts.
-- [ ] **AC-7**: Given the phone in English, when the header is small, then Play has its word; given it in Spanish, then it is round, and says "Reproducir" again when large. Nothing overlaps in either, also with 2,196 songs. *Spanish, on the emulator or by the user.*
-- [ ] **AC-8**: Given a genre open, when a search is opened, then the header goes away, and it is back on closing it; when an album is held, then the header is dimmed, its buttons do nothing and the album does not move.
+- [x] **AC-3**: Given a long list, when it is dragged down slowly, then the cover shrinks with the finger and the text fades; when the row is small, then three covers and the counts come out, and only the list goes on moving.
+- [x] **AC-4**: Given the small header in the middle of the list, when the list is dragged up a little, then it stays small; when the list reaches its top, then the covers hide at once and it grows; when it is let go halfway, then it settles into one size.
+- [x] **AC-5**: Given Albums far down and Tracks at its top, when the tab is changed back and forth, then the header is small in the first and large in the second; when the user goes to Home and back to Library, then it is as it was left, with nothing moving.
+- [x] **AC-6**: Given a genre with one album and one with three, when their headers are small, then no cover comes out of the first and two out of the second, and both show the counts.
+- [x] **AC-7**: Given the phone in English, when the header is small, then Play has its word; given it in Spanish, then it is round, and says "Reproducir" again when large. Nothing overlaps in either, also with 2,196 songs. *Spanish, on the emulator or by the user.*
+- [x] **AC-8**: Given a genre open, when a search is opened, then the header goes away, and it is back on closing it; when an album is held, then the header is dimmed, its buttons do nothing and the album does not move.
 - [ ] **AC-9**: Given an album whose songs have no cover, when it is seen in Library, in its own screen, its Information, its options and Statistics, then it shows the disc; its songs in Tracks and in the queue show the note, and so do Now playing and the widget.
-- [ ] **AC-10**: Given an artist and a genre that have only that album, when they are seen in Library and opened, then they show the disc.
+- [x] **AC-10**: Given an artist and a genre that have only that album, when they are seen in Library and opened, then they show the disc.
 - [ ] **AC-11 (failure)**: Given an album whose saved cover can no longer be read, when it is seen, then the disc takes its place and nothing crashes.
 - [ ] **AC-12 (failure)**: Given a genre with music only in a folder that is not connected, when it is opened, then its covers are greyed, its three buttons are dimmed and do nothing, and its counts are still there. *On the emulator, or by the user with the SD card.*
-- [ ] **AC-13**: Given Use eye candy off, when the header shrinks, then the covers and counts appear at once, with no movement; the same with Android's animations off. *The second, on the emulator.*
-- [ ] **AC-14**: Given an artist with an album of their own and a song in a compilation, when their screen is opened, then the counts are those Library shows for them, the large cover is that of their own album, and the one of the compilation comes out from under it.
-- [ ] **AC-15**: Given a decade by year in the middle of its list, then the year in view stays right under the tabs until the next one takes its place; when the phone is turned to landscape, then the covers, counts and buttons are in the title bar, going down takes the tabs away and leaves the bar and the year, and going up a little brings the tabs back.
-- [ ] **AC-16**: `bin/test` passes tests of the rules: the size for each place of a list, where it settles and that of a list barely longer than the screen, which covers come out with none, two and many albums and with two that look the same, the three genres of a decade with ties and with fewer, and the years of an artist and a genre with none, one and several.
-- [ ] **AC-17**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-13**: Given Use eye candy off, when the header shrinks, then the covers and counts appear at once, with no movement; the same with Android's animations off. *The second, on the emulator.*
+- [x] **AC-14**: Given an artist with an album of their own and a song in a compilation, when their screen is opened, then the counts are those Library shows for them, the large cover is that of their own album, and the one of the compilation comes out from under it.
+- [x] **AC-15**: Given a decade by year in the middle of its list, then the year in view stays right under the tabs until the next one takes its place; when the phone is turned to landscape, then the covers, counts and buttons are in the title bar, going down takes the tabs away and leaves the bar and the year, and going up a little brings the tabs back.
+- [x] **AC-16**: `bin/test` passes tests of the rules: the size for each place of a list, where it settles and that of a list barely longer than the screen, which covers come out with none, two and many albums and with two that look the same, the three genres of a decade with ties and with fewer, and the years of an artist and a genre with none, one and several.
+- [x] **AC-17**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

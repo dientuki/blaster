@@ -124,6 +124,7 @@ fun Cover(
     radius: Dp = 8.dp,
     empty: Boolean = false,
     greyed: Boolean = false,
+    @DrawableRes missing: Int = R.drawable.cover_missing,
     onReady: () -> Unit = {},
     onFailed: () -> Unit = {},
 ) {
@@ -131,14 +132,14 @@ fun Cover(
         val spoken = stringResource(R.string.player_empty)
         MissingShape(modifier.semantics { contentDescription = spoken }, radius)
     } else {
-        val missing = painterResource(R.drawable.cover_missing)
+        val drawn = painterResource(missing)
         AsyncImage(
             model = cover,
             contentDescription = null,
             modifier = modifier.clip(RoundedCornerShape(radius)),
-            placeholder = missing,
-            error = missing,
-            fallback = missing,
+            placeholder = drawn,
+            error = drawn,
+            fallback = drawn,
             onSuccess = { onReady() },
             onError = {
                 onFailed()
@@ -215,6 +216,8 @@ fun TitleBar(
     title: String,
     onBack: (() -> Unit)? = null,
     under: (@Composable () -> Unit)? = null,
+    // Spec 048, REQ-13
+    beside: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
@@ -230,13 +233,24 @@ fun TitleBar(
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            val name: @Composable (Modifier) -> Unit = {
+                Text(
+                    text = title,
+                    modifier = it,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (beside == null) {
+                name(Modifier)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    name(Modifier.weight(1f, fill = false))
+                    beside()
+                }
+            }
             under?.invoke()
         }
         actions()

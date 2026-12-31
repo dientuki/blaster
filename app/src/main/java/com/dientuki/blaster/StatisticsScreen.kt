@@ -194,7 +194,7 @@ private fun LazyListScope.groups(found: List<Ranked<Group>>, open: (String) -> U
     itemsIndexed(found, key = { _, it -> "group:${it.item.name}" }) { at, entry ->
         val group = entry.item
         HeardRow(at, entry.times, found.first().times, group.name, null, greyed = !group.available, onClick = { open(group.name) }) {
-            Cover(group.cover, Modifier.size(48.dp), greyed = !group.available)
+            Cover(group.cover, Modifier.size(48.dp), greyed = !group.available, missing = R.drawable.cover_missing_album)
         }
     }
 }
@@ -204,7 +204,7 @@ private fun LazyListScope.albums(found: List<Ranked<Album>>, open: (String) -> U
         val album = entry.item
         val artists = album.artists.joinToString(stringResource(R.string.detail_separator))
         HeardRow(at, entry.times, found.first().times, album.title, artists, greyed = !album.available, onClick = { open(album.id) }) {
-            Cover(album.cover, Modifier.size(48.dp), greyed = !album.available)
+            Cover(album.cover, Modifier.size(48.dp), greyed = !album.available, missing = R.drawable.cover_missing_album)
         }
     }
 }

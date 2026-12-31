@@ -27,6 +27,7 @@ fun rememberAlbumOptions(
     chosen?.let { album ->
         OptionsSheet(
             cover = album.cover,
+            missing = R.drawable.cover_missing_album,
             title = album.title,
             subtitle = album.artists.joinToString(stringResource(R.string.detail_separator)),
             onInfo = {
@@ -48,6 +49,27 @@ fun rememberAlbumOptions(
     return { album -> if (album.available) chosen = album }
 }
 
+// Spec 048, REQ-3
+class ToPlay(val songs: List<Song>, val name: QueueName)
+
+@Composable
+fun artistToPlay(artist: Group): ToPlay {
+    val (order) = rememberSort(SortPlace.ArtistAlbums)
+    return remember(artist, order) { ToPlay(artist.inAlbumOrder(order), QueueName.Own(artist.name)) }
+}
+
+@Composable
+fun genreToPlay(genre: Group): ToPlay {
+    val (order) = rememberSort(SortPlace.GenreTracks)
+    return remember(genre, order) { ToPlay(genre.songs.songsIn(order), QueueName.Own(genre.name)) }
+}
+
+@Composable
+fun decadeToPlay(decade: Decade): ToPlay {
+    val (order) = rememberSort(SortPlace.DecadeAlbums)
+    return remember(decade, order) { ToPlay(decade.music.inAlbumOrder(order), QueueName.OfDecade(decade.key)) }
+}
+
 // Spec 002, REQ-55
 @Composable
 fun rememberArtistOptions(
@@ -59,17 +81,18 @@ fun rememberArtistOptions(
     val close = { chosen = null }
     val radio = LocalRadio.current
     val addToPlaylist = rememberAddToPlaylist()
-    val (order) = rememberSort(SortPlace.ArtistAlbums)
     chosen?.let { artist ->
-        val songs = artist.inAlbumOrder(order)
+        val toPlay = artistToPlay(artist)
+        val songs = toPlay.songs
         OptionsSheet(
             cover = artist.cover,
+            missing = R.drawable.cover_missing_album,
             title = artist.name,
             subtitle = albumAndSongCounts(artist),
             onDismiss = close,
         ) {
-            PlayOption(songs, { list, from -> play(list, from, QueueName.Own(artist.name)) }, close)
-            ShuffleOption(songs, { shuffle(it, QueueName.Own(artist.name)) }, close)
+            PlayOption(songs, { list, from -> play(list, from, toPlay.name) }, close)
+            ShuffleOption(songs, { shuffle(it, toPlay.name) }, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_artist_radio)) {
                 close()
                 radio.play(RadioOrigin.OfArtist(artist.name))
@@ -97,17 +120,18 @@ fun rememberGenreOptions(
     val close = { chosen = null }
     val radio = LocalRadio.current
     val addToPlaylist = rememberAddToPlaylist()
-    val (order) = rememberSort(SortPlace.GenreTracks)
     chosen?.let { genre ->
-        val songs = remember(genre, order) { genre.songs.songsIn(order) }
+        val toPlay = genreToPlay(genre)
+        val songs = toPlay.songs
         OptionsSheet(
             cover = genre.cover,
+            missing = R.drawable.cover_missing_album,
             title = genre.name,
             subtitle = albumAndSongCounts(genre),
             onDismiss = close,
         ) {
-            PlayOption(songs, { list, from -> play(list, from, QueueName.Own(genre.name)) }, close)
-            ShuffleOption(songs, { shuffle(it, QueueName.Own(genre.name)) }, close)
+            PlayOption(songs, { list, from -> play(list, from, toPlay.name) }, close)
+            ShuffleOption(songs, { shuffle(it, toPlay.name) }, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_genre_radio)) {
                 close()
                 radio.play(RadioOrigin.OfGenre(genre.name))
@@ -135,18 +159,18 @@ fun rememberDecadeOptions(
     val radio = LocalRadio.current
     val addToPlaylist = rememberAddToPlaylist()
     val resources = LocalResources.current
-    val (order) = rememberSort(SortPlace.DecadeAlbums)
     chosen?.let { decade ->
-        val songs = remember(decade, order) { decade.music.inAlbumOrder(order) }
-        val name = QueueName.OfDecade(decade.key)
+        val toPlay = decadeToPlay(decade)
+        val songs = toPlay.songs
         OptionsSheet(
             cover = decade.music.cover,
+            missing = R.drawable.cover_missing_album,
             title = decadeTitle(decade.key, resources),
             subtitle = albumAndSongCounts(decade.music),
             onDismiss = close,
         ) {
-            PlayOption(songs, { list, from -> play(list, from, name) }, close)
-            ShuffleOption(songs, { shuffle(it, name) }, close)
+            PlayOption(songs, { list, from -> play(list, from, toPlay.name) }, close)
+            ShuffleOption(songs, { shuffle(it, toPlay.name) }, close)
             Option(R.drawable.ic_radio, stringResource(R.string.option_play_decade_radio)) {
                 close()
                 radio.play(RadioOrigin.OfDecade(decade.key))
@@ -279,6 +303,7 @@ fun SelectionSheet(
         favorite = songs,
         favoriteUndoable = true,
         covers = remember(songs) { firstCovers(songs.asSequence()) },
+        missing = if (kind == Tab.Tracks) R.drawable.cover_missing else R.drawable.cover_missing_album,
         notices = notices,
     ) {
         val enabled = playable.isNotEmpty()

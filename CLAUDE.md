@@ -109,6 +109,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Selection.kt`, `SelectionBar.kt` | Spec `046`: what is selected and in which order it acts, pure Kotlin; and the bar, the ticks and the sheet of a selection |
 | `QueueName.kt`, `QueueLeft.kt` | Spec `044`: what a queue was made from and how that is written; and the songs and time left, pure Kotlin |
 | `Decades.kt` | Spec `047`: the decades of the library, their names and order, and what a decade's radio and smart playlist start from, pure Kotlin |
+| `HeaderRules.kt`, `ShrinkingHeader.kt` | Spec `048`: the header of an artist, a genre and a decade: where it is and settles and what fits in its row, pure Kotlin; and its drawing, under the title bar or inside it in landscape |
 | `Radio.kt` | Radio: what is similar to a song, album, artist, genre or decade, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
@@ -358,5 +359,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   queued, sent to a playlist, made into a radio or into a smart playlist. Checked on the phone over `adb`, and on the emulator
   with Android 11 the light theme, Spanish with the largest text and a folder out of reach. Left: the time with the whole
   library, and by ear what a decade's radio brings.
+- Spec `048` (Collection header) is built: an artist, a genre and a decade open under a header with their cover, counts, Play,
+  Shuffle and options, which shrinks with the list, and an album with no cover shows a disc. Checked on the phone over `adb`,
+  and on the emulator with Android 11 Spanish, the largest text, the dark theme and a folder out of reach. Left:
+  `docs/pending.md`.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

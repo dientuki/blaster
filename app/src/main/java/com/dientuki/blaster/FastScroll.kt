@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -42,7 +43,7 @@ private val touchHeight = 72.dp
 
 // Spec 002, REQ-50
 @Composable
-fun BoxScope.FastScroll(state: LazyGridState, label: (Int) -> String) {
+fun BoxScope.FastScroll(state: LazyGridState, below: Dp = 0.dp, label: (Int) -> String) {
     var shown by remember(state) { mutableStateOf(false) }
     var dragging by remember(state) { mutableStateOf(false) }
     var dragTop by remember(state) { mutableFloatStateOf(0f) }
@@ -66,7 +67,7 @@ fun BoxScope.FastScroll(state: LazyGridState, label: (Int) -> String) {
     }
     val thumb = with(LocalDensity.current) { touchHeight.toPx() }
 
-    Box(Modifier.matchParentSize().onSizeChanged { height = it.height }) {
+    Box(Modifier.matchParentSize().padding(bottom = below).onSizeChanged { height = it.height }) {
         val travel = height - thumb
         if (!shown || !scrollable || travel <= 0f) return@Box
         val top = { if (dragging) dragTop else position * travel }

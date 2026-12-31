@@ -51,6 +51,8 @@ data class Group(
     val albums: List<Album>,
     val songs: List<Song>,
     val cover: File?,
+    // Spec 048, REQ-8
+    val coverOrder: List<Album> = albums,
 ) {
     val available: Boolean = songs.any { it.available }
     val searchName: String = searchable(name)
@@ -121,11 +123,13 @@ class Library(
             .groupBy { it.first }
             .map { (name, entries) ->
                 val albums = entries.map { it.second }.distinctBy { it.id }
+                val ordered = coverOrder(name, albums)
                 Group(
                     name = name,
                     albums = albums,
                     songs = entries.map { it.third }.sortedByName { it.title },
-                    cover = coverOrder(name, albums).firstNotNullOfOrNull { it.cover },
+                    cover = ordered.firstNotNullOfOrNull { it.cover },
+                    coverOrder = ordered,
                 )
             }
             .sortedByName { it.name }

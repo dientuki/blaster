@@ -342,6 +342,7 @@ private fun Albums(albums: List<Album>, navigate: (Route, String) -> Unit, onOpt
             Box(Modifier.width(CARD)) {
                 CoverEntry(
                     cover = album.cover,
+                    missing = R.drawable.cover_missing_album,
                     title = album.title,
                     subtitle = album.artists.joinToString(separator),
                     asGrid = true,
