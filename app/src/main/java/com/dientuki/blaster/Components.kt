@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -53,6 +55,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -70,6 +73,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -191,13 +195,17 @@ fun IconAction(
     }
 }
 
-// Spec 002, REQ-29
+// Spec 002, REQ-11 REQ-29
 @Composable
-fun PlayButtons(enabled: Boolean, onPlay: () -> Unit, onShuffle: () -> Unit) {
-    Button(onClick = onPlay, enabled = enabled) {
-        Icon(painterResource(R.drawable.ic_play), contentDescription = null, Modifier.size(16.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.action_play))
+fun RowScope.PlayButtons(enabled: Boolean, onPlay: () -> Unit, onShuffle: () -> Unit) {
+    val label = stringResource(R.string.action_play)
+    Button(
+        onClick = onPlay,
+        modifier = Modifier.weight(1f, fill = false).widthIn(min = 40.dp).semantics { contentDescription = label },
+        enabled = enabled,
+        contentPadding = PaddingValues(),
+    ) {
+        PlayFace(label)
     }
     IconAction(
         icon = R.drawable.ic_shuffle,
@@ -208,6 +216,31 @@ fun PlayButtons(enabled: Boolean, onPlay: () -> Unit, onShuffle: () -> Unit) {
         enabled = enabled,
         onClick = onShuffle,
     )
+}
+
+// Spec 002, REQ-11
+@Composable
+private fun PlayFace(word: String) {
+    Layout(
+        content = {
+            Icon(painterResource(R.drawable.ic_play), contentDescription = null, Modifier.size(16.dp))
+            Text(word, Modifier.padding(start = 8.dp).clearAndSetSemantics {}, maxLines = 1, softWrap = false)
+        },
+    ) { measurables, constraints ->
+        val (icon, text) = measurables.map { it.measure(Constraints()) }
+        val worded = icon.width + text.width + 4.dp.roundToPx() * 2 <= constraints.maxWidth
+        val content = if (worded) icon.width + text.width else icon.width
+        val side = if (worded) {
+            ((constraints.maxWidth - content) / 2).coerceAtMost(24.dp.roundToPx())
+        } else {
+            12.dp.roundToPx()
+        }
+        val height = maxOf(icon.height, text.height)
+        layout(content + side * 2, height) {
+            icon.placeRelative(side, (height - icon.height) / 2)
+            if (worded) text.placeRelative(side + icon.width, (height - text.height) / 2)
+        }
+    }
 }
 
 // Spec 002, REQ-62
