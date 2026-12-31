@@ -25,6 +25,9 @@ its own; a task that cannot be checked off without also doing another is scoped 
 task owed a test under Article IX includes that test: the code and the test that proves it land
 together.
 
+A task runs only what proves it: `bin/build`, plus `bin/test --tests '<class>'` for its own tests. The whole of
+`bin/test`, `bin/lint` and `bin/build` runs once when a group ends and before a merge.
+
 ## Tasks
 
 ### Group 1 — <name, e.g. tag reader>

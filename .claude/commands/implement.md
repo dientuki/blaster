@@ -54,6 +54,10 @@ whether to amend `plan.md`.
 
 ## 3. After each group
 
+Run the whole of `bin/test`, `bin/lint` and `bin/build`, and fix what fails before going on. Inside
+a group each task runs only its *Done when*; where one still asks for all three, `bin/build` and
+the task's own tests are enough there.
+
 Before starting the next group, tell the user in a few lines of Spanish what you just wrote and
 what new Kotlin or Android piece it uses, mapped to TypeScript/React where it helps (the plan's
 `New Concepts`). The user is learning the language through this code; a group they could not

@@ -30,6 +30,9 @@ plan's `Steps`; a step too big to verify on its own becomes two tasks, never a t
 - **Every task gets a *Done when*** line: an observable result. A `bin/` command and its expected
   output for `[build]` and `[app]`; the exact thing to tap and see for `[phone]`. "Implemented
   correctly" is not a done condition.
+- **A task runs only what proves it.** An `[app]` task asks for `bin/build` and, if it has tests,
+  `bin/test --tests '<class>'` for those classes. The whole of `bin/test`, `bin/lint` and
+  `bin/build` runs once when a group ends and before a merge, never in a task's *Done when*.
 - **An `[app]` task owed a test carries it** (the plan's `Tests` section, Article IX): its *Done
   when* names the test and the real fixture it loads.
 - **Dependencies are explicit**: `→ T001`. Code that the phone checks depends on the `[build]`

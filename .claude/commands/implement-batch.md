@@ -94,7 +94,8 @@ ask is a block:
 3. Compare the plan and the tasks with the code as it is now, since earlier features have landed. Correct names, places and
    the number of a database version yourself. If an entry under `## Blocked` is now answered by the spec or the plan,
    bring the open tasks in line with the answer and remove the entry. Carry on from the open tasks.
-4. Do the `[build]`, `[app]` and `[docs]` tasks, leaving those that close the feature for the end.
+4. Do the `[build]`, `[app]` and `[docs]` tasks, leaving those that close the feature for the end. Each task runs only
+   what proves it; the whole of `bin/test`, `bin/lint` and `bin/build` runs when a group ends (`implement.md`, step 3).
 5. `bin/test`, `bin/lint` and `bin/build` must pass. Read the whole diff: only what the plan accounts for.
 6. Commit: `[app] implement NNN slug`.
 
