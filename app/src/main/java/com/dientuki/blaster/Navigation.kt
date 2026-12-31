@@ -35,6 +35,7 @@ enum class Route {
     LockSettings,
     CrossfadeSettings,
     FadeSettings,
+    MuteSettings,
     EyeCandySettings,
     Errors,
     Export,

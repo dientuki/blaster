@@ -37,6 +37,7 @@ In:
   locked and charging (added on 2026-12-24 by spec `004`).
 - The interface in English and Latin American Spanish, following the phone's language (added on 2026-12-27 by spec
   `030`).
+- Notifications without sound or vibration while music plays, chosen in Settings (added on 2026-12-31 by spec `050`).
 - A home-screen widget, 4x1 when added: cover, previous, play/stop, next.
 - On the lock screen: the cover centered, with the controls.
 - Library folders chosen by the user, on internal storage or an SD card.

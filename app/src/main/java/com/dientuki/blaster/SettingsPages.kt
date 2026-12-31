@@ -1,8 +1,11 @@
 package com.dientuki.blaster
 
 import android.Manifest
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -229,29 +232,72 @@ fun LockSettingsScreen(onBack: () -> Unit) {
             }
         }
         if (chosen == LockStyle.Blaster && blocked) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.lock_blocked),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            BlockedNotice(stringResource(R.string.lock_blocked)) {
+                context.startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
                 )
-                TextButton(
-                    onClick = {
-                        context.startActivity(
-                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-                        )
-                    },
-                ) {
-                    Text(stringResource(R.string.lock_open_settings))
-                }
             }
         }
+    }
+}
+
+@Composable
+private fun BlockedNotice(text: String, onOpen: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onOpen) {
+            Text(stringResource(R.string.lock_open_settings))
+        }
+    }
+}
+
+// Spec 002, REQ-93
+// Spec 050, REQ-1 REQ-3 REQ-4 NFR-4
+@Composable
+fun MuteSettingsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val mute = (context.applicationContext as BlasterApplication).mute
+    val chosen by mute.current.collectAsState()
+    val access by mute.access.collectAsState()
+    LifecycleResumeEffect(Unit) {
+        mute.look()
+        onPauseOrDispose {}
+    }
+
+    SettingsPage(R.string.settings_mute, onBack) {
+        val on = chosen ?: return@SettingsPage
+        SwitchRow(
+            title = stringResource(R.string.mute_use),
+            subtitle = stringResource(R.string.mute_use_text),
+            checked = on,
+        ) { turned ->
+            mute.choose(turned)
+            if (turned && !access) openPolicyAccess(context)
+        }
+        Note(stringResource(R.string.mute_text))
+        when {
+            access -> Unit
+            on -> BlockedNotice(stringResource(R.string.mute_blocked)) { openPolicyAccess(context) }
+            else -> Note(stringResource(R.string.mute_ask))
+        }
+    }
+}
+
+private fun openPolicyAccess(context: Context) {
+    try {
+        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+    } catch (error: ActivityNotFoundException) {
+        Log.w(PLAYBACK_LOG, "Mute: no screen for the access", error)
     }
 }
 

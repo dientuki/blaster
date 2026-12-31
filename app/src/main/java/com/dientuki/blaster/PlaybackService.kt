@@ -913,6 +913,8 @@ open class PlaybackService : MediaSessionService() {
         lockScreen?.release()
         lockScreen = null
         publish(app.nowPlaying.value?.copy(playing = false))
+        // Spec 050, NFR-1
+        app.mute.serviceEnded()
         super.onDestroy()
     }
 }

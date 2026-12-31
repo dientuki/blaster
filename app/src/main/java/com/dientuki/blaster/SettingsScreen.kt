@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.time.YearMonth
 import java.time.ZoneId
@@ -52,6 +53,12 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
     val lockStyle by app.lockStyle.current.collectAsState()
     val crossfade by app.crossfade.current.collectAsState()
     val fades by app.fades.current.collectAsState()
+    val mute by app.mute.current.collectAsState()
+    val muteAccess by app.mute.access.collectAsState()
+    LifecycleResumeEffect(Unit) {
+        app.mute.look()
+        onPauseOrDispose {}
+    }
     val eyeCandy by app.eyeCandy.current.collectAsState()
     val errors = unreadableCount(app)
     val home by app.homeChoice.current.collectAsStateWithLifecycle()
@@ -85,6 +92,10 @@ fun SettingsScreen(navigate: (Route, String) -> Unit) {
             }
             SettingsRow(R.drawable.ic_fades, stringResource(R.string.settings_fades), fadesSummary(fades)) {
                 navigate(Route.FadeSettings, "")
+            }
+            // Spec 050, REQ-1 REQ-2
+            SettingsRow(R.drawable.ic_mute, stringResource(R.string.settings_mute), muteText(mute, muteAccess)) {
+                navigate(Route.MuteSettings, "")
             }
             SettingsHeading(R.string.nav_library)
             SettingsRow(R.drawable.ic_folder, stringResource(R.string.folders_title)) { navigate(Route.Folders, "") }
@@ -126,6 +137,14 @@ private fun crossfadeSummary(choices: CrossfadeChoices): String = when {
     !choices.on -> stringResource(R.string.crossfade_off)
     choices.offForAlbums -> stringResource(R.string.crossfade_summary_albums, choices.seconds)
     else -> stringResource(R.string.crossfade_seconds, choices.seconds)
+}
+
+// Spec 050, REQ-2
+@Composable
+private fun muteText(chosen: Boolean?, access: Boolean): String? = when (muteSummary(chosen ?: return null, access)) {
+    MuteSummary.Off -> stringResource(R.string.mute_off)
+    MuteSummary.On -> stringResource(R.string.mute_on)
+    MuteSummary.NoAccess -> stringResource(R.string.mute_no_access)
 }
 
 // Spec 002, REQ-20
@@ -269,7 +288,7 @@ fun EyeCandyScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun SwitchRow(
+fun SwitchRow(
     title: String,
     checked: Boolean,
     subtitle: String? = null,

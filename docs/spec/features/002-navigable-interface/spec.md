@@ -571,7 +571,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       connected, unavailable or access lost. With none, the screen must say so and invite the user to
       add one. Changed on 2026-12-24 by spec `005`, which replaces the made-up folders.
 - [ ] **REQ-20 (Settings)**: Settings must be grouped as Appearance (Home and Library, Lock screen, Eye candy),
-      Playback (Crossfade, Fade on pause and play) and Library (Folders, History, Statistics, Rescan library, Errors, Backup, About), with
+      Playback (Crossfade, Fade on pause and play, Mute notifications) and Library (Folders, History, Statistics, Rescan library, Errors, Backup, About), with
       red icons. Statistics opens REQ-84, and says under it how many times songs were heard this month, or nothing with none (spec `043`). Rescan library shows under it the progress of the scan while one runs, and otherwise
       the time of the last one, that none has finished, or that it failed. Errors lists the files that
       could not be read, in connected folders, and is dimmed when there are none. Home and Library has two tabs, Home and Library, and opens on
@@ -581,7 +581,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       many songs Favorites has and how many playlists there are, and has two buttons: Export opens Android's share sheet with
       the copy, and is dimmed with no favorites and no playlists, smart ones included (spec `024`); Import, under it and with its own explanation, opens
       Android's file picker to bring a copy back, and a notice says how it went (spec `035`). Lock screen shows a preview of each
-      choice; Crossfade holds the controls of REQ-59, Eye candy those of REQ-76, and Fade on pause and play those of REQ-79. About shows the version, the library's counts,
+      choice; Crossfade holds the controls of REQ-59, Eye candy those of REQ-76, Fade on pause and play those of REQ-79, and Mute notifications those of REQ-93. About shows the version, the library's counts,
       the formats, the licence and the source. Changed by the user on 2026-12-26, and on 2026-12-28 for spec `035`: until
       then Backup was called Export and had only that button.
 - [x] **REQ-59 (Crossfade)**: Settings must offer a switch "Crossfade" and, under it, a slider "Duration" over
@@ -595,6 +595,11 @@ which controls appear. Where it and this spec differ, the spec wins.
       Settings says how many of the two effects are on, or Off. What they do is in spec `037`. Added by the user on 2026-12-28.
 - [x] **REQ-79 (Fade on pause and play)**: Its page must have three switches, in this order: "Fade out", "Fade in" and "Fade in on output change", each with a line
       that explains it. None depends on another, nor on Crossfade. Under its row, Settings says how many are on, or Off. What they do, and how they start, is in spec `040`. Added by the user on 2026-12-29.
+- [ ] **REQ-93 (Mute notifications)**: Its page must have one switch, "Mute while music plays", with a line that says notifications arrive but make no
+      sound and do not vibrate, and under both a text that says calls and alarms still sound and notifications sound again a few seconds after a pause. With
+      the switch off and no access to Do Not Disturb, the page must add that Android will ask for it; with the switch on and no access, that Blaster cannot
+      mute, with "Open settings". Under its row, Settings says While music plays, Off, or No access to Do Not Disturb. What it does is in spec `050`. Added
+      by the user on 2026-12-31.
 - [x] **REQ-80 (Play without sound)**: When play is tapped in the app with the volume of the music at zero, a notice must say why nothing sounds; the
       controls go on showing a pause. It must be where the notices of REQ-41 are, at the bottom, also on Now playing, where it covers the controls until it goes
       away by itself: the user preferred it on 2026-12-29 to one in the place of the visualizer, to be like the others. When the music starts is in spec `040`.
@@ -956,6 +961,15 @@ and marked as not translatable, so the specs that bring real data can delete the
 | `fades_in_text` | `The music rises gently when it starts` | Under it |
 | `fades_output` | `Fade in on output change` | Switch of REQ-79 |
 | `fades_output_text` | `When the sound moves to headphones, Bluetooth or the speaker` | Under it |
+| `settings_mute` | `Mute notifications` | Settings row and screen title (REQ-93) |
+| `mute_on` | `While music plays` | Under its row, on and with access |
+| `mute_off` | `Off` | Under its row, off |
+| `mute_no_access` | `No access to Do Not Disturb` | Under its row, on and without access |
+| `mute_use` | `Mute while music plays` | Switch of REQ-93 |
+| `mute_use_text` | `Notifications arrive, but make no sound and do not vibrate` | Under it |
+| `mute_text` | `Calls and alarms still sound. Notifications sound again a few seconds after you pause.` | Under both |
+| `mute_ask` | `Android will ask you to give Blaster access to Do Not Disturb.` | Switch off and no access |
+| `mute_blocked` | `Blaster can't mute notifications: it has no access to Do Not Disturb.` | Switch on and no access, with `lock_open_settings` |
 | `no_sound_waiting` | `The volume is at zero. Music will start when you turn it up.` | Notice of REQ-80 |
 | `settings_rescan` | `Rescan library` | Settings row |
 | `settings_home_library` | `Home and Library` | Settings row and screen title |
@@ -1235,7 +1249,7 @@ specs `023`, `024` and `035`.
 - **What the inert controls will do.** It belongs to the specs that make them work.
 - **Renaming a playlist, and Perceptor's playlists.** As spec `008` says.
 - **Remembering anything else between runs.** Only the lock screen choice, the folders, the
-  choice of grid or list (REQ-49), the sections of Home (REQ-20), Eye candy (REQ-76), Fade on pause and play (REQ-79), the list or chart of Statistics (REQ-84) and History (REQ-32) are kept. The current song and the queue are forgotten once the
+  choice of grid or list (REQ-49), the sections of Home (REQ-20), Eye candy (REQ-76), Fade on pause and play (REQ-79), Mute notifications (REQ-93), the list or chart of Statistics (REQ-84) and History (REQ-32) are kept. The current song and the queue are forgotten once the
   app and its service stop.
 - **Choosing the theme in Settings.** The app follows the system.
 - **The UI language.** English and Spanish (spec `030`); this spec and the mockup use the English text.

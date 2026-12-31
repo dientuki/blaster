@@ -122,6 +122,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `OutputWatch.kt`, `TrackRoute.kt`, `AudioOutput.kt` | Spec `045`: inside the service, the output in use and the choice given to both players; the device a player's sound really reaches; and the button and its sheet, with the permission of Android 12 |
 | `Fades.kt`, `FadesSetting.kt` | Spec `040`: the lengths of the fades and the level at each moment, pure Kotlin; and the three choices |
 | `Sleep.kt`, `SleepWatch.kt`, `SleepTimer.kt` | Spec `041`: the choice of the sleep timer and what is left, pure Kotlin; what pauses when it ends, inside the service; and the moon, its sheet and the note on Blaster's lock screen |
+| `Mute.kt`, `NotificationMute.kt` | Spec `050`: when the Do Not Disturb rule of Blaster starts and ends, pure Kotlin; and the rule, the switch, the access and the wake lock of the wait |
 | `QueueEnd.kt` | What follows the last song: the albums or similar songs "When the queue ends" brings, and Repeat the queue |
 | `QueueParts.kt`, `LoadSpeeds.kt` | A long queue loaded in parts: how big a part is, by what the phone took the last times, and where the first one starts |
 | `Crossfade.kt`, `CrossfadeSetting.kt`, `Crossfader.kt` | The crossfade: when and how long, pure Kotlin; the three choices; and the two players that take turns behind the one session |
