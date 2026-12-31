@@ -1,6 +1,8 @@
-// Defends against an output shown with a false name, or one in the list that cannot play music.
+// Defends against an output shown with a false name or icon, one that cannot play music, a dialog that comes back, or an
+// icon left on the widget for something no longer there.
 package com.dientuki.blaster
 
+import android.bluetooth.BluetoothClass
 import android.media.AudioDeviceInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -91,5 +93,57 @@ class OutputsTest {
         assertEquals(true, obeyed(speaker, speaker))
         assertEquals(false, obeyed(speaker, headphones))
         assertEquals(false, obeyed(speaker, null))
+    }
+
+    @Test
+    fun `each kind of device has its icon, and anything else the Bluetooth logo`() {
+        val looks = mapOf(
+            BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES to BluetoothLook.Headphones,
+            BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET to BluetoothLook.Headphones,
+            BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER to BluetoothLook.Loudspeaker,
+            BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO to BluetoothLook.Loudspeaker,
+            BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO to BluetoothLook.Loudspeaker,
+            BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO to BluetoothLook.Car,
+            BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE to BluetoothLook.Unknown,
+            BluetoothClass.Device.AUDIO_VIDEO_UNCATEGORIZED to BluetoothLook.Unknown,
+            0x2345 to BluetoothLook.Unknown,
+        )
+        looks.forEach { (number, look) -> assertEquals("$number", look, lookOfClass(number)) }
+        assertEquals(BluetoothLook.Unknown, lookOfClass(null))
+        assertEquals(BluetoothLook.Headphones, lookOfType(AudioDeviceInfo.TYPE_HEARING_AID))
+        assertEquals(BluetoothLook.Headphones, lookOfType(AudioDeviceInfo.TYPE_BLE_HEADSET))
+        assertEquals(BluetoothLook.Loudspeaker, lookOfType(AudioDeviceInfo.TYPE_BLE_SPEAKER))
+        assertNull(lookOfType(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP))
+    }
+
+    @Test
+    fun `the permission is asked for once, on Android 12, only for a device that cannot be told without it`() {
+        val unknown = OutputState(listOf(headphones, speaker))
+        val known = unknown.copy(looks = mapOf(headphones to BluetoothLook.Headphones))
+        val wiredOnly = OutputState(listOf(wired, speaker))
+        assertEquals(true, asksBluetoothPermission(31, allowed = false, asked = false, unknown))
+        assertEquals(false, asksBluetoothPermission(30, allowed = false, asked = false, unknown))
+        assertEquals(false, asksBluetoothPermission(31, allowed = true, asked = false, unknown))
+        assertEquals(false, asksBluetoothPermission(31, allowed = false, asked = true, unknown))
+        assertEquals(false, asksBluetoothPermission(31, allowed = false, asked = false, known))
+        assertEquals(false, asksBluetoothPermission(31, allowed = false, asked = false, wiredOnly))
+    }
+
+    @Test
+    fun `the widget shows the output in use, and only while it sounds what Android would not tell it of`() {
+        fun state(vararg outputs: SoundOutput, used: SoundOutput = outputs.first()) =
+            OutputState(outputs.toList() + speaker, used = used)
+
+        assertNull(widgetOutput(OutputState(), allowed = true, playing = true))
+        assertEquals(headphones, widgetOutput(state(headphones), allowed = true, playing = false))
+        assertEquals(speaker, widgetOutput(state(headphones, used = speaker), allowed = true, playing = false))
+        assertNull(widgetOutput(state(headphones), allowed = false, playing = false))
+        assertEquals(headphones, widgetOutput(state(headphones), allowed = false, playing = true))
+        val usb = SoundOutput(OutputKind.Usb, "DAC")
+        for (cable in listOf(wired, usb)) {
+            assertNull(widgetOutput(state(cable), allowed = true, playing = false))
+            assertEquals(cable, widgetOutput(state(cable), allowed = true, playing = true))
+            assertNull(widgetOutput(state(headphones, cable), allowed = true, playing = false))
+        }
     }
 }

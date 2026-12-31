@@ -1,16 +1,29 @@
 // Defends against music that goes on in the wrong place, or stops, with no error when the output changes.
 package com.dientuki.blaster
 
+import android.Manifest
+import android.app.Application
+import android.bluetooth.BluetoothA2dp
+import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothProfile
 import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Looper
 import androidx.media3.common.Player
+import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.util.ReflectionHelpers
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 
 private val one = Made("one")
 private val two = Made("two")
@@ -21,7 +34,21 @@ private const val SETTLED_MS = 1_500L
 private const val GIVEN_UP_MS = 7_500L
 
 private val wired = SoundOutput(OutputKind.Wired)
+private val bluetooth = SoundOutput(OutputKind.Bluetooth, "OpenRun Pro")
 
+private const val ADDRESS = "C0:86:B3:66:C6:3E"
+
+@Implements(BluetoothDevice::class)
+class DescribedDevice {
+    @Implementation
+    fun getBluetoothClass(): BluetoothClass? = says
+
+    companion object {
+        var says: BluetoothClass? = null
+    }
+}
+
+@Config(shadows = [DescribedDevice::class])
 class PlaybackOutputTest : PlaybackBench() {
     private val state get() = app.output.value
 
@@ -569,5 +596,101 @@ class PlaybackOutputTest : PlaybackBench() {
         idle()
         app.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
         idle()
+    }
+
+    private fun says(deviceClass: Int) {
+        DescribedDevice.says = ReflectionHelpers.callConstructor(BluetoothClass::class.java, ClassParameter.from(Int::class.javaPrimitiveType!!, deviceClass))
+    }
+
+    private fun headphonesOverBluetooth(address: String = ADDRESS) =
+        connect(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "OpenRun Pro", address)
+
+    @Test
+    fun `a Bluetooth device is shown by what it says it is`() {
+        shadowOf(app as Application).grantPermissions(Manifest.permission.BLUETOOTH)
+        sounding()
+        says(BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO)
+        headphonesOverBluetooth()
+        assertEquals(BluetoothLook.Car, state.lookOf(bluetooth))
+    }
+
+    @Test
+    fun `an address that is not one and a permission missing give the logo, and it can be chosen`() {
+        sounding()
+        headphonesOverBluetooth(address = "nothing")
+        assertEquals(BluetoothLook.Unknown, state.lookOf(bluetooth))
+        choose(bluetooth)
+        assertEquals(bluetooth, state.choice)
+        assertTrue(state.canChoose)
+    }
+
+    @Test
+    fun `without the permission the logo is shown, and granting it changes the look and keeps the choice`() {
+        shadowOf(app as Application).denyPermissions(Manifest.permission.BLUETOOTH)
+        sounding()
+        says(BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES)
+        val device = headphonesOverBluetooth()
+        choose(bluetooth)
+        give(device)
+        assertEquals(BluetoothLook.Unknown, state.lookOf(bluetooth))
+
+        shadowOf(app as Application).grantPermissions(Manifest.permission.BLUETOOTH)
+        app.readOutputsAgain()
+        idle()
+        assertEquals(BluetoothLook.Headphones, state.lookOf(bluetooth))
+        assertEquals(bluetooth, state.choice)
+        assertTrue(controller.playWhenReady)
+    }
+
+    @Test
+    fun `after the service ends the state is that of Android, with no choice in use`() {
+        sounding()
+        connect()
+        choose(PHONE_SPEAKER)
+        stopService()
+        assertNull(state.choice)
+        assertEquals(wired, state.used)
+    }
+
+    private fun told(state: Int) {
+        val intent = Intent(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED).putExtra(BluetoothProfile.EXTRA_STATE, state)
+        BluetoothOutputReceiver().onReceive(app, intent)
+        idle()
+    }
+
+    private fun passes(ms: Long) {
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+        idle()
+    }
+
+    private fun awaitRedraws(more: Int) {
+        val wanted = app.redraws + more
+        await("the widget") { app.redraws >= wanted }
+    }
+
+    @Test
+    fun `told of Bluetooth with no service, it redraws once the list agrees and starts no service`() {
+        val before = app.redraws
+        told(BluetoothProfile.STATE_CONNECTED)
+        passes(500)
+        assertEquals(before, app.redraws)
+
+        headphonesOverBluetooth()
+        passes(500)
+        await("the widget") { app.redraws > before }
+        assertTrue(bluetooth in state.outputs)
+        assertNull(shadowOf(app as Application).nextStartedService)
+    }
+
+    @Test
+    fun `told of Bluetooth that is never listed, it redraws after 5 seconds`() {
+        val before = app.redraws
+        told(BluetoothProfile.STATE_CONNECTED)
+        passes(4_000)
+        assertEquals(before, app.redraws)
+
+        passes(1_500)
+        await("the widget") { app.redraws > before }
+        assertNull(shadowOf(app as Application).nextStartedService)
     }
 }

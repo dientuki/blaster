@@ -449,6 +449,13 @@ With Bluetooth headphones connected, by day, since it sounds on the speaker. `bi
 - [ ] TalkBack: the name of the output and "disabled" are read on the button. Not tried.
 - [ ] The name of a Bluetooth output on Android 17, where no permission is asked: without a name, "Bluetooth".
 - [ ] The sheet in Spanish, seen only as texts that `TranslationTest` passes.
+- [ ] **Before publishing.** REQ-11, AC-23 and step 10 of the plan: is a closed Blaster told that Bluetooth headphones connect? With a song on
+      the widget, leave Blaster (no forced stop) and end its process with `bin/adb shell am kill com.dientuki.blaster.dev`;
+      `bin/adb shell pidof com.dientuki.blaster.dev` then says nothing. Connect the headphones: their icon appears on the widget within
+      10 seconds, and `bin/logcat` shows "Output: told of Bluetooth, ..." with how long the list took to agree. Disconnect them: the icon
+      leaves. No music starts and Blaster is not left running. If Blaster is not woken, the receiver is taken out, a Bluetooth output is
+      treated on the widget as a wired one, and `spec.md` is changed first.
+- [ ] The loudspeaker and the car of REQ-9, drawn in `docs/mockup/now-playing.html` and not yet seen by the user.
 - Not a criterion: on the phone, with the sleep timer running, the title of Now playing is cut to "Now playi…" by the new button. The mockup has the same spacing and barely fits. It stays so unless the user asks.
 
 ## Loose ends

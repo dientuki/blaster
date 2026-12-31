@@ -209,6 +209,19 @@ class BackupCopyTest {
     }
 
     @Test
+    fun `a restore forgets that the Bluetooth permission was asked for`() = runBlocking {
+        val scope = CoroutineScope(Job())
+        val settings = PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("d.preferences_pb").apply { delete() } }
+        settings.edit { it[bluetoothAskedKey] = true }
+        copyForBackup(database, copy)
+
+        finishRestore(copy, database, settings)
+
+        assertEquals(null, settings.data.first()[bluetoothAskedKey])
+        scope.cancel()
+    }
+
+    @Test
     fun `a restore with no copy changes nothing`() = runBlocking {
         val scope = CoroutineScope(Job())
         val settings = PreferenceDataStoreFactory.create(scope = scope) { folder.newFile("c.preferences_pb").apply { delete() } }

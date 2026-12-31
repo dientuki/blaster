@@ -85,6 +85,8 @@ class PlayerWidget : GlanceAppWidget() {
             // Spec 030, REQ-5
             val language by app.languages.collectAsState()
             val effects by app.effects.collectAsState()
+            // Spec 045, REQ-11
+            val output by app.output.collectAsState()
             val size = LocalSize.current
             val current = nowPlaying?.song
             val painted by produceState(first[size], current, size) {
@@ -97,7 +99,8 @@ class PlayerWidget : GlanceAppWidget() {
                 if (nowPlaying == null || drawn == null) {
                     EmptyWidget(layoutOf(size))
                 } else {
-                    SongWidget(drawn, nowPlaying?.playing == true, moves = effects.others)
+                    val playing = nowPlaying?.playing == true
+                    SongWidget(drawn, playing, moves = effects.others, outputIcon = app.widgetIcon(output, playing))
                 }
             }
         }
@@ -122,7 +125,7 @@ private suspend fun painted(context: Context, song: Song, size: DpSize): Painted
 }
 
 @Composable
-private fun SongWidget(painted: Painted, playing: Boolean, moves: Boolean) {
+private fun SongWidget(painted: Painted, playing: Boolean, moves: Boolean, outputIcon: Int?) {
     val context = LocalContext.current
     val layout = painted.layout
     val open = actionStartActivity(openAppIntent(context))
@@ -137,12 +140,42 @@ private fun SongWidget(painted: Painted, playing: Boolean, moves: Boolean) {
                 modifier = GlanceModifier.fillMaxSize().clickable(open),
             )
         }
-        if (layout.oneRow) RowSong(painted, playing, moves) else StackedSong(painted, playing, moves)
+        if (layout.oneRow) {
+            RowSong(painted, playing, moves, outputIcon)
+        } else {
+            StackedSong(painted, playing, moves, narrowed = outputIcon != null)
+        }
+        if (outputIcon != null && (layout.outputPlace == OutputPlace.Corner || layout.outputPlace == OutputPlace.Cover)) {
+            OutputDisc(layout, outputIcon)
+        }
+    }
+}
+
+// Spec 002, REQ-24
+@Composable
+private fun OutputDisc(layout: WidgetLayout, icon: Int) {
+    Box(GlanceModifier.fillMaxSize().padding(start = layout.outputLeft.dp, top = layout.outputTop.dp)) {
+        Box(
+            modifier = GlanceModifier.size(WidgetLayout.OUTPUT_DISC.dp).background(ImageProvider(R.drawable.widget_output)),
+            contentAlignment = Alignment.Center,
+        ) {
+            OutputImage(icon, Color.White)
+        }
     }
 }
 
 @Composable
-private fun RowSong(painted: Painted, playing: Boolean, moves: Boolean) {
+private fun OutputImage(icon: Int, color: Color) {
+    Image(
+        provider = ImageProvider(icon),
+        contentDescription = null,
+        modifier = GlanceModifier.size(WidgetLayout.OUTPUT_ICON.dp),
+        colorFilter = ColorFilter.tint(ColorProvider(color)),
+    )
+}
+
+@Composable
+private fun RowSong(painted: Painted, playing: Boolean, moves: Boolean, outputIcon: Int?) {
     val layout = painted.layout
     val song = painted.song
     val beside = layout.shape == WidgetShape.RowWithText
@@ -156,7 +189,17 @@ private fun RowSong(painted: Painted, playing: Boolean, moves: Boolean) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (layout.hasText) {
-                MovingText(song.title, layout.textSize, layout.textWidth.dp, moves, atStart = true)
+                if (outputIcon != null && layout.outputPlace == OutputPlace.TitleLine) {
+                    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(GlanceModifier.defaultWeight()) {
+                            MovingText(song.title, layout.textSize, (layout.textWidth - layout.titleRoom).dp, moves, atStart = true)
+                        }
+                        Spacer(GlanceModifier.width(WidgetLayout.OUTPUT_GAP.dp))
+                        OutputImage(outputIcon, CONTENT_ON_DARK)
+                    }
+                } else {
+                    MovingText(song.title, layout.textSize, layout.textWidth.dp, moves, atStart = true)
+                }
                 Text(
                     text = artistsOf(LocalContext.current, song),
                     maxLines = 1,
@@ -170,19 +213,20 @@ private fun RowSong(painted: Painted, playing: Boolean, moves: Boolean) {
 }
 
 @Composable
-private fun StackedSong(painted: Painted, playing: Boolean, moves: Boolean) {
+private fun StackedSong(painted: Painted, playing: Boolean, moves: Boolean, narrowed: Boolean) {
     val context = LocalContext.current
     val layout = painted.layout
     val song = painted.song
+    val room = if (narrowed) layout.titleRoom else 0f
     Column(
         modifier = GlanceModifier.fillMaxSize().padding(bottom = WidgetLayout.BOTTOM.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
-        Box(GlanceModifier.fillMaxWidth().padding(horizontal = WidgetLayout.SIDE.dp)) {
+        Box(GlanceModifier.fillMaxWidth().padding(start = WidgetLayout.SIDE.dp, end = (WidgetLayout.SIDE + room).dp)) {
             MovingText(
                 context.getString(R.string.widget_song, song.title, artistsOf(context, song)),
                 layout.textSize,
-                layout.textWidth.dp,
+                (layout.textWidth - room).dp,
                 moves,
             )
         }

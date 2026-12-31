@@ -102,31 +102,31 @@ One installation for all. The volume, the fades, the crossfade and the theme are
 
 ### Group 7 — before the code of REQ-9 and REQ-11
 
-- [ ] **T015** `[docs]` `[P]` Write in `docs/pending.md`, under `045`, marked "before publishing": the check of the receiver, step 10 of "Steps" in `plan.md`, for the user to do with their Bluetooth headphones on the build that has it (REQ-11, AC-23).
+- [x] **T015** `[docs]` `[P]` Write in `docs/pending.md`, under `045`, marked "before publishing": the check of the receiver, step 10 of "Steps" in `plan.md`, for the user to do with their Bluetooth headphones on the build that has it (REQ-11, AC-23).
       *Done when:* the entry says how the process is ended, what to look at in the log, and what changes if Blaster is not woken: a Bluetooth output is treated on the widget as a wired one.
-- [ ] **T016** `[docs]` `[P]` Draw the loudspeaker and the car in `docs/mockup/now-playing.html`, in one more drawing of the sheet, and take out of `docs/mockup/README.md` that they are not drawn (REQ-9; `002`, REQ-86). The loudspeaker is an upright box with two round cones, one small above
+- [x] **T016** `[docs]` `[P]` Draw the loudspeaker and the car in `docs/mockup/now-playing.html`, in one more drawing of the sheet, and take out of `docs/mockup/README.md` that they are not drawn (REQ-9; `002`, REQ-86). The loudspeaker is an upright box with two round cones, one small above
       one large, and the car is seen from the front, with its windscreen and two lights; both in the strokes of the other icons.
       *Done when:* a picture of the drawing in both themes shows them, and neither can be taken for the phone's speaker, a cone with waves. That the user has not seen them goes to `docs/pending.md`.
 
 ### Group 8 — the icon of each device
 
-- [ ] **T017** `[app]` In `Outputs.kt`, write the pure rules: the `BluetoothLook` of each class and type, when the permission is asked for, and what the widget shows by kind, permission and music (REQ-9, REQ-10, REQ-11). With them, their cases in `OutputsTest.kt`.
+- [x] **T017** `[app]` In `Outputs.kt`, write the pure rules: the `BluetoothLook` of each class and type, when the permission is asked for, and what the widget shows by kind, permission and music (REQ-9, REQ-10, REQ-11). With them, their cases in `OutputsTest.kt`.
       *Done when:* `bin/test --tests '*OutputsTest'` passes each class of REQ-9, no class, only "hands-free" and a number unknown (AC-16, AC-17); Android 11 and 12, granted, asked and with nothing over Bluetooth; and a wired, a USB and a Bluetooth output without the permission,
       on the widget only while the music sounds (AC-24).
-- [ ] **T018** `[app]` Take `ConnectedOutputs.kt` out of `OutputWatch.kt`, with nothing else changed, and leave the state right when the service ends. → T017
+- [x] **T018** `[app]` Take `ConnectedOutputs.kt` out of `OutputWatch.kt`, with nothing else changed, and leave the state right when the service ends. → T017
       *Done when:* `bin/test --tests '*PlaybackOutputTest'` passes its cases of before unchanged, and a new one of the state after the service ends.
-- [ ] **T019** `[app]` Show the device: `BLUETOOTH` up to API 30 and the feature not required in `AndroidManifest.xml`; the looks read in `ConnectedOutputs.kt` and kept in `OutputState`, out of `SoundOutput`; the class in the log; `ic_output_loudspeaker.xml` and `ic_output_car.xml`;
+- [x] **T019** `[app]` Show the device: `BLUETOOTH` up to API 30 and the feature not required in `AndroidManifest.xml`; the looks read in `ConnectedOutputs.kt` and kept in `OutputState`, out of `SoundOutput`; the class in the log; `ic_output_loudspeaker.xml` and `ic_output_car.xml`;
       and the icon by look in `AudioOutput.kt`, on both screens (REQ-1, REQ-9, NFR-5, NFR-6). → T016, T018
       *Done when:* `bin/build` exits 0, and `bin/test --tests '*PlaybackOutputTest'` passes that an address not valid and a permission missing give the logo and can be chosen (AC-17), and that a look that changes with the headphones chosen keeps the choice, with no pause.
-- [ ] **T020** `[app]` Ask for `BLUETOOTH_CONNECT` on Android 12 or later: the permission in `AndroidManifest.xml`; the dialog from the button of Now playing in `AudioOutput.kt`, never from that of the lock screen; that it was asked, kept in DataStore and taken out in `BackupCopy.kt` on a restore; and the looks
+- [x] **T020** `[app]` Ask for `BLUETOOTH_CONNECT` on Android 12 or later: the permission in `AndroidManifest.xml`; the dialog from the button of Now playing in `AudioOutput.kt`, never from that of the lock screen; that it was asked, kept in DataStore and taken out in `BackupCopy.kt` on a restore; and the looks
       read again when it is granted (REQ-10). → T019
       *Done when:* `bin/build` exits 0, and `bin/test --tests '*BackupCopyTest'` passes that a restore forgets that it was asked.
 
 ### Group 9 — the widget
 
-- [ ] **T021** `[app]` Draw the icon: its place in `WidgetLayout.kt`, `widget_output.xml` and `PlayerWidget.kt`, and in `BlasterApplication.kt` the outputs read at the start and the widget redrawn when its icon changes (REQ-11; `002`, REQ-24). → T019
+- [x] **T021** `[app]` Draw the icon: its place in `WidgetLayout.kt`, `widget_output.xml` and `PlayerWidget.kt`, and in `BlasterApplication.kt` the outputs read at the start and the widget redrawn when its icon changes (REQ-11; `002`, REQ-24). → T019
       *Done when:* `bin/build` exits 0, and `bin/test --tests '*WidgetLayoutTest'` passes where it goes in each shape, that it never lies over a button, and the width left for the title.
-- [ ] **T022** `[app]` Write `BluetoothOutputReceiver.kt` and declare it in `AndroidManifest.xml`: it waits up to 5 seconds for the list of outputs to agree, redraws the widget and ends, with no service and no music; its time is logged (REQ-11, NFR-4). → T021
+- [x] **T022** `[app]` Write `BluetoothOutputReceiver.kt` and declare it in `AndroidManifest.xml`: it waits up to 5 seconds for the list of outputs to agree, redraws the widget and ends, with no service and no music; its time is logged (REQ-11, NFR-4). → T021
       *Done when:* `bin/build` exits 0, the merged manifest has the receiver, exported, with the action of `plan.md`, and `bin/test --tests '*PlaybackOutputTest'` passes that, called with that message and no service running, it redraws once the list agrees, ends after 5 seconds if it never does, and starts no service.
 
 ### Group 10 — the checks and closing
