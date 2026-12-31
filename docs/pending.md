@@ -438,6 +438,8 @@ With Bluetooth headphones connected, by day, since it sounds on the speaker. `bi
 - [ ] REQ-5 and AC-8: with the speaker chosen, the volume keys make the speaker louder and quieter. Not measured; Android 11 may go on changing the volume of the headphones, which would leave no way to turn the speaker down.
 - [ ] REQ-5 and NFR-2: which volume the wait of `040` then reads: zero on the headphones must not stop the speaker, and zero on the speaker must make it wait. The fade in on output change too.
 - [ ] REQ-5 and AC-9: with the speaker chosen, turn the headphones off: the music goes on, with no pause.
+- [ ] AC-13 and T014: BUG-1 was closed on 2026-12-31, with the user reporting that the headphones work well. Not detailed: choosing while paused and then play, connecting them with music on the speaker, the same with Fade in on
+      output change off, and how long Android took, in the log.
 - [ ] AC-1 and T009: connect and disconnect them: the icon changes within 1 second, the sheet shows their name, and unplugged the music pauses. Also with a wired or USB output, if there is one.
 - [ ] AC-6: with the headphones chosen, turn them off: the music pauses, nothing sounds on the speaker, and the choice is Automatic.
 - [ ] AC-10 and T007: with the sheet open, turn the headphones off: it closes.

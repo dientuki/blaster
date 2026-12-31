@@ -48,6 +48,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
 - With nothing playing, Now playing is a still skeleton of itself with its
   buttons dimmed, and the widget shows the app's icon (a stand-in here) with its buttons dimmed. The
   playback notices are not drawn, but for that of a play with the volume at zero (spec `040`): the bars are down and there is no comet, as in any pause.
+- With something connected, the widget shows the icon of the output in use (spec `045`): at the end of the title's line at 4x1, and in the top right corner, on a dark disc, in the larger ones.
 - The widget is one, named Player, drawn at the sizes, in columns x rows, that change its layout: one row (cover, ambilight, title,
   artist and buttons), 2x2 (cover, with the line and buttons over it) and three or more columns (cover over a blurred copy). A long title scrolls. With
   a song it is always dark. With nothing playing it has the app's icon in the cover's place and dimmed buttons, and follows the theme.
@@ -120,7 +121,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   sheet has four times, End of the song and End of the queue, and Turn off while it runs. The lock screens show what is left, with nothing to tap; the system's
   card, drawn roughly, shows it after the artist.
 - The audio output (spec `045`) is an icon at the left of the moon, dimmed while the phone's speaker is the only one. Its sheet lists Automatic and each output; the lock
-  screen has both, and changes it without unlocking.
+  screen has both, and changes it without unlocking. Over Bluetooth the icon is that of the device; only headphones are drawn, and the loudspeaker, the car and the Bluetooth logo are not, nor is the dialog with which Android 12 or later asks for the permission.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
   as tall as the cover. Blaster's lock screen is the same with its own buttons.
 - The ambilight of Now playing is behind the bottom bar too.
