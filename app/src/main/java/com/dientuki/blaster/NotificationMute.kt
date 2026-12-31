@@ -110,6 +110,11 @@ class NotificationMute(
         Log.i(PLAYBACK_LOG, "Mute: on, music plays")
     }
 
+    // Spec 050, NFR-7
+    override fun refused(why: String) {
+        Log.i(PLAYBACK_LOG, "Mute: not started, $why")
+    }
+
     override fun stop(why: String) {
         guarded("not ended") {
             val id = ownRule() ?: return@guarded

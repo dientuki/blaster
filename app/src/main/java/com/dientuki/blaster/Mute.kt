@@ -11,6 +11,7 @@ interface MuteRule {
     fun start(): Boolean
     fun stop(why: String)
     fun remove()
+    fun refused(why: String)
 }
 
 // Spec 050, REQ-5 REQ-6 REQ-10
@@ -53,10 +54,13 @@ class MuteTurns(
             !input.access -> {
                 settle()
                 on = false
+                // Spec 050, NFR-7
+                if (input.playing) rule.refused("no access to Do Not Disturb")
             }
             input.playing -> {
                 settle()
-                if (!on && !input.otherQuiet) on = rule.start()
+                if (on) return
+                if (input.otherQuiet) rule.refused("Do Not Disturb is already on") else on = rule.start()
             }
             on && waiting == null -> startWait()
         }

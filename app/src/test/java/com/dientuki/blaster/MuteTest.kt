@@ -10,6 +10,7 @@ import org.junit.Test
 class MuteTest {
     private val said = mutableListOf<String>()
     private var refused = false
+    private val reasons = mutableListOf<String>()
     private var held = false
     private var wait = CompletableDeferred<Unit>()
 
@@ -23,6 +24,9 @@ class MuteTest {
         }
         override fun remove() {
             said += "remove"
+        }
+        override fun refused(why: String) {
+            reasons += why
         }
     }
 
@@ -161,6 +165,17 @@ class MuteTest {
         assertEquals(false, held)
         wait.complete(Unit)
         assertEquals(listOf("off"), said)
+    }
+
+    @Test
+    fun whyItCouldNotStartIsSaid() {
+        heard(playing = true, access = false)
+        heard(playing = true, other = true)
+        assertEquals(listOf("no access to Do Not Disturb", "Do Not Disturb is already on"), reasons)
+        reasons.clear()
+        heard(playing = true)
+        heard(playing = true, other = true)
+        assertEquals(emptyList<String>(), reasons)
     }
 
     @Test
