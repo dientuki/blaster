@@ -32,8 +32,11 @@ own panel, and the spec, the plan and these tasks are changed first. T001 to T00
 **The user lifted the gate on 2026-12-30**: "que la 45 llegue a master sola, que quede en pending el checqueo manual". No headphones were connected, so T005 to T007 were built as if the check of REQ-5 passed, and the feature is merged with
 the check still to be done: T004, T009 and T010 are in `docs/pending.md`. What the gate protected still holds: if the check fails, the user chooses between taking the choice out and Android's own panel, before a version is published.
 
-**T015 is a second gate**, for the widget alone. T021 and T022 are not started until its result is in the table of `plan.md`. If Android does not wake a closed Blaster, stop: the receiver is left out, a Bluetooth output is treated on the widget as a wired one, and `spec.md`,
-`plan.md` and these tasks are changed and approved again first. T016 to T020 do not wait for it.
+**Groups 7 to 10 are not built.** The branch `feature/045-audio-output` that was merged on 2026-12-30 holds only Groups 1 to 5, and that of BUG-1 only T013: this feature is not "already merged". The open tasks are T015 to T027. T004, T007, T009, T010
+and T014 are not done again: what they left is in `docs/pending.md`.
+
+**No task waits for the user.** On 2026-12-31 the user asked for these documents to be ready for `/implement-batch`, which runs without them, so T015 and T016 are no longer gates. The receiver is built as if Android woke a closed Blaster, which was not checked, and the two icons
+as they are drawn. What needs the user's headphones or eye goes to `docs/pending.md`, to be done before a version is published. If the receiver is not woken, or an icon is not liked, that is a later change.
 
 **Before Group 7**, `master` is merged into the branch. A task runs only what proves it; the whole of `bin/test`, `bin/lint` and `bin/build` runs once when each of the Groups 8 to 10 ends, and before the merge.
 
@@ -97,13 +100,13 @@ One installation for all. The volume, the fades, the crossfade and the theme are
       *Done when:* no change that Android obeys gives the notice, the log says how long each took, and the user hears no cut. Then BUG-1 is marked as fixed in `spec.md` and `docs/bugs.md`.
       *Left open:* on 2026-12-31 the user reported that the headphones work well, and BUG-1 was closed by their decision. The cases that they did not detail are in `docs/pending.md`.
 
-### Group 7 — before the code of REQ-9 to REQ-11
+### Group 7 — before the code of REQ-9 and REQ-11
 
-- [ ] **T015** `[phone]` With the user and their Bluetooth headphones: step 10 of `plan.md`, with a throwaway copy of Soundwave outside the repository that holds only the receiver, exported, and its log. Its process is ended with `am kill` from the background, not with a forced stop.
-      The Soundwave that was there is put back, the same APK (REQ-11, AC-23).
-      *Done when:* the table of `plan.md` says, for connecting and for disconnecting, whether Blaster was woken, after how long, and how long the list of outputs took to agree.
-- [ ] **T016** `[docs]` `[P]` Draw the loudspeaker and the car in `docs/mockup/now-playing.html`, in one more drawing of the sheet, and take out of `docs/mockup/README.md` that they are not drawn (REQ-9; `002`, REQ-86).
-      *Done when:* the user has seen both in the browser, in both themes, and says that they are told apart from the phone's speaker.
+- [ ] **T015** `[docs]` `[P]` Write in `docs/pending.md`, under `045`, marked "before publishing": the check of the receiver, step 10 of "Steps" in `plan.md`, for the user to do with their Bluetooth headphones on the build that has it (REQ-11, AC-23).
+      *Done when:* the entry says how the process is ended, what to look at in the log, and what changes if Blaster is not woken: a Bluetooth output is treated on the widget as a wired one.
+- [ ] **T016** `[docs]` `[P]` Draw the loudspeaker and the car in `docs/mockup/now-playing.html`, in one more drawing of the sheet, and take out of `docs/mockup/README.md` that they are not drawn (REQ-9; `002`, REQ-86). The loudspeaker is an upright box with two round cones, one small above
+      one large, and the car is seen from the front, with its windscreen and two lights; both in the strokes of the other icons.
+      *Done when:* a picture of the drawing in both themes shows them, and neither can be taken for the phone's speaker, a cone with waves. That the user has not seen them goes to `docs/pending.md`.
 
 ### Group 8 — the icon of each device
 
@@ -121,24 +124,25 @@ One installation for all. The volume, the fades, the crossfade and the theme are
 
 ### Group 9 — the widget
 
-- [ ] **T021** `[app]` Draw the icon: its place in `WidgetLayout.kt`, `widget_output.xml` and `PlayerWidget.kt`, and in `BlasterApplication.kt` the outputs read at the start and the widget redrawn when its icon changes (REQ-11; `002`, REQ-24). → T015, T019
+- [ ] **T021** `[app]` Draw the icon: its place in `WidgetLayout.kt`, `widget_output.xml` and `PlayerWidget.kt`, and in `BlasterApplication.kt` the outputs read at the start and the widget redrawn when its icon changes (REQ-11; `002`, REQ-24). → T019
       *Done when:* `bin/build` exits 0, and `bin/test --tests '*WidgetLayoutTest'` passes where it goes in each shape, that it never lies over a button, and the width left for the title.
 - [ ] **T022** `[app]` Write `BluetoothOutputReceiver.kt` and declare it in `AndroidManifest.xml`: it waits up to 5 seconds for the list of outputs to agree, redraws the widget and ends, with no service and no music; its time is logged (REQ-11, NFR-4). → T021
-      *Done when:* `bin/build` exits 0, and `bin/install` and one connection by the user give its line in `bin/logcat`.
+      *Done when:* `bin/build` exits 0, the merged manifest has the receiver, exported, with the action of `plan.md`, and `bin/test --tests '*PlaybackOutputTest'` passes that, called with that message and no service running, it redraws once the list agrees, ends after 5 seconds if it never does, and starts no service.
 
 ### Group 10 — the checks and closing
 
-One installation on Soundwave for T023 to T025. The rotation, the volume and the widget's size are left as they were.
+One installation on Soundwave for T023. Nobody connects headphones during the queue: T024 is the user's, and goes to `docs/pending.md`. The rotation, the volume and the widget's size are left as they were.
 
-- [ ] **T023** `[phone]` On Soundwave, with the user connecting and disconnecting the headphones: steps 10, 11 and 13 of "Verification" in `plan.md` (AC-15, AC-18, AC-21, AC-22). → T020, T022
-      *Done when:* the icon of headphones is seen on the button, in the sheet and on the widget within 2 seconds, with 1048 in the log and no dialog; the widget is right beside the mockup in each size, and a tap on the icon opens Blaster; the merged manifest gains only the two permissions of the spec.
-- [ ] **T024** `[phone]` By the user, with the widget in sight and Blaster's process ended as in T015: connect and disconnect the headphones; and see their icon on Blaster's lock screen, with the phone locked by hand (AC-15, AC-23). → T023
-      *Done when:* the icon appears and leaves within 10 seconds, no music starts, and `bin/adb shell pidof` and the log show that no service was left running.
+- [ ] **T023** `[phone]` On Soundwave, over `adb`, with nothing connected: step 11 of "Verification" in `plan.md` (AC-18), and that the widget and the button are as before, with no icon on the widget. On the emulator with Android 11, with a throwaway build that makes up a Bluetooth output,
+      as on 2026-12-30: the widget in each size beside the mockup, with a tap on the icon (AC-22). → T020, T022
+      *Done when:* the merged manifest gains only the two permissions of the spec; on the widget the icon is where `002`, REQ-24, says, over no button, and a tap on it opens Blaster.
+- [ ] **T024** `[phone]` By the user, after the queue, with their Bluetooth headphones: steps 10, 13 and 14 of "Verification" in `plan.md` (AC-15, AC-21, AC-23), also on Blaster's lock screen with the phone locked by hand. During the queue it is only written in `docs/pending.md`, with T015. → T022
+      *Done when:* the icon of headphones is seen on the button, in the sheet and on the widget within 2 seconds, with 1048 in the log and no dialog; with the process ended, it appears and leaves within 10 seconds, no music starts and no service is left running.
 - [ ] **T025** `[phone]` On the emulator with Android 17, with a throwaway build that makes up a Bluetooth output: step 12 of "Verification" in `plan.md` (AC-19, AC-20). Then `bin/emulator stop`. → T020
       *Done when:* the dialog comes over the sheet the first time only, granted, refused, closed and turned; the sheet works after each; and the lock screen never asks.
-- [ ] **T026** `[docs]` In `CLAUDE.md`, update the state of this spec, the new files, and in the layout what the widget and the outputs hold. In `docs/roadmap.md`, what changed. In `docs/pending.md`, what is left: the look of a loudspeaker, a car and a USB output, and everything over Bluetooth on Android 12 or later. → T024, T025
+- [ ] **T026** `[docs]` In `CLAUDE.md`, update the state of this spec, the new files, and in the layout what the widget and the outputs hold. In `docs/roadmap.md`, what changed. In `docs/pending.md`, what is left: the look of a loudspeaker, a car and a USB output, and everything over Bluetooth on Android 12 or later, beside what T015, T016 and T024 left there. → T023, T025
       *Done when:* the three agree with the code.
-- [ ] **T027** `[docs]` Walk AC-15 to AC-24, and those of before that T023 and T024 showed, and tick each box seen holding in `spec.md`; REQ-24 and REQ-86 in spec `002`. After a last run of `bin/build`, `bin/test` and `bin/lint`, set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T026
+- [ ] **T027** `[docs]` Walk AC-15 to AC-24, and those of before that T023 showed, and tick each box seen holding in `spec.md`; REQ-24 and REQ-86 in spec `002`. After a last run of `bin/build`, `bin/test` and `bin/lint`, set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T026
       *Done when:* every box is ticked, or the open ones are in `docs/pending.md` and the spec stays `Approved`.
 
 ## Blocked

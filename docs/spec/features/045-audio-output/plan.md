@@ -26,7 +26,7 @@ connected and the user's ear, because music comes out of the speaker. Afterwards
 | Is a name read without a permission? | `productName` in the log | Not checked |
 | Does Bluetooth turned off send the "becoming noisy" notice with the speaker chosen? | The log | Not checked |
 | What do the user's headphones say they are, and may an app read it? (REQ-9) | On 2026-12-31, a throwaway copy of Soundwave with `BLUETOOTH`, which logged `BluetoothDevice.bluetoothClass` for the address that `AudioDeviceInfo` gives | Yes, on Android 11 and with target 37: the address is a real one, the class is 1048, `AUDIO_VIDEO_HEADPHONES`, and the permission was granted on installing |
-| Is a closed Blaster told that Bluetooth headphones connect? (REQ-11) | Step 10 | Not checked |
+| Is a closed Blaster told that Bluetooth headphones connect? (REQ-11) | Step 10, after the code | Not checked: in `docs/pending.md`, by the user |
 
 If the first or the second fails, the steps marked **(choice)** are taken out, or become Android's own panel, as the user decides, and the spec and this plan are changed and approved again first.
 
@@ -162,9 +162,10 @@ The Kotlin files are in `app/src/main/java/com/dientuki/blaster/`, and the tests
 
 Added on 2026-12-31, for REQ-9 to REQ-11. The branch takes in `master` first.
 
-10. The check of the receiver, with a throwaway copy of Soundwave outside the repository: with the process ended, not force-stopped, the user connects and disconnects the headphones, and the log tells if it was woken, after how long, and when the list of outputs agreed. The Soundwave that was there is put back. *The phone, with the user.*
-    If it is not woken, step 15 leaves out the receiver, a Bluetooth output is treated as a wired one, and `spec.md` is changed and approved again first.
-11. The icons of the loudspeaker and the car, in the mockup and as drawables. The user sees them before step 13. *By eye.*
+10. The check of the receiver, by the user with their headphones, on the build that has it: with the process ended, not force-stopped, they connect and disconnect them, and the log tells if it was woken, after how long, and when the list of outputs agreed. It was to come before the code, with a throwaway copy. On
+    2026-12-31 the user asked for documents that `/implement-batch` can carry out without them, so the receiver is built first and this goes to `docs/pending.md`, before publishing. *The phone, by the user.*
+    If it is not woken, the receiver is taken out, a Bluetooth output is treated as a wired one, and `spec.md` is changed first.
+11. The icons of the loudspeaker and the car, in the mockup and as drawables. The user has not seen them: that goes to `docs/pending.md`. *A picture in both themes.*
 12. The looks, when the permission is asked for and what the widget shows, in `Outputs.kt`, with their tests. *`bin/test`.*
 13. `ConnectedOutputs`, taken out of `OutputWatch` with nothing else changed; then the permission for Android 11, the looks in the state, the log and the icons on both screens. *`bin/test`, then the phone.*
 14. The permission on Android 12 or later, with what is kept and what a restore takes out. *`bin/test`, then the emulator with Android 17.*
@@ -212,7 +213,7 @@ None.
 | The look is put inside `SoundOutput` | The permission is granted, the chosen headphones become another output, and the music pauses | It lives beside the list; test: the look changes with the headphones chosen, and the choice stays |
 | The headphones call themselves something else | The wrong icon, with no error | It is taken as it is (REQ-9). The number is in the log |
 | Android 12 or later hides the address, even with the permission | The logo, though the user said yes | It cannot be seen without a phone with that Android and headphones: to `docs/pending.md` |
-| The receiver is not exported | Android's Bluetooth runs as another user, and its broadcast never comes, with no error | Exported; it takes nothing from the message but that something changed, and reads the outputs itself, so another app can only make it redraw. Step 10 proves it |
+| The receiver is not exported | Android's Bluetooth runs as another user, and its broadcast never comes, with no error | Exported; it takes nothing from the message but that something changed, and reads the outputs itself, so another app can only make it redraw. Only step 10 proves it, after the merge |
 | The broadcast comes before the list of outputs changes | The widget is drawn as it was, and stays wrong | The receiver waits for the list to agree, 5 seconds at most |
 | The maker of the phone stops closed apps from waking | A wrong icon on the widget | Step 10 on the phone of record. A forced stop also silences it: the icon is right once Blaster is opened |
 | Waking the process does more than the widget needs | Battery, or a scan, for each connection | The start of the application is the one of today, which the play button already causes. The log tells how long it takes |
@@ -234,7 +235,7 @@ No tag is read, so no music fixture is owed.
 
 - `OutputsTest.kt`, for REQ-9 to REQ-11 — defends against the wrong icon, a dialog that comes back, and an icon on the widget of something no longer there: each class and type and its look; no class, only "hands-free", and a number unknown (AC-16, AC-17); when the permission is asked for, on Android 11 and 12, granted, asked, and
   with nothing over Bluetooth; and what the widget shows, by kind, permission and music (AC-24).
-- `PlaybackOutputTest.kt` — the look read through the simulated Bluetooth of Robolectric; an address that is not valid and a permission missing give the logo, and the output can be chosen; the look changing with the headphones chosen keeps the choice; the state after the service ends.
+- `PlaybackOutputTest.kt` — the look read through the simulated Bluetooth of Robolectric; an address that is not valid and a permission missing give the logo, and the output can be chosen; the look changing with the headphones chosen keeps the choice; the state after the service ends; the receiver called with no service, whose list agrees or never does.
 - `WidgetLayoutTest.kt` — where the icon goes in each shape, that it never lies over a button, and the title's width with it.
 - `BackupCopyTest.kt` — a restore forgets that the permission was asked for.
 
@@ -261,10 +262,10 @@ On the phone, on Soundwave, with `bin/logcat` open and the user connecting the h
 8. The crossfade with the speaker chosen, an album without gaps, and one song of each format, by ear.
 8. Both themes, landscape and Spanish, beside the mockup, also with the sleep timer running.
 9. **AC-11, AC-12, AC-14, AC-16, AC-17, AC-24**: the commands above.
-10. **AC-15**: the headphones connected: their icon on the button, in the sheet and on Blaster's lock screen, with no dialog, and 1048 in the log.
+10. **AC-15**, by the user: the headphones connected: their icon on the button, in the sheet and on Blaster's lock screen, with no dialog, and 1048 in the log.
 11. **AC-18**: the permissions of the merged manifest against those of `master`: only the two of the spec.
 12. **AC-19, AC-20**: the emulator with Android 17, with a throwaway build that makes up a Bluetooth output, as on 2026-12-30: the dialog over the sheet, granted, refused, closed and turned; the sheet opened again; the lock screen.
-13. **AC-21, AC-22**: the widget at 4x1 with the headphones connected, the speaker chosen, and the headphones disconnected; then resized through its sizes, beside the mockup, with a tap on the icon in each.
+13. **AC-21**: the widget at 4x1 with the headphones connected, the speaker chosen, and the headphones disconnected. By the user. **AC-22**: the widget resized through its sizes, beside the mockup, with a tap on the icon in each, on the emulator with Android 11 and a made-up output.
 14. **AC-23**: the process ended with `am kill` once Blaster is in the background, not with a forced stop; the headphones connected and disconnected, with `bin/adb shell pidof` before and after. By the user, with the widget in sight.
 
 What cannot be checked, as the name and the look of a Bluetooth output on Android 17, a loudspeaker, a car and USB, goes to `docs/pending.md`.
