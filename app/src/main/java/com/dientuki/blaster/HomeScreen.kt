@@ -131,7 +131,7 @@ fun HomeScreen(
                             HomeSection.ForYou -> if (cards.isNotEmpty()) {
                                 Section(section.title) {
                                     key(mixes?.madeAt) {
-                                        MixRow(cards, CARD, EDGE, { play(it.songs, it.songs.first(), it.name) }, showMixOptions)
+                                        MixRow(cards, CARD, EDGE, { navigate(Route.Mix, it.name.kind.name) }, showMixOptions)
                                     }
                                 }
                             }

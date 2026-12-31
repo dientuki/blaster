@@ -12,6 +12,7 @@ enum class Section(val first: Route) {
 // Spec 002, REQ-1
 enum class Route {
     Home,
+    Mix,
     Library,
     ArtistAlbums,
     GenreAlbums,
