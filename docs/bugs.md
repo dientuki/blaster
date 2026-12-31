@@ -28,5 +28,5 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-1 | REQ-1 | The bars move in jumps: the position they follow changes 8 times per second, and they show 6 different blocks |
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-2 | REQ-1 | The sound is analysed only 20 times per second, and less than half of it |
 | Fixed, 2026-12-30 | [`040` Pause without sound](spec/features/040-pause-without-sound/spec.md) | BUG-1 | REQ-5 | A queue chosen with the volume at zero, after a long pause, waits with no mini player to open Now playing |
-| Open | [`002` Navigable interface](spec/features/002-navigable-interface/spec.md) | BUG-3 | REQ-11 | In Spanish the options button of an album's screen is squeezed |
+| Fixed, 2026-12-31 | [`002` Navigable interface](spec/features/002-navigable-interface/spec.md) | BUG-3 | REQ-11 | In Spanish the options button of an album's screen is squeezed |
 | Open | [`034` Queue Controls](spec/features/034-queue-controls/spec.md) | BUG-1 | — | A very long queue can leave the app not responding. Seen once, on the emulator |
