@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.76.0
+spec_version: 0.78.0
 created_at: 2026-12-24
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -417,10 +417,11 @@ which controls appear. Where it and this spec differ, the spec wins.
 
       What it does is in spec `041`. Chosen by the user on 2026-12-29, among four sketches.
 - [ ] **REQ-86 (Audio output)**: At the left of the sleep timer, Now playing must have a button with the icon of the output through which Blaster
-      sounds: a speaker, headphones, USB or Bluetooth. Its name is not written there; it is spoken. With only one output, the phone's speaker, the button must be in its place, dimmed and doing nothing. With more, tapping it opens a bottom sheet, "Play Blaster on", with a row for each choice, one
+      sounds: the phone's speaker, headphones, USB or, over Bluetooth, that of the device: headphones, a loudspeaker, a car, or the Bluetooth logo if it is not known (`045`, REQ-9). Its name is not written there; it is spoken. With only one output, the phone's speaker, the button must be in its place, dimmed and doing nothing. With more, tapping it opens a bottom sheet, "Play Blaster on", with a row for each choice, one
       under the other: Automatic first, which says under it the output that Android uses now, and then each output connected, with its icon and its name. The one chosen is marked with the accent colour. Tapping
       one makes the choice and closes the sheet, which also closes if only one output is left. If the rows do not fit, they scroll.
       - **On Blaster's lock screen** the same button must be there, before what is left of the sleep timer, and open the same sheet without unlocking the phone.
+      - **On Android 12 or later**, the first time the sheet is opened from Now playing with a Bluetooth output, Android's dialog for its permission may come over it (`045`, REQ-10).
       - With no current song (REQ-40) it is dimmed, as the other buttons. In landscape (REQ-72) all of it is the same.
 
       What it does is in spec `045`. Chosen by the user on 2026-12-30, among four sketches.
@@ -646,6 +647,12 @@ which controls appear. Where it and this spec differ, the spec wins.
 
       With a current song the widget is dark whatever the system theme: its background, ambilight, text
       and buttons are those of the dark theme. With none, it follows the system theme.
+
+      While something besides the phone's speaker is connected, the widget must show the icon of the output through which Blaster sounds, that of REQ-86, with no name; some outputs only while the music sounds (`045`, REQ-11). With nothing connected, or no current song, it is not there and
+      the widget is as above. It only shows: tapping it does what tapping that place does without it. Chosen by the user on 2026-12-31, among two sketches:
+      - **One row with text**: at the right end of the title's line, at its height. The title takes the width that is left, and scrolls if it does not fit.
+      - **Two or more rows, or the layout of two columns**: in the top right corner, white on a dark see-through disc, so that it can be seen over any cover.
+      - **One row with no text**: in the top left corner of the cover, on the same disc; with the three buttons alone, it is not shown.
 
       Tapping the cover must open the app. With no current song, the app's icon (Blaster's, or
       Soundwave's in the debug build) takes the cover's place, on a plain square of the theme's

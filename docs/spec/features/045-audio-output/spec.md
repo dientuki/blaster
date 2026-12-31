@@ -1,6 +1,6 @@
 ---
 title: Audio Output
-spec_version: 0.5.1
+spec_version: 0.7.0
 created_at: 2026-12-30
 last_updated: 2026-12-31
 status: Approved
@@ -26,7 +26,7 @@ It widens the "Scope" of `docs/discovery.md`, by the user's decision of 2026-12-
 
 ### Functional Requirements
 
-- [ ] **REQ-1 (Show it)**: Now playing and Blaster's lock screen must always show the icon of the one through which Blaster sounds, by its kind (phone speaker, wired, USB, Bluetooth). Its name must be read by
+- [ ] **REQ-1 (Show it)**: Now playing and Blaster's lock screen must always show the icon of the one through which Blaster sounds, by its kind (phone speaker, wired, USB, Bluetooth) and, over Bluetooth, by the device (REQ-9). Its name must be read by
       TalkBack and seen in the sheet of REQ-4: the one the device gives itself for Bluetooth and USB, and a text of Blaster's for the speaker and wired headphones.
 - [ ] **REQ-2 (Nothing to choose)**: With the phone's speaker as the only output, its icon must be there but dimmed, and do nothing when tapped; TalkBack must say its name and that it is disabled. It must become active when there is more than one output, also
       if the speaker is the one in use. Decided by the user on 2026-12-30.
@@ -62,14 +62,33 @@ It widens the "Scope" of `docs/discovery.md`, by the user's decision of 2026-12-
       While paused, the choice is only kept, and on play the music starts as the switches of `040` say, with no silence to wait for Android. If Android obeys once it already sounds, it fades in on the new output; if it does not in 4 seconds, the notice appears,
       the music fades out, the choice is undone and it fades in where it was. Both only with that switch on.
 
+- [ ] **REQ-9 (Which Bluetooth device)**: Over Bluetooth, the icon must be that of the device, as far as Android tells what it is. Decided by the user on 2026-12-31. It is the same on the button and in the sheet, on both screens:
+      - headphones, for headphones, a headset or a hearing aid;
+      - a loudspeaker, for a loudspeaker, a portable one or a hi-fi. It must not be the icon of the phone's speaker, as both may be in the sheet at once;
+      - a car, for the audio of a car;
+      - the Bluetooth logo for anything else: a device that says nothing, that says only "hands-free", which both cars and headsets do, or a phone that does not let Blaster read it.
+
+      What a device says of itself is taken as it is: one that lies shows the wrong icon. Only the icon changes: the name, the texts and which outputs are listed stay as they are.
+- [ ] **REQ-10 (The Bluetooth permission)**: What the device is must be read only from the outputs already connected. Blaster must not search for devices, connect, pair or turn Bluetooth on or off.
+      - On Android 11 the permission is granted on installing or updating, with no dialog.
+      - On Android 12 or later it is one the user grants, in Android's own dialog about nearby devices. Blaster must ask for it the first time the sheet of REQ-4 is opened from Now playing with a Bluetooth output connected whose device cannot be told without it.
+        The dialog comes over the sheet, with no text of Blaster's before it. Decided by the user on 2026-12-31, over a row in the sheet that asked for it.
+      - If it is granted, the icons must change at once, with the sheet still open. If it is refused, or the dialog is closed with no answer, the Bluetooth logo stays, the sheet works the same, and Blaster must not ask again by itself.
+      - Blaster's lock screen must never ask for it, as the phone would have to be unlocked: until it is granted, the Bluetooth logo is shown there.
+- [ ] **REQ-11 (Widget)**: While something besides the phone's speaker is connected, the home widget must show the icon of the output through which Blaster sounds, by the rules of REQ-1, REQ-3 and REQ-9: with headphones connected and the speaker chosen, it is that of the
+      speaker. It only shows: the output is not chosen from the widget, which never asks for the permission of REQ-10. Where it goes in each size is in spec `002`, REQ-24. Decided by the user on 2026-12-31.
+      - It must appear, change and leave by itself within 2 seconds while Blaster's process is alive.
+      - With the process gone, a Bluetooth output must still appear and leave, within 10 seconds, as Android tells Blaster of it: on Android 11, and on later ones with the permission of REQ-10.
+      - Android tells a closed app nothing of a wired or USB output, nor of a Bluetooth one without that permission. Those must be on the widget only while the music sounds, as no icon is better than a wrong one.
+
 ### Non-Functional & Operational Requirements
 
 - [ ] **NFR-1 (True)**: The output shown must be the one that sounds, never the one asked for. It must be right within 1 second of a change.
 - [ ] **NFR-2 (Fades and waiting)**: The fades must be those of REQ-8. Every change of output must follow the wait of `040` when the new output has its volume at zero.
 - [ ] **NFR-3 (Both players)**: During a crossfade (`017`) both songs must sound through the same output.
-- [ ] **NFR-4 (Battery)**: Knowing the output must not look for it over and over, nor do any work while no screen shows it.
-- [ ] **NFR-5 (Failure)**: If the name cannot be read, the kind must be shown alone, as "Bluetooth". It must never be blank or show an address.
-- [ ] **NFR-6 (Followable)**: `bin/logcat` must show each change of output with its kind, what was asked for and what Android gave. The name of the device must not be logged.
+- [ ] **NFR-4 (Battery)**: Knowing the output must not look for it over and over, nor do any work while neither a screen nor the widget shows it.
+- [ ] **NFR-5 (Failure)**: If the name cannot be read, the kind must be shown alone, as "Bluetooth". It must never be blank or show an address. If what a Bluetooth device is cannot be read, its icon must be the Bluetooth logo, with no notice and with the choice of output working the same.
+- [ ] **NFR-6 (Followable)**: `bin/logcat` must show each change of output with its kind, what was asked for and what Android gave. What a Bluetooth device says it is must be logged too, as a number. Its name and its address must not be logged.
 
 ## Interface
 
@@ -80,8 +99,10 @@ sketches; the others were the name under the title, under the buttons, and betwe
 
 | Kind | Change | Article |
 | :-- | :-- | :-- |
-| Permission | None expected. The plan must confirm that the name of a Bluetooth output is read without one on Android 11 and on 17. If it needs `BLUETOOTH_CONNECT`, only the kind is shown there | III, IV |
-| Component | None | VII |
+| Permission | `BLUETOOTH`, up to API 30 only (`maxSdkVersion="30"`): granted on installing. For REQ-9 | III, IV |
+| Permission | `BLUETOOTH_CONNECT`, from API 31, asked for as REQ-10 says. Never `BLUETOOTH_SCAN`, `BLUETOOTH_ADMIN` or a location permission | III, IV |
+| Component | A receiver, told by Android when a Bluetooth audio device connects or disconnects, also with Blaster closed. For REQ-11 | VII |
+| Feature | `android.hardware.bluetooth`, not required, so that the permission does not leave out phones without Bluetooth | IV |
 | Dependency | None | X, XIII |
 | Minimum API | Nothing above API 30 | IV |
 
@@ -100,7 +121,7 @@ sketches; the others were the name under the title, under the buttons, and betwe
 | `output_automatic_now` | `Now: %s` | `Ahora: %s` | Under Automatic, with the output Android uses |
 | `output_failed` | `The output could not be changed.` | `No se pudo cambiar la salida.` | Notice of REQ-4 |
 
-From `output_title` on, they are only needed if REQ-4 stays.
+From `output_title` on, they are only needed if REQ-4 stays. REQ-9 adds none: the icon is not spoken, the name is.
 
 ## Data Model Changes
 
@@ -126,6 +147,16 @@ On the phone, everything is done on Soundwave (Article XV). Connecting and disco
 - [ ] **AC-13**: Given music on the headphones and Fade in on output change on, when the speaker is chosen, then the music fades out on the headphones and fades in on the speaker, and choosing Automatic does the same the other way, with no
       notice; with that switch off, the same changes have no fade and no notice. *By the user, by ear; `bin/logcat` shows both fades and how long Android took.*
 - [x] **AC-14**: `bin/test` passes tests of an output given after 1.4 seconds, which is kept with no notice, of one never given, of one given while the choice is being undone, of one chosen while paused, and of one changed by Android, each with Fade in on output change on and off.
+- [ ] **AC-15**: Given the user's Bluetooth headphones on the phone of record, when they are connected, then the button and the sheet show the icon of headphones, also on Blaster's lock screen, with no dialog on the way. *`bin/logcat` shows what they say they are.*
+- [ ] **AC-16**: `bin/test` passes tests of the icon for each kind of device of REQ-9.
+- [ ] **AC-17 (failure)**: Given a device that says nothing, one that says only "hands-free", and one that cannot be read, then the icon is the Bluetooth logo, nothing crashes, and it can be chosen. *`bin/test`.*
+- [ ] **AC-18**: The merged manifest gains no permission but those of "Android Surface Delta".
+- [ ] **AC-19**: Given Android 12 or later and a Bluetooth output, when the sheet is opened from Now playing for the first time, then Android's dialog appears over it; when it is granted, then the icon is that of the device with the sheet still open; when the sheet is opened again, then there is no dialog.
+- [ ] **AC-20 (failure)**: Given that dialog refused, then the Bluetooth logo stays, an output can still be chosen, and opening the sheet again does not ask; given Blaster's lock screen, then opening the sheet there never asks.
+- [ ] **AC-21**: Given the widget at 4x1 with a song and nothing connected, when the Bluetooth headphones are connected, then their icon appears at the right of the title within 2 seconds; when the speaker is chosen in Blaster, then it is that of the speaker; when the headphones are disconnected, then it leaves.
+- [ ] **AC-22**: Given headphones connected, when the widget is resized through its sizes, then the icon is where `002`, REQ-24, says, and covers neither the title nor a button.
+- [ ] **AC-23 (failure)**: Given Blaster's process ended and a song on the widget, when the Bluetooth headphones are connected, then their icon appears within 10 seconds; when they are disconnected, then it leaves. No music starts, and Blaster is not left running because of it.
+- [ ] **AC-24**: `bin/test` passes tests that a wired or USB output, or a Bluetooth one without the permission, is on the widget only while the music sounds.
 
 ## Bugs found
 
@@ -139,6 +170,6 @@ On the phone, everything is done on Soundwave (Article XV). Connecting and disco
 - **Chromecast and other outputs over the network.** Article III.
 - **Two outputs at once.** Not asked for.
 - **An equalizer or a volume for each output.** The equalizer was left out by the user on 2026-12-29.
-- **Connecting or pairing Bluetooth devices.** Android does it; Blaster only lists what is connected.
+- **Connecting or pairing Bluetooth devices.** Android does it; Blaster only lists what is connected, also with the permission of REQ-10.
 - **Going on by itself when headphones are connected again.** It is another change, against `001`, REQ-11, and `018`, NFR-5, and needs a decision of its own.
-- **The widget.** It has no room for one more text.
+- **The name of the output, or choosing it, on the widget.** It has no room for one more text, and cannot open the sheet. It shows only the icon (REQ-11).
