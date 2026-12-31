@@ -109,6 +109,16 @@
         <item quantity="many">%d de fundidos activados</item>
         <item quantity="other">%d fundidos activados</item>
     </plurals>
+    <string name="settings_mute">Silenciar notificaciones</string>
+    <string name="mute_on">Mientras suena música</string>
+    <string name="mute_off">Desactivado</string>
+    <string name="mute_no_access">Sin acceso a No molestar</string>
+    <string name="mute_use">Silenciar mientras suena música</string>
+    <string name="mute_use_text">Las notificaciones llegan, pero no suenan ni vibran</string>
+    <string name="mute_text">Las llamadas y las alarmas siguen sonando. Las notificaciones vuelven a sonar unos segundos después de pausar.</string>
+    <string name="mute_ask">Android te pedirá que le des a Blaster acceso a No molestar.</string>
+    <string name="mute_blocked">Blaster no puede silenciar las notificaciones: no tiene acceso a No molestar.</string>
+    <string name="mute_rule">Blaster: mientras suena música</string>
     <string name="settings_rescan">Volver a escanear la biblioteca</string>
     <string name="scan_searching">Buscando canciones…</string>
     <string name="scan_progress">Leyendo %1$,d de %2$,d canciones</string>

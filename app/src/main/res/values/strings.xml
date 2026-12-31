@@ -112,6 +112,16 @@
         <item quantity="one">%d fade on</item>
         <item quantity="other">%d fades on</item>
     </plurals>
+    <string name="settings_mute">Mute notifications</string>
+    <string name="mute_on">While music plays</string>
+    <string name="mute_off">Off</string>
+    <string name="mute_no_access">No access to Do Not Disturb</string>
+    <string name="mute_use">Mute while music plays</string>
+    <string name="mute_use_text">Notifications arrive, but make no sound and do not vibrate</string>
+    <string name="mute_text">Calls and alarms still sound. Notifications sound again a few seconds after you pause.</string>
+    <string name="mute_ask">Android will ask you to give Blaster access to Do Not Disturb.</string>
+    <string name="mute_blocked">Blaster can\'t mute notifications: it has no access to Do Not Disturb.</string>
+    <string name="mute_rule">Blaster: while music plays</string>
     <string name="settings_rescan">Rescan library</string>
     <string name="scan_searching">Looking for songs…</string>
     <string name="scan_progress">Reading %1$,d of %2$,d songs</string>

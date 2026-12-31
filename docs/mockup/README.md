@@ -129,6 +129,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   Eye candy working (spec `037`), and two test covers, of four colours and of one; its other controls were there only to find the values.
 - Settings: Eye candy has a switch for all of it, Battery saver, a switch for the visualizer and one for the comet with the time between comets.
 - Settings: Fade on pause and play has three switches, drawn as they are at first (spec `040`).
+- Settings: Mute notifications has one switch, drawn off, on, and on with no access to Do Not Disturb, with what still sounds under it (spec `050`).
 - Statistics (spec `043`), under History in Settings, is one page whose top is a list or a chart, with the tabs of Library under it. Its phones work, and are drawn by a script.
 
 ## Covers

@@ -55,6 +55,9 @@ open class BlasterApplication : Application() {
     val gridChoice by lazy { GridChoice(this, scope) }
     val sortChoice by lazy { SortChoice(this, scope) }
     val homeChoice by lazy { ShownChoice(this, scope, "home_sections", ShownOrder(HomeSection.entries)) }
+    // Spec 050, REQ-6 NFR-1
+    val mute by lazy { NotificationMute(this, scope, nowPlaying.map { it?.playing == true }.distinctUntilChanged()) }
+
     // Spec 049, REQ-10
     val libraryChoice by lazy { ShownChoice(this, scope, "library_tabs", ShownOrder(Tab.entries, least = 1)) }
 
@@ -70,6 +73,7 @@ open class BlasterApplication : Application() {
         followLanguage()
         followEffects()
         followOutputs()
+        mute
         savedCovers
         loudness
         showLastQueue()

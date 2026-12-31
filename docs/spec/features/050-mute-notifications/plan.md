@@ -13,7 +13,7 @@ status: Approved
 `AutomaticZenRule` belongs to Blaster, has its own list of what sounds, is removed with the app, and exists since API 29. Asking for the audio focus that silences notifications was also left out: it is meant for
 recording, tells other players that they may go on afterwards, and does not stop vibration.
 
-**What Android 11 does was read in its source** (`ZenModeHelper`, `ZenPolicy`, `ZenModeConfig`, `ZenModeConditions`, tag `android-11.0.0_r1`), not tried yet:
+**What Android 11 does was read in its source** (`ZenModeHelper`, `ZenPolicy`, `ZenModeConfig`, `ZenModeConditions`, tag `android-11.0.0_r1`):
 
 | Found | What follows |
 | :-- | :-- |
@@ -22,6 +22,10 @@ recording, tells other players that they may go on afterwards, and does not stop
 | What a rule leaves unsaid comes from the user's settings | Every kind of sound and every visual effect is said, one by one |
 | A rule that is on is still on after a restart | See "A mute left on" |
 | Taking the access away in Android's settings also deletes the rule. Taking it away with `adb` does not | AC-9 is done from the settings screen |
+
+**Tried on the emulator with Android 11** (T001, 2026-12-31), with a throwaway copy of the app: a notification posted with the rule on arrives marked as intercepted, and not with it off; a call from the console rings with its
+screen up; after Do Not Disturb is turned off from the quick settings, saying "on" again leaves it off, and "off" then "on" brings it back; Blaster's lock screen shows with the rule on; after a restart with it on, the process
+started by itself and "off" ended it. Android tells the new filter a moment late: read right after "off", it was still the old one.
 
 **The rule.** Priority filter; calls from anyone, repeated callers, alarms, media and system sounds allowed; messages, conversations, reminders and events not; `showAllVisualEffects()`, which also lets Blaster's lock
 screen through, since it is a full-screen notification. Its configuration activity is `MainActivity`, so the manifest gains no component. It is found by asking Android for the app's rules, so no id is saved; a spare one is deleted. It is

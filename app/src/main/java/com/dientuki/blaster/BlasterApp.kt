@@ -355,6 +355,7 @@ fun BlasterApp() {
                         Route.LockSettings -> LockSettingsScreen(back)
                         Route.CrossfadeSettings -> CrossfadeSettingsScreen(back)
                         Route.FadeSettings -> FadeSettingsScreen(back)
+                        Route.MuteSettings -> MuteSettingsScreen(back)
                         Route.EyeCandySettings -> EyeCandyScreen(back)
                         Route.Errors -> ErrorsScreen(back)
                         Route.Export -> ExportScreen(back)

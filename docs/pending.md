@@ -20,6 +20,20 @@ media provider, after the music had paused; the queue came back paused (`007`).
 
 Many can be done together: everything that needs the SD card out, everything that needs a restart, and one call.
 
+### 050 Mute Notifications
+
+Built and checked on 2026-12-31 on the emulator with Android 11 and 17. Do Not Disturb access is a setting of the phone
+(Article XV), so the mute itself was never on in Soundwave: there the row and the page were seen, over Wi-Fi, with no
+access. Left, for the user, by hand:
+
+- [ ] AC-11 and T014: turn the switch on, give the access and, with music in the headphones, receive a real message and a
+      real call. The message is there with no sound or vibration, and the call rings.
+- [ ] REQ-6: started from the widget, the lock screen, headphones and the watch; and an app or channel that the user lets
+      through Do Not Disturb in Android still sounds.
+- [ ] REQ-7: a muted notification is seen on Android's lock screen too.
+- [ ] REQ-8: a phone on silent or vibrate stays so.
+- [ ] REQ-9: the mute also ends after the end of the queue, the sleep timer, a call and another app.
+
 ### 049 Library Tabs Choice
 
 Checked on 2026-12-31 on Soundwave over Wi-Fi, debug build, driven over `adb`, in English and the light theme, and on the
