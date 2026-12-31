@@ -40,9 +40,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,22 +86,43 @@ private fun Note(text: String) {
     )
 }
 
+private enum class ChoicePage(val title: Int) { Home(R.string.nav_home), Library(R.string.nav_library) }
+
 // Spec 002, REQ-20
 // Spec 023, REQ-1 REQ-2 REQ-3
+// Spec 049, REQ-2 REQ-3 REQ-4 REQ-7
 @Composable
 fun HomeSettingsScreen(onBack: () -> Unit) {
-    val choice = (LocalContext.current.applicationContext as BlasterApplication).homeChoice
-    val sections by choice.current.collectAsStateWithLifecycle()
+    val app = LocalContext.current.applicationContext as BlasterApplication
+    val sections by app.homeChoice.current.collectAsStateWithLifecycle()
+    val tabs by app.libraryChoice.current.collectAsStateWithLifecycle()
+    var page by rememberSaveable { mutableStateOf(ChoicePage.Home) }
 
     Column(Modifier.fillMaxSize()) {
-        TitleBar(stringResource(R.string.settings_home_screen), onBack)
-        sections?.let { HomeSectionList(it, choice::change) }
+        TitleBar(stringResource(R.string.settings_home_library), onBack)
+        Tabs(ChoicePage.entries, page, title = ChoicePage::title) { page = it }
+        key(page) {
+            when (page) {
+                ChoicePage.Home -> sections?.let {
+                    ShownList(it, app.homeChoice::change, HomeSection::title, HomeSection::text, R.string.home_drag_hint)
+                }
+                ChoicePage.Library -> tabs?.let {
+                    ShownList(it, app.libraryChoice::change, Tab::title, { null }, R.string.library_drag_hint)
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun HomeSectionList(sections: HomeSections, change: ((HomeSections) -> HomeSections) -> Unit) {
-    var order by remember(sections.order) { mutableStateOf(sections.order.map { it.name }) }
+private fun <T : Enum<T>> ShownList(
+    choice: ShownOrder<T>,
+    change: ((ShownOrder<T>) -> ShownOrder<T>) -> Unit,
+    titleOf: (T) -> Int,
+    textOf: (T) -> Int?,
+    hint: Int,
+) {
+    var order by remember(choice.order) { mutableStateOf(choice.order.map { it.name }) }
     val list = rememberLazyListState()
     val reorder = rememberReorder(
         list = list,
@@ -113,8 +136,8 @@ private fun HomeSectionList(sections: HomeSections, change: ((HomeSections) -> H
 
     LazyColumn(state = list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
         items(order, key = { it }) { name ->
-            val section = HomeSection.valueOf(name)
-            val title = stringResource(section.title)
+            val entry = choice.entries.first { it.name == name }
+            val title = stringResource(titleOf(entry))
             Row(
                 modifier = reorderable(reorder, name)
                     .fillMaxWidth()
@@ -134,7 +157,7 @@ private fun HomeSectionList(sections: HomeSections, change: ((HomeSections) -> H
                 Column(Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.bodyLarge)
                     // Spec 042, REQ-26
-                    section.text?.let {
+                    textOf(entry)?.let {
                         Text(
                             stringResource(it),
                             style = MaterialTheme.typography.bodySmall,
@@ -143,12 +166,13 @@ private fun HomeSectionList(sections: HomeSections, change: ((HomeSections) -> H
                     }
                 }
                 Switch(
-                    checked = section !in sections.off,
-                    onCheckedChange = { on -> change { it.turned(section, on) } },
+                    checked = entry !in choice.off,
+                    onCheckedChange = { on -> change { it.turned(entry, on) } },
+                    enabled = choice.canTurnOff(entry),
                 )
             }
         }
-        item(key = "hint") { Note(stringResource(R.string.home_drag_hint)) }
+        item(key = "hint") { Note(stringResource(hint)) }
     }
 }
 

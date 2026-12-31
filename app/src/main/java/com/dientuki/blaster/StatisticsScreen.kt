@@ -168,7 +168,7 @@ fun StatisticsScreen(onBack: () -> Unit, navigate: (Route, String) -> Unit, play
             }
             stickyHeader(key = "tabs") {
                 Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-                    Tabs(STATISTICS_TABS, tab, enabled = !picks.active) { tab = it }
+                    Tabs(STATISTICS_TABS, tab, enabled = !picks.active, title = Tab::title) { tab = it }
                 }
             }
             if (statistics.songs.isEmpty()) {
