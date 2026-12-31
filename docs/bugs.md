@@ -23,7 +23,7 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Fixed, 2026-12-27 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |
 | Worked around | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-2 | — | A media button closed the app. Worked around in `UnnamedSender.kt`; the real fix is up to Media3 |
 | Fixed, 2026-12-28 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-3 | NFR-4 | A pause or next key after the process ended without stopping the service freezes the app |
-| Open | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-4 | REQ-4 | On the emulator, after a restart, play with Blaster closed does nothing |
+| Open | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-4 | REQ-4 | On Android 11, after a restart, play with Blaster closed does nothing. Android's own fault |
 | Fixed, 2026-12-31 | [`019` Home screen](spec/features/019-home-screen/spec.md) | BUG-1 | REQ-6, AC-12 | An album tagged again moves ahead of those found by the same scan |
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-1 | REQ-1 | The bars move in jumps: the position they follow changes 8 times per second, and they show 6 different blocks |
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-2 | REQ-1 | The sound is analysed only 20 times per second, and less than half of it |
