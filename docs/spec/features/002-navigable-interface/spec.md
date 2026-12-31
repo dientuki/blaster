@@ -1201,6 +1201,9 @@ specs `023`, `024` and `035`.
   it is tall, and smaller where there is no room. Seen on the phone the same day on Now playing: 199 by 199 pixels in
   landscape, and 230 by 230 (80 dp) in portrait. On 2026-12-29 the user saw Blaster's
   lock screen look right on the phone, in landscape and in portrait.
+- **BUG-3** — **In Spanish the options button of an album's screen is squeezed (REQ-11).** Beside "Reproducir" and Shuffle
+  there is no room left for it, and its three dots show tiny at the edge. Seen on 2026-12-30 during spec `048`, on the
+  emulator with Android 11 at the phone's width; not looked for on the phone. Open.
 
 ## Out of Scope
 
