@@ -185,6 +185,8 @@ Checked on 2026-12-27 on Soundwave over Wi-Fi. T012 stays open for these.
 - [ ] AC-11: whether it scrolls smoothly to the eye, on a release build. On Soundwave the rows came with the opening
       and the mixes about 2 seconds later; 1 of every 5 frames was late.
 - [ ] Artist of the day, seen changing from one day to the next; its test stands for it.
+- [ ] REQ-17, NFR-3: with a mix open, take out the SD card: its songs leave the list, or the screen closes with fewer than 10 left. Seen
+      on the emulator by deleting files.
 - [ ] On repeat needs ten songs heard three times in thirty days, so days of use; its test stands for it.
 - [ ] Not heard in a while cannot appear before 90 days of use; its test stands for it (REQ-12).
 

@@ -159,14 +159,17 @@ Every phone check is about the debug build.
 - [x] **T020** `[app]` See it on the emulator with Android 11, `bin/emulator start 30`, with 14 made-up songs (AC-16). → T019
       *Done when:* with music playing, tapping a mix shows its songs and the music goes on; tapping one plays the mix from it; back shows the same
       cards; and the log has no crash.
-- [ ] **T021** `[phone]` On Soundwave, over `adb` (Article XV). It was not done with T020: the phone was not connected. → T019
+- [x] **T021** `[phone]` On Soundwave, over `adb` (Article XV). It was not done with T020: the phone was not connected. → T019
       1. The three checks of T020, with the user's music (AC-16).
       2. The screen in the dark theme and in Spanish.
       3. With a mix open, its songs out of reach leave the list, or the screen closes with fewer than 10 left (NFR-3). With the SD card, only
          the user can do it.
 
       *Done when:* the three are seen holding.
-- [ ] **T022** `[docs]` Update the state of `016` in `CLAUDE.md`, and leave in `docs/pending.md` what T021 could not check. → T021
+      *Seen on 2026-12-31: 1 on Soundwave over Wi-Fi, debug build. 2 and 3 on the emulator with Android 11, as Article XV keeps the phone's
+      theme and language as they are; in 3 the files were deleted and the app entered again: with 12 songs left the list showed 12, with 9 the
+      screen closed. The SD card is left in `docs/pending.md`.*
+- [x] **T022** `[docs]` Update the state of `016` in `CLAUDE.md`, and leave in `docs/pending.md` what T021 could not check. → T021
       *Done when:* both describe the code as it is.
 
 In T012, the mixes are played from their sheet since T019: tapping the card opens them.

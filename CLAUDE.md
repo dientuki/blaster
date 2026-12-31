@@ -78,7 +78,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `LibraryStore.kt` | The `Library` the screens and playback read, rebuilt as the database and the folders change |
 | `PlaylistDatabase.kt`, `Favorites.kt` | A second database, `playlists`, for what must outlive the library, never wiped on an upgrade; and Favorites: its rules, pure Kotlin, and the action of the heart |
 | `Playlists.kt` | The user's playlists: their rules (add, take out, move, the check of a name), pure Kotlin, and the actions that save them |
-| `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
+| `PlaylistScreen.kt`, `AddToPlaylist.kt`, `ReorderList.kt` | The screen of a playlist, also that of Favorites and of a mix; the sheet to choose playlists and the dialog for a name; dragging a row to reorder |
 | `SmartRules.kt`, `SmartPlaylists.kt` | Spec `042`: a smart playlist's rules, orders and limit, pure Kotlin; and their saving in `playlists` and the songs that meet them |
 | `SmartRulesScreen.kt`, `SmartRuleSheets.kt`, `SmartWords.kt` | Spec `042`: the screen of the rules and its sheets, and a rule in words |
 | `HomePlaylists.kt` | Spec `042`: which playlists Home shows and in which order, pure Kotlin, and the count of their uses |
@@ -264,7 +264,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   disagree, and the user has to choose. Left: the SD card and a restart. On 2026-12-26 REQ-1 changed: a song enters
   History once it is heard and left; that is to be checked. BUG-1 is fixed: within one date added, the order is by the date
   each file had when first found, so replacing an album's files does not move it. The library is at version 5.
-- Spec `016` (Mixes) is built. Left: the SD card, and how smoothly Home scrolls on a release build.
+- Spec `016` (Mixes) is built. Since 2026-12-31 tapping a mix opens its songs instead of playing it, checked on the phone over `adb`,
+  and on the emulator with Android 11 Spanish, the dark theme and files deleted with the mix open. Left: the SD card, and how smoothly
+  Home scrolls on a release build.
 - Spec `020` (Gapless albums) is built and checked over `adb`. About 7% of the user's Opus songs declare filler. No
   song of the user's library carries an album gain, so that half changes nothing heard until files do or spec `004` is
   built. Left: the joins and levels by ear, and a cut file with the phone locked.
