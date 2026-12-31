@@ -117,8 +117,9 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `PlayButtonReceiver.kt` | The play button with Blaster closed: it starts the service only if there is a last queue |
 | `UnnamedSender.kt` | Keeps the app open when Android 11 hands Media3 an order with no sender's name, which Media3 cannot take |
 | `Waiting.kt`, `PhoneSound.kt`, `SoundGate.kt` | Spec `040`: when the music waits for sound, pure Kotlin; what Android says of the volume, the outputs and calls; and the gate every play and pause of the user goes through, which also does the fades |
-| `Outputs.kt` | Spec `045`: which outputs are offered, the kind and name of each, which one is shown and whether a choice was obeyed, pure Kotlin |
-| `OutputWatch.kt`, `TrackRoute.kt`, `AudioOutput.kt` | Spec `045`: inside the service, the output in use and the choice given to both players; the device a player's sound really reaches; and the button and its sheet |
+| `Outputs.kt` | Spec `045`: which outputs are offered, the kind and name of each, which one is shown and whether a choice was obeyed; which icon a Bluetooth device gets, when its permission is asked for and what the widget shows, pure Kotlin |
+| `ConnectedOutputs.kt`, `BluetoothOutputReceiver.kt` | Spec `045`: the outputs as Android tells them, with what each Bluetooth device says it is, for the service and without it; and the note of Android that redraws the widget with Blaster closed |
+| `OutputWatch.kt`, `TrackRoute.kt`, `AudioOutput.kt` | Spec `045`: inside the service, the output in use and the choice given to both players; the device a player's sound really reaches; and the button and its sheet, with the permission of Android 12 |
 | `Fades.kt`, `FadesSetting.kt` | Spec `040`: the lengths of the fades and the level at each moment, pure Kotlin; and the three choices |
 | `Sleep.kt`, `SleepWatch.kt`, `SleepTimer.kt` | Spec `041`: the choice of the sleep timer and what is left, pure Kotlin; what pauses when it ends, inside the service; and the moon, its sheet and the note on Blaster's lock screen |
 | `QueueEnd.kt` | What follows the last song: the albums or similar songs "When the queue ends" brings, and Repeat the queue |
@@ -129,7 +130,7 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `Spectrum.kt`, `SpectrumProcessor.kt`, `Visualizer.kt` | The visualizer: the bands of the sound, its feed by song and position, the clock between two positions and the count of bars in sight, pure Kotlin; the audio step that reads the sound; and the bars |
 | `MainActivity.kt`, `BlasterApp.kt`, `Navigation.kt`, `*Screen.kt`, `Components.kt`, `FastScroll.kt`, `SongOptions.kt`, `CollectionOptions.kt`, `GridChoice.kt`, `AfterQueue.kt`, `Theme.kt` | The app |
 | `LockScreen*.kt`, `LockStyle.kt` | The lock screen and the choice of it |
-| `PlayerWidget.kt`, `WidgetLayout.kt`, `WidgetPicture.kt`, `WidgetText.kt` | The home widget: what it draws; the measures of each size, pure Kotlin; the picture with the cover and its ambilight; and the title that moves |
+| `PlayerWidget.kt`, `WidgetLayout.kt`, `WidgetPicture.kt`, `WidgetText.kt` | The home widget: what it draws, the icon of the output among it; the measures of each size, pure Kotlin; the picture with the cover and its ambilight; and the title that moves |
 
 ## Docker-first workflow
 
@@ -354,10 +355,11 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   the emulator with Android 11 the dark theme and Spanish. Left: by hand and by ear, TalkBack, the whole library on a release
   build, a locked phone and the SD card.
 - Spec `045` (Audio output) is built: Now playing and Blaster's lock screen show the output in use and, with more than one, a
-  sheet chooses it for Blaster alone. Merged by the user's decision before the check of REQ-5: whether Android moves only
-  Blaster and whether the volume keys follow is unchecked, as is everything with real headphones. Checked on the phone over
-  `adb` with only the speaker, and on the emulator with Android 11 with a made-up second output. Left: `docs/pending.md`, its first
-  four lines before publishing.
+  sheet chooses it for Blaster alone. Over Bluetooth the icon is that of the device, which needs `BLUETOOTH_CONNECT` on Android
+  12 or later, and the widget shows the icon while something is connected. Merged by the user's decision before the check of
+  REQ-5: whether Android moves only Blaster and whether the volume keys follow is unchecked, as is everything with real
+  headphones. Checked on the phone over `adb` with only the speaker, and on the emulator with a made-up second output: the
+  sheet, the widget's sizes and, on Android 17, the permission. Left: `docs/pending.md`, what it marks before publishing first.
 - Spec `047` (Library Decades) is built: Library has a Decades tab, and a decade is opened like a genre, played, shuffled,
   queued, sent to a playlist, made into a radio or into a smart playlist. Checked on the phone over `adb`, and on the emulator
   with Android 11 the light theme, Spanish with the largest text and a folder out of reach. Left: the time with the whole
