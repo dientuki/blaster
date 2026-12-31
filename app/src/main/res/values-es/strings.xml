@@ -10,6 +10,7 @@
     <string name="tab_artists">Artistas</string>
     <string name="tab_albums">Álbumes</string>
     <string name="tab_genres">Géneros</string>
+    <string name="tab_decades">Décadas</string>
     <string name="tab_tracks">Canciones</string>
     <string name="queue_title">Cola</string>
     <string name="queue_now_playing">Sonando ahora</string>
@@ -185,6 +186,7 @@
     <string name="info_size">TAMAÑO</string>
     <string name="option_play_artist_radio">Reproducir radio del artista</string>
     <string name="option_play_genre_radio">Reproducir radio del género</string>
+    <string name="option_play_decade_radio">Reproducir radio de la década</string>
     <string name="radio_nothing_similar">No se encontraron canciones parecidas.</string>
     <string name="home_recently_played">Escuchado hace poco</string>
     <string name="home_for_you">Para vos</string>
@@ -203,12 +205,15 @@
     <string name="search_artists">Buscar artistas</string>
     <string name="search_albums">Buscar álbumes</string>
     <string name="search_genres">Buscar géneros</string>
+    <string name="search_decades">Buscar décadas</string>
     <string name="search_tracks">Buscar canciones</string>
     <string name="search_nothing">No se encontró nada para “%s”.</string>
     <string name="sort_name">Nombre</string>
     <string name="sort_year">Año</string>
     <string name="sort_added">Fecha de agregado</string>
     <string name="sort_no_year">Sin año</string>
+    <string name="decade_name">Años %02d</string>
+    <string name="decade_name_old">Años %d</string>
     <string name="sort_a_to_z">De la A a la Z</string>
     <string name="sort_z_to_a">De la Z a la A</string>
     <string name="sort_newest_first">Más nuevos primero</string>
@@ -436,6 +441,11 @@
         <item quantity="one">%,d género</item>
         <item quantity="many">%,d de géneros</item>
         <item quantity="other">%,d géneros</item>
+    </plurals>
+    <plurals name="decade_count">
+        <item quantity="one">%,d década</item>
+        <item quantity="many">%,d de décadas</item>
+        <item quantity="other">%,d décadas</item>
     </plurals>
     <string name="favorites_added">Se agregó a favoritos.</string>
     <string name="favorites_removed">Se quitó de favoritos.</string>

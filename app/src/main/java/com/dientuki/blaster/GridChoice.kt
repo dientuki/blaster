@@ -18,6 +18,8 @@ enum class GridView(val gridAtFirst: Boolean) {
     Library(true),
     Artist(true),
     Genre(true),
+    // Spec 047, REQ-6
+    Decade(true),
     History(false),
     // Spec 043, REQ-6
     Statistics(false),

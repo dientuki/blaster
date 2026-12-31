@@ -108,23 +108,23 @@ None. The year of each song is already kept, and the decades follow from it. The
 
 On the phone, everything is done on Soundwave (Article XV), with test files in `music dev`.
 
-- [ ] **AC-1**: Given albums of 1989, 1990, 1999 and 2000, when Decades is opened, then 1989 is in the 80s, 1990 and 1999 in the 90s and 2000 in the 00s, newest first, and no empty decade shows.
-- [ ] **AC-2**: Given Decades, when sort is tapped, then no menu opens and the oldest decade is first, with "No year" still last; when the app is closed and opened, then it is still so.
-- [ ] **AC-3**: Given a decade, when it is tapped, then its Albums show under a heading per year, and Artists and Tracks hold only what is of that decade; when the user goes back, then the list is at the same place.
-- [ ] **AC-4**: Given a decade's options, when Play, Shuffle, Play next, Add to queue and Add to playlist are each chosen, then it takes the available songs of the decade in the order of REQ-12, and the queue is called by the decade's name.
-- [ ] **AC-5**: Given a compilation whose first song says 1994 and another 2003, then the whole album is in the 90s, once.
-- [ ] **AC-6 (failure)**: Given songs with no `DATE`, and with `199`, `05/2003` and `0000`, when they are scanned, then their albums are in "No year", nothing crashes and there is no decade for the year 0; when "No year" is opened, then they can be played.
-- [ ] **AC-7 (failure)**: Given a decade with music only on the SD card, when the card is taken out, then it is greyed, still opens and has no options; with the card back, it recovers. *By the user, or on the emulator.*
-- [ ] **AC-8**: Given a decade open, when a scan finds the year of its only album corrected to another decade, then the album is in the new one and the old one is gone, without reopening the app.
-- [ ] **AC-9**: Given Library's search on this tab, when "90" is typed, then only the 90s show; when "zzz" is typed, then it says that nothing was found.
-- [ ] **AC-10**: Given an album of 1968 and one of 1999, when their decades are seen, then they are called "60s" and "90s", and the headings inside say 1968 and 1999; and one of 1925 is in "1920s".
-- [ ] **AC-11**: Given a decade's radio, when it goes on for several groups, then every song in the queue is of that decade, also after the similar ones run out.
-- [ ] **AC-12**: Given a decade where Rock, Pop and Metal have most songs and three songs have been heard most, when its radio is chosen, then it starts with a song of one of those genres and its first group is of songs similar to them or to those three; given a decade with nothing heard, then it goes by the genres alone.
-- [ ] **AC-13 (failure)**: Given a decade with one song, when its radio is chosen, then a notice says there is nothing to add and the queue does not change.
-- [ ] **AC-14**: Given the options of the 90s, when New smart playlist is chosen, then its rules say after 1989 and before 2000, and the songs it finds are those of the decade.
-- [ ] **AC-15**: Given the phone in Spanish with the largest text, when Library is opened, then the five tabs can be read and reached.
-- [ ] **AC-16**: `bin/test` passes tests of the decades: the years at both ends of one, albums with no year last in both orders, a year of 0, the names in 2026 and in 2031, a radio that never leaves its decade, its origin with three, one and no songs heard and with ties, an album whose songs have different years, and `compilation.opus` (2006) in the 00s and `second_disc.opus` (2016) in the 10s, read from the real files.
-- [ ] **AC-17**: `bin/build`, `bin/test` and `bin/lint` exit 0.
+- [x] **AC-1**: Given albums of 1989, 1990, 1999 and 2000, when Decades is opened, then 1989 is in the 80s, 1990 and 1999 in the 90s and 2000 in the 00s, newest first, and no empty decade shows.
+- [x] **AC-2**: Given Decades, when sort is tapped, then no menu opens and the oldest decade is first, with "No year" still last; when the app is closed and opened, then it is still so.
+- [x] **AC-3**: Given a decade, when it is tapped, then its Albums show under a heading per year, and Artists and Tracks hold only what is of that decade; when the user goes back, then the list is at the same place.
+- [x] **AC-4**: Given a decade's options, when Play, Shuffle, Play next, Add to queue and Add to playlist are each chosen, then it takes the available songs of the decade in the order of REQ-12, and the queue is called by the decade's name.
+- [x] **AC-5**: Given a compilation whose first song says 1994 and another 2003, then the whole album is in the 90s, once.
+- [x] **AC-6 (failure)**: Given songs with no `DATE`, and with `199`, `05/2003` and `0000`, when they are scanned, then their albums are in "No year", nothing crashes and there is no decade for the year 0; when "No year" is opened, then they can be played.
+- [x] **AC-7 (failure)**: Given a decade with music only on the SD card, when the card is taken out, then it is greyed, still opens and has no options; with the card back, it recovers. *By the user, or on the emulator.* Seen on the emulator with Android 11, with the folder moved away and back.
+- [x] **AC-8**: Given a decade open, when a scan finds the year of its only album corrected to another decade, then the album is in the new one and the old one is gone, without reopening the app.
+- [x] **AC-9**: Given Library's search on this tab, when "90" is typed, then only the 90s show; when "zzz" is typed, then it says that nothing was found.
+- [x] **AC-10**: Given an album of 1968 and one of 1999, when their decades are seen, then they are called "60s" and "90s", and the headings inside say 1968 and 1999; and one of 1925 is in "1920s".
+- [x] **AC-11**: Given a decade's radio, when it goes on for several groups, then every song in the queue is of that decade, also after the similar ones run out.
+- [x] **AC-12**: Given a decade where Rock, Pop and Metal have most songs and three songs have been heard most, when its radio is chosen, then it starts with a song of one of those genres and its first group is of songs similar to them or to those three; given a decade with nothing heard, then it goes by the genres alone. *The most heard songs and a decade with nothing heard were seen in `bin/test` alone.*
+- [x] **AC-13 (failure)**: Given a decade with one song, when its radio is chosen, then a notice says there is nothing to add and the queue does not change.
+- [x] **AC-14**: Given the options of the 90s, when New smart playlist is chosen, then its rules say after 1989 and before 2000, and the songs it finds are those of the decade.
+- [x] **AC-15**: Given the phone in Spanish with the largest text, when Library is opened, then the five tabs can be read and reached.
+- [x] **AC-16**: `bin/test` passes tests of the decades: the years at both ends of one, albums with no year last in both orders, a year of 0, the names in 2026 and in 2031, a radio that never leaves its decade, its origin with three, one and no songs heard and with ties, an album whose songs have different years, and `compilation.opus` (2006) in the 00s and `second_disc.opus` (2016) in the 10s, read from the real files.
+- [x] **AC-17**: `bin/build`, `bin/test` and `bin/lint` exit 0.
 
 ## Out of Scope
 

@@ -108,7 +108,8 @@ The sources are in `com.dientuki.blaster`; only the file readers have a package 
 | `SwipeRow.kt` | Spec `046`: the row that is swiped right to Favorites or left out of a list |
 | `Selection.kt`, `SelectionBar.kt` | Spec `046`: what is selected and in which order it acts, pure Kotlin; and the bar, the ticks and the sheet of a selection |
 | `QueueName.kt`, `QueueLeft.kt` | Spec `044`: what a queue was made from and how that is written; and the songs and time left, pure Kotlin |
-| `Radio.kt` | Radio: what is similar to a song, album, artist or genre, and the group of songs to add next, pure Kotlin |
+| `Decades.kt` | Spec `047`: the decades of the library, their names and order, and what a decade's radio and smart playlist start from, pure Kotlin |
+| `Radio.kt` | Radio: what is similar to a song, album, artist, genre or decade, and the group of songs to add next, pure Kotlin |
 | `FolderPath.kt`, `LibraryFolders.kt` | The library folders: the overlap rule, pure Kotlin, and the folders the user added, kept in DataStore, with their state |
 | `BlasterApplication.kt`, `NowPlaying.kt` | The application-level container and the one playback state everything draws from |
 | `PlaybackService.kt`, `QueuePlayer.kt`, `MediaConnection.kt` | Playback, and the `MediaController` connection that sends it orders |
@@ -353,5 +354,9 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   Blaster and whether the volume keys follow is unchecked, as is everything with real headphones. Checked on the phone over
   `adb` with only the speaker, and on the emulator with Android 11 with a made-up second output. Left: `docs/pending.md`, its first
   four lines before publishing.
+- Spec `047` (Library Decades) is built: Library has a Decades tab, and a decade is opened like a genre, played, shuffled,
+  queued, sent to a playlist, made into a radio or into a smart playlist. Checked on the phone over `adb`, and on the emulator
+  with Android 11 the light theme, Spanish with the largest text and a folder out of reach. Left: the time with the whole
+  library, and by ear what a decade's radio brings.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.

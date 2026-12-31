@@ -5,9 +5,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +31,8 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -72,9 +76,11 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -86,6 +92,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -95,22 +102,39 @@ import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
-enum class Tab(val title: Int, val searchHint: Int, val inLibrary: SortPlace, val inGenre: SortPlace) {
-    Artists(R.string.tab_artists, R.string.search_artists, SortPlace.Artists, SortPlace.GenreArtists),
-    Albums(R.string.tab_albums, R.string.search_albums, SortPlace.Albums, SortPlace.GenreAlbums),
-    Genres(R.string.tab_genres, R.string.search_genres, SortPlace.Genres, SortPlace.Genres),
-    Tracks(R.string.tab_tracks, R.string.search_tracks, SortPlace.Tracks, SortPlace.GenreTracks),
+enum class Tab(
+    val title: Int,
+    val searchHint: Int,
+    val inLibrary: SortPlace,
+    val inGenre: SortPlace,
+    val inDecade: SortPlace,
+) {
+    Artists(R.string.tab_artists, R.string.search_artists, SortPlace.Artists, SortPlace.GenreArtists, SortPlace.DecadeArtists),
+    Albums(R.string.tab_albums, R.string.search_albums, SortPlace.Albums, SortPlace.GenreAlbums, SortPlace.DecadeAlbums),
+    Genres(R.string.tab_genres, R.string.search_genres, SortPlace.Genres, SortPlace.Genres, SortPlace.Genres),
+    // Spec 047, REQ-1
+    Decades(R.string.tab_decades, R.string.search_decades, SortPlace.Decades, SortPlace.Decades, SortPlace.Decades),
+    Tracks(R.string.tab_tracks, R.string.search_tracks, SortPlace.Tracks, SortPlace.GenreTracks, SortPlace.DecadeTracks),
+    ;
+
+    fun placeIn(view: GridView): SortPlace = when (view) {
+        GridView.Genre -> inGenre
+        GridView.Decade -> inDecade
+        else -> inLibrary
+    }
 }
 
-private object LibraryArtists {
-    // Spec 002, REQ-27
-    fun of(library: Library, genre: Group): List<Group> =
-        library.artists.mapNotNull { artist ->
-            val songs = artist.songs.filter { genre.name in it.genres }
-            if (songs.isEmpty()) return@mapNotNull null
-            val albumIds = songs.mapTo(HashSet()) { it.albumId }
-            Group(artist.name, artist.albums.filter { it.id in albumIds }, songs, artist.cover)
-        }
+private val WITHIN_TABS = listOf(Tab.Artists, Tab.Albums, Tab.Tracks)
+
+// Spec 002, REQ-27
+private fun artistsWithin(library: Library, group: Group): List<Group> {
+    val own = group.songs.mapTo(HashSet()) { it.id }
+    return library.artists.mapNotNull { artist ->
+        val songs = artist.songs.filter { it.id in own }
+        if (songs.isEmpty()) return@mapNotNull null
+        val albumIds = songs.mapTo(HashSet()) { it.albumId }
+        Group(artist.name, artist.albums.filter { it.id in albumIds }, songs, artist.cover)
+    }
 }
 
 // Spec 002, REQ-64
@@ -255,7 +279,9 @@ fun LibraryScreen(
     val library = LocalLibrary.current
     Browser(
         title = stringResource(R.string.nav_library),
+        view = GridView.Library,
         tabs = Tab.entries,
+        opensOn = Tab.Artists,
         artists = library.artists,
         albums = library.albums,
         tracks = library.tracks,
@@ -283,8 +309,10 @@ fun GenreScreen(
     val library = LocalLibrary.current
     Browser(
         title = genre.name,
-        tabs = listOf(Tab.Artists, Tab.Albums, Tab.Tracks),
-        artists = remember(genre) { LibraryArtists.of(library, genre) },
+        view = GridView.Genre,
+        tabs = WITHIN_TABS,
+        opensOn = Tab.Artists,
+        artists = remember(genre) { artistsWithin(library, genre) },
         albums = genre.albums,
         tracks = genre.songs,
         navigate = navigate,
@@ -294,6 +322,39 @@ fun GenreScreen(
         shuffleAlbum = shuffleAlbum,
         visit = visit,
         onBack = onBack,
+    )
+}
+
+// Spec 047, REQ-8 REQ-9 REQ-10 REQ-17
+@Composable
+fun DecadeScreen(
+    decade: Decade,
+    visit: Int,
+    onBack: () -> Unit,
+    navigate: (Route, String) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
+    playAlbum: (List<Song>, Song) -> Unit,
+    shuffleAlbum: (List<Song>) -> Unit,
+) {
+    val library = LocalLibrary.current
+    val resources = LocalResources.current
+    Browser(
+        title = decadeTitle(decade.key, resources),
+        view = GridView.Decade,
+        tabs = WITHIN_TABS,
+        opensOn = Tab.Albums,
+        artists = remember(decade) { artistsWithin(library, decade.music) },
+        albums = decade.music.albums,
+        tracks = decade.music.songs,
+        navigate = navigate,
+        play = play,
+        shuffle = shuffle,
+        playAlbum = playAlbum,
+        shuffleAlbum = shuffleAlbum,
+        visit = visit,
+        onBack = onBack,
+        decade = decade.key,
     )
 }
 
@@ -334,7 +395,9 @@ fun RefreshBox(onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @C
 @Composable
 private fun Browser(
     title: String,
+    view: GridView,
     tabs: List<Tab>,
+    opensOn: Tab,
     artists: List<Group>,
     albums: List<Album>,
     tracks: List<Song>,
@@ -345,31 +408,53 @@ private fun Browser(
     shuffleAlbum: (List<Song>) -> Unit,
     visit: Int,
     onBack: (() -> Unit)? = null,
+    decade: String? = null,
 ) {
     val library = LocalLibrary.current
     // Spec 044, REQ-9
-    val tracksName = if (onBack == null) QueueName.Tracks else QueueName.Own(title)
+    val tracksName = when {
+        view == GridView.Library -> QueueName.Tracks
+        decade != null -> QueueName.OfDecade(decade)
+        else -> QueueName.Own(title)
+    }
+    val inLibrary = view == GridView.Library
     val app = LocalContext.current.applicationContext as BlasterApplication
     val loaded by app.library.collectAsStateWithLifecycle()
-    val empty = onBack == null && loaded?.tracks?.isEmpty() == true
+    val empty = inLibrary && loaded?.tracks?.isEmpty() == true
     val notices = remember { SnackbarHostState() }
     val pickFolder = rememberFolderPicker(app, notices)
-    var tab by rememberSaveable { mutableStateOf(if (onBack == null) tabs.first() else Tab.Artists) }
+    var tab by rememberSaveable { mutableStateOf(opensOn) }
     // Spec 022, REQ-10 REQ-11
     var searchedIn by rememberSaveable { mutableStateOf<Int?>(null) }
     var typed by rememberSaveable { mutableStateOf("") }
     var askForKeyboard by remember { mutableStateOf(false) }
     val searching = searchedIn == visit
     val query = remember(searching, typed) { if (searching) queryOf(typed) else null }
-    val (asGrid, toggleGrid) = rememberGrid(if (onBack == null) GridView.Library else GridView.Genre)
-    fun placeOf(shown: Tab) = if (onBack == null) shown.inLibrary else shown.inGenre
-    val sorts = Tab.entries.map { rememberSort(placeOf(it)) }
-    val (artistsOrder, albumsOrder, genresOrder, tracksOrder) = sorts.map { it.first }
+    val (asGrid, toggleGrid) = rememberGrid(view)
+    val sorts = Tab.entries.associateWith { key(it) { rememberSort(it.placeIn(view)) } }
+    val artistsOrder = sorts.getValue(Tab.Artists).first
+    val albumsOrder = sorts.getValue(Tab.Albums).first
+    val genresOrder = sorts.getValue(Tab.Genres).first
+    val decadesOrder = sorts.getValue(Tab.Decades).first
+    val tracksOrder = sorts.getValue(Tab.Tracks).first
     val noYear = stringResource(R.string.sort_no_year)
     val artistSections = remember(artists, artistsOrder) { artists.nameSections(artistsOrder) { it.name } }
-    val albumSections = remember(albums, albumsOrder, noYear) { albums.albumSections(albumsOrder, noYear) }
+    // Spec 047, REQ-9
+    val albumSections = remember(albums, albumsOrder, noYear) {
+        if (decade == NO_DECADE && albumsOrder.by == SortBy.Year) {
+            listOf(null to albums.albumsIn(albumsOrder))
+        } else {
+            albums.albumSections(albumsOrder, noYear)
+        }
+    }
     val genreSections = remember(library, genresOrder) { library.genres.nameSections(genresOrder) { it.name } }
     val sortedTracks = remember(tracks, tracksOrder) { tracks.songsIn(tracksOrder) }
+    val resources = LocalResources.current
+    // Spec 047, REQ-16
+    val decadeNames = remember(library, resources) {
+        library.decades.associate { it.key to decadeTitle(it.key, resources) }
+    }
+    val sortedDecades = remember(library, decadesOrder) { library.decades.decadesIn(decadesOrder) }
     val context = LocalContext.current
     val monthOf = { millis: Long ->
         DateUtils.formatDateTime(
@@ -379,11 +464,11 @@ private fun Browser(
                 DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
         )
     }
-    val scroll = Tab.entries.map { key(it) { rememberScroll(sorts[it.ordinal].first) } }
+    val scroll = Tab.entries.map { key(it) { rememberScroll(sorts.getValue(it).first) } }
     val results = if (query == null) {
         null
     } else {
-        Tab.entries.map { key(it) { rememberScroll(sorts[it.ordinal].first, query) } }
+        Tab.entries.map { key(it) { rememberScroll(sorts.getValue(it).first, query) } }
     }
     val state = (results ?: scroll)[tab.ordinal]
     val separator = stringResource(R.string.detail_separator)
@@ -397,6 +482,9 @@ private fun Browser(
     val foundGenres = remember(genreSections, query) {
         genreSections.entriesMatching(query, { it.name }, { it.searchName })
     }
+    val foundDecades = remember(sortedDecades, decadeNames, query) {
+        sortedDecades.matching(query, { decadeNames.getValue(it.key) }, { searchable(decadeNames.getValue(it.key)) })
+    }
     val foundTracks = remember(sortedTracks, query) {
         sortedTracks.matching(query, { it.title }, { it.searchName })
     }
@@ -409,16 +497,20 @@ private fun Browser(
     val (artistPicks, chosenArtists) = rememberSelecting(Tab.Artists, shownArtists, { it.name }, { it.available })
     val (albumPicks, chosenAlbums) = rememberSelecting(Tab.Albums, shownAlbums, { it.id }, { it.available })
     val (genrePicks, chosenGenres) = rememberSelecting(Tab.Genres, shownGenres, { it.name }, { it.available })
+    val (decadePicks, chosenDecades) = rememberSelecting(Tab.Decades, foundDecades, { it.key }, { it.music.available })
     val (trackPicks, chosenTracks) = rememberSelecting(Tab.Tracks, foundTracks, { it.path }, { it.available })
     val selecting = when (tab) {
         Tab.Artists -> artistPicks.active
         Tab.Albums -> albumPicks.active
         Tab.Genres -> genrePicks.active
+        Tab.Decades -> decadePicks.active
         Tab.Tracks -> trackPicks.active
     }
     val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
     val showArtistOptions = rememberArtistOptions(play, shuffle, navigate)
     val showGenreOptions = rememberGenreOptions(play, shuffle, navigate)
+    val showDecadeOptions = rememberDecadeOptions(play, shuffle, navigate)
+    val (decadeAlbumOrder) = rememberSort(SortPlace.DecadeAlbums)
     val headerState = rememberTopAppBarState()
     val header = TopAppBarDefaults.enterAlwaysScrollBehavior(
         state = headerState,
@@ -436,6 +528,7 @@ private fun Browser(
                         Tab.Artists -> SelectionBar(tab, shownArtists, chosenArtists, { it.name }, { it.available }, { it.inAlbumOrder(artistOrder) })
                         Tab.Albums -> SelectionBar(tab, shownAlbums, chosenAlbums, { it.id }, { it.available }, { it.songs })
                         Tab.Genres -> SelectionBar(tab, shownGenres, chosenGenres, { it.name }, { it.available }, { it.songs.songsIn(genreOrder) })
+                        Tab.Decades -> SelectionBar(tab, foundDecades, chosenDecades, { it.key }, { it.music.available }, { it.music.inAlbumOrder(decadeAlbumOrder) })
                         Tab.Tracks -> SelectionBar(tab, foundTracks, chosenTracks, { it.path }, { it.available }, { listOf(it) })
                     }
                 } else if (searching) {
@@ -452,11 +545,11 @@ private fun Browser(
                     )
                 } else {
                     TitleBar(title, onBack) {
-                        val (order, sort) = sorts[tab.ordinal]
-                        SortButton(placeOf(tab), order, sort)
+                        val (order, sort) = sorts.getValue(tab)
+                        SortButton(tab.placeIn(view), order, sort)
                         if (tab != Tab.Tracks) {
                             ViewToggle(asGrid, toggleGrid)
-                        } else if (onBack == null) {
+                        } else if (inLibrary) {
                             // Spec 034, REQ-1
                             IconAction(
                                 icon = R.drawable.ic_shuffle,
@@ -474,13 +567,14 @@ private fun Browser(
                 }
                 Tabs(tabs, tab, enabled = !selecting) { tab = it }
             }
-            if (onBack == null) ScanBar(app.scanner)
+            if (inLibrary) ScanBar(app.scanner)
             // Spec 002, REQ-31
             RefreshBox(onRefresh = { app.scanner.request() }) {
                 val nothingFound = query != null && when (tab) {
                     Tab.Artists -> foundArtists.isEmpty()
                     Tab.Albums -> foundAlbums.isEmpty()
                     Tab.Genres -> foundGenres.isEmpty()
+                    Tab.Decades -> foundDecades.isEmpty()
                     Tab.Tracks -> foundTracks.isEmpty()
                 }
                 if (empty) {
@@ -552,6 +646,23 @@ private fun Browser(
                                 genrePicks.tap(group)
                             } else {
                                 { navigate(Route.GenreAlbums, group.name) }
+                            },
+                        )
+                    }
+                    Tab.Decades -> Catalog(listOf(null to foundDecades), asGrid, state, key = { it.key }) { entry ->
+                        CoverEntry(
+                            cover = entry.music.cover,
+                            title = decadeNames.getValue(entry.key),
+                            subtitle = albumAndSongCounts(entry.music),
+                            asGrid = asGrid,
+                            greyed = !entry.music.available,
+                            onOptions = { showDecadeOptions(entry) },
+                            selected = decadePicks.selected(entry),
+                            onHold = decadePicks.start(entry),
+                            onClick = if (decadePicks.active) {
+                                decadePicks.tap(entry)
+                            } else {
+                                { navigate(Route.DecadeAlbums, entry.key) }
                             },
                         )
                     }
@@ -754,25 +865,30 @@ fun ViewToggle(asGrid: Boolean, onClick: () -> Unit) {
 @Composable
 fun Tabs(tabs: List<Tab>, selected: Tab, enabled: Boolean = true, onSelect: (Tab) -> Unit) {
     // Spec 046, REQ-7
-    Row(Modifier.fillMaxWidth().greyedWhen(!enabled)) {
+    // Spec 047, NFR-5
+    SharedWidths(Modifier.fillMaxWidth().greyedWhen(!enabled)) {
         tabs.forEach { tab ->
             val color = if (tab == selected) {
                 MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             }
+            val shown = remember { BringIntoViewRequester() }
+            if (tab == selected) LaunchedEffect(Unit) { shown.bringIntoView() }
             Column(
                 modifier = Modifier
-                    .weight(1f)
+                    .bringIntoViewRequester(shown)
                     .selectable(tab == selected, enabled = enabled, role = Role.Tab) { onSelect(tab) },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = stringResource(tab.title),
-                    modifier = Modifier.padding(top = 14.dp, bottom = 11.dp),
+                    modifier = Modifier.padding(start = 8.dp, top = 14.dp, end = 8.dp, bottom = 11.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = color,
                     textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
                 )
                 Box(
                     Modifier
@@ -784,6 +900,27 @@ fun Tabs(tabs: List<Tab>, selected: Tab, enabled: Boolean = true, onSelect: (Tab
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@Composable
+private fun SharedWidths(modifier: Modifier, content: @Composable () -> Unit) {
+    BoxWithConstraints(modifier) {
+        val room = constraints.maxWidth
+        Layout(content, Modifier.horizontalScroll(rememberScrollState())) { children, limits ->
+            val wanted = children.map { it.maxIntrinsicWidth(limits.maxHeight) }
+            val spare = (room - wanted.sum()).coerceAtLeast(0)
+            val placed = children.mapIndexed { index, child ->
+                val share = spare / children.size + if (index < spare % children.size) 1 else 0
+                child.measure(Constraints.fixedWidth(wanted[index] + share))
+            }
+            layout(placed.sumOf { it.width }, placed.maxOfOrNull { it.height } ?: 0) {
+                placed.fold(0) { x, child ->
+                    child.placeRelative(x, 0)
+                    x + child.width
+                }
+            }
+        }
+    }
 }
 
 // Spec 002, REQ-6 REQ-25

@@ -167,6 +167,22 @@ class LastQueueTest {
     }
 
     // Spec 017, AC-13
+    // Spec 047, REQ-13
+    @Test
+    fun `brings back a decade radio, and an ordinary queue when the decade is gone`() {
+        fun libraryFrom(year: Int) = Library(
+            listOf(Album("a", "album", listOf("Nina"), year, emptyList(), null, listOf(one))),
+        )
+        val (kind, origin) = libraryFrom(1994).savedOrigin(RadioOrigin.OfDecade("1990"))!!
+        val queue = saved(listOf(one), kind = kind, origin = origin)
+
+        assertEquals(QueueKind.DecadeRadio, kind)
+        assertEquals(RadioOrigin.OfDecade("1990"), restored(queue, sources(libraryFrom(1994)))!!.radio)
+        assertEquals(QueueName.DecadeRadio("1990"), restored(queue, sources(libraryFrom(1994)))!!.name)
+        assertNull(restored(queue, sources(libraryFrom(2003)))!!.radio)
+        assertEquals(1, restored(queue, sources(libraryFrom(2003)))!!.songs.size)
+    }
+
     @Test
     fun `brings back an album queue as that album, plain and shuffled, in a library with other ids`() {
         val origin = libraryOf(one, two).albumPath("a")

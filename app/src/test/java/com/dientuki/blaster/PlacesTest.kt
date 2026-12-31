@@ -131,6 +131,14 @@ class PlacesTest {
         assertEquals(places, Places.restore(places.save()))
     }
 
+    // Spec 047, NFR-4
+    @Test
+    fun `comes back with an open decade`() {
+        val places = start.go(Section.Library).open(Route.DecadeAlbums, "1990")
+
+        assertEquals(Route.DecadeAlbums to "1990", Places.restore(places.save())!!.shown())
+    }
+
     @Test
     fun `gives nothing for text it does not understand`() {
         assertNull(Places.restore(emptyList()))

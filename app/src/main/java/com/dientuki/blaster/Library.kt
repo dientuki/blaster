@@ -77,7 +77,11 @@ class Library(
     val artists: List<Group> = groups({ it.artists }, ::ownNewestFirst)
     val genres: List<Group> = groups({ it.genres }) { _, albums -> albums }
 
+    // Spec 047, REQ-1 NFR-2
+    val decades: List<Decade> = decadesOf(albums, tracks)
+
     private val albumsById = albums.associateBy { it.id }
+    private val decadesByKey = decades.associateBy { it.key }
     private val songsById = tracks.associateBy { it.id }
     private val artistsByName = artists.associateBy { it.name }
     private val genresByName = genres.associateBy { it.name }
@@ -93,6 +97,8 @@ class Library(
     fun genre(name: String): Group? = genresByName[name]
 
     fun song(id: String): Song? = songsById[id]
+
+    fun decade(key: String): Decade? = decadesByKey[key]
 
     // Spec 015, REQ-12
     fun songAt(path: String): Song? = songsByPath[path]

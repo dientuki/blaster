@@ -15,6 +15,7 @@ enum class Route {
     Library,
     ArtistAlbums,
     GenreAlbums,
+    DecadeAlbums,
     AlbumDetail,
     SongInfo,
     AlbumInfo,

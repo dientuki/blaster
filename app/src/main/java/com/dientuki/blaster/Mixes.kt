@@ -103,7 +103,7 @@ private fun Library.genreMix(from: MixSources): Mix? {
 
 private fun Library.decadeMix(playable: List<Song>, random: Random): Mix? {
     val (decade, songs) = playable
-        .groupBy { song -> album(song.albumId)?.year?.let { it / 10 * 10 } }
+        .groupBy { song -> album(song.albumId)?.year?.let(::decadeOf) }
         .entries
         .filter { it.key != null && it.value.size >= SHORTEST }
         .randomOrNull(random) ?: return null

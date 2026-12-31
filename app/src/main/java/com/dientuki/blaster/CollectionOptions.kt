@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -120,6 +121,46 @@ fun rememberGenreOptions(
         }
     }
     return { genre -> if (genre.available) chosen = genre }
+}
+
+// Spec 047, REQ-11 REQ-12 REQ-13 REQ-14
+@Composable
+fun rememberDecadeOptions(
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
+    navigate: (Route, String) -> Unit,
+): (Decade) -> Unit {
+    var chosen by remember { mutableStateOf<Decade?>(null) }
+    val close = { chosen = null }
+    val radio = LocalRadio.current
+    val addToPlaylist = rememberAddToPlaylist()
+    val resources = LocalResources.current
+    val (order) = rememberSort(SortPlace.DecadeAlbums)
+    chosen?.let { decade ->
+        val songs = remember(decade, order) { decade.music.inAlbumOrder(order) }
+        val name = QueueName.OfDecade(decade.key)
+        OptionsSheet(
+            cover = decade.music.cover,
+            title = decadeTitle(decade.key, resources),
+            subtitle = albumAndSongCounts(decade.music),
+            onDismiss = close,
+        ) {
+            PlayOption(songs, { list, from -> play(list, from, name) }, close)
+            ShuffleOption(songs, { shuffle(it, name) }, close)
+            Option(R.drawable.ic_radio, stringResource(R.string.option_play_decade_radio)) {
+                close()
+                radio.play(RadioOrigin.OfDecade(decade.key))
+            }
+            QueueOptions(songs, close, addToPlaylist)
+            if (decade.key != NO_DECADE) {
+                Option(R.drawable.ic_smart, stringResource(R.string.smart_new)) {
+                    close()
+                    navigate(Route.SmartRules, RulesFor.decade(decade.key))
+                }
+            }
+        }
+    }
+    return { decade -> if (decade.music.available) chosen = decade }
 }
 
 // Spec 016, REQ-1 REQ-15

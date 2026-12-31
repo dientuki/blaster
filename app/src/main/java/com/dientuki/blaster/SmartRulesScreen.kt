@@ -66,6 +66,7 @@ private const val NEW = "new"
 private const val EDIT = "edit"
 private const val GENRE = "genre"
 private const val ARTIST = "artist"
+private const val DECADE = "decade"
 private const val EXAMPLE = "example"
 
 // Spec 042, REQ-17
@@ -74,6 +75,8 @@ object RulesFor {
     fun edit(id: Long) = "$EDIT:$id"
     fun genre(name: String) = "$GENRE:$name"
     fun artist(name: String) = "$ARTIST:$name"
+    // Spec 047, REQ-14
+    fun decade(key: String) = "$DECADE:$key"
     fun example(example: SmartExample) = "$EXAMPLE:${example.name}"
 }
 
@@ -113,6 +116,7 @@ fun SmartRulesScreen(argument: String, onBack: () -> Unit, onSaved: (Long) -> Un
             }
             GENRE -> Draft(rest, SmartSpec(listOf(SmartRule(SmartThing.Genre, Comparison.AnyOf, names = listOf(rest)))))
             ARTIST -> Draft(rest, SmartSpec(listOf(SmartRule(SmartThing.Artist, Comparison.AnyOf, names = listOf(rest)))))
+            DECADE -> Draft(decadeTitle(rest, resources), SmartSpec(decadeRules(rest)))
             EXAMPLE -> {
                 val example = SmartExample.valueOf(rest)
                 Draft(resources.getString(example.title), example.spec)
