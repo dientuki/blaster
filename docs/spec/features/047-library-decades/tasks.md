@@ -57,17 +57,17 @@ status: In Progress
 
 ### Group 4 — verification and docs
 
-- [ ] **T014** `[phone]` Install, with the test files in `music dev`, and do checks 1 to 3 on Soundwave (AC-1 to AC-6, AC-8, AC-10, AC-14). → T013
+- [x] **T014** `[phone]` Install, with the test files in `music dev`, and do checks 1 to 3 on Soundwave (AC-1 to AC-6, AC-8, AC-10, AC-14). → T013
       *Done when:* each is seen holding.
-- [ ] **T015** `[phone]` Checks 4 to 6 on Soundwave: the radio, the search, and the queue after the process ends (AC-9, AC-11 to AC-13, REQ-17); each screen beside the mockup. The test files are removed at the end. → T014
+- [x] **T015** `[phone]` Checks 4 to 6 on Soundwave: the radio, the search, and the queue after the process ends (AC-9, AC-11 to AC-13, REQ-17); each screen beside the mockup. The test files are removed at the end. → T014
       *Done when:* each is seen holding, and the log shows the radio's groups.
-- [ ] **T016** `[phone]` On the emulator with Android 11: Spanish with the largest text, the light theme and a folder out of reach (AC-7, AC-15). → T014
+- [x] **T016** `[phone]` On the emulator with Android 11: Spanish with the largest text, the light theme and a folder out of reach (AC-7, AC-15). → T014
       *Done when:* each is seen holding.
 - [ ] **T017** `[phone]` The user: opening the app and the tab with the whole library, and by ear what a decade's radio brings (NFR-3). → T015
       *Done when:* the user confirms each; what is left goes to `docs/pending.md`.
-- [ ] **T018** `[docs]` In `CLAUDE.md`, `Decades.kt` in the layout and the state of `047`; what is left open, in `docs/pending.md`. → T015, T016
+- [x] **T018** `[docs]` In `CLAUDE.md`, `Decades.kt` in the layout and the state of `047`; what is left open, in `docs/pending.md`. → T015, T016
       *Done when:* they describe the code as it is.
-- [ ] **T019** `[docs]` Walk the acceptance criteria in `spec.md` and tick each one seen holding, AC-17 with the commands; tick REQ-90 and REQ-91 in spec `002`, except what it says of the header of `048`; set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T017, T018
+- [x] **T019** `[docs]` Walk the acceptance criteria in `spec.md` and tick each one seen holding, AC-17 with the commands; tick REQ-90 and REQ-91 in spec `002`, except what it says of the header of `048`; set `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T017, T018
       *Done when:* no box is left open, or the feature stays open with what is missing in `docs/pending.md`.
 
 ## Blocked

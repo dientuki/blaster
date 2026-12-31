@@ -20,6 +20,15 @@ media provider, after the music had paused; the queue came back paused (`007`).
 
 Many can be done together: everything that needs the SD card out, everything that needs a restart, and one call.
 
+### 047 Library Decades
+
+Checked on 2026-12-30 on Soundwave over Wi-Fi, debug build, driven over `adb`, and on the emulator with Android 11 the light theme,
+Spanish with the largest text and a folder out of reach. Every criterion held; what the radio takes from the songs heard most,
+and a decade with nothing heard, were seen in `bin/test` alone. T017 stays open for these.
+
+- [ ] NFR-3: with the whole library, opening the app and the tab, and a decade, do not stall.
+- [ ] By ear: what a decade's radio brings, over several groups.
+
 ### 046 Swipe and selection
 
 Checked on 2026-12-30 on Soundwave over Wi-Fi, debug build, driven over `adb`: every criterion, with 23 available songs.
