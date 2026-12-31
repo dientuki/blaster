@@ -328,6 +328,7 @@ class PlaybackEditTest : PlaybackBench() {
     fun `the total is the same while the queue loads, and clearing and undoing bring all of it`() {
         val songs = (1..700).map { Made("part $it") }.toTypedArray()
         start(*songs)
+        setVolume(0)
         controller.playQueue(songs.map(::song), song(songs[0]), name = QueueName.Tracks)
         await("the first part") { app.nowPlaying.value != null }
         val playing = app.nowPlaying.value!!
