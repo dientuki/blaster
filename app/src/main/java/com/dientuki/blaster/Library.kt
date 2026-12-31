@@ -23,6 +23,8 @@ data class Song(
     val available: Boolean = true,
     val added: Long = 0,
     val modified: Long = 0,
+    // Spec 019, REQ-6
+    val firstModified: Long = 0,
     // Spec 042, REQ-8
     val found: Boolean = true,
 ) {
@@ -39,7 +41,7 @@ data class Album(
     val cover: File?,
     val songs: List<Song>,
     val added: Long = 0,
-    val modified: Long = 0,
+    val firstModified: Long = 0,
 ) {
     // Spec 007, REQ-7
     val available: Boolean = songs.any { it.available }

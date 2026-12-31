@@ -127,7 +127,7 @@ class LibraryScanner(
         plan.forget.forEach { dao.forgetUnreadable(it.folder, it.path) }
 
         // Spec 019, REQ-6
-        val firstScan = context.settings.data.first()[scannedVersionKey] != LIBRARY_VERSION
+        val firstScan = isFirstScan(context.settings.data.first()[scannedVersionKey])
         val read = read(plan.read, firstScan, System.currentTimeMillis())
         finished.update { it + covered.intersect(judged) }
         val whole = covered.intersect(judged).size == connected.size

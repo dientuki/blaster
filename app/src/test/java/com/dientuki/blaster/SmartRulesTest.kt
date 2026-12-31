@@ -26,6 +26,7 @@ class SmartRulesTest {
         added: Long = NOW,
         found: Boolean = true,
         available: Boolean = true,
+        firstModified: Long = 0,
     ): Song {
         val song = Song(
             id = name,
@@ -37,6 +38,7 @@ class SmartRulesTest {
             added = added,
             found = found,
             available = available,
+            firstModified = firstModified,
         )
         albums += Album(name, name, artists, year, genres, null, listOf(song))
         return song
@@ -187,6 +189,15 @@ class SmartRulesTest {
         assertEquals(listOf("d", "c", "a", "b"), by(SmartOrder.Unheard))
         assertEquals(listOf("b", "a"), by(SmartOrder.Most, 2))
         assertEquals(listOf("d"), by(SmartOrder.Unheard, 1))
+    }
+
+    // Spec 019, REQ-6
+    @Test
+    fun `orders songs added together by the date their file had first, newest first`() {
+        song("a", firstModified = 1)
+        song("b", firstModified = 2)
+
+        assertEquals(listOf("b", "a"), titles(listOf(genre(Comparison.NoneOf, "x")), SmartOrder.Added))
     }
 
     // Spec 042, AC-10

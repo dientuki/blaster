@@ -147,7 +147,8 @@ private fun ordered(songs: List<Song>, order: SmartOrder, facts: SmartFacts): Li
     fun heard(song: Song) = facts.heard?.get(song.path)
     return when (order) {
         SmartOrder.Name -> songs
-        SmartOrder.Added -> songs.sortedByDescending { it.added }
+        // Spec 019, REQ-6
+        SmartOrder.Added -> songs.sortedWith(compareByDescending<Song> { it.added }.thenByDescending { it.firstModified })
         SmartOrder.Most -> songs.sortedWith(
             compareByDescending<Song> { heard(it)?.times ?: 0 }.thenByDescending { heard(it)?.latest ?: Long.MIN_VALUE },
         )

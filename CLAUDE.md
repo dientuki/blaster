@@ -262,7 +262,8 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   restart, the SD card, and by ear that the first song fades out.
 - Spec `019` (Home screen) is built. An album tagged again moves among those found by the same scan: REQ-6 and AC-12
   disagree, and the user has to choose. Left: the SD card and a restart. On 2026-12-26 REQ-1 changed: a song enters
-  History once it is heard and left; that is to be checked.
+  History once it is heard and left; that is to be checked. BUG-1 is fixed: within one date added, the order is by the date
+  each file had when first found, so replacing an album's files does not move it. The library is at version 5.
 - Spec `016` (Mixes) is built. Left: the SD card, and how smoothly Home scrolls on a release build.
 - Spec `020` (Gapless albums) is built and checked over `adb`. About 7% of the user's Opus songs declare filler. No
   song of the user's library carries an album gain, so that half changes nothing heard until files do or spec `004` is
@@ -368,3 +369,5 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   largest text. Left: `docs/pending.md`.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
+  Version 5 (spec `019`, BUG-1) migrates from 4 all the same, to keep the dates added and the measured loudness. A version that
+  wipes again must raise `LAST_WIPING_VERSION` in `ScanPlan.kt`, so that the scan after it counts as the first.

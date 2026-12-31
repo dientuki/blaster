@@ -10,6 +10,7 @@ class ScannedSong(
     val albumId: Long?,
     val found: Boolean,
     val added: Long = 0,
+    val firstModified: Long = file.modified,
 )
 
 class UnknownNames(
@@ -73,6 +74,7 @@ private fun songOf(
         available = available,
         added = scanned.added,
         modified = scanned.file.modified,
+        firstModified = scanned.firstModified,
         found = scanned.found,
     )
 }
@@ -92,7 +94,7 @@ private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Albu
         else -> listOf(names.artist)
     }
     // Spec 019, REQ-5 REQ-6
-    val newest = members.map { it.source }.maxWith(compareBy({ it.added }, { it.file.modified }))
+    val newest = members.map { it.source }.maxWith(compareBy({ it.added }, { it.firstModified }))
     return Album(
         id = id,
         title = key?.title ?: names.album,
@@ -103,7 +105,7 @@ private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Albu
         cover = cover,
         songs = songs,
         added = newest.added,
-        modified = newest.file.modified,
+        firstModified = newest.firstModified,
     )
 }
 

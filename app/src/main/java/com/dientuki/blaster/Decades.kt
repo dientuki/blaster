@@ -23,7 +23,7 @@ fun decadesOf(albums: List<Album>, tracks: List<Song>): List<Decade> {
     val songs = tracks.groupBy { keys.getValue(it.id) }
     return byKey
         .map { (key, own) ->
-            val newest = own.sortedWith(compareByDescending<Album> { it.year }.thenByDescending { it.added })
+            val newest = own.sortedWith(compareByDescending<Album> { it.year }.thenByDescending { it.added }.thenByDescending { it.firstModified })
             val cover = newest.firstNotNullOfOrNull { it.cover }
             Decade(key, Group(key, own, songs[key].orEmpty(), cover, coverOrder = newest))
         }

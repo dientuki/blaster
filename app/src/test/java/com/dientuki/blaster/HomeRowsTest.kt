@@ -26,7 +26,7 @@ class HomeRowsTest {
     @Test
     fun `lists the seven albums added last, ties settled by the date of the file`() {
         val albums = (1..8).map { album("$it", added = it.toLong()) } +
-            album("older file", added = 8, modified = 1) + album("newer file", added = 8, modified = 2)
+            album("older file", added = 8, firstModified = 1) + album("newer file", added = 8, firstModified = 2)
 
         assertEquals(
             listOf("newer file", "older file", "8", "7", "6", "5", "4"),
@@ -108,6 +108,6 @@ class HomeRowsTest {
     private fun song(name: String, available: Boolean = true) =
         Song(id = name, title = name, artists = listOf("Nina"), path = "primary:Music/$name.opus", available = available)
 
-    private fun album(id: String, songs: List<Song> = listOf(song("song of $id")), added: Long = 0, modified: Long = 0) =
-        Album(id, id, listOf("Nina"), null, emptyList(), null, songs, added, modified)
+    private fun album(id: String, songs: List<Song> = listOf(song("song of $id")), added: Long = 0, firstModified: Long = 0) =
+        Album(id, id, listOf("Nina"), null, emptyList(), null, songs, added, firstModified)
 }
