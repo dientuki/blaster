@@ -149,7 +149,7 @@ private fun LockScreen(nowPlaying: NowPlaying, onUnlock: () -> Unit) {
                 // Spec 041, REQ-6
                 barEnd = {
                     // Spec 045, REQ-7
-                    OutputButton(nowPlaying)
+                    OutputButton(nowPlaying, asks = false)
                     SleepNote(nowPlaying)
                     Clock()
                 },

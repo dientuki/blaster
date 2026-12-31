@@ -121,7 +121,7 @@ https://claude.ai/artifact/MGGjH1s6Nc4eXLS5NKPM2K
   sheet has four times, End of the song and End of the queue, and Turn off while it runs. The lock screens show what is left, with nothing to tap; the system's
   card, drawn roughly, shows it after the artist.
 - The audio output (spec `045`) is an icon at the left of the moon, dimmed while the phone's speaker is the only one. Its sheet lists Automatic and each output; the lock
-  screen has both, and changes it without unlocking. Over Bluetooth the icon is that of the device; only headphones are drawn, and the loudspeaker, the car and the Bluetooth logo are not, nor is the dialog with which Android 12 or later asks for the permission.
+  screen has both, and changes it without unlocking. Over Bluetooth the icon is that of the device; headphones, a loudspeaker and a car are drawn, and the Bluetooth logo is not, nor is the dialog with which Android 12 or later asks for the permission.
 - Now playing in landscape: the cover at the left and everything else at its right, with the visualizer behind it,
   as tall as the cover. Blaster's lock screen is the same with its own buttons.
 - The ambilight of Now playing is behind the bottom bar too.

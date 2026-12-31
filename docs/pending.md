@@ -449,6 +449,21 @@ With Bluetooth headphones connected, by day, since it sounds on the speaker. `bi
 - [ ] TalkBack: the name of the output and "disabled" are read on the button. Not tried.
 - [ ] The name of a Bluetooth output on Android 17, where no permission is asked: without a name, "Bluetooth".
 - [ ] The sheet in Spanish, seen only as texts that `TranslationTest` passes.
+- [ ] **Before publishing.** REQ-11, AC-23 and step 10 of the plan: is a closed Blaster told that Bluetooth headphones connect? With a song on
+      the widget, leave Blaster (no forced stop) and end its process with `bin/adb shell am kill com.dientuki.blaster.dev`;
+      `bin/adb shell pidof com.dientuki.blaster.dev` then says nothing. Connect the headphones: their icon appears on the widget within
+      10 seconds, and `bin/logcat` shows "Output: told of Bluetooth, ..." with how long the list took to agree. Disconnect them: the icon
+      leaves. No music starts and Blaster is not left running. If Blaster is not woken, the receiver is taken out, a Bluetooth output is
+      treated on the widget as a wired one, and `spec.md` is changed first.
+- [ ] The loudspeaker and the car of REQ-9, drawn in `docs/mockup/now-playing.html` and not yet seen by the user; on a real loudspeaker, car or
+      USB output, the icon it gets.
+- [ ] AC-15 and AC-21, steps 10 and 13 of the plan: connect the headphones: their icon is on the button, in the sheet, on Blaster's lock
+      screen (lock the phone by hand) and on the widget within 2 seconds, with no dialog, and `bin/logcat` says "Bluetooth device says it is
+      1048". Choose Phone speaker: the widget shows the speaker. Disconnect them: the icon leaves the widget.
+- [ ] The widget on Soundwave with nothing connected: no icon, and it looks as before. Not added to the home screen during the
+      queue, as that needs the user's yes. It was seen on the emulator.
+- [ ] Android 12 or later with real Bluetooth headphones: that once allowed their icon shows (Android may keep their address from
+      Blaster, and then the logo stays). On the emulator the output was made up.
 - Not a criterion: on the phone, with the sleep timer running, the title of Now playing is cut to "Now playi…" by the new button. The mockup has the same spacing and barely fits. It stays so unless the user asks.
 
 ## Loose ends

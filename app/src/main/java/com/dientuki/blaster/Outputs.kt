@@ -1,6 +1,8 @@
 package com.dientuki.blaster
 
+import android.bluetooth.BluetoothClass
 import android.media.AudioDeviceInfo
+import android.os.Build
 
 // Spec 045, REQ-1 NFR-5
 enum class OutputKind(val text: Int) {
@@ -15,14 +17,20 @@ data class SoundOutput(val kind: OutputKind, val name: String? = null)
 
 val PHONE_SPEAKER = SoundOutput(OutputKind.Speaker)
 
-// Spec 045, REQ-2
+// Spec 045, REQ-9
+enum class BluetoothLook { Headphones, Loudspeaker, Car, Unknown }
+
+// Spec 045, REQ-2 REQ-9
 data class OutputState(
     val outputs: List<SoundOutput> = listOf(PHONE_SPEAKER),
     val used: SoundOutput = PHONE_SPEAKER,
     val system: SoundOutput = PHONE_SPEAKER,
     val choice: SoundOutput? = null,
+    val looks: Map<SoundOutput, BluetoothLook> = emptyMap(),
 ) {
     val canChoose get() = outputs.size > 1
+
+    fun lookOf(output: SoundOutput) = looks[output] ?: BluetoothLook.Unknown
 }
 
 enum class ChoiceFate { Kept, Forgotten, Lost }
@@ -93,3 +101,34 @@ fun fateOf(choice: SoundOutput?, outputs: List<SoundOutput>): ChoiceFate = when 
 }
 
 fun obeyed(choice: SoundOutput?, given: SoundOutput?) = choice == null || choice == given
+
+// Spec 045, REQ-9
+fun lookOfType(type: Int): BluetoothLook? = when (type) {
+    AudioDeviceInfo.TYPE_HEARING_AID, AudioDeviceInfo.TYPE_BLE_HEADSET -> BluetoothLook.Headphones
+    AudioDeviceInfo.TYPE_BLE_SPEAKER -> BluetoothLook.Loudspeaker
+    else -> null
+}
+
+fun lookOfClass(deviceClass: Int?): BluetoothLook = when (deviceClass) {
+    BluetoothClass.Device.AUDIO_VIDEO_HEADPHONES,
+    BluetoothClass.Device.AUDIO_VIDEO_WEARABLE_HEADSET,
+    -> BluetoothLook.Headphones
+    BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER,
+    BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO,
+    BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO,
+    -> BluetoothLook.Loudspeaker
+    BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO -> BluetoothLook.Car
+    else -> BluetoothLook.Unknown
+}
+
+// Spec 045, REQ-10
+fun asksBluetoothPermission(sdk: Int, allowed: Boolean, asked: Boolean, state: OutputState) =
+    sdk >= Build.VERSION_CODES.S && !allowed && !asked &&
+        state.outputs.any { it.kind == OutputKind.Bluetooth && state.lookOf(it) == BluetoothLook.Unknown }
+
+// Spec 045, REQ-11
+fun widgetOutput(state: OutputState, allowed: Boolean, playing: Boolean): SoundOutput? {
+    val connected = state.outputs.filter { it.kind != OutputKind.Speaker }
+    val toldWhenClosed = allowed && connected.all { it.kind == OutputKind.Bluetooth }
+    return state.used.takeIf { connected.isNotEmpty() && (playing || toldWhenClosed) }
+}

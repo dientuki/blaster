@@ -85,6 +85,13 @@ class BenchApplication : BlasterApplication() {
     override fun guardMainThread() = Unit
 
     override fun scheduleLoudness() = Unit
+
+    var redraws = 0
+        private set
+
+    override suspend fun redrawWidget() {
+        redraws++
+    }
 }
 
 class FakeDocuments : ContentProvider() {
@@ -427,11 +434,12 @@ abstract class PlaybackBench {
         announce("android.media.STREAM_MUTE_CHANGED_ACTION")
     }
 
-    protected fun connect(type: Int = AudioDeviceInfo.TYPE_WIRED_HEADPHONES, name: String = ""): AudioDeviceInfo {
+    protected fun connect(type: Int = AudioDeviceInfo.TYPE_WIRED_HEADPHONES, name: String = "", address: String = ""): AudioDeviceInfo {
         val device = AudioDeviceInfoBuilder.newBuilder().setType(type).build()
         val port = ReflectionHelpers.getField<Any>(device, "mPort")
         ReflectionHelpers.setField(port, "mRole", SINK_ROLE)
         ReflectionHelpers.setField(port, "mName", name)
+        ReflectionHelpers.setField(port, "mAddress", address)
         ReflectionHelpers.setField(ReflectionHelpers.getField<Any>(port, "mHandle"), "mId", ++devices)
         shadowOf(audio).addOutputDevice(device, true)
         idle()

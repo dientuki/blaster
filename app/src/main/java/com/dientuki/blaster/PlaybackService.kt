@@ -273,6 +273,7 @@ open class PlaybackService : MediaSessionService() {
         // Spec 045, REQ-1
         outputs = OutputWatch(
             context = this,
+            connected = app.connectedOutputs,
             scope = scope,
             state = app.output,
             choice = app.outputChoice,
@@ -281,6 +282,7 @@ open class PlaybackService : MediaSessionService() {
         ) {
             app.notices.trySend(Notice.OutputFailed)
         }
+        app.outputWatch = outputs
         val first = deck(audioAttributes, thread.looper, sounds = true)
         app.spectrum.value = first.heard
         ejection = releaseBeforeEjection()
@@ -888,6 +890,7 @@ open class PlaybackService : MediaSessionService() {
     override fun onDestroy() {
         listening.start(null)
         gate?.release()
+        app.outputWatch = null
         outputs?.release()
         scope.cancel()
         ejection?.let(::unregisterReceiver)

@@ -22,6 +22,9 @@ enum class WidgetShape { RowWithText, RowWithCover, RowOfButtons, TwoColumns, La
 
 enum class Plate { Left, Round, Square }
 
+// Spec 002, REQ-24
+enum class OutputPlace { TitleLine, Corner, Cover, Nowhere }
+
 data class WidgetLayout(
     val shape: WidgetShape,
     val width: Float,
@@ -60,12 +63,42 @@ data class WidgetLayout(
     val iconLeft: Float get() = if (oneRow) (coverSide - iconSide) / 2 else (width - iconSide) / 2
     val iconTop: Float get() = (iconRoomTop + iconRoomBottom - iconSide) / 2
 
+    val outputPlace: OutputPlace
+        get() = when {
+            !oneRow -> OutputPlace.Corner
+            hasText -> OutputPlace.TitleLine
+            coverSide > 0f -> OutputPlace.Cover
+            else -> OutputPlace.Nowhere
+        }
+    private val coverInset: Float get() = min(OUTPUT_INSET, (coverSide - OUTPUT_DISC) / 2)
+    val outputLeft: Float get() = if (outputPlace == OutputPlace.Cover) coverInset else width - OUTPUT_INSET - OUTPUT_DISC
+    val outputTop: Float
+        get() = if (outputPlace == OutputPlace.Cover) {
+            coverInset
+        } else {
+            (height - BOTTOM - tapHeight - OUTPUT_DISC).coerceIn(0f, OUTPUT_INSET)
+        }
+
+    val titleRoom: Float
+        get() = when (outputPlace) {
+            OutputPlace.TitleLine -> OUTPUT_ICON + OUTPUT_GAP
+            OutputPlace.Corner -> {
+                val textTop = height - BOTTOM - tapHeight - TEXT_GAP - textHeight
+                if (textTop < outputTop + OUTPUT_DISC) OUTPUT_INSET + OUTPUT_DISC + TEXT_GAP - SIDE else 0f
+            }
+            else -> 0f
+        }
+
     companion object {
         const val BOTTOM = 8f
         const val TEXT_GAP = 4f
         const val ROW_START = 4f
         const val ROW_END = 8f
         const val SIDE = 10f
+        const val OUTPUT_ICON = 18f
+        const val OUTPUT_GAP = 6f
+        const val OUTPUT_DISC = 28f
+        const val OUTPUT_INSET = 10f
     }
 }
 

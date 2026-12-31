@@ -5,7 +5,6 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.MediaRouter
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -32,6 +31,7 @@ private class Unchecked(val before: SoundOutput?)
 @OptIn(UnstableApi::class)
 class OutputWatch(
     context: Context,
+    private val connected: ConnectedOutputs,
     private val scope: CoroutineScope,
     private val state: MutableStateFlow<OutputState>,
     private val choice: MutableStateFlow<SoundOutput?>,
@@ -87,6 +87,7 @@ class OutputWatch(
         handlingNoisy?.cancel()
         audio.unregisterAudioDeviceCallback(devices)
         router.removeCallback(routes)
+        state.value = connected.state()
     }
 
     fun follow(exo: ExoPlayer, route: TrackRoute): Player.Listener {
@@ -100,9 +101,9 @@ class OutputWatch(
     }
 
     fun refresh() {
-        val connected = connected()
-        val outputs = listedOutputs(connected.map { it.first })
-        val system = systemOutput(outputs, bluetoothSelected())
+        val found = connected.connected()
+        val outputs = listedOutputs(found.map { it.first })
+        val system = systemOutput(outputs, connected.bluetoothSelected())
         when (fateOf(target, outputs)) {
             ChoiceFate.Kept -> Unit
             ChoiceFate.Forgotten -> forget()
@@ -114,11 +115,11 @@ class OutputWatch(
         }
         val active = active()
         val playing = active?.first?.isPlaying == true
-        val sounding = active?.second?.device?.let(::outputOf)
+        val sounding = active?.second?.device?.let(connected::outputOf)
         val given = sounding?.takeIf { it in outputs }
         val systemChanged = system != state.value.system
         val moved = playing && given != null && heardOn != null && given != heardOn
-        state.value = OutputState(outputs, shownOutput(given, playing, target, system), system, target)
+        state.value = OutputState(outputs, shownOutput(given, playing, target, system), system, target, connected.looksOf(found))
         arrived.value = playing && given != null && (obeyed(target ?: system, given) || leftFrom.let { it != null && it != given })
         heardOn = if (playing) given ?: heardOn else null
         if (fadingOut != null && moved && arrived.value) {
@@ -201,7 +202,7 @@ class OutputWatch(
     }
 
     private fun giveUp(before: SoundOutput?) {
-        val now = active()?.second?.device?.let(::outputOf)
+        val now = active()?.second?.device?.let(connected::outputOf)
         Log.i(PLAYBACK_LOG, "Output: not obeyed, asked ${nameOf(target)}, given ${nameOf(now)}")
         target = before
         choice.value = before
@@ -259,17 +260,7 @@ class OutputWatch(
 
     private fun active() = crossfader()?.active?.exo.let { exo -> players.firstOrNull { it.first === exo } } ?: players.firstOrNull()
 
-    private fun connected(): List<Pair<SoundOutput, AudioDeviceInfo>> =
-        audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .filter { it.isSink }
-            .mapNotNull { device -> outputOf(device)?.let { it to device } }
-
-    private fun outputOf(device: AudioDeviceInfo) = soundOutput(device.type, device.productName?.toString(), Build.MODEL)
-
-    private fun deviceOf(wanted: SoundOutput?) = wanted?.let { output -> connected().firstOrNull { it.first == output }?.second }
-
-    private fun bluetoothSelected() =
-        router.getSelectedRoute(MediaRouter.ROUTE_TYPE_LIVE_AUDIO)?.deviceType == MediaRouter.RouteInfo.DEVICE_TYPE_BLUETOOTH
+    private fun deviceOf(wanted: SoundOutput?) = wanted?.let { output -> connected.connected().firstOrNull { it.first == output }?.second }
 
     private fun nameOf(output: SoundOutput?) = output?.kind?.name?.lowercase() ?: "automatic"
 

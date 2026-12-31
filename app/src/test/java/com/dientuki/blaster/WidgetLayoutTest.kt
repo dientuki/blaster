@@ -58,6 +58,38 @@ class WidgetLayoutTest {
         assertEquals(Plate.Square, widgetLayout(262f, 224f).plate)
     }
 
+    @Test
+    fun outputIconIsWhereEachShapePutsIt() {
+        assertEquals(OutputPlace.TitleLine, widgetLayout(262f, 104f).outputPlace)
+        assertEquals(OutputPlace.Cover, widgetLayout(262f, 60f).outputPlace)
+        assertEquals(OutputPlace.Cover, widgetLayout(193f, 104f).outputPlace)
+        assertEquals(OutputPlace.Nowhere, widgetLayout(123f, 70f).outputPlace)
+        assertEquals(OutputPlace.Corner, widgetLayout(123f, 104f).outputPlace)
+        assertEquals(OutputPlace.Corner, widgetLayout(262f, 224f).outputPlace)
+    }
+
+    @Test
+    fun outputIconLiesOverNoButtonNorTitle() = sizes.forEach { (width, height) ->
+        val layout = widgetLayout(width, height)
+        val at = "$width x $height"
+        val right = layout.outputLeft + WidgetLayout.OUTPUT_DISC
+        val bottom = layout.outputTop + WidgetLayout.OUTPUT_DISC
+        when (layout.outputPlace) {
+            OutputPlace.Corner -> {
+                assertTrue(at, layout.outputLeft >= 0f && right <= width + SLACK && layout.outputTop >= 0f)
+                assertTrue(at, bottom <= height - WidgetLayout.BOTTOM - layout.tapHeight + SLACK)
+                val textTop = height - WidgetLayout.BOTTOM - layout.tapHeight - WidgetLayout.TEXT_GAP - layout.textHeight
+                assertTrue(at, textTop >= bottom - SLACK || width - WidgetLayout.SIDE - layout.titleRoom <= layout.outputLeft)
+            }
+            OutputPlace.Cover -> {
+                assertTrue(at, layout.outputLeft >= 0f && layout.outputTop >= 0f)
+                assertTrue(at, right <= layout.coverSide + SLACK && bottom <= height + SLACK)
+            }
+            OutputPlace.TitleLine -> assertEquals(at, 24f, layout.titleRoom, SLACK)
+            OutputPlace.Nowhere -> assertEquals(at, 0f, layout.titleRoom, SLACK)
+        }
+    }
+
     private companion object {
         const val SLACK = 0.01f
     }

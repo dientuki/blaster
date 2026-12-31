@@ -148,15 +148,15 @@ On the phone, everything is done on Soundwave (Article XV). Connecting and disco
       notice; with that switch off, the same changes have no fade and no notice. *By the user, by ear; `bin/logcat` shows both fades and how long Android took.*
 - [x] **AC-14**: `bin/test` passes tests of an output given after 1.4 seconds, which is kept with no notice, of one never given, of one given while the choice is being undone, of one chosen while paused, and of one changed by Android, each with Fade in on output change on and off.
 - [ ] **AC-15**: Given the user's Bluetooth headphones on the phone of record, when they are connected, then the button and the sheet show the icon of headphones, also on Blaster's lock screen, with no dialog on the way. *`bin/logcat` shows what they say they are.*
-- [ ] **AC-16**: `bin/test` passes tests of the icon for each kind of device of REQ-9.
-- [ ] **AC-17 (failure)**: Given a device that says nothing, one that says only "hands-free", and one that cannot be read, then the icon is the Bluetooth logo, nothing crashes, and it can be chosen. *`bin/test`.*
-- [ ] **AC-18**: The merged manifest gains no permission but those of "Android Surface Delta".
-- [ ] **AC-19**: Given Android 12 or later and a Bluetooth output, when the sheet is opened from Now playing for the first time, then Android's dialog appears over it; when it is granted, then the icon is that of the device with the sheet still open; when the sheet is opened again, then there is no dialog.
-- [ ] **AC-20 (failure)**: Given that dialog refused, then the Bluetooth logo stays, an output can still be chosen, and opening the sheet again does not ask; given Blaster's lock screen, then opening the sheet there never asks.
+- [x] **AC-16**: `bin/test` passes tests of the icon for each kind of device of REQ-9.
+- [x] **AC-17 (failure)**: Given a device that says nothing, one that says only "hands-free", and one that cannot be read, then the icon is the Bluetooth logo, nothing crashes, and it can be chosen. *`bin/test`.*
+- [x] **AC-18**: The merged manifest gains no permission but those of "Android Surface Delta".
+- [x] **AC-19**: Given Android 12 or later and a Bluetooth output, when the sheet is opened from Now playing for the first time, then Android's dialog appears over it; when it is granted, then the icon is that of the device with the sheet still open; when the sheet is opened again, then there is no dialog.
+- [x] **AC-20 (failure)**: Given that dialog refused, then the Bluetooth logo stays, an output can still be chosen, and opening the sheet again does not ask; given Blaster's lock screen, then opening the sheet there never asks.
 - [ ] **AC-21**: Given the widget at 4x1 with a song and nothing connected, when the Bluetooth headphones are connected, then their icon appears at the right of the title within 2 seconds; when the speaker is chosen in Blaster, then it is that of the speaker; when the headphones are disconnected, then it leaves.
-- [ ] **AC-22**: Given headphones connected, when the widget is resized through its sizes, then the icon is where `002`, REQ-24, says, and covers neither the title nor a button.
+- [x] **AC-22**: Given headphones connected, when the widget is resized through its sizes, then the icon is where `002`, REQ-24, says, and covers neither the title nor a button.
 - [ ] **AC-23 (failure)**: Given Blaster's process ended and a song on the widget, when the Bluetooth headphones are connected, then their icon appears within 10 seconds; when they are disconnected, then it leaves. No music starts, and Blaster is not left running because of it.
-- [ ] **AC-24**: `bin/test` passes tests that a wired or USB output, or a Bluetooth one without the permission, is on the widget only while the music sounds.
+- [x] **AC-24**: `bin/test` passes tests that a wired or USB output, or a Bluetooth one without the permission, is on the widget only while the music sounds.
 
 ## Bugs found
 

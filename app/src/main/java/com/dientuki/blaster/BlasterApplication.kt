@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 sealed interface Notice {
     data object SongFailed : Notice
@@ -43,6 +44,8 @@ sealed interface Notice {
 
 private const val MINI_PLAYER_LINGER_MS = 60_000L
 private const val LINGER_CHECK_MS = 1_000L
+private const val BLUETOOTH_AGREES_WITHIN_MS = 5_000L
+private const val BLUETOOTH_CHECK_MS = 100L
 
 open class BlasterApplication : Application() {
     val scope = MainScope()
@@ -66,6 +69,7 @@ open class BlasterApplication : Application() {
         fades.current
         followLanguage()
         followEffects()
+        followOutputs()
         savedCovers
         loudness
         showLastQueue()
@@ -120,6 +124,35 @@ open class BlasterApplication : Application() {
 
     fun named(song: Song): Song = song.named(unknownArtists, getString(R.string.unknown_artist))
 
+    open suspend fun redrawWidget() {
+        PlayerWidget().updateAll(this)
+    }
+
+    // Spec 045, REQ-11
+    fun widgetIcon(state: OutputState, playing: Boolean): Int? =
+        widgetOutput(state, connectedOutputs.allowed, playing)?.let { outputIcon(it.kind, state.lookOf(it)) }
+
+    private fun followOutputs() {
+        output.value = connectedOutputs.state()
+        val playing = nowPlaying.map { it?.playing == true }.distinctUntilChanged()
+        val changes = combine(output, playing, ::widgetIcon).distinctUntilChanged().drop(1)
+        scope.launch { changes.collect { redrawWidget() } }
+    }
+
+    // Spec 045, REQ-11 NFR-4
+    suspend fun bluetoothChanged(there: Boolean) {
+        val started = SystemClock.elapsedRealtime()
+        fun listed() = connectedOutputs.state().outputs.any { it.kind == OutputKind.Bluetooth }
+        val agreed = withTimeoutOrNull(BLUETOOTH_AGREES_WITHIN_MS) {
+            while (listed() != there) delay(BLUETOOTH_CHECK_MS)
+        } != null
+        lastQueue.restored().await()
+        readOutputsAgain()
+        redrawWidget()
+        val after = SystemClock.elapsedRealtime() - started
+        Log.i(PLAYBACK_LOG, "Output: told of Bluetooth, ${if (agreed) "listed" else "not listed"} after $after ms")
+    }
+
     // Spec 018, REQ-5
     // Spec 011, REQ-1
     private fun showLastQueue() {
@@ -166,6 +199,13 @@ open class BlasterApplication : Application() {
     // Spec 045, REQ-1 REQ-6
     val output = MutableStateFlow(OutputState())
     val outputChoice = MutableStateFlow<SoundOutput?>(null)
+    val connectedOutputs by lazy { ConnectedOutputs(this) }
+    var outputWatch: OutputWatch? = null
+
+    // Spec 045, REQ-10
+    fun readOutputsAgain() {
+        outputWatch?.refresh() ?: run { output.value = connectedOutputs.state() }
+    }
     // Spec 044, REQ-1
     val queueEditor = MutableStateFlow<QueueEditor?>(null)
 

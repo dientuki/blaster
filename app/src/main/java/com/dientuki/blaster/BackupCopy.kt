@@ -71,6 +71,8 @@ internal suspend fun finishRestore(copy: File, database: File, settings: DataSto
     settings.edit {
         it.remove(lastScanKey)
         it.remove(scannedVersionKey)
+        // Spec 045, REQ-10
+        it.remove(bluetoothAskedKey)
     }
 }
 
