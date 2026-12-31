@@ -86,10 +86,11 @@ One installation for all. The volume, the fades, the crossfade and the theme are
 
 ### Group 6 — BUG-1
 
-- [ ] **T013** `[app]` In `OutputWatch.kt` and `SoundGate.kt`, wait for Android up to 4 seconds and with Fade in on output change on, fade out before the change and in after it, also when Android makes it (REQ-4, REQ-8). With it, the cases of BUG-1 in `PlaybackOutputTest.kt`. → T005, T006
+- [x] **T013** `[app]` In `OutputWatch.kt` and `SoundGate.kt`, wait for Android up to 4 seconds and with Fade in on output change on, fade out before the change and in after it, also when Android makes it (REQ-4, REQ-8). With it, the cases of BUG-1 in `PlaybackOutputTest.kt`. → T005, T006
       *Done when:* `bin/test`, `bin/lint` and `bin/build` exit 0, with the cases that "Tests" of `plan.md` lists for BUG-1 (AC-7, AC-14).
 - [ ] **T014** `[phone]` On Soundwave, with the user and their Bluetooth headphones: several changes to the speaker and back, playing and paused, and connecting them with music on the speaker, with Fade in on output change on and off (AC-13). → T013
       *Done when:* no change that Android obeys gives the notice, the log says how long each took, and the user hears no cut. Then BUG-1 is marked as fixed in `spec.md` and `docs/bugs.md`.
+      *Left open:* on 2026-12-31 the user reported that the headphones work well, and BUG-1 was closed by their decision. The cases that they did not detail are in `docs/pending.md`.
 
 ## Blocked
 

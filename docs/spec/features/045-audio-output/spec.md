@@ -1,6 +1,6 @@
 ---
 title: Audio Output
-spec_version: 0.5.0
+spec_version: 0.5.1
 created_at: 2026-12-30
 last_updated: 2026-12-31
 status: Approved
@@ -125,13 +125,14 @@ On the phone, everything is done on Soundwave (Article XV). Connecting and disco
 
 - [ ] **AC-13**: Given music on the headphones and Fade in on output change on, when the speaker is chosen, then the music fades out on the headphones and fades in on the speaker, and choosing Automatic does the same the other way, with no
       notice; with that switch off, the same changes have no fade and no notice. *By the user, by ear; `bin/logcat` shows both fades and how long Android took.*
-- [ ] **AC-14**: `bin/test` passes tests of an output given after 1.4 seconds, which is kept with no notice, of one never given, of one given while the choice is being undone, of one chosen while paused, and of one changed by Android, each with Fade in on output change on and off.
+- [x] **AC-14**: `bin/test` passes tests of an output given after 1.4 seconds, which is kept with no notice, of one never given, of one given while the choice is being undone, of one chosen while paused, and of one changed by Android, each with Fade in on output change on and off.
 
 ## Bugs found
 
-- **BUG-1** — **A choice that Android obeys is undone (REQ-4).** Seen by the user on the published version 0.2.0-beta.5 on 2026-12-30, and on Soundwave on 2026-12-31, on the phone of record with Bluetooth headphones: choosing the phone's speaker
+- **BUG-1** — **Fixed, 2026-12-31. A choice that Android obeys is undone (REQ-4).** Seen by the user on the published version 0.2.0-beta.5 on 2026-12-30, and on Soundwave on 2026-12-31, on the phone of record with Bluetooth headphones: choosing the phone's speaker
   gives the notice "The output could not be changed." and the music goes back to the headphones. The log of Soundwave: asked at 01:48:28.617, given up at 01:48:29.635, and the speaker ready at 01:48:29.995, 1.4 seconds after asking. Blaster waited only 1.
-  To be fixed with the 4 seconds of REQ-4 and the fades of REQ-8.
+  Fixed with the 4 seconds of REQ-4 and the fades of REQ-8, and published in 0.2.0-beta.6. On 2026-12-31 the user reported that the headphones work well. What they did not detail is still in `docs/pending.md`: the change paused, connecting them
+  with music on the speaker, the same with Fade in on output change off, and the times in the log (AC-13).
 
 ## Out of Scope
 
