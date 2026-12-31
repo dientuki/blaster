@@ -1,8 +1,8 @@
 ---
 title: Home Screen
-spec_version: 0.1.2
+spec_version: 0.1.3
 created_at: 2026-12-25
-last_updated: 2026-12-29
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -152,10 +152,9 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
 - [x] **AC-11**: Given songs heard, when the app is closed from recents, its process ended and the phone
       restarted, then Recently played and History show the same songs in the same order.
       *Seen on the emulator with Android 11, 2026-12-30.*
-- [ ] **AC-12**: Given an old album in the library, when its files are replaced by newly tagged ones with the same
+- [x] **AC-12**: Given an old album in the library, when its files are replaced by newly tagged ones with the same
       names and a scan reads them again, then the album does not move in Recently added.
-      *Checked on 2026-12-25: it stays behind a newer album, but moves among those found by the same scan. See Bugs
-      found.*
+      *Failed on 2026-12-25 (BUG-1); seen holding on the phone over `adb` on 2026-12-31.*
 - [x] **AC-13**: Given Favorites, playlists and a last queue, when this version is installed over the previous
       one, then all three are as before.
       *Not checked: the three were there after the upgrade, but nobody compared them with those noted before.*
@@ -174,6 +173,7 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
 ## Bugs found
 
 - **BUG-1** — **2026-12-25, AC-12 (REQ-6): an album tagged again moves among those that arrived with it.** Found on the phone.
+  **Fixed, 2026-12-31.**
   - Steps: with two albums found by the same scan, the first and second of Recently added, replace the files of the
     second by the same ones with other titles, and rescan.
   - Expected by AC-12: it does not move. Seen: it became the first. It did not pass an album found by a later scan.
@@ -183,3 +183,5 @@ Once this is installed, no older APK may be installed over it: the `playlists` d
     first found, kept in a new column that a migration adds, so that the dates added and the measured loudness stay.
     The scan after that upgrade is not a first one (REQ-6). The same date settles the ties of "Last added first" in a
     smart playlist and of the albums of one year that give a decade its cover.
+  - Checked on the phone over `adb`, 2026-12-31: two albums found by one scan, installed over version 4 (no file read
+    again, the row as before), then the files of the second written again and read by a scan: neither moved.
