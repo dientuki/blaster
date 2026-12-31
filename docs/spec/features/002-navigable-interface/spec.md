@@ -147,7 +147,9 @@ which controls appear. Where it and this spec differ, the spec wins.
 - [ ] **REQ-11 (Album detail)**: It must show cover, title, album artist, year, genres, a Play
       button and the numbered songs with artists and duration, the current song highlighted. The header, with its buttons, stays in place
       while the songs scroll under it, and with several discs each disc heading stays right below it. Its title bar names the album's artists, next to the back arrow, as well
-      as the header (added by the user on 2026-12-26).
+      as the header (added by the user on 2026-12-26). Where the word Play does not fit beside the other
+      buttons, as in Spanish with a large text, it is a round button with only its icon, as in REQ-89; the same in a playlist
+      (BUG-3).
 
 - [x] **REQ-25 (One grid)**: Artists, Albums, Genres, Tracks and the albums of an artist or genre
       must be drawn by the same component, with the same margins and spacing; the only difference
@@ -1211,7 +1213,10 @@ specs `023`, `024` and `035`.
   lock screen look right on the phone, in landscape and in portrait.
 - **BUG-3** — **In Spanish the options button of an album's screen is squeezed (REQ-11).** Beside "Reproducir" and Shuffle
   there is no room left for it, and its three dots show tiny at the edge. Seen on 2026-12-30 during spec `048`, on the
-  emulator with Android 11 at the phone's width; not looked for on the phone. Open.
+  emulator with Android 11 at the phone's width; not looked for on the phone. The Play button took the width it wanted and
+  the options button what was left; a playlist's delete button had the same fate. Fixed on 2026-12-31: Play takes what the
+  other buttons leave, narrowing its sides and then dropping its word. Seen on the emulator with Android 11 in Spanish at 375 dp: the word fits and the three buttons are whole, with the text at 1.3 Play is round, and
+  a playlist shows its delete button whole; in English on the phone the header looks as before.
 
 ## Out of Scope
 

@@ -19,15 +19,15 @@ fixed and seen working, change its status here to Fixed, with the date, and say 
 | Fixed, 2026-12-27 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-4 | `002` REQ-24 | At 2x1, nearly square on the phone, the widget has no cover |
 | Fixed, 2026-12-30 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-5 | REQ-1 | In the release build the widget shows the loading spinner for ever: R8 removes a constructor that WorkManager needs |
 | Fixed, 2026-12-30 | [`011` Widget](spec/features/011-widget/spec.md) | BUG-6 | `002` REQ-24 | In the release build the widget's buttons would do nothing: R8 removes the constructor of `PlayerAction` |
-| Open | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
+| Fixed, 2026-12-31 | [`012` MP3 support](spec/features/012-mp3-support/spec.md) | BUG-1 | Article IX | Some ID3 tags are renamed with no real file that tests it (`TCOM`, `TPUB`) |
 | Fixed, 2026-12-27 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-1 | REQ-4, AC-4 | Play does nothing with Blaster closed |
 | Worked around | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-2 | — | A media button closed the app. Worked around in `UnnamedSender.kt`; the real fix is up to Media3 |
 | Fixed, 2026-12-28 | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-3 | NFR-4 | A pause or next key after the process ended without stopping the service freezes the app |
-| Open | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-4 | REQ-4 | On the emulator, after a restart, play with Blaster closed does nothing |
+| Open | [`018` External controls](spec/features/018-external-controls/spec.md) | BUG-4 | REQ-4 | On Android 11, after a restart, play with Blaster closed does nothing. Android's own fault |
 | Fixed, 2026-12-31 | [`019` Home screen](spec/features/019-home-screen/spec.md) | BUG-1 | REQ-6, AC-12 | An album tagged again moves ahead of those found by the same scan |
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-1 | REQ-1 | The bars move in jumps: the position they follow changes 8 times per second, and they show 6 different blocks |
 | Fixed, 2026-12-27 | [`028` Visualizer](spec/features/028-visualizer/spec.md) | BUG-2 | REQ-1 | The sound is analysed only 20 times per second, and less than half of it |
 | Fixed, 2026-12-30 | [`040` Pause without sound](spec/features/040-pause-without-sound/spec.md) | BUG-1 | REQ-5 | A queue chosen with the volume at zero, after a long pause, waits with no mini player to open Now playing |
 | Open | [`045` Audio output](spec/features/045-audio-output/spec.md) | BUG-1 | REQ-4 | Choosing the speaker with Bluetooth headphones is undone with a notice: the phone takes 1.4 seconds and Blaster waits 1 |
-| Open | [`002` Navigable interface](spec/features/002-navigable-interface/spec.md) | BUG-3 | REQ-11 | In Spanish the options button of an album's screen is squeezed |
+| Fixed, 2026-12-31 | [`002` Navigable interface](spec/features/002-navigable-interface/spec.md) | BUG-3 | REQ-11 | In Spanish the options button of an album's screen is squeezed |
 | Open | [`034` Queue Controls](spec/features/034-queue-controls/spec.md) | BUG-1 | — | A very long queue can leave the app not responding. Seen once, on the emulator |
