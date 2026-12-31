@@ -54,13 +54,13 @@ status: In Progress
 
 ### Group 5 — verification and docs
 
-- [ ] **T009** `[phone]` Checks 1 to 3 on the emulator with Android 11: the switch and the access, what sounds and what does not, also with the screen off, and the user's own Do Not Disturb (AC-1 to AC-7). → T008
+- [x] **T009** `[phone]` Checks 1 to 3 on the emulator with Android 11: the switch and the access, what sounds and what does not, also with the screen off, and the user's own Do Not Disturb (AC-1 to AC-7). → T008
       *Done when:* each is seen holding.
-- [ ] **T010** `[phone]` Checks 4 and 5 there: ended by force, restarted, the access taken away, turned off from outside, and Blaster's lock screen (AC-8, AC-9, AC-10). → T008
+- [x] **T010** `[phone]` Checks 4 and 5 there: ended by force, restarted, the access taken away, turned off from outside, and Blaster's lock screen (AC-8, AC-9, AC-10). → T008
       *Done when:* each is seen holding.
-- [ ] **T011** `[phone]` Check 6 there: Spanish, both themes and the largest text, beside the mockup; and the backup restored with no access (NFR-6). → T003, T008
+- [x] **T011** `[phone]` Check 6 there: Spanish, both themes and the largest text, beside the mockup; and the backup restored with no access (NFR-6). → T003, T008
       *Done when:* each is seen holding.
-- [ ] **T012** `[phone]` Check 7, on the emulator with Android 17: AC-2, AC-4, AC-8 and AC-10 again. → T009, T010
+- [x] **T012** `[phone]` Check 7, on the emulator with Android 17: AC-2, AC-4, AC-8 and AC-10 again. → T009, T010
       *Done when:* each is seen holding, or what differs is written in `spec.md` under "Bugs found".
 - [ ] **T013** `[phone]` On Soundwave: how the row and the page look, and with the switch off, that music, pause and the other choices of Settings are as before (NFR-3). The access is not given (Article XV). → T008
       *Done when:* each is seen holding.

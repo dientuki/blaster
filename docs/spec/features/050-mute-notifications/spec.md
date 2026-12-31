@@ -31,14 +31,14 @@ music that waits for sound (`040`) is paused. "Access" is Android's Do Not Distu
 
 **The switch**
 
-- [ ] **REQ-1 (One switch)**: Settings, Playback must have a row "Mute notifications", under "Fade on pause and play", that opens a page with one switch and a
+- [x] **REQ-1 (One switch)**: Settings, Playback must have a row "Mute notifications", under "Fade on pause and play", that opens a page with one switch and a
       text that says what still sounds. It must be off at first, and kept between runs.
-- [ ] **REQ-2 (What the row says)**: Under the row it must say that it is on, that it is off, or that it is on but has no access.
-- [ ] **REQ-3 (Asking for access)**: While access is missing and the switch is off, the page must say that Android will ask for it. Turning the switch on without access must
+- [x] **REQ-2 (What the row says)**: Under the row it must say that it is on, that it is off, or that it is on but has no access.
+- [x] **REQ-3 (Asking for access)**: While access is missing and the switch is off, the page must say that Android will ask for it. Turning the switch on without access must
       open Android's screen for it. Blaster must open that screen at no other moment, except from the button of REQ-4.
-- [ ] **REQ-4 (No access)**: If the user returns without giving access, or takes it away later, the switch must stay on, and the page must say that
+- [x] **REQ-4 (No access)**: If the user returns without giving access, or takes it away later, the switch must stay on, and the page must say that
       notifications cannot be muted and offer "Open settings". With access given there, the notice must go away and the mute must work, with nothing else to do.
-- [ ] **REQ-5 (At once)**: Turning the switch on while music plays must mute at once, and turning it off must end the mute at once.
+- [x] **REQ-5 (At once)**: Turning the switch on while music plays must mute at once, and turning it off must end the mute at once.
 
 **The mute**
 
@@ -49,21 +49,21 @@ music that waits for sound (`040`) is paused. "Access" is Android's Do Not Distu
 - [ ] **REQ-9 (After the music)**: The mute must end 10 seconds after the music stops, whatever stopped it: a pause, the end of the queue, the sleep timer, a call or
       another app. If music plays again before that, the mute must go on without a break. Going from one song to the next must not end it. Decided by the user on
       2026-12-31.
-- [ ] **REQ-10 (The user's own Do Not Disturb)**: The mute must never turn on, turn off or change the user's own Do Not Disturb nor the rules of others. While one of those is on when music starts, the
+- [x] **REQ-10 (The user's own Do Not Disturb)**: The mute must never turn on, turn off or change the user's own Do Not Disturb nor the rules of others. While one of those is on when music starts, the
       mute must stay out and that one alone decides what sounds; if it ends with music still playing, the mute must start.
-- [ ] **REQ-11 (Turned off from outside)**: If the user turns the mute off from Android while music plays, Blaster must respect it: it must not come back until music
+- [x] **REQ-11 (Turned off from outside)**: If the user turns the mute off from Android while music plays, Blaster must respect it: it must not come back until music
       starts again after having stopped for more than 10 seconds.
 
 ### Non-Functional & Operational Requirements
 
-- [ ] **NFR-1 (Never left on)**: The mute must not outlive the music. If Android ends Blaster while it is on, it must end the next time Blaster starts, even if nothing plays. Until then the user can
+- [x] **NFR-1 (Never left on)**: The mute must not outlive the music. If Android ends Blaster while it is on, it must end the next time Blaster starts, even if nothing plays. Until then the user can
       turn it off from Android. The same goes for a restart of the phone with music playing: once the phone is unlocked, Blaster must be started in the background and end it, without the
       user opening it. Uninstalling Blaster must take the mute away.
-- [ ] **NFR-2 (Blaster as before)**: The mute must not pause, lower or silence the music (`040`, REQ-2), and Blaster's lock screen and the media notification must show as they do
+- [x] **NFR-2 (Blaster as before)**: The mute must not pause, lower or silence the music (`040`, REQ-2), and Blaster's lock screen and the media notification must show as they do
       without it.
 - [ ] **NFR-3 (Off is as before)**: With the switch off, Blaster must ask for nothing and touch nothing of Do Not Disturb.
-- [ ] **NFR-4 (Failure)**: If Android refuses the mute, for lack of access or any other reason, the music must go on as if the switch were off, and nothing may crash.
-- [ ] **NFR-5 (Recognizable)**: Where Android lists its Do Not Disturb rules, the one of Blaster must say what it is. There must be only one, however many times the switch is used.
+- [x] **NFR-4 (Failure)**: If Android refuses the mute, for lack of access or any other reason, the music must go on as if the switch were off, and nothing may crash.
+- [x] **NFR-5 (Recognizable)**: Where Android lists its Do Not Disturb rules, the one of Blaster must say what it is. There must be only one, however many times the switch is used.
 - [ ] **NFR-6 (Backup and upgrade)**: The choice must be in Android's automatic backup, like the others of Settings (`031`, REQ-4). Android does not restore the access: a phone with a
       restored copy is in the case of REQ-4. Installing this must keep every other choice.
 - [ ] **NFR-7 (Followable)**: `bin/logcat` must show when the mute starts and ends, and why, and when it could not start.
@@ -105,22 +105,22 @@ None. The switch is a preference, not a row.
 Do Not Disturb and its access are settings of the phone, which Article XV keeps from whoever works on Blaster. So AC-1 to AC-10 are seen on the emulator with Android 11, and
 AC-11 is for the user, by hand.
 
-- [ ] **AC-1**: Given a new install, when Settings is opened, then the row says Off; when music plays, then Android's list of rules has none of Blaster's.
-- [ ] **AC-2**: Given no access, when the switch is turned on, then Android's screen opens; when access is given and the user returns, then there is no notice and the row says "While music plays".
-- [ ] **AC-3 (failure)**: Given the same, when the user returns without giving access, then the switch is on, the notice and "Open settings" show, the row says "No access to Do Not Disturb", and music plays as always.
-- [ ] **AC-4**: Given the switch on, access and music playing, when a notification with sound arrives, then it is seen, and Android's record of notifications says that it was silenced. After 10 seconds in pause, the next one sounds.
-- [ ] **AC-5**: Given the same, when a call and an alarm come in, then both ring.
-- [ ] **AC-6**: Given music playing, when it is paused for 5 seconds and played, and when the song changes, then `bin/logcat` shows no end of the mute.
-- [ ] **AC-7**: Given the user's own Do Not Disturb on, when music plays and is then paused for more than 10 seconds, then Blaster's was never on and the user's still is, with its settings as they were. Given the user's turned off while music
+- [x] **AC-1**: Given a new install, when Settings is opened, then the row says Off; when music plays, then Android's list of rules has none of Blaster's.
+- [x] **AC-2**: Given no access, when the switch is turned on, then Android's screen opens; when access is given and the user returns, then there is no notice and the row says "While music plays".
+- [x] **AC-3 (failure)**: Given the same, when the user returns without giving access, then the switch is on, the notice and "Open settings" show, the row says "No access to Do Not Disturb", and music plays as always.
+- [x] **AC-4**: Given the switch on, access and music playing, when a notification with sound arrives, then it is seen, and Android's record of notifications says that it was silenced. After 10 seconds in pause, the next one sounds.
+- [x] **AC-5**: Given the same, when a call and an alarm come in, then both ring.
+- [x] **AC-6**: Given music playing, when it is paused for 5 seconds and played, and when the song changes, then `bin/logcat` shows no end of the mute.
+- [x] **AC-7**: Given the user's own Do Not Disturb on, when music plays and is then paused for more than 10 seconds, then Blaster's was never on and the user's still is, with its settings as they were. Given the user's turned off while music
       plays, then Blaster's starts.
-- [ ] **AC-8 (failure)**: Given the mute on, when Blaster is ended by force and opened again without playing, then the mute is off. Given the mute on, when the emulator is restarted and unlocked, then it is off without
+- [x] **AC-8 (failure)**: Given the mute on, when Blaster is ended by force and opened again without playing, then the mute is off. Given the mute on, when the emulator is restarted and unlocked, then it is off without
       opening Blaster.
-- [ ] **AC-9 (failure)**: Given the mute on, when the access is taken away while music plays, then the music goes on, nothing crashes, and the page shows the notice.
-- [ ] **AC-10**: Given the mute on, when the user turns it off from Android, then it stays off through the next songs, and is back when music plays after more than 10 seconds in pause. When the phone is locked with the mute on and
+- [x] **AC-9 (failure)**: Given the mute on, when the access is taken away while music plays, then the music goes on, nothing crashes, and the page shows the notice.
+- [x] **AC-10**: Given the mute on, when the user turns it off from Android, then it stays off through the next songs, and is back when music plays after more than 10 seconds in pause. When the phone is locked with the mute on and
       Blaster's lock screen chosen, then that screen shows.
 - [ ] **AC-11**: On the phone, by hand: given the switch on and music in the headphones, when a real message arrives, then nothing sounds nor vibrates and the message is there; when a real call comes in, then it rings.
-- [ ] **AC-12**: `bin/test` passes tests of when the mute starts, goes on and ends: a short pause, a long one, a change of song, the switch changed while playing, turned off from outside, and a start with nothing playing.
-- [ ] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains only `ACCESS_NOTIFICATION_POLICY`.
+- [x] **AC-12**: `bin/test` passes tests of when the mute starts, goes on and ends: a short pause, a long one, a change of song, the switch changed while playing, turned off from outside, and a start with nothing playing.
+- [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains only `ACCESS_NOTIFICATION_POLICY`.
 
 This feature reads no tag, so it owes no new fixture (Article IX).
 

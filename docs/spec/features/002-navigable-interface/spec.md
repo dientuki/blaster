@@ -595,7 +595,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       Settings says how many of the two effects are on, or Off. What they do is in spec `037`. Added by the user on 2026-12-28.
 - [x] **REQ-79 (Fade on pause and play)**: Its page must have three switches, in this order: "Fade out", "Fade in" and "Fade in on output change", each with a line
       that explains it. None depends on another, nor on Crossfade. Under its row, Settings says how many are on, or Off. What they do, and how they start, is in spec `040`. Added by the user on 2026-12-29.
-- [ ] **REQ-93 (Mute notifications)**: Its page must have one switch, "Mute while music plays", with a line that says notifications arrive but make no
+- [x] **REQ-93 (Mute notifications)**: Its page must have one switch, "Mute while music plays", with a line that says notifications arrive but make no
       sound and do not vibrate, and under both a text that says calls and alarms still sound and notifications sound again a few seconds after a pause. With
       the switch off and no access to Do Not Disturb, the page must add that Android will ask for it; with the switch on and no access, that Blaster cannot
       mute, with "Open settings". Under its row, Settings says While music plays, Off, or No access to Do Not Disturb. What it does is in spec `050`. Added
