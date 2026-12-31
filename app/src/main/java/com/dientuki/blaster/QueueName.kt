@@ -12,6 +12,9 @@ sealed interface QueueName {
     data object Tracks : QueueName
     data object History : QueueName
     data class OfMix(val kind: MixKind, val name: String = "", val decade: Int = 0) : QueueName
+    // Spec 047, REQ-17
+    data class OfDecade(val key: String) : QueueName
+    data class DecadeRadio(val key: String) : QueueName
 
     val text: String
         get() = when (this) {
@@ -21,6 +24,8 @@ sealed interface QueueName {
             Tracks -> "tracks"
             History -> "history"
             is OfMix -> "mix:${kind.name}:$decade:$name"
+            is OfDecade -> "decade:$key"
+            is DecadeRadio -> "decadeRadio:$key"
         }
 }
 
@@ -34,6 +39,8 @@ fun queueNameOf(text: String?): QueueName? {
         "tracks" -> QueueName.Tracks
         "history" -> QueueName.History
         "mix" -> mixNameOf(value)
+        "decade" -> value.takeIf { it.isNotEmpty() }?.let(QueueName::OfDecade)
+        "decadeRadio" -> value.takeIf { it.isNotEmpty() }?.let(QueueName::DecadeRadio)
         else -> null
     }
 }
@@ -46,11 +53,12 @@ private fun mixNameOf(value: String): QueueName? {
 }
 
 fun Library.radioName(origin: RadioOrigin): QueueName? = when (origin) {
-    is RadioOrigin.OfSong -> song(origin.id)?.title
-    is RadioOrigin.OfAlbum -> album(origin.id)?.title
-    is RadioOrigin.OfArtist -> origin.name
-    is RadioOrigin.OfGenre -> origin.name
-}?.let(QueueName::Radio)
+    is RadioOrigin.OfSong -> song(origin.id)?.title?.let(QueueName::Radio)
+    is RadioOrigin.OfAlbum -> album(origin.id)?.title?.let(QueueName::Radio)
+    is RadioOrigin.OfArtist -> QueueName.Radio(origin.name)
+    is RadioOrigin.OfGenre -> QueueName.Radio(origin.name)
+    is RadioOrigin.OfDecade -> QueueName.DecadeRadio(origin.key)
+}
 
 fun mixTitle(mix: QueueName.OfMix, resources: Resources): String = when (mix.kind) {
     MixKind.BecauseYouPlayed -> resources.getString(R.string.mix_because_you_played, mix.name)
@@ -71,6 +79,8 @@ fun queueTitle(name: QueueName?, resources: Resources): String = when (name) {
     QueueName.Tracks -> resources.getString(R.string.tab_tracks)
     QueueName.History -> resources.getString(R.string.settings_history)
     is QueueName.OfMix -> mixTitle(name, resources)
+    is QueueName.OfDecade -> decadeTitle(name.key, resources)
+    is QueueName.DecadeRadio -> resources.getString(R.string.queue_radio, decadeTitle(name.key, resources))
 }
 
 typealias PlayQueue = (List<Song>, Song, QueueName?) -> Unit

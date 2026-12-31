@@ -43,20 +43,23 @@ import androidx.media3.session.MediaSessionService
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
-import kotlin.random.Random
 import kotlin.coroutines.resume
 import kotlin.math.max
+import kotlin.random.Random
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
-import kotlinx.coroutines.withContext
 
 const val PLAYBACK_LOG = "BlasterPlayback"
 
@@ -93,7 +96,8 @@ open class PlaybackService : MediaSessionService() {
     private var sleep: SleepWatch? = null
     private var outputs: OutputWatch? = null
     private var playback: HandlerThread? = null
-    private var seed: RadioSeed? = null
+    private var seed: Deferred<RadioSeed?>? = null
+    private var seeded: RadioOrigin? = null
     private val ejected = mutableSetOf<String>()
     private var adding: Job? = null
     private var ticking: Job? = null
@@ -784,16 +788,27 @@ open class PlaybackService : MediaSessionService() {
         adding?.cancel()
         val origin = player.radio
         if (origin == null) {
+            seed?.cancel()
             seed = null
+            seeded = null
             return
         }
         val library = app.library.value ?: restoredFrom ?: return
-        val kept = seed?.takeIf { it.origin == origin } ?: library.seedOf(origin, app.unnamedArtists) ?: return
-        seed = kept
+        val kept = seed?.takeIf { seeded == origin } ?: seedFor(origin, library)
         // Spec 041, REQ-5
         if (app.sleep.value == Sleep.QueueEnd) return
         if (!radioIsDue(player.mediaItemCount, player.currentMediaItemIndex)) return
-        adding = scope.launch { addGroup(player, library, kept) }
+        adding = scope.launch { kept.await()?.let { addGroup(player, library, it) } }
+    }
+
+    // Spec 047, REQ-13
+    private fun seedFor(origin: RadioOrigin, library: Library): Deferred<RadioSeed?> {
+        seed?.cancel()
+        seeded = origin
+        return scope.async {
+            val heard = if (origin is RadioOrigin.OfDecade) app.listens.songs().first().orEmpty() else emptyList()
+            library.seedOf(origin, app.unnamedArtists, heard).also { if (it == null) seeded = null }
+        }.also { seed = it }
     }
 
     @OptIn(UnstableApi::class)

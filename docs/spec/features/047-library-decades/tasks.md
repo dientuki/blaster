@@ -1,7 +1,7 @@
 ---
 title: Library Decades — Tasks
 last_updated: 2026-12-30
-status: Draft
+status: In Progress
 ---
 
 # TASKS: Library Decades (`tasks.md`)
@@ -22,37 +22,37 @@ status: Draft
 
 ### Group 1 — rules, without screens
 
-- [ ] **T001** `[app] [P]` Add the texts of `spec.md` to `values/strings.xml` and `values-es/strings.xml`, with the Spanish plural's form for millions (REQ-5, REQ-11, REQ-16).
+- [x] **T001** `[app] [P]` Add the texts of `spec.md` to `values/strings.xml` and `values-es/strings.xml`, with the Spanish plural's form for millions (REQ-5, REQ-11, REQ-16).
       *Done when:* the build passes, with `TranslationTest`.
-- [ ] **T002** `[app]` Write `Decades.kt`: `Decade` and its key, `decadeOf`, the grouping, the order with "No year" last, `isOld` and the title, the cover, the three main genres, the songs heard most and the years of the smart playlist. `Library.kt` gains `decades` and `decade(key)`; `Mixes.kt` uses `decadeOf` (REQ-1 to REQ-3, REQ-5 to REQ-7, REQ-14). With it, `DecadesTest.kt`. → T001
+- [x] **T002** `[app]` Write `Decades.kt`: `Decade` and its key, `decadeOf`, the grouping, the order with "No year" last, `isOld` and the title, the cover, the three main genres, the songs heard most and the years of the smart playlist. `Library.kt` gains `decades` and `decade(key)`; `Mixes.kt` uses `decadeOf` (REQ-1 to REQ-3, REQ-5 to REQ-7, REQ-14). With it, `DecadesTest.kt`. → T001
       *Done when:* `bin/test` passes `DecadesTest`, with every case the plan lists for it, and `MixesTest` unchanged.
-- [ ] **T003** `[app] [P]` In `LibraryBuilder.kt`, a year of 0 is none and the album takes the next song's (REQ-4).
+- [x] **T003** `[app] [P]` In `LibraryBuilder.kt`, a year of 0 is none and the album takes the next song's (REQ-4).
       *Done when:* `bin/test` passes in `LibraryBuilderTest` a `0000` alone and one followed by a song with a year.
-- [ ] **T004** `[app]` Test the decade of the real files: `compilation.opus` in the 2000s and `second_disc.opus` in the 2010s, read by the tag reader and built into a library (AC-16). → T002, T003
+- [x] **T004** `[app]` Test the decade of the real files: `compilation.opus` in the 2000s and `second_disc.opus` in the 2010s, read by the tag reader and built into a library (AC-16). → T002, T003
       *Done when:* `bin/test` passes it in `LibraryBuilderTest`.
-- [ ] **T005** `[app] [P]` In `Sorting.kt`, the places `Decades`, `DecadeArtists`, `DecadeAlbums` and `DecadeTracks`, with `startsBy`; in `GridChoice.kt`, `GridView.Decade`, a grid at first (REQ-7, REQ-9).
+- [x] **T005** `[app] [P]` In `Sorting.kt`, the places `Decades`, `DecadeArtists`, `DecadeAlbums` and `DecadeTracks`, with `startsBy`; in `GridChoice.kt`, `GridView.Decade`, a grid at first (REQ-7, REQ-9).
       *Done when:* `bin/test` passes in `SortingTest` what each new place offers and starts by, with those of before unchanged.
 
 ### Group 2 — the queue and the radio
 
-- [ ] **T006** `[app]` In `Radio.kt`, `RadioOrigin.OfDecade` and its text; in `QueueName.kt`, `OfDecade` and `DecadeRadio` with their titles; in `LastQueue.kt`, `QueueKind.DecadeRadio` at the end, saved and brought back (REQ-13, REQ-17). Until T007, its seed is `null`. → T002
+- [x] **T006** `[app]` In `Radio.kt`, `RadioOrigin.OfDecade` and its text; in `QueueName.kt`, `OfDecade` and `DecadeRadio` with their titles; in `LastQueue.kt`, `QueueKind.DecadeRadio` at the end, saved and brought back (REQ-13, REQ-17). Until T007, its seed is `null`. → T002
       *Done when:* `bin/test` passes in `QueueNameTest` both names there and back, "No year" included, in both languages, and in `LastQueueTest` a decade's radio that comes back as one, and as an ordinary queue when the decade is gone; `app/schemas/` has no change.
-- [ ] **T007** `[app]` In `Radio.kt`, the radio of a decade: `parts` in the seed, what was heard as a parameter that is empty by default, the first song, the songs of the decade alone, and the others once the similar ones have all gone in (REQ-13). → T006
+- [x] **T007** `[app]` In `Radio.kt`, the radio of a decade: `parts` in the seed, what was heard as a parameter that is empty by default, the first song, the songs of the decade alone, and the others once the similar ones have all gone in (REQ-13). → T006
       *Done when:* `bin/test` passes in `RadioTest` every case the plan lists for it, asking for groups until none is left, and those of before unchanged.
-- [ ] **T008** `[app]` In `BlasterApp.kt` and `PlaybackService.kt`, give the seed what was heard; in the service it is a `Deferred` started as soon as the origin changes, apart from the job that adds songs, and a `null` is not kept (REQ-13). → T007
+- [x] **T008** `[app]` In `BlasterApp.kt` and `PlaybackService.kt`, give the seed what was heard; in the service it is a `Deferred` started as soon as the origin changes, apart from the job that adds songs, and a `null` is not kept (REQ-13). → T007
       *Done when:* `bin/test` passes in `PlaybackQueueTest` a decade's radio that goes on inside it, from the origin it had at the start though other songs are marked as heard in the middle; the other playback tests pass unchanged.
 
 ### Group 3 — screens
 
-- [ ] **T009** `[app]` In `LibraryScreen.kt`, `Tabs` as a `Layout` that scrolls, each tab as wide as its name and the rest shared, with the chosen one in view (NFR-5; `002`, REQ-5).
+- [x] **T009** `[app]` In `LibraryScreen.kt`, `Tabs` as a `Layout` that scrolls, each tab as wide as its name and the rest shared, with the chosen one in view (NFR-5; `002`, REQ-5).
       *Done when:* the build passes.
-- [ ] **T010** `[app]` In `LibraryScreen.kt`, `Browser` takes the `GridView` it belongs to and the tab it opens on, takes each order by its tab and not by position, and uses `artistsWithin` for the artists of a genre. Nothing new is seen. → T005, T009
+- [x] **T010** `[app]` In `LibraryScreen.kt`, `Browser` takes the `GridView` it belongs to and the tab it opens on, takes each order by its tab and not by position, and uses `artistsWithin` for the artists of a genre. Nothing new is seen. → T005, T009
       *Done when:* the build passes, and `Browser` no longer uses `onBack` to tell where it is.
-- [ ] **T011** `[app]` Add `Tab.Decades` and what it asks for: its entries, order, search by the name on screen, fast scroll and selection in `LibraryScreen.kt`; its count in `SelectionBar.kt`; and the four tabs of always in `StatisticsScreen.kt` (REQ-6, REQ-7, REQ-15, REQ-16, NFR-2). → T002, T010
+- [x] **T011** `[app]` Add `Tab.Decades` and what it asks for: its entries, order, search by the name on screen, fast scroll and selection in `LibraryScreen.kt`; its count in `SelectionBar.kt`; and the four tabs of always in `StatisticsScreen.kt` (REQ-6, REQ-7, REQ-15, REQ-16, NFR-2). → T002, T010
       *Done when:* the build passes, and `StatisticsScreen.kt` does not use `Tab.entries`.
-- [ ] **T012** `[app]` Add `Route.DecadeAlbums` and `DecadeScreen`, on Albums by year, "No year" with no headings, and its queues named by the decade (REQ-8 to REQ-10, REQ-17, NFR-1, NFR-4). → T006, T011
+- [x] **T012** `[app]` Add `Route.DecadeAlbums` and `DecadeScreen`, on Albums by year, "No year" with no headings, and its queues named by the decade (REQ-8 to REQ-10, REQ-17, NFR-1, NFR-4). → T006, T011
       *Done when:* the build passes, with a decade's route saved and restored in `PlacesTest`.
-- [ ] **T013** `[app]` In `CollectionOptions.kt`, `rememberDecadeOptions`, in the order of the decade's Albums; in `SmartRulesScreen.kt`, `RulesFor.decade`, absent for "No year" (REQ-11, REQ-12, REQ-14; `002`, REQ-91). → T008, T012
+- [x] **T013** `[app]` In `CollectionOptions.kt`, `rememberDecadeOptions`, in the order of the decade's Albums; in `SmartRulesScreen.kt`, `RulesFor.decade`, absent for "No year" (REQ-11, REQ-12, REQ-14; `002`, REQ-91). → T008, T012
       *Done when:* the build passes.
 
 ### Group 4 — verification and docs

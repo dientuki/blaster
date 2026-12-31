@@ -28,6 +28,8 @@ sealed interface RadioOrigin {
     data class OfAlbum(val id: String) : RadioOrigin
     data class OfArtist(val name: String) : RadioOrigin
     data class OfGenre(val name: String) : RadioOrigin
+    // Spec 047, REQ-13
+    data class OfDecade(val key: String) : RadioOrigin
 
     val text: String
         get() = when (this) {
@@ -35,6 +37,7 @@ sealed interface RadioOrigin {
             is OfAlbum -> "album:$id"
             is OfArtist -> "artist:$name"
             is OfGenre -> "genre:$name"
+            is OfDecade -> "decade:$key"
         }
 }
 
@@ -46,6 +49,7 @@ fun radioOriginOf(text: String?): RadioOrigin? {
         "album" -> RadioOrigin.OfAlbum(value)
         "artist" -> RadioOrigin.OfArtist(value)
         "genre" -> RadioOrigin.OfGenre(value)
+        "decade" -> RadioOrigin.OfDecade(value)
         else -> null
     }
 }
@@ -56,24 +60,29 @@ class RadioSeed(
     val artists: Set<String>,
     val years: Set<Int>,
     val unnamed: Set<String>,
+    // Spec 047, REQ-13
+    val parts: List<RadioSeed> = emptyList(),
 ) {
     fun isOwn(song: Song): Boolean = when (origin) {
         is RadioOrigin.OfSong -> false
         is RadioOrigin.OfAlbum -> song.albumId == origin.id
         is RadioOrigin.OfArtist -> origin.name in song.artists
         is RadioOrigin.OfGenre -> origin.name in song.genres
+        is RadioOrigin.OfDecade -> false
     }
 }
 
 class RadioGroup(val songs: List<Song>, val left: Int)
 
 // Spec 009, REQ-8 REQ-11
-fun Library.seedOf(origin: RadioOrigin, unnamed: Set<String>): RadioSeed? {
+fun Library.seedOf(origin: RadioOrigin, unnamed: Set<String>, heard: List<SongListens> = emptyList()): RadioSeed? {
+    if (origin is RadioOrigin.OfDecade) return decadeSeed(origin, unnamed, heard)
     val songs = when (origin) {
         is RadioOrigin.OfSong -> listOfNotNull(song(origin.id))
         is RadioOrigin.OfAlbum -> album(origin.id)?.songs.orEmpty()
         is RadioOrigin.OfArtist -> artist(origin.name)?.songs.orEmpty()
         is RadioOrigin.OfGenre -> genre(origin.name)?.songs.orEmpty()
+        is RadioOrigin.OfDecade -> emptyList()
     }
     if (songs.isEmpty()) return null
     val genres = songs
@@ -89,6 +98,19 @@ fun Library.seedOf(origin: RadioOrigin, unnamed: Set<String>): RadioSeed? {
     )
 }
 
+// Spec 047, REQ-13
+private fun Library.decadeSeed(origin: RadioOrigin.OfDecade, unnamed: Set<String>, heard: List<SongListens>): RadioSeed? {
+    val decade = decade(origin.key) ?: return null
+    val genres = decade.mainGenres().associateWith(::rarityOf)
+    val byGenre = genres.map { (name, weight) ->
+        RadioSeed(origin, mapOf(name to weight), artists = emptySet(), years = emptySet(), unnamed = unnamed)
+    }
+    val bySong = decade.mostHeard(heard).mapNotNull { seedOf(RadioOrigin.OfSong(it.id), unnamed) }
+    return RadioSeed(origin, genres, artists = emptySet(), years = emptySet(), unnamed = unnamed, parts = byGenre + bySong)
+}
+
+private fun Library.rarityOf(genre: String): Double = ln(1 + tracks.size.toDouble() / (genre(genre)?.songCount ?: 1))
+
 // Spec 033, REQ-3
 private fun goingWith(genre: String, genres: Map<String, Double>): Map<String, Double> =
     genres.entries
@@ -99,12 +121,13 @@ private fun goingWith(genre: String, genres: Map<String, Double>): Map<String, D
 
 private fun Library.genreWeights(song: Song): Map<String, Double> =
     song.genres.distinct().withIndex().associate { (place, name) ->
-        val rarity = ln(1 + tracks.size.toDouble() / (genre(name)?.songCount ?: 1))
-        name to rarity * PLACE_WEIGHTS.getOrElse(place) { LATER_PLACE_WEIGHT }
+        name to rarityOf(name) * PLACE_WEIGHTS.getOrElse(place) { LATER_PLACE_WEIGHT }
     }
 
 // Spec 009, REQ-8 REQ-9 REQ-11
 fun Library.likenessOf(song: Song, seed: RadioSeed): Double? {
+    // Spec 047, REQ-13
+    if (seed.parts.isNotEmpty()) return seed.parts.mapNotNull { likenessOf(song, it) }.maxOrNull()
     val sharesArtist = song.artists.any { it in seed.artists }
     if (seed.genres.isEmpty()) return if (sharesArtist) 1.0 else null
     val weights = genreWeights(song)
@@ -127,6 +150,11 @@ fun radioIsDue(queueSize: Int, at: Int): Boolean = queueSize - 1 - at <= LEFT_TO
 fun Library.startRadio(seed: RadioSeed, folders: Set<String>, random: Random): List<Song> {
     val first = when (val origin = seed.origin) {
         is RadioOrigin.OfSong -> song(origin.id)?.takeIf { it.canSound(folders) }
+        // Spec 047, REQ-13
+        is RadioOrigin.OfDecade -> {
+            val own = decade(origin.key)?.music?.songs.orEmpty().filter { it.canSound(folders) }
+            own.filter { song -> song.genres.any { it in seed.genres } }.ifEmpty { own }.randomOrNull(random)
+        }
         else -> tracks.filter { seed.isOwn(it) && it.canSound(folders) }.randomOrNull(random)
     } ?: return emptyList()
     val group = radioGroup(seed, listOf(first), folders, random).songs
@@ -142,9 +170,14 @@ fun Library.radioGroup(
     leftOut: Set<String> = emptySet(),
 ): RadioGroup {
     val queued = queue.mapTo(HashSet()) { it.id }
-    val (own, others) = tracks.filter { it.canSound(folders) && it.path !in leftOut }.partition { seed.isOwn(it) }
+    // Spec 047, REQ-13
+    val pool = when (val origin = seed.origin) {
+        is RadioOrigin.OfDecade -> decade(origin.key)?.music?.songs.orEmpty()
+        else -> tracks
+    }
+    val (own, others) = pool.filter { it.canSound(folders) && it.path !in leftOut }.partition { seed.isOwn(it) }
     val ownCount = when (seed.origin) {
-        is RadioOrigin.OfSong -> 0
+        is RadioOrigin.OfSong, is RadioOrigin.OfDecade -> 0
         is RadioOrigin.OfAlbum -> minOf((own.size + 1) / 2, MOST_OWN_OF_ALBUM)
         is RadioOrigin.OfArtist -> OWN_OF_ARTIST.random(random)
         is RadioOrigin.OfGenre -> OWN_OF_GENRE.random(random)
@@ -163,7 +196,21 @@ fun Library.radioGroup(
         .sortedByDescending { it.second }
         .map { it.first }
     val chosen = ownChosen + withinArtistLimit(alike, GROUP_SIZE - ownChosen.size, seed.unnamed, taken)
-    return RadioGroup(ordered(chosen, seed, queue.lastOrNull(), random), ownLeft.size + alike.size - chosen.size)
+    val group = ordered(chosen, seed, queue.lastOrNull(), random)
+    // Spec 047, REQ-13
+    val unlike = if (seed.origin is RadioOrigin.OfDecade) {
+        val similar = alike.mapTo(HashSet()) { it.id }
+        others.filterNot { it.id in queued || it.id in similar }
+    } else {
+        emptyList()
+    }
+    val filling = if (chosen.size == alike.size) {
+        withinArtistLimit(unlike.shuffled(random), GROUP_SIZE - chosen.size, seed.unnamed, taken)
+    } else {
+        emptyList()
+    }
+    val rest = ordered(filling, seed, group.lastOrNull() ?: queue.lastOrNull(), random)
+    return RadioGroup(group + rest, ownLeft.size + alike.size + unlike.size - chosen.size - filling.size)
 }
 
 fun Song.canSound(folders: Set<String>): Boolean = available && folder in folders

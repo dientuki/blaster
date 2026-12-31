@@ -11,6 +11,7 @@
     <string name="tab_artists">Artists</string>
     <string name="tab_albums">Albums</string>
     <string name="tab_genres">Genres</string>
+    <string name="tab_decades">Decades</string>
     <string name="tab_tracks">Tracks</string>
     <string name="artist_counts" translatable="false">%1$s / %2$s</string>
     <string name="detail_separator" translatable="false">" · "</string>
@@ -191,6 +192,7 @@
     <string name="info_size">SIZE</string>
     <string name="option_play_artist_radio">Play artist radio</string>
     <string name="option_play_genre_radio">Play genre radio</string>
+    <string name="option_play_decade_radio">Play decade radio</string>
     <string name="radio_nothing_similar">No similar songs found.</string>
     <string name="home_recently_played">Recently played</string>
     <string name="home_for_you">For you</string>
@@ -209,12 +211,15 @@
     <string name="search_artists">Search artists</string>
     <string name="search_albums">Search albums</string>
     <string name="search_genres">Search genres</string>
+    <string name="search_decades">Search decades</string>
     <string name="search_tracks">Search songs</string>
     <string name="search_nothing">Nothing found for “%s”.</string>
     <string name="sort_name">Name</string>
     <string name="sort_year">Year</string>
     <string name="sort_added">Date added</string>
     <string name="sort_no_year">No year</string>
+    <string name="decade_name">%02ds</string>
+    <string name="decade_name_old">%ds</string>
     <string name="sort_a_to_z">A to Z</string>
     <string name="sort_z_to_a">Z to A</string>
     <string name="sort_newest_first">Newest first</string>
@@ -428,6 +433,10 @@
     <plurals name="genre_count">
         <item quantity="one">%,d genre</item>
         <item quantity="other">%,d genres</item>
+    </plurals>
+    <plurals name="decade_count">
+        <item quantity="one">%,d decade</item>
+        <item quantity="other">%,d decades</item>
     </plurals>
     <string name="favorites_added">Added to favorites.</string>
     <string name="favorites_removed">Removed from favorites.</string>

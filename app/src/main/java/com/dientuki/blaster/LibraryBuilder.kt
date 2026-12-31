@@ -97,7 +97,8 @@ private fun albumOf(id: String, members: List<Entry>, names: UnknownNames): Albu
         id = id,
         title = key?.title ?: names.album,
         artists = artists,
-        year = members.firstNotNullOfOrNull { it.source.row.year },
+        // Spec 047, REQ-4
+        year = members.firstNotNullOfOrNull { entry -> entry.source.row.year?.takeIf { it > 0 } },
         genres = songs.flatMap { it.genres }.distinct(),
         cover = cover,
         songs = songs,

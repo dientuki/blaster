@@ -85,6 +85,47 @@ class LibraryBuilderTest {
         assertEquals(listOf("Rock", "Pop", "Folk"), library.albums.single().genres)
     }
 
+    // Spec 047, AC-6
+    @Test
+    fun `takes a year of 0 as none, and the year of the next song`() {
+        val album = AlbumKey("Orbits", listOf("Nina"))
+        val alone = build(listOf(song(albumId = 1, album = album, year = 0)))
+        val followed = build(
+            listOf(
+                song(albumId = 1, album = album, track = 1, year = 0),
+                song(albumId = 1, album = album, track = 2, year = 1994),
+            ),
+        )
+
+        assertNull(alone.albums.single().year)
+        assertEquals(listOf(NO_DECADE), alone.decades.map { it.key })
+        assertEquals(1994, followed.albums.single().year)
+    }
+
+    // Spec 047, AC-5
+    @Test
+    fun `puts an album whose songs have different years in one decade, whole`() {
+        val album = AlbumKey("Mix", emptyList())
+        val library = build(
+            listOf(
+                song("Old", albumId = 1, album = album, track = 1, year = 1994, compilation = true),
+                song("New", albumId = 1, album = album, track = 2, year = 2003, compilation = true),
+            ),
+        )
+
+        assertEquals(listOf("1990"), library.decades.map { it.key })
+        assertEquals(2, library.decade("1990")!!.music.songCount)
+    }
+
+    // Spec 047, AC-16
+    @Test
+    fun `puts the real files in their decades`() {
+        val library = build(listOf(fixture("compilation.opus", albumId = 1), fixture("second_disc.opus", albumId = 2)))
+
+        assertEquals(listOf("2"), library.decade("2010")!!.music.albums.map { it.id })
+        assertEquals(listOf("1"), library.decade("2000")!!.music.albums.map { it.id })
+    }
+
     @Test
     fun `gathers the songs with no album by their first artist`() {
         val library = build(

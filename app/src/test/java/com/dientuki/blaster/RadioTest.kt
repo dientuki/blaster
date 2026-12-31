@@ -365,6 +365,91 @@ class RadioTest {
         assertEquals((1..9).map { "ska$it" }.toSet() - setOf("ska3", "ska4"), songs.map { it.id }.toSet())
     }
 
+    // Spec 047, AC-11
+    @Test
+    fun `never leaves its decade, the similar songs first and then the others`() {
+        val similar = List(60) { song("rock$it", "Rock", year = 1994) }
+        val others = List(20) { song("folk$it", "Folk$it", year = 1996) }
+        val outside = List(40) { song("new$it", "Rock", year = 2004) }
+        val main = List(2) { index -> List(30) { song("main$index-$it", "Main$index", year = 1990) } }.flatten()
+        val library = libraryOf(similar + others + outside + main)
+        val seed = library.seed(RadioOrigin.OfDecade("1990"))
+        var queue = library.start(RadioOrigin.OfDecade("1990"))
+        while (true) {
+            val group = library.radioGroup(seed, queue, folders, Random(queue.size)).songs
+            if (group.isEmpty()) break
+            queue = queue + group
+        }
+
+        assertEquals(140, queue.distinctBy { it.id }.size)
+        assertEquals(140, queue.size)
+        assertTrue(queue.all { library.album(it.albumId)!!.year!! / 10 == 199 })
+        val unlike = queue.map { library.likenessOf(it, seed) == null }
+        assertEquals(20, unlike.count { it })
+        assertTrue(unlike.takeLast(20).all { it })
+    }
+
+    // Spec 047, AC-12
+    @Test
+    fun `starts with a song of the three main genres, or with any`() {
+        val main = List(3) { index -> List(5) { song("main$index-$it", "Main$index", year = 1990) } }.flatten()
+        val library = libraryOf(main + List(3) { song("rare$it", "Rare", year = 1990) })
+        val silent = main.map { (year, song) -> year to song.copy(available = false) }
+        val without = libraryOf(silent + List(3) { song("rare$it", "Rare", year = 1990) })
+
+        (1..20).forEach { seed ->
+            assertTrue(library.start(RadioOrigin.OfDecade("1990"), seed).first().id.startsWith("main"))
+            assertTrue(without.start(RadioOrigin.OfDecade("1990"), seed).first().id.startsWith("rare"))
+        }
+    }
+
+    // Spec 047, AC-12
+    @Test
+    fun `goes by a genre alone and by a song heard alone`() {
+        val main = List(3) { index -> List(5) { song("main$index-$it", "Main$index", year = 1990) } }.flatten()
+        val heardOne = song("heard", "Rare", year = 1990)
+        val library = libraryOf(main + heardOne + song("alike", "Rare", year = 1990))
+        val unheard = library.seed(RadioOrigin.OfDecade("1990"))
+        val heard = library.seedOf(
+            RadioOrigin.OfDecade("1990"),
+            setOf(UNKNOWN, VARIOUS),
+            listOf(SongListens(heardOne.second.path, 3, 1)),
+        )!!
+
+        assertNotNull(library.likenessOf(library.song("main1-0")!!, unheard))
+        assertNull(library.likenessOf(library.song("alike")!!, unheard))
+        assertNotNull(library.likenessOf(library.song("alike")!!, heard))
+    }
+
+    // Spec 047, REQ-13
+    @Test
+    fun `takes at most five songs of an artist from a decade`() {
+        val library = libraryOf(List(30) { song("a$it", "Rock", artist = "Nina", year = 1990) })
+        val group = library.radioGroup(library.seed(RadioOrigin.OfDecade("1990")), emptyList(), folders, Random(1))
+
+        assertEquals(5, group.songs.size)
+    }
+
+    // Spec 047, AC-13
+    @Test
+    fun `starts nothing from a decade with one song`() {
+        val library = libraryOf(listOf(song("alone", "Rock", year = 1990), song("other", "Rock", year = 2000)))
+
+        assertEquals(emptyList<Song>(), library.start(RadioOrigin.OfDecade("1990")))
+    }
+
+    // Spec 047, REQ-13
+    @Test
+    fun `works among the songs with no year`() {
+        val library = libraryOf(List(8) { song("bare$it", "Rock") } + List(8) { song("new$it", "Rock", year = 2000) })
+
+        val songs = library.start(RadioOrigin.OfDecade(NO_DECADE))
+
+        assertEquals(8, songs.size)
+        assertTrue(songs.all { it.id.startsWith("bare") })
+        assertEquals(RadioOrigin.OfDecade(NO_DECADE), radioOriginOf(RadioOrigin.OfDecade(NO_DECADE).text))
+    }
+
     private fun Library.seed(origin: RadioOrigin) = seedOf(origin, setOf(UNKNOWN, VARIOUS))!!
 
     private fun Library.start(origin: RadioOrigin, seed: Int = 1) = startRadio(seed(origin), folders, Random(seed))

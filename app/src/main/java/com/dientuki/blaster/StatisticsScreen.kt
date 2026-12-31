@@ -85,6 +85,9 @@ private class Moments(val moments: LongArray?)
 
 private class Shown(val period: Period, val statistics: Statistics?)
 
+// Spec 043, REQ-1
+private val STATISTICS_TABS = listOf(Tab.Artists, Tab.Albums, Tab.Genres, Tab.Tracks)
+
 // Spec 002, REQ-84
 // Spec 043, REQ-1 REQ-5 REQ-7 REQ-8 NFR-1 NFR-4
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -165,7 +168,7 @@ fun StatisticsScreen(onBack: () -> Unit, navigate: (Route, String) -> Unit, play
             }
             stickyHeader(key = "tabs") {
                 Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-                    Tabs(Tab.entries, tab, enabled = !picks.active) { tab = it }
+                    Tabs(STATISTICS_TABS, tab, enabled = !picks.active) { tab = it }
                 }
             }
             if (statistics.songs.isEmpty()) {
@@ -180,6 +183,7 @@ fun StatisticsScreen(onBack: () -> Unit, navigate: (Route, String) -> Unit, play
                     Tab.Genres -> groups(statistics.genres) { navigate(Route.GenreAlbums, it) }
                     Tab.Albums -> albums(statistics.albums) { navigate(Route.AlbumDetail, it) }
                     Tab.Tracks -> songs(statistics.songs, play, picks)
+                    Tab.Decades -> Unit
                 }
             }
         }

@@ -10,7 +10,8 @@ data class Order(val by: SortBy, val reversed: Boolean = false) {
 }
 
 // Spec 021, REQ-2 REQ-12
-enum class SortPlace(val offers: List<SortBy>) {
+// Spec 047, REQ-7 REQ-9
+enum class SortPlace(val offers: List<SortBy>, val startsBy: SortBy = offers.first()) {
     Artists(listOf(SortBy.Name)),
     Albums(listOf(SortBy.Name, SortBy.Year, SortBy.Added)),
     Genres(listOf(SortBy.Name)),
@@ -19,9 +20,13 @@ enum class SortPlace(val offers: List<SortBy>) {
     GenreAlbums(listOf(SortBy.Name, SortBy.Year, SortBy.Added)),
     GenreTracks(listOf(SortBy.Name, SortBy.Added)),
     ArtistAlbums(listOf(SortBy.Year)),
+    Decades(listOf(SortBy.Year)),
+    DecadeArtists(listOf(SortBy.Name)),
+    DecadeAlbums(listOf(SortBy.Name, SortBy.Year, SortBy.Added), startsBy = SortBy.Year),
+    DecadeTracks(listOf(SortBy.Name, SortBy.Added)),
     ;
 
-    val first: Order get() = Order(offers.first())
+    val first: Order get() = Order(startsBy)
 
     fun orderFrom(saved: String?): Order =
         offers.flatMap { listOf(Order(it), Order(it, true)) }.firstOrNull { it.saved() == saved } ?: first

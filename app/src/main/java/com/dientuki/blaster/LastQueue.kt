@@ -12,7 +12,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val NANOS_PER_MS = 1_000_000
 private const val QUEUE_WAIT_MS = 8_000L
 
-enum class QueueKind { Ordinary, Playlist, Album, SongRadio, AlbumRadio, ArtistRadio, GenreRadio }
+enum class QueueKind { Ordinary, Playlist, Album, SongRadio, AlbumRadio, ArtistRadio, GenreRadio, DecadeRadio }
 
 // Spec 018, REQ-3
 data class SavedQueue(
@@ -72,6 +72,7 @@ fun Library.savedOrigin(origin: RadioOrigin): Pair<QueueKind, String>? = when (o
     is RadioOrigin.OfAlbum -> albumPath(origin.id)?.let { QueueKind.AlbumRadio to it }
     is RadioOrigin.OfArtist -> QueueKind.ArtistRadio to origin.name
     is RadioOrigin.OfGenre -> QueueKind.GenreRadio to origin.name
+    is RadioOrigin.OfDecade -> QueueKind.DecadeRadio to origin.key
 }
 
 // Spec 017, REQ-6
@@ -84,6 +85,7 @@ private fun Library.radioOrigin(kind: QueueKind, saved: String): RadioOrigin? = 
     QueueKind.AlbumRadio -> albumAt(saved)?.let(RadioOrigin::OfAlbum)
     QueueKind.ArtistRadio -> artist(saved)?.let { RadioOrigin.OfArtist(it.name) }
     QueueKind.GenreRadio -> genre(saved)?.let { RadioOrigin.OfGenre(it.name) }
+    QueueKind.DecadeRadio -> decade(saved)?.let { RadioOrigin.OfDecade(it.key) }
     else -> null
 }
 

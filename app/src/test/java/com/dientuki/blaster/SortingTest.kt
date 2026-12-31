@@ -101,11 +101,21 @@ class SortingTest {
         assertEquals(listOf(null), byName.albumSections(Order(SortBy.Added), "No year").map { it.first })
     }
 
+    // Spec 047, REQ-7 REQ-9
+    @Test
+    fun `offers in a decade what Library does, with its albums by year`() {
+        assertEquals(listOf(SortBy.Year), SortPlace.Decades.offers)
+        assertEquals(SortPlace.Artists.offers, SortPlace.DecadeArtists.offers)
+        assertEquals(SortPlace.Albums.offers, SortPlace.DecadeAlbums.offers)
+        assertEquals(SortPlace.Tracks.offers, SortPlace.DecadeTracks.offers)
+    }
+
     // Spec 021, REQ-4 REQ-6
     @Test
     fun `starts each place by name, and the albums of an artist by year, newest first`() {
         SortPlace.entries.forEach { place ->
-            val expected = if (place == SortPlace.ArtistAlbums) Order(SortBy.Year) else Order(SortBy.Name)
+            val byYear = place in listOf(SortPlace.ArtistAlbums, SortPlace.Decades, SortPlace.DecadeAlbums)
+            val expected = if (byYear) Order(SortBy.Year) else Order(SortBy.Name)
 
             assertEquals(expected, place.first)
         }

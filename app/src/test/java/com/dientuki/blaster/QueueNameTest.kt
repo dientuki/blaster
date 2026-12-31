@@ -20,6 +20,8 @@ class QueueNameTest {
         QueueName.Favorites,
         QueueName.Tracks,
         QueueName.History,
+        QueueName.OfDecade("1990"),
+        QueueName.DecadeRadio(NO_DECADE),
     ) + MixKind.entries.map { QueueName.OfMix(it, "Doom: Metal", 1990) }
 
     @Test
@@ -37,7 +39,7 @@ class QueueNameTest {
     @Test
     fun `is said in the words of the phone`() {
         assertEquals(
-            listOf("Queue", "Pier 3 radio", "Favorites", "Tracks", "History", "Iron Tide"),
+            listOf("Queue", "Pier 3 radio", "Favorites", "Tracks", "History", "Iron Tide", "90s", "90s radio", "No year"),
             said(),
         )
     }
@@ -46,7 +48,7 @@ class QueueNameTest {
     @Config(qualifiers = "es")
     fun `is said in Spanish on a phone in Spanish`() {
         assertEquals(
-            listOf("Cola", "Radio de Pier 3", "Favoritos", "Canciones", "Historial", "Iron Tide"),
+            listOf("Cola", "Radio de Pier 3", "Favoritos", "Canciones", "Historial", "Iron Tide", "Años 90", "Radio de Años 90", "Sin año"),
             said(),
         )
     }
@@ -58,5 +60,8 @@ class QueueNameTest {
         QueueName.Tracks,
         QueueName.History,
         QueueName.Own("Iron Tide"),
+        QueueName.OfDecade("1990"),
+        QueueName.DecadeRadio("1990"),
+        QueueName.OfDecade(NO_DECADE),
     ).map { queueTitle(it, RuntimeEnvironment.getApplication().resources) }
 }

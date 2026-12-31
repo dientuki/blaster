@@ -66,6 +66,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -273,6 +274,10 @@ fun BlasterApp() {
                         Route.GenreAlbums -> Found(library, { it.genre(screen.argument) }, back) { genre ->
                             GenreScreen(genre, visit, back, navigate, play, shuffle, playAlbum, shuffleAlbum)
                         }
+                        // Spec 047, REQ-8 NFR-1
+                        Route.DecadeAlbums -> Found(library, { it.decade(screen.argument) }, back) { decade ->
+                            DecadeScreen(decade, visit, back, navigate, play, shuffle, playAlbum, shuffleAlbum)
+                        }
                         Route.AlbumDetail -> Found(library, { it.album(screen.argument) }, back) { album ->
                             AlbumScreen(album, back, navigate, playAlbum, shuffleAlbum)
                         }
@@ -365,7 +370,9 @@ private fun rememberRadio(app: BlasterApplication, player: Player?): RadioAction
     return remember(app, player) {
         suspend fun <T> find(origin: RadioOrigin, choose: Library.(RadioSeed, Set<String>) -> List<T>): List<T> {
             val library = app.library.value ?: return emptyList()
-            val seed = library.seedOf(origin, app.unnamedArtists) ?: return emptyList()
+            // Spec 047, REQ-13
+            val heard = if (origin is RadioOrigin.OfDecade) app.listens.songs().first().orEmpty() else emptyList()
+            val seed = library.seedOf(origin, app.unnamedArtists, heard) ?: return emptyList()
             val folders = app.libraryFolders.connected().mapTo(HashSet()) { it.uri.toString() }
             return withContext(Dispatchers.Default) { library.choose(seed, folders) }
         }

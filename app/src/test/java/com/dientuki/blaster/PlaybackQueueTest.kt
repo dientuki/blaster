@@ -154,6 +154,25 @@ class PlaybackQueueTest : PlaybackBench() {
         await("more songs") { controller.mediaItemCount > 7 }
     }
 
+    // Spec 047, REQ-13
+    @Test
+    fun `a decade radio goes on inside it, from the origin it had at the start`() {
+        val songs = listOf("Rock" to 20, "Pop" to 8, "Metal" to 8, "Folk" to 7)
+            .flatMap { (genre, count) -> (1..count).map { Made("$genre $it", genre = genre) } }
+            .toTypedArray()
+        start(*songs)
+        controller.playRadio(songs.take(7).map(::song), RadioOrigin.OfDecade("2000"), name = null)
+        await("the radio") { app.nowPlaying.value?.radio == true && soundingSongs().size == 1 }
+        settle()
+        repeat(3) { app.listens.add(songs.last().path) }
+        settle()
+
+        controller.seekToNext()
+
+        await("more songs") { controller.mediaItemCount == songs.size }
+        assertEquals(songs.takeLast(7).map { it.name }.toSet(), queued().takeLast(7).toSet())
+    }
+
     @Test
     fun `the songs worked out for a radio that has since changed are thrown away`() {
         start(*many)

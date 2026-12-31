@@ -145,6 +145,7 @@ fun countOf(kind: Tab, count: Int): String = pluralStringResource(
         Tab.Albums -> R.plurals.album_count
         Tab.Artists -> R.plurals.artist_count
         Tab.Genres -> R.plurals.genre_count
+        Tab.Decades -> R.plurals.decade_count
     },
     count,
     count,
