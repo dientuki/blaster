@@ -2,6 +2,7 @@ package com.dientuki.blaster
 
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -322,6 +323,15 @@ fun GenreScreen(
         shuffleAlbum = shuffleAlbum,
         visit = visit,
         onBack = onBack,
+        top = rememberCollectionTop(
+            title = genre.name,
+            group = genre,
+            line = yearsLine(genre.albums),
+            toPlay = genreToPlay(genre),
+            play = play,
+            shuffle = shuffle,
+            onOptions = rememberGenreOptions(play, shuffle, navigate).let { show -> { show(genre) } },
+        ),
     )
 }
 
@@ -339,7 +349,18 @@ fun DecadeScreen(
 ) {
     val library = LocalLibrary.current
     val resources = LocalResources.current
+    val separator = stringResource(R.string.genre_separator)
+    val showOptions = rememberDecadeOptions(play, shuffle, navigate)
     Browser(
+        top = rememberCollectionTop(
+            title = decadeTitle(decade.key, resources),
+            group = decade.music,
+            line = remember(decade, separator) { decade.mainGenres().joinToString(separator).ifEmpty { null } },
+            toPlay = decadeToPlay(decade),
+            play = play,
+            shuffle = shuffle,
+            onOptions = { showOptions(decade) },
+        ),
         title = decadeTitle(decade.key, resources),
         view = GridView.Decade,
         tabs = WITHIN_TABS,
@@ -361,7 +382,12 @@ fun DecadeScreen(
 // Spec 002, REQ-31 REQ-78
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RefreshBox(onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun RefreshBox(
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    drop: Dp = 0.dp,
+    content: @Composable BoxScope.() -> Unit,
+) {
     var refreshing by remember { mutableStateOf(false) }
     val refresh = rememberPullToRefreshState()
     LaunchedEffect(refreshing) {
@@ -382,7 +408,7 @@ fun RefreshBox(onRefresh: () -> Unit, modifier: Modifier = Modifier, content: @C
             PullToRefreshDefaults.Indicator(
                 state = refresh,
                 isRefreshing = refreshing,
-                modifier = Modifier.align(Alignment.TopCenter),
+                modifier = Modifier.align(Alignment.TopCenter).padding(top = drop),
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 color = MaterialTheme.colorScheme.secondary,
             )
@@ -409,6 +435,7 @@ private fun Browser(
     visit: Int,
     onBack: (() -> Unit)? = null,
     decade: String? = null,
+    top: CollectionTop? = null,
 ) {
     val library = LocalLibrary.current
     // Spec 044, REQ-9
@@ -518,11 +545,19 @@ private fun Browser(
             !selecting && (headerState.heightOffset < 0f || state.canScrollForward || state.canScrollBackward)
         },
     )
-    LaunchedEffect(selecting) { if (selecting) headerState.heightOffset = 0f }
+    LaunchedEffect(selecting) { if (selecting && top == null) headerState.heightOffset = 0f }
+    // Spec 048, REQ-11 REQ-13
+    val landscape = isLandscape()
+    val headed = top != null && !landscape && !searching
+    val places = Tab.entries.map { key(it) { rememberHeaderPlace(scroll[it.ordinal], headed) } }
+    val place = places[tab.ordinal]
+    val frame = when {
+        top == null || searching -> null
+        landscape -> StillFrame
+        else -> place.frame
+    }
 
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().nestedScroll(header.nestedScrollConnection)) {
-            Column(Modifier.collapsedBy(headerState)) {
+    val bar: @Composable () -> Unit = {
                 if (selecting) {
                     when (tab) {
                         Tab.Artists -> SelectionBar(tab, shownArtists, chosenArtists, { it.name }, { it.available }, { it.inAlbumOrder(artistOrder) })
@@ -544,7 +579,8 @@ private fun Browser(
                         },
                     )
                 } else {
-                    TitleBar(title, onBack) {
+                    val beside: (@Composable () -> Unit)? = top?.takeIf { landscape }?.let { { BarHeader(it, dimmed = false) } }
+                    TitleBar(title, onBack, beside = beside) {
                         val (order, sort) = sorts.getValue(tab)
                         SortButton(tab.placeIn(view), order, sort)
                         if (tab != Tab.Tracks) {
@@ -565,11 +601,11 @@ private fun Browser(
                         }
                     }
                 }
-                Tabs(tabs, tab, enabled = !selecting) { tab = it }
-            }
-            if (inLibrary) ScanBar(app.scanner)
+    }
+    val tabRow: @Composable () -> Unit = { Tabs(tabs, tab, enabled = !selecting) { tab = it } }
+    val body: @Composable () -> Unit = {
             // Spec 002, REQ-31
-            RefreshBox(onRefresh = { app.scanner.request() }) {
+            RefreshBox(onRefresh = { app.scanner.request() }, drop = if (headed) place.drop else 0.dp) {
                 val nothingFound = query != null && when (tab) {
                     Tab.Artists -> foundArtists.isEmpty()
                     Tab.Albums -> foundAlbums.isEmpty()
@@ -582,9 +618,10 @@ private fun Browser(
                 } else if (nothingFound) {
                     NothingFound(typed)
                 } else when (tab) {
-                    Tab.Artists -> Catalog(foundArtists, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
+                    Tab.Artists -> Catalog(foundArtists, asGrid, state, key = { it.name }, label = { initialOf(it.name) }, frame = frame) { group ->
                         CoverEntry(
                             cover = group.cover,
+                            missing = R.drawable.cover_missing_album,
                             title = group.name,
                             subtitle = albumAndSongCounts(group),
                             asGrid = asGrid,
@@ -605,6 +642,7 @@ private fun Browser(
                         foundAlbums,
                         asGrid,
                         state,
+                        frame = frame,
                         key = { it.id },
                         label = {
                             when (albumsOrder.by) {
@@ -616,6 +654,7 @@ private fun Browser(
                     ) { album ->
                         CoverEntry(
                         cover = album.cover,
+                        missing = R.drawable.cover_missing_album,
                         title = album.title,
                         subtitle = album.artists.joinToString(separator),
                         asGrid = asGrid,
@@ -632,9 +671,10 @@ private fun Browser(
                         },
                     )
                     }
-                    Tab.Genres -> Catalog(foundGenres, asGrid, state, key = { it.name }, label = { initialOf(it.name) }) { group ->
+                    Tab.Genres -> Catalog(foundGenres, asGrid, state, key = { it.name }, label = { initialOf(it.name) }, frame = frame) { group ->
                         CoverEntry(
                             cover = group.cover,
+                            missing = R.drawable.cover_missing_album,
                             title = group.name,
                             subtitle = albumAndSongCounts(group),
                             asGrid = asGrid,
@@ -649,9 +689,10 @@ private fun Browser(
                             },
                         )
                     }
-                    Tab.Decades -> Catalog(listOf(null to foundDecades), asGrid, state, key = { it.key }) { entry ->
+                    Tab.Decades -> Catalog(listOf(null to foundDecades), asGrid, state, key = { it.key }, frame = frame) { entry ->
                         CoverEntry(
                             cover = entry.music.cover,
+                            missing = R.drawable.cover_missing_album,
                             title = decadeNames.getValue(entry.key),
                             subtitle = albumAndSongCounts(entry.music),
                             asGrid = asGrid,
@@ -670,6 +711,7 @@ private fun Browser(
                         listOf(null to foundTracks),
                         false,
                         state,
+                        frame = frame,
                         key = { it.id },
                         label = { if (tracksOrder.by == SortBy.Added) monthOf(it.added) else initialOf(it.title) },
                     ) { song ->
@@ -701,6 +743,30 @@ private fun Browser(
                         }
                     }
                 }
+            }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        val collapses = top == null || landscape
+        Column(Modifier.fillMaxSize().then(if (collapses) Modifier.nestedScroll(header.nestedScrollConnection) else Modifier)) {
+            if (top == null) {
+                Column(Modifier.collapsedBy(headerState)) {
+                    bar()
+                    tabRow()
+                }
+            } else {
+                bar()
+                if (landscape) {
+                    Column(Modifier.collapsedBy(headerState)) { tabRow() }
+                } else if (searching) {
+                    tabRow()
+                }
+            }
+            if (inLibrary) ScanBar(app.scanner)
+            if (top != null && headed) {
+                UnderHeader(top, place, dimmed = selecting, tabs = tabRow, list = body)
+            } else {
+                body()
             }
         }
         SnackbarHost(notices, Modifier.align(Alignment.BottomCenter))
@@ -802,10 +868,23 @@ fun ArtistAlbumsScreen(
     artist: Group,
     onBack: () -> Unit,
     navigate: (Route, String) -> Unit,
-    play: (List<Song>, Song) -> Unit,
-    shuffle: (List<Song>) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
+    playAlbum: (List<Song>, Song) -> Unit,
+    shuffleAlbum: (List<Song>) -> Unit,
 ) {
-    val showAlbumOptions = rememberAlbumOptions(navigate, play, shuffle)
+    val showAlbumOptions = rememberAlbumOptions(navigate, playAlbum, shuffleAlbum)
+    val showArtistOptions = rememberArtistOptions(play, shuffle, navigate)
+    val top = rememberCollectionTop(
+        title = artist.name,
+        group = artist,
+        line = yearsLine(artist.albums),
+        toPlay = artistToPlay(artist),
+        play = play,
+        shuffle = shuffle,
+        onOptions = { showArtistOptions(artist) },
+    )
+    val landscape = isLandscape()
     val (asGrid, toggleGrid) = rememberGrid(GridView.Artist)
     val separator = stringResource(R.string.detail_separator)
     val (order, sort) = rememberSort(SortPlace.ArtistAlbums)
@@ -814,26 +893,22 @@ fun ArtistAlbumsScreen(
     // Spec 046, REQ-6
     val (picks, chosen) = rememberSelecting(Tab.Albums, albums, { it.id }, { it.available })
 
-    Column(Modifier.fillMaxSize()) {
-        if (picks.active) {
-            SelectionBar(Tab.Albums, albums, chosen, { it.id }, { it.available }, { it.songs })
-        } else {
-            TitleBar(artist.name, onBack) {
-                SortButton(SortPlace.ArtistAlbums, order, sort)
-                ViewToggle(asGrid, toggleGrid)
-            }
-        }
+    val state = rememberScroll(order)
+    val place = rememberHeaderPlace(state, !landscape)
+    val list: @Composable (ListFrame) -> Unit = { frame ->
         Catalog(
             listOf(null to albums),
             asGrid,
-            rememberScroll(order),
+            state,
             key = { it.id },
             label = { it.year?.toString() ?: noYear },
+            frame = frame,
         ) { album ->
             val songs = pluralStringResource(R.plurals.song_count, album.songs.size, album.songs.size)
             val subtitle = listOfNotNull(album.year?.toString(), songs).joinToString(separator)
             CoverEntry(
                 cover = album.cover,
+                missing = R.drawable.cover_missing_album,
                 title = album.title,
                 subtitle = subtitle,
                 asGrid = asGrid,
@@ -849,6 +924,23 @@ fun ArtistAlbumsScreen(
                     { navigate(Route.AlbumDetail, album.id) }
                 },
             )
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        if (picks.active) {
+            SelectionBar(Tab.Albums, albums, chosen, { it.id }, { it.available }, { it.songs })
+        } else {
+            val beside: (@Composable () -> Unit)? = if (landscape) { { BarHeader(top, dimmed = false) } } else null
+            TitleBar(artist.name, onBack, beside = beside) {
+                SortButton(SortPlace.ArtistAlbums, order, sort)
+                ViewToggle(asGrid, toggleGrid)
+            }
+        }
+        if (landscape) {
+            list(StillFrame)
+        } else {
+            UnderHeader(top, place, dimmed = picks.active) { list(place.frame) }
         }
     }
 }
@@ -931,6 +1023,8 @@ fun <T> Catalog(
     state: LazyGridState,
     key: (T) -> String,
     label: ((T) -> String)? = null,
+    // Spec 048, REQ-4 REQ-6
+    frame: ListFrame? = null,
     entry: @Composable (T) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
@@ -938,12 +1032,19 @@ fun <T> Catalog(
             columns = GridCells.Fixed(if (asGrid) 2 else 1),
             modifier = Modifier.fillMaxSize(),
             state = state,
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp + (frame?.beyond ?: 0.dp)),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(if (asGrid) 14.dp else 4.dp),
         ) {
+            if (frame != null) {
+                item(key = "top", span = { GridItemSpan(maxLineSpan) }, contentType = "top") {
+                    Spacer(Modifier.height(frame.lead))
+                }
+            }
             sections.forEach { (heading, entries) ->
-                if (heading == null) {
+                if (heading == null && frame != null) {
+                    Unit
+                } else if (heading == null) {
                     item(key = "top", span = { GridItemSpan(maxLineSpan) }, contentType = "top") { Spacer(Modifier) }
                 } else {
                     stickyHeader(key = "heading:$heading", contentType = "heading") { LetterHeading(heading) }
@@ -952,7 +1053,10 @@ fun <T> Catalog(
             }
         }
         // Spec 002, REQ-50
-        if (label != null) FastScroll(state) { sections.labelAt(it, label) }
+        if (label != null) {
+            val before = if (frame != null && sections.firstOrNull()?.first != null) 1 else 0
+            FastScroll(state, below = frame?.beyond ?: 0.dp) { sections.labelAt((it - before).coerceAtLeast(0), label) }
+        }
     }
 }
 
@@ -986,6 +1090,7 @@ fun CoverEntry(
     covers: List<File>? = null,
     heart: Dp? = null,
     mark: Mark? = null,
+    @DrawableRes missing: Int = R.drawable.cover_missing,
     selected: Boolean? = null,
     onHold: (() -> Unit)? = onOptions,
     onClick: (() -> Unit)?,
@@ -1033,9 +1138,9 @@ fun CoverEntry(
                     },
                 ) {
                     if (covers != null) {
-                        PlaylistCover(covers, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, heart = heart)
+                        PlaylistCover(covers, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, heart = heart, missing = missing)
                     } else {
-                        Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed)
+                        Cover(cover, Modifier.fillMaxWidth().aspectRatio(1f), radius = 10.dp, greyed = greyed, missing = missing)
                     }
                     if (selected == true) Box(Modifier.fillMaxWidth().aspectRatio(1f).darkened(10.dp))
                 }
@@ -1058,7 +1163,7 @@ fun CoverEntry(
             selected = selected,
             trailing = { options() },
         ) {
-            FavoriteCover(favorite, small = true) { Cover(cover, Modifier.size(56.dp), greyed = greyed) }
+            FavoriteCover(favorite, small = true) { Cover(cover, Modifier.size(56.dp), greyed = greyed, missing = missing) }
         }
     }
 }

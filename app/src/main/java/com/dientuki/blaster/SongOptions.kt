@@ -186,6 +186,7 @@ fun OptionsSheet(
     covers: List<File>? = null,
     heart: Dp? = null,
     mark: Mark? = null,
+    @DrawableRes missing: Int = R.drawable.cover_missing,
     pictured: Boolean = true,
     favoriteUndoable: Boolean = false,
     notices: SnackbarHostState? = null,
@@ -203,9 +204,9 @@ fun OptionsSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (covers != null) {
-                    PlaylistCover(covers, Modifier.size(48.dp), heart = heart)
+                    PlaylistCover(covers, Modifier.size(48.dp), heart = heart, missing = missing)
                 } else if (pictured) {
-                    Cover(cover, Modifier.size(48.dp))
+                    Cover(cover, Modifier.size(48.dp), missing = missing)
                 }
                 TwoLines(title, subtitle, Modifier.weight(1f), titleLines = SONG_TITLE_LINES, mark = mark)
                 Row {

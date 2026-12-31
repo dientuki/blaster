@@ -89,7 +89,15 @@ private fun songFileOf(context: Context, song: Song): SongFile? =
 private fun Header(album: Album) {
     CollectionHeader(
         title = album.title,
-        cover = { Cover(album.cover, Modifier.size(132.dp), radius = 10.dp, greyed = !album.available) },
+        cover = {
+            Cover(
+                album.cover,
+                Modifier.size(132.dp),
+                radius = 10.dp,
+                greyed = !album.available,
+                missing = R.drawable.cover_missing_album,
+            )
+        },
     ) {
         Text(
             text = album.artists.joinToString(stringResource(R.string.detail_separator)),

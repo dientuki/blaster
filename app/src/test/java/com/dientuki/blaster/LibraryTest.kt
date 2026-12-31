@@ -53,6 +53,14 @@ class LibraryTest {
         assertEquals(listOf(compilation, ownAlbum), artist("Marea").albums)
     }
 
+    // Spec 048, REQ-8
+    @Test
+    fun anArtistsCoversStartWithTheirOwnAlbumsAndAGenresKeepTheAlbumOrder() {
+        assertEquals(listOf(ownAlbum, compilation), artist("Marea").coverOrder)
+        val genre = library.genres.single { it.name == "Indie" }
+        assertEquals(genre.albums, genre.coverOrder)
+    }
+
     // Spec 002, REQ-55
     @Test
     fun anArtistPlaysTheirOwnSongsAlbumByAlbum() {

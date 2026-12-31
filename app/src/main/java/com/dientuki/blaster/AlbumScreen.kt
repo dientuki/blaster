@@ -118,7 +118,13 @@ private fun AlbumHeader(album: Album, onPlay: () -> Unit, onShuffle: () -> Unit,
         title = album.title,
         cover = {
             FavoriteCover(isFavorite(album.songs)) {
-                Cover(album.cover, Modifier.size(132.dp), radius = 10.dp, greyed = !album.available)
+                Cover(
+                    album.cover,
+                    Modifier.size(132.dp),
+                    radius = 10.dp,
+                    greyed = !album.available,
+                    missing = R.drawable.cover_missing_album,
+                )
             }
         },
     ) {
