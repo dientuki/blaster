@@ -266,6 +266,14 @@ fun BlasterApp() {
                                 shuffleOf,
                             )
                         }
+                        // Spec 016, REQ-17
+                        Route.Mix -> library?.let { music ->
+                            val resources = LocalResources.current
+                            val cards = remember(music, mixes, resources) { music.mixCards(mixes, resources) }
+                            Found(cards, { all -> all.find { it.name.kind.name == screen.argument } }, back) {
+                                MixScreen(it, music, back, navigate, play, shuffle)
+                            }
+                        }
                         // Spec 029, NFR-4
                         Route.Library -> library?.let { LibraryScreen(visit, navigate, play, shuffle, playAlbum, shuffleAlbum) }
                         Route.ArtistAlbums -> Found(library, { it.artist(screen.argument) }, back) { artist ->

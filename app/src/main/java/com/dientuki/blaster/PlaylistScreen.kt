@@ -75,6 +75,7 @@ fun PlaylistScreen(
     swipesRight: Boolean = true,
     swipedOut: ((Song) -> SwipeOut)? = null,
     playlistId: Long? = null,
+    shareable: Boolean = true,
 ) {
     var order by remember(paths) { mutableStateOf(paths) }
     val unknownArtist = stringResource(R.string.unknown_artist)
@@ -105,13 +106,15 @@ fun PlaylistScreen(
         } else {
             // Spec 038, REQ-12 REQ-15
             TitleBar("", onBack) {
-                IconAction(
-                    R.drawable.ic_share,
-                    stringResource(R.string.playlist_export),
-                    enabled = known && songs.isNotEmpty(),
-                ) {
-                    scope.launch {
-                        if (!sharePlaylist(context, name, order, library, app.unknownArtists)) app.exportFailed()
+                if (shareable) {
+                    IconAction(
+                        R.drawable.ic_share,
+                        stringResource(R.string.playlist_export),
+                        enabled = known && songs.isNotEmpty(),
+                    ) {
+                        scope.launch {
+                            if (!sharePlaylist(context, name, order, library, app.unknownArtists)) app.exportFailed()
+                        }
                     }
                 }
             }
@@ -291,6 +294,35 @@ fun UserPlaylistScreen(
             move = { path, to -> app.playlists.move(playlist.id, path, to).await() },
             delete = { app.playlists.delete(playlist.id) },
         ),
+    )
+}
+
+// Spec 002, REQ-92
+// Spec 016, REQ-1 REQ-17
+@Composable
+fun MixScreen(
+    mix: MixCard,
+    library: Library,
+    onBack: () -> Unit,
+    navigate: (Route, String) -> Unit,
+    play: PlayQueue,
+    shuffle: ShuffleQueue,
+) {
+    val paths = remember(mix) { mix.songs.map { it.path } }
+    PlaylistScreen(
+        name = mix.title,
+        paths = paths,
+        library = library,
+        emptyText = 0,
+        cover = {
+            SavePicture(mix.covers)
+            PlaylistCover(mix.covers, Modifier.size(132.dp), radius = 10.dp)
+        },
+        onBack = onBack,
+        navigate = navigate,
+        play = { songs, from -> play(songs, from, mix.name) },
+        shuffle = { songs -> shuffle(songs, mix.name) },
+        shareable = false,
     )
 }
 

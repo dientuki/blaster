@@ -1,7 +1,7 @@
 ---
 title: Mixes — Implementation Plan
-spec_version: 0.3.0
-last_updated: 2026-12-25
+spec_version: 0.6.0
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -41,6 +41,12 @@ Working it out from the date alone was the alternative; it would change in the m
 `play` of `BlasterApp`, which already filters, ends a radio and opens Now playing; `Library.heardSongs`; `saving`; the
 `settings` DataStore; the ID3 list of `Id3Genres.kt`.
 
+**Opening a mix (REQ-17, added on 2026-12-31)** reuses the screen of a playlist. A new route of Home, `Mix`, carries the kind
+of the mix, of which there is one at most, and `MixScreen` hands its songs to `PlaylistScreen` with no share, delete or handles. The
+songs come from the same `mixCards` that draws the row, so the screen and the card cannot differ. The mixes are renewed only with Home
+on screen, so an open mix does not change; one left with fewer than 10 songs is no longer found, and its screen closes as that of a deleted
+playlist does. A screen of its own was the alternative: it would repeat the header, the rows, the swipe and the selection.
+
 ## New Concepts
 
 | Concept | What it is | Closest equivalent |
@@ -70,11 +76,13 @@ Kotlin files are in `app/src/main/java/com/dientuki/blaster/`, tests in `app/src
 | `BlasterApp.kt` | Modified | Holds the mixes and hands them to Home |
 | `MockHome.kt` | Deleted | — |
 | `res/values/strings.xml` | Modified | The three `mock_` strings go; `mix_decade` takes a number |
+| `Navigation.kt` | Modified | The route `Mix` (REQ-17) |
+| `PlaylistScreen.kt` | Modified | `MixScreen`, and a `PlaylistScreen` that may have no share button (REQ-17) |
 | `ListeningTest.kt`, `MixesTest.kt` | New | See Tests |
-| `docs/spec/features/002-navigable-interface/spec.md` | Modified | REQ-58 and `mix_decade` |
+| `docs/spec/features/002-navigable-interface/spec.md` | Modified | REQ-58 and `mix_decade`; REQ-92, the screen of a mix (REQ-17) |
 | `CLAUDE.md`, `docs/discovery.md`, `docs/pending.md` | Modified | The new files, the version of the database, the scope, what is left to check |
 
-The mockup already draws the row and its sheet: no drawn screen changes.
+The mockup already draws the row and its sheet. The screen of a mix is added to `docs/mockup/index.html`, and to its `README.md` (REQ-17).
 
 ## Steps
 
@@ -92,6 +100,8 @@ The mockup already draws the row and its sheet: no drawn screen changes.
    strings. How many mixes were made and in how long is logged. Provable with `bin/build` and `bin/lint`.
 7. **Phone**: the pass under Verification.
 8. Update `CLAUDE.md` and `docs/pending.md`, and tick the criteria seen holding.
+9. REQ-17: specs `002` and `039` and the mockup first; then the route, `MixScreen` and the tap of the card. Provable with `bin/build`,
+   `bin/test` and `bin/lint`; that it opens and plays nothing, on the emulator or the phone.
 
 Step 3 needs 2; 5 needs 4; 6 needs 1, 2 and 5. Steps 2 and 4 are independent.
 
@@ -111,6 +121,8 @@ step 6.
 - **A second likeness, or changing the one of `009`**: `Radio.kt` is not touched.
 - **A limit, a cleaning or a button for what was heard**: the user wants it kept forever.
 - **A "loading" card, a message for a missing mix, or any new string**: the row just is not there.
+
+- **Sharing, renaming, reordering or taking songs out of a mix** (REQ-17): its screen shows and plays, no more.
 
 ## Data Model
 
@@ -141,6 +153,7 @@ day and its date.
 | The phone's clock goes back | The mixes would last more than 12 hours | A date in the future counts as due |
 | Reading or saving what was heard fails | The app would close with the music | `saving` and the log. The four mixes that need it are not made, Never played included: it would lie |
 | An older APK installed over this one | It closes on opening | Never go back; `CLAUDE.md` says it |
+| A mix is no longer there while its screen is open (REQ-17) | A screen with no songs | `Found` goes back to Home |
 | SD card out, folder removed, rotation, call | — | Filtered when shown and again by `playQueue`; the saved state survives rotation; a call pauses, and paused time is not counted |
 
 ## Tests
@@ -169,7 +182,7 @@ No fixture is loaded: the feature reads no tag.
   - renewal: nothing changes before 12 hours, everything after, only the artist past midnight, and nothing while Home stays;
   - with no listenings to read, the four mixes that need them are missing and the rest are there.
 
-Not tested on the JVM, for needing Android: the migration, the queries, the calls from the service and the saved state.
+Not tested on the JVM, for needing Android: the migration, the queries, the calls from the service, the saved state and the screen of a mix (REQ-17).
 They are in the pass on the phone. The limit of 30 days is applied by the pure rule; the query only spares reading more.
 
 ## Verification
@@ -189,10 +202,10 @@ On the phone, having noted the favorites, the playlists, the last queue and the 
 1. Install over the current version. The four are as before, and nothing is scanned again (AC-10).
 2. Open Home before playing anything: it shows and scrolls at once and the row arrives. Because you played, Not heard in a
    while and On repeat are missing; Never played is there (AC-3, AC-11). Read in the log how long the mixes took.
-3. Tap the genre mix: Now playing opens, and the queue holds 10 to 50 songs of that genre, none twice. Go back: the same
+3. Play the genre mix from its sheet: the queue holds 10 to 50 songs of that genre, none twice. Go back: the same
    cards; the same after turning the phone and visiting another app. Skip to the last song: playback stops there
    (AC-1, AC-8).
-4. Tap the decade mix and look at the years in Information (AC-5). Use the three options of its sheet (AC-7).
+4. Open the decade mix and look at the years in Information (AC-5). Use the three options of its sheet (AC-7).
 5. Play a song past its half, skip another after 20 seconds, seek a third to its end, and let two crossfade with the phone
    locked and the app closed: the log has the first and the two of the crossfade, and not the others (REQ-9, NFR-5).
 6. Close the app from recents, force-stop it and open it: Because you played names one of those songs and opens with it
@@ -202,6 +215,8 @@ On the phone, having noted the favorites, the playlists, the last queue and the 
 8. With songs of the SD card in a mix, eject it: they leave the mix, and it plays with no notice. Put it back: they return
    (AC-4, NFR-3).
 9. Remove the folders from Blaster and open Home: no row, no crash. Add them again (AC-6). This deletes no file.
+10. With music playing, tap a mix: its songs show and the music goes on. Tap a song: the mix plays from it. Go back: the same cards (AC-16).
+    With the mix open, eject the card its songs are on: they leave the list, or the screen closes with fewer than 10 left (NFR-3).
 
 On repeat needs 10 songs heard three times each, and comes with normal use. Not heard in a while cannot be seen before 90
 days; until then its test stands for it. Both go to `docs/pending.md`.

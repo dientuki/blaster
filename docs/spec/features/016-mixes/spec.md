@@ -1,8 +1,8 @@
 ---
 title: Mixes
-spec_version: 0.5.0
+spec_version: 0.6.0
 created_at: 2026-12-25
-last_updated: 2026-12-29
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -14,11 +14,13 @@ Spec `002` draws Home with a "For you" row of eight mixes (REQ-58). Since spec `
 row left: tapping a mix does nothing. The app does not know what a mix holds, and it keeps only the last time
 each song started (019, REQ-4), so it cannot tell what is heard often from what was skipped once.
 
-Once this ships, the user opens Home, taps a mix and hears a queue built from their own library, from
+Once this ships, the user opens Home, opens a mix and hears a queue built from their own library, from
 its tags and from what they have listened to. Nothing leaves the phone.
 
 This spec delivers only that row and the record of what was heard that it needs, decided by the user on
 2026-12-25. How the row, its cards and their sheet look is in spec `002` (Article XIV).
+
+**Extended on 2026-12-31**, by the user: tapping a mix opens its songs in place of playing it, as the other covers of Home do (REQ-17).
 
 `docs/discovery.md` lists neither mixes nor a record of each time a song was heard: approving this spec
 widens the scope on purpose.
@@ -32,11 +34,11 @@ widens the scope on purpose.
 
 **Every mix**
 
-- [x] **REQ-1 (A queue)**: Tapping a mix, or Play in its sheet, must replace the queue with its songs, play
-      the first and stay on Home (002, REQ-66). No song is there twice, and only songs that can be played at that moment
+- [x] **REQ-1 (A queue)**: Play in the sheet of a mix or on its screen (REQ-17) must replace the queue with its songs, play
+      the first and stay on the screen in view (002, REQ-66). No song is there twice, and only songs that can be played at that moment
       go in (007, REQ-7). It ends with its last song, and "Similar songs" can carry it on. Nothing is
       saved: it is not a playlist. Shuffle can be turned on, as 002, REQ-29 says for any queue
-      but a radio (changed on 2026-12-28 for spec `034`).
+      but a radio (changed on 2026-12-28 for spec `034`). Until 2026-12-31 tapping the card did this too.
 - [x] **REQ-2 (Renewal)**: The mixes must be made again each time the app is opened, in the sense of
       019, REQ-9 (closed from recents and opened, also when music went on playing meanwhile), and every 12 hours
       after that while the app goes on, for whoever listens all day without closing it. Between renewals a mix
@@ -52,6 +54,9 @@ widens the scope on purpose.
       (REQ-8). Until 2026-12-28 it was that of one album.
 - [x] **REQ-15 (Options)**: Play next, Add to queue and Add to playlist in the sheet of a mix must do with
       its songs, in the mix's order, what they do with those of an album (002, REQ-53; 008, REQ-4 and REQ-5).
+- [x] **REQ-17 (Seeing its songs)**: Tapping a mix must open its songs, as with the albums and playlists of Home, and play nothing. What the screen has is in
+      spec `002` (REQ-92). It must hold the same songs, in the same order, as playing it from its sheet, and must not
+      change while it is open, except as NFR-3 says. Added by the user on 2026-12-31.
 - [x] **REQ-16 (No made-up mixes)**: No made-up mix may remain in the app, nor any `mock_` string.
 
 **From the tags**
@@ -134,7 +139,7 @@ installed, no older APK may be installed over it.
 
 ## Acceptance Criteria
 
-- [x] **AC-1**: Given a library with several genres, when the user taps the genre mix, then between 10 and 50
+- [x] **AC-1**: Given a library with several genres, when the user plays the genre mix, then between 10 and 50
       songs play, all of the genre in the card's name, with no song twice, and playback stops after the last.
 - [x] **AC-2**: Given a song played past its half, when the app is closed from recents, its process ends and it
       is opened again, then "Because you played" is there, names a song heard before, and opens with it.
@@ -166,6 +171,9 @@ installed, no older APK may be installed over it.
       with a seek past the half, played twice in a row, and with no known length.
 - [x] **AC-14**: `bin/test` passes tests of when the mixes are renewed: not before 12 hours, once after them,
       and not while Home is on screen; and of the artist, the same through a day and another the next.
+- [x] **AC-16**: Given a mix on Home, when its card is tapped, then its songs show under its cover and name, and what sounded goes on; tapping one of them
+      plays the mix from it, and back returns to Home with the same cards.
+      *Seen on the emulator with Android 11, 2026-12-31.*
 - [x] **AC-15**: `bin/build`, `bin/test` and `bin/lint` exit 0, `grep -rn "mock_" app/src/main` returns
       nothing, and the merged release manifest gains no permission.
 
@@ -178,7 +186,6 @@ This feature reads no new tag, so it owes no new fixture (Article IX).
 - **Counting what History already holds.** It has neither how many times nor whether a song was skipped, so
   the mixes start from nothing: an album in History can still be in Never played.
 - **How Home looks.** Spec `002`.
-- **Opening a mix to see its songs.** Its card plays it; the queue shows them.
 - **A mix that goes on by itself.** By the user's decision on 2026-12-25: "Similar songs" does that.
 - **Clearing or limiting what was heard.** By the user's decision on 2026-12-25.
 - **Favorites as a source.** Left out by the user on 2026-12-25.

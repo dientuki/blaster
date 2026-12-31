@@ -75,7 +75,7 @@ None. The artist of the day is already kept, with its day, among the preferences
 - [x] **AC-2**: Given an album newer than the rest just copied to `music dev`, when the user refreshes Home and touches nothing else, then it becomes the
       first of Recently added.
 - [x] **AC-3**: Given a library with many albums and genres, when the user refreshes, then Random holds five albums that were not in it and For you other mixes within 2
-      seconds, both rows from their first card, and tapping a mix plays what its card says.
+      seconds, both rows from their first card, and playing a mix plays what its card says.
 - [x] **AC-4**: Given enough new files for the scan to take a while, when the user refreshes, then For you and Random change while the bar is still in
       sight, and do not change again when it goes away.
 - [x] **AC-5**: Given Artist of the day, when the user refreshes, then its songs are mostly those of another artist; after closing the app from recents

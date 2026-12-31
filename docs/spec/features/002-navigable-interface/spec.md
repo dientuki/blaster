@@ -1,8 +1,8 @@
 ---
 title: Navigable Interface
-spec_version: 0.76.0
+spec_version: 0.77.0
 created_at: 2026-12-24
-last_updated: 2026-12-30
+last_updated: 2026-12-31
 status: Approved
 ---
 
@@ -54,7 +54,7 @@ which controls appear. Where it and this spec differ, the spec wins.
       - **For you**: cards of mixes, drawn like those of Random but with a cover made of several (REQ-73), the mix's name alone, in up
         to two lines, and an options button. In order: Because you played a song, Never played, a
         genre, a decade, Artist of the day, Together (songs by more than one artist), Not heard in a
-        while, and On repeat. Tapping one plays its mix; the button opens a sheet headed by the same cover, with Play, Play
+        while, and On repeat. Tapping one opens it (REQ-92), and until 2026-12-31 played it; the button opens a sheet headed by the same cover, with Play, Play
         next, Add to queue and Add to playlist. A mix with fewer than 10 songs is not there. What each mix
         holds, and the record of what was heard that some of them need, are in spec `016`.
       - **Recently added**: up to 7 albums, those last added to the library, newest first.
@@ -507,6 +507,9 @@ which controls appear. Where it and this spec differ, the spec wins.
       the playlist and says that the music files are not touched; then the screen is left, and what sounds goes
       on. It belongs to Playlists. Added on 2026-12-25, for spec `008`. Its title bar has the share button of REQ-57:
       2026-12-28, for spec `038`. Swiping a song to the left takes it out (REQ-87): 2026-12-30, for spec `046`.
+- [x] **REQ-92 (A mix)**: A mix of For you must open a screen like that of REQ-57, headed by its cover (REQ-73), its name, song count, Play and
+      shuffle, with its songs in the mix's order. Tapping one plays the mix from it. Nothing there shares, deletes, renames or reorders the mix, nor takes a song
+      out of it. It belongs to Home. A mix that is no longer there closes its screen. Added by the user on 2026-12-31, for spec `016`.
 - [x] **REQ-73 (Cover of a playlist)**: The cover of a playlist, in Playlists and on its screen, must be a square made of up to 4 different
       covers of its songs, with no gap between them: where two meet, one fades into the other over 6% of the side of the square. With 4, each takes a quarter, whole and scaled down: first and second on
       top, third and fourth under them. With 3, each is as large as the square and only a part of it is seen, cut by three lines from
@@ -1193,7 +1196,7 @@ REQ-63 is checked by the acceptance criteria of spec `028`.
 REQ-65 and REQ-66, and what changed with them in REQ-1, REQ-3, REQ-4 and REQ-12, are checked by the acceptance criteria of spec `029`.
 REQ-67 is checked by the acceptance criteria of spec `022`.
 REQ-69, and Shuffle in REQ-53, are checked by the acceptance criteria of spec `032`; what changed in REQ-33 on 2026-12-27, by those of `031`; REQ-70 and REQ-71, by those of `033`; what changed on 2026-12-28 in REQ-5, REQ-14, REQ-15, REQ-29 and REQ-30, by those of `034`; REQ-73 and REQ-74, by those of `036`; REQ-75, REQ-76 and what changed with them in REQ-20 and REQ-69, by those of `037`; REQ-78, by those of `039`; REQ-79 and REQ-80, by those of `040`; REQ-81, by those of `041`; REQ-82, REQ-83 and what changed on 2026-12-29 in REQ-18, REQ-55, REQ-61 and REQ-71 for smart playlists, by those of `042`; and so is Playlists in REQ-58 and REQ-20; REQ-84 and Statistics in REQ-20, by those of `043`; REQ-85 and what changed in REQ-15 on 2026-12-30, by those of `044`; the other REQ-85, and what changed for it in REQ-13 and REQ-22, by those of `045`; REQ-87, REQ-88 and what changed with them on 2026-12-30 in REQ-15, REQ-32, REQ-53, REQ-55, REQ-57, REQ-60, REQ-71 and REQ-84, by those of `046`.
-REQ-90 and REQ-91, and what changed with them on 2026-12-30 in REQ-5, REQ-9, REQ-25, REQ-49, REQ-64 and REQ-67, are checked by the acceptance criteria of spec `047`; REQ-89 and the two covers of REQ-47, by those of `048`.
+REQ-90 and REQ-91, and what changed with them on 2026-12-30 in REQ-5, REQ-9, REQ-25, REQ-49, REQ-64 and REQ-67, are checked by the acceptance criteria of spec `047`; REQ-89 and the two covers of REQ-47, by those of `048`; REQ-92, by those of `016`.
 REQ-68 is checked by the acceptance criteria of spec `025`, and what REQ-20 says of Home screen, Errors and Backup by those of
 specs `023`, `024` and `035`.
 

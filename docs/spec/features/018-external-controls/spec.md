@@ -222,3 +222,16 @@ No new text. A failed song and a folder out of reach use the notices of specs `0
     starts playing. Blaster could be started by the restart itself, but it would have to pretend to play, so it is not done.
     Playing anything once in Blaster mends it until the next restart. Whether the phone does the same is in
     `docs/pending.md`.
+- **BUG-5** — **Open. 2026-12-31: a headphones' button does nothing after Bluetooth is turned on with the music playing.**
+  Seen once by the user, on the phone of record with Blaster 0.2.0-beta.6 and Shokz OpenRun Pro.
+  - Steps: with the headphones on and Bluetooth off, play music on the speaker, turn Bluetooth on, wait for the music to
+    move to the headphones, and press their button.
+  - Seen, from 13:50:58 to 13:51:53: the music sounds in the headphones and the button does nothing. The log has no
+    `MediaSessionService: Sending KeyEvent`, so Android sent no key to any app. The audio connection had dropped once
+    while connecting (13:50:52) and come back 4 seconds later. After the headphones reconnected, play worked (13:52:14).
+  - Not reproduced: with the same steps at 14:54 the connection did not drop, and Blaster obeyed the three keys recorded:
+    pause, play and pause.
+  - Cause: not known. The key is lost before Blaster, in the headphones or in Android's Bluetooth; that the dropped
+    connection causes it is only a guess. The Bluetooth log of the failure had already been overwritten.
+  - Next time: without reconnecting the headphones, save `bin/adb logcat -d` at once, and try the button with another
+    player. Reconnecting the headphones may mend it, as it did that time.

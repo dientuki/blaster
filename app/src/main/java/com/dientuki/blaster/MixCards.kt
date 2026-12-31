@@ -32,7 +32,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-class MixCard(val title: String, val covers: List<File>, val songs: List<Song>, val name: QueueName)
+class MixCard(val title: String, val covers: List<File>, val songs: List<Song>, val name: QueueName.OfMix)
 
 // Spec 016, REQ-3 REQ-4 NFR-3
 // Spec 036, REQ-8
@@ -47,7 +47,7 @@ fun Library.mixCards(mixes: MixSet?, resources: Resources): List<MixCard> =
 // Spec 002, REQ-58
 // Spec 036, REQ-14
 @Composable
-fun MixRow(cards: List<MixCard>, cardWidth: Dp, edge: Dp, onPlay: (MixCard) -> Unit, onOptions: (MixCard) -> Unit) {
+fun MixRow(cards: List<MixCard>, cardWidth: Dp, edge: Dp, onOpen: (MixCard) -> Unit, onOptions: (MixCard) -> Unit) {
     val list = rememberLazyListState()
     SavePictures(list, cards) { cards.map { it.covers } }
     LazyRow(state = list, contentPadding = PaddingValues(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -62,7 +62,7 @@ fun MixRow(cards: List<MixCard>, cardWidth: Dp, edge: Dp, onPlay: (MixCard) -> U
                     titleLines = 2,
                     onOptions = { onOptions(card) },
                 ) {
-                    onPlay(card)
+                    onOpen(card)
                 }
             }
         }
