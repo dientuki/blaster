@@ -184,6 +184,17 @@ No spec yet. Reads the `.m3u8` files Perceptor puts at the root of the device fo
 and shows them beside the ones made in the app. They are never modified (Article II). It was part of
 spec `008` until the user took it out on 2026-12-24.
 
+## Later: going on when headphones are connected again
+
+No spec yet. When the headphones in use are disconnected, the music pauses, and connecting them again would make it go on
+from where it was. Musicolet and VLC do it. The user asked to note it down on 2026-12-31.
+
+- Only if the disconnection is what paused it. After a pause of the user's, connecting headphones must start nothing.
+- It goes against `001`, REQ-11, and `018`, NFR-5, which its spec has to change. `045` left it out for that reason.
+- `040` already goes on when headphones are connected, but only while the music waits for sound.
+- To decide: for how long after the disconnection it still goes on (10 minutes proposed), and whether it has a switch in
+  Settings (proposed).
+
 ## Later: own sync instead of Syncthing-Fork
 
 Not for the first version. Start with Syncthing + SAF as above.
