@@ -212,5 +212,13 @@ No new text. A failed song and a folder out of reach use the notices of specs `0
   - Seen: silence, and `ActivityManager: Unable to start service Intent { act=android.intent.action.MEDIA_BUTTON ...
     cmp=ComponentInfo{com.dientuki.blaster.dev/com.dientuki.blaster.PlaybackService} } U=0: not found`.
     `settings get secure media_button_receiver` holds `ComponentInfo{...}` around the component's name.
-  - Cause, not confirmed: Android 11 seems to save that name in a form it cannot read back, so the fault would be
-    Android's. Not tried on the phone.
+  - Cause, confirmed on 2026-12-31: Android's. Android 11 saves the receiver with `ComponentName.toString()`, which gives
+    `ComponentInfo{...}`, and reads it back with `ComponentName.unflattenFromString()`, which takes that for part of the
+    package's name. Android 12 writes it with `flattenToString()`
+    (<https://android.googlesource.com/platform/frameworks/base/+/refs/heads/android11-release/services/core/java/com/android/server/media/MediaButtonReceiverHolder.java>).
+  - Reproduced on 2026-12-31 on the emulator with Android 11: after the restart the log says it sends the key `to the
+    restored intent ComponentInfo{ComponentInfo{...PlaybackService}}`, and then `not found`.
+  - Why it stays open: no app can have a package with that name, and what Android holds changes only when an app's session
+    starts playing. Blaster could be started by the restart itself, but it would have to pretend to play, so it is not done.
+    Playing anything once in Blaster mends it until the next restart. Whether the phone does the same is in
+    `docs/pending.md`.
