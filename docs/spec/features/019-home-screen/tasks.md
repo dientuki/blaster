@@ -169,6 +169,11 @@ On 2026-12-25 the user left the feature at this point and asked to record what C
 criteria are not ticked, each with its reason, so T010 to T014 and T016 stay open and `spec.md` and `plan.md`
 stay `Approved`. What is left is in `docs/pending.md`.
 
+## Bug fixes
+
+- [x] **BUG-1** `[app]` Keep the date each file had when first found, and order songs added together by it (2026-12-31).
+      *Done when:* `bin/test`, `bin/lint` and `bin/build` pass and AC-12 is seen holding on the phone. Seen.
+
 ## Blocked
 
 Anything stopped on rather than worked around. Empty is the normal state; a non-empty entry is a

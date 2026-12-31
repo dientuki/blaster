@@ -122,6 +122,7 @@ applies to step 5.
 | :-- | :-- | :-- |
 | `PlaylistDatabase`, 3 to 4 | New table `heard`: `path`, primary key, and `at`, when it was last heard, in milliseconds | `@AutoMigration(from = 3, to = 4)`. The other tables are not touched. The hold of Article VIII does not cover it |
 | `LibraryDatabase`, 2 to 3 | New column `track.added`, not null, in milliseconds | Database wiped on upgrade (Article VIII on hold). The first opening scans everything again, about 8 minutes for the user's 5,941 songs |
+| `LibraryDatabase`, 4 to 5 (BUG-1, 2026-12-31) | New column `track.firstModified`, not null: the date of the file when first found | `Migration(4, 5)`, existing rows take their `modified`; `LibraryMigrationTest`. The scan after it is not a first one (`isFirstScan`) |
 
 Hearing a song again replaces its row. The order is that of `at`.
 
