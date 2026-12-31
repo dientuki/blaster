@@ -48,7 +48,7 @@ REQ-25, REQ-46 and REQ-50. The mockup draws it.
 - [ ] **REQ-6 (Albums of an artist)**: Must be ordered by year only, newest first at the start; today they are by
       title. Decided by the user on 2026-12-26.
 - [ ] **REQ-7 (Ties)**: Entries that tie must follow each other by name, always in the same order. By date
-      added, the date of the file decides first (spec `019`, REQ-6), so Albums agrees with Recently added.
+      added, the date the file had when first found decides first (`019`, REQ-6), so Albums agrees with Recently added.
       Only the year of an album is known, not its month or day.
 - [ ] **REQ-8 (Missing data)**: Entries without the value of the order, such as an album with no year, must go
       last, in both directions.

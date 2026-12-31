@@ -106,6 +106,15 @@ class ScanPlanTest {
         assertEquals(42, dateAdded(42, tagged, firstScan = false, scanTime = 5000))
     }
 
+    // Spec 019, REQ-6
+    @Test
+    fun `takes a scan as the first only after a wipe or with none before`() {
+        assertEquals(true, isFirstScan(null))
+        assertEquals(true, isFirstScan(3))
+        assertEquals(false, isFirstScan(4))
+        assertEquals(false, isFirstScan(LIBRARY_VERSION))
+    }
+
     private fun plan(
         listed: List<ScanFile>,
         tracks: List<KnownTrack> = emptyList(),

@@ -10,8 +10,8 @@ class SortingTest {
         listOf(
             album("Delta", year = 1999, added = 3),
             album("Alpha", year = null, added = 1),
-            album("Echo", year = 2020, added = 2, modified = 1),
-            album("Bravo", year = 1999, added = 2, modified = 2),
+            album("Echo", year = 2020, added = 2, firstModified = 1),
+            album("Bravo", year = 1999, added = 2, firstModified = 2),
             album("Charlie", year = null, added = 4),
         ),
     ).albums
@@ -44,9 +44,9 @@ class SortingTest {
     fun `orders songs by name and by date added, ties by name in both directions`() {
         val songs = listOf(
             song("Alpha", added = 1),
-            song("Bravo", added = 2, modified = 5),
-            song("Charlie", added = 2, modified = 9),
-            song("Delta", added = 2, modified = 5),
+            song("Bravo", added = 2, firstModified = 5),
+            song("Charlie", added = 2, firstModified = 9),
+            song("Delta", added = 2, firstModified = 5),
         )
         fun titles(order: Order) = songs.songsIn(order).map { it.title }
 
@@ -148,9 +148,9 @@ class SortingTest {
         assertEquals(Order(SortBy.Year), SortPlace.ArtistAlbums.orderFrom(Order(SortBy.Name, true).saved()))
     }
 
-    private fun song(title: String, added: Long = 0, modified: Long = 0) =
-        Song(id = title, title = title, artists = listOf("Nina"), added = added, modified = modified)
+    private fun song(title: String, added: Long = 0, firstModified: Long = 0) =
+        Song(id = title, title = title, artists = listOf("Nina"), added = added, firstModified = firstModified)
 
-    private fun album(title: String, year: Int?, added: Long, modified: Long = 0) =
-        Album(title, title, listOf("Nina"), year, emptyList(), null, listOf(song(title)), added, modified)
+    private fun album(title: String, year: Int?, added: Long, firstModified: Long = 0) =
+        Album(title, title, listOf("Nina"), year, emptyList(), null, listOf(song(title)), added, firstModified)
 }

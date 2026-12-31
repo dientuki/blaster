@@ -43,15 +43,15 @@ fun List<Album>.albumsIn(order: Order): List<Album> =
             val years = compareBy<Album> { it.year }
             sortedWith(compareBy<Album> { it.year == null }.then(if (order.reversed) years else years.reversed()))
         }
-        SortBy.Added -> byDateAdded(order, { it.added }, { it.modified })
+        SortBy.Added -> byDateAdded(order, { it.added }, { it.firstModified })
     }
 
 // Spec 021, REQ-5 REQ-7
 fun List<Song>.songsIn(order: Order): List<Song> =
-    if (order.by == SortBy.Added) byDateAdded(order, { it.added }, { it.modified }) else byNameIn(order)
+    if (order.by == SortBy.Added) byDateAdded(order, { it.added }, { it.firstModified }) else byNameIn(order)
 
-private fun <T> List<T>.byDateAdded(order: Order, added: (T) -> Long, modified: (T) -> Long): List<T> {
-    val oldestFirst = compareBy(added).thenBy(modified)
+private fun <T> List<T>.byDateAdded(order: Order, added: (T) -> Long, firstModified: (T) -> Long): List<T> {
+    val oldestFirst = compareBy(added).thenBy(firstModified)
     return sortedWith(if (order.reversed) oldestFirst else oldestFirst.reversed())
 }
 

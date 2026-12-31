@@ -252,7 +252,22 @@ class LibraryBuilderTest {
         )
 
         assertEquals(20, library.albums.single().added)
-        assertEquals(200, library.albums.single().modified)
+        assertEquals(200, library.albums.single().firstModified)
+    }
+
+    // Spec 019, REQ-6 AC-12
+    @Test
+    fun `does not move an album whose files were replaced ahead of one added with it`() {
+        val ahead = AlbumKey("Orbits", listOf("Nina"))
+        val behind = AlbumKey("Comets", listOf("Nina"))
+        val library = build(
+            listOf(
+                song("Ahead", albumId = 1, album = ahead, added = 10, modified = 200),
+                song("Replaced", albumId = 2, album = behind, added = 10, modified = 900, firstModified = 100),
+            ),
+        )
+
+        assertEquals(listOf("Orbits", "Comets"), library.recentlyAdded().map { it.title })
     }
 
     // Spec 021, REQ-7
@@ -268,7 +283,7 @@ class LibraryBuilderTest {
 
         assertEquals(
             listOf("Late" to (20L to 100L), "Old" to (10L to 900L)),
-            library.tracks.map { it.title to (it.added to it.modified) },
+            library.tracks.map { it.title to (it.added to it.firstModified) },
         )
     }
 
@@ -359,9 +374,10 @@ class LibraryBuilderTest {
         found: Boolean = true,
         added: Long = 0,
         modified: Long = 0,
+        firstModified: Long = modified,
         albumGain: Double? = null,
     ): ScannedSong {
         val row = SongRow(title, artists, genres, album, track, disc, year, compilation, null, null, albumGain, coverHash)
-        return ScannedSong(++nextId, row, ScanFile(folder, path, 0, modified), albumId, found, added)
+        return ScannedSong(++nextId, row, ScanFile(folder, path, 0, modified), albumId, found, added, firstModified)
     }
 }

@@ -14,9 +14,11 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
-const val LIBRARY_VERSION = 4
+const val LIBRARY_VERSION = 5
 
 @Entity(tableName = "track", indices = [Index("folder", "path", unique = true)])
 data class TrackEntity(
@@ -35,6 +37,8 @@ data class TrackEntity(
     val found: Boolean,
     // Spec 019, REQ-6
     val added: Long,
+    // Spec 019, REQ-6
+    val firstModified: Long,
 )
 
 @Entity(tableName = "album")
@@ -73,7 +77,7 @@ data class AlbumSong(val gainedByFile: Boolean, val gainDb: Double?, val blocks:
 
 data class AlbumArtistName(val albumId: Long, val title: String, val artist: String?)
 
-data class SavedTrack(val id: Long, val added: Long)
+data class SavedTrack(val id: Long, val added: Long, val firstModified: Long)
 
 data class TrackName(val trackId: Long, val name: String)
 
@@ -186,7 +190,7 @@ interface LibraryDao {
                 albumGainDb = track.albumGainDb,
                 coverHash = track.coverHash,
             )
-            ScannedSong(track.id, row, track.file, track.albumId, track.found, track.added)
+            ScannedSong(track.id, row, track.file, track.albumId, track.found, track.added, track.firstModified)
         }
     }
 
@@ -196,7 +200,7 @@ interface LibraryDao {
             .groupBy { it.albumId }
             .mapValues { (_, rows) -> AlbumKey(rows.first().title, rows.mapNotNull { it.artist }) }
 
-    @Query("SELECT id, added FROM track WHERE folder = :folder AND path = :path")
+    @Query("SELECT id, added, firstModified FROM track WHERE folder = :folder AND path = :path")
     suspend fun savedTrack(folder: String, path: String): SavedTrack?
 
     @Query("UPDATE track SET found = 0 WHERE folder = :folder AND path = :path")
@@ -261,6 +265,7 @@ interface LibraryDao {
                 coverHash = song.coverHash,
                 found = true,
                 added = dateAdded(existing?.added, file, firstScan, scanTime),
+                firstModified = existing?.firstModified ?: file.modified,
             ),
         )
         val id = existing?.id ?: inserted
@@ -382,7 +387,16 @@ abstract class LibraryDatabase : RoomDatabase() {
     abstract fun loudness(): LoudnessDao
 }
 
+// Spec 019, REQ-6
+private val keepDatesAndLoudness = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE track ADD COLUMN firstModified INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE track SET firstModified = modified")
+    }
+}
+
 fun openLibraryDatabase(context: Context): LibraryDatabase =
     Room.databaseBuilder(context, LibraryDatabase::class.java, "library")
+        .addMigrations(keepDatesAndLoudness)
         .fallbackToDestructiveMigration(dropAllTables = true)
         .build()
