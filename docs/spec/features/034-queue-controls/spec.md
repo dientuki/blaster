@@ -132,6 +132,10 @@ handle uses `playlist_move_song`, and songs that fail use the notices of `010`.
   seconds each, still loading in parts, Android showed "Soundwave isn't responding": the main thread was handing the
   whole queue to the system's media session. Seen once, on 2026-12-30, on the emulator with Android 11 under load, during
   spec `048`; not seen on the phone. Open.
+  - Not reproduced on 2026-12-31: on the emulator with Android 11, on a host with a load of about 50, a library of 902 songs
+    of five seconds was shuffled from Tracks six times, with "next" after each. Each queue was complete in 2.8 to 5.6 s,
+    with no "isn't responding"; the longest the main thread stopped was 92 frames, about 1.5 s. The system takes 5 s to
+    call an app stuck. No cause was shown, so nothing was changed.
 
 ## Out of Scope
 
