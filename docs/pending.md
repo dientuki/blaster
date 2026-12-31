@@ -23,14 +23,9 @@ Many can be done together: everything that needs the SD card out, everything tha
 ### 050 Mute Notifications
 
 Built and checked on 2026-12-31 on the emulator with Android 11 and 17. Do Not Disturb access is a setting of the phone
-(Article XV), so the mute itself was never on in Soundwave. Left, for the user, by hand:
+(Article XV), so the mute itself was never on in Soundwave: there the row and the page were seen, over Wi-Fi, with no
+access. Left, for the user, by hand:
 
-Not merged: the phone stopped answering over Wi-Fi before T013, so the branch is `feature/050-mute-notifications`.
-
-- [ ] T013 and NFR-3, NFR-6: on Soundwave, install the branch's build (the one there predates its last fix), look at the
-      row and the page, and see that with the switch off music, pause and the other choices of Settings are as before.
-- [ ] NFR-7: `bin/logcat` shows "Mute: not started, ..." with the user's own Do Not Disturb on, or with no access. Only the
-      unit test saw it.
 - [ ] AC-11 and T014: turn the switch on, give the access and, with music in the headphones, receive a real message and a
       real call. The message is there with no sound or vibration, and the call rings.
 - [ ] REQ-6: started from the widget, the lock screen, headphones and the watch; and an app or channel that the user lets

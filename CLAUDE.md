@@ -374,7 +374,7 @@ open `[app]` tasks. Ideas with no spec are under the "Later" headings of `docs/d
   largest text. Left: `docs/pending.md`.
 - Spec `050` (Mute notifications) is built: with Settings, Mute notifications on, and Do Not Disturb access, a rule of Blaster's
   own silences notifications while music plays and ends 10 seconds after it stops; calls and alarms still sound. Checked on the
-  emulator with Android 11 and 17; on the phone, not yet (`docs/pending.md`).
+  emulator with Android 11 and 17; on the phone, over `adb`, the screen with no access. Left: `docs/pending.md`.
 - **Article VIII is on hold for the library's database**: it may be wiped on any upgrade while the app is in
   development (never that of the playlists, spec `015`, NFR-4). The user will say when development is over; lifting the hold is an amendment.
   Version 5 (spec `019`, BUG-1) migrates from 4 all the same, to keep the dates added and the measured loudness. A version that

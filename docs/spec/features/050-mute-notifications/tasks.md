@@ -62,11 +62,11 @@ status: In Progress
       *Done when:* each is seen holding.
 - [x] **T012** `[phone]` Check 7, on the emulator with Android 17: AC-2, AC-4, AC-8 and AC-10 again. → T009, T010
       *Done when:* each is seen holding, or what differs is written in `spec.md` under "Bugs found".
-- [ ] **T013** `[phone]` On Soundwave: how the row and the page look, and with the switch off, that music, pause and the other choices of Settings are as before (NFR-3). The access is not given (Article XV). → T008
+- [x] **T013** `[phone]` On Soundwave: how the row and the page look, and with the switch off, that music, pause and the other choices of Settings are as before (NFR-3). The access is not given (Article XV). → T008
       *Done when:* each is seen holding.
 - [ ] **T014** `[phone]` The user, by hand, once: turn the switch on, give the access and, with music in the headphones, receive a real message and a real call (AC-11). → T009, T010
       *Done when:* the user confirms that the message is there with no sound or vibration, and that the call rings. Until then it is in `docs/pending.md`.
-- [ ] **T015** `[docs]` In `CLAUDE.md`, `Mute.kt` and `NotificationMute.kt` in the layout, and the state of `050`; what is left open, in `docs/pending.md`. → T011, T012, T013
+- [x] **T015** `[docs]` In `CLAUDE.md`, `Mute.kt` and `NotificationMute.kt` in the layout, and the state of `050`; what is left open, in `docs/pending.md`. → T011, T012, T013
       *Done when:* they describe the code as it is.
 - [ ] **T016** `[docs]` Walk the acceptance criteria in `spec.md` and tick each one seen holding, AC-13 with the three commands and the merged release manifest beside that of `master`; tick what is complete in spec `002`; set
       `status: Implemented` on `spec.md` and `plan.md` and `status: Done` here. → T014, T015

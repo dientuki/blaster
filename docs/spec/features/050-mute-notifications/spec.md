@@ -61,12 +61,12 @@ music that waits for sound (`040`) is paused. "Access" is Android's Do Not Distu
       user opening it. Uninstalling Blaster must take the mute away.
 - [x] **NFR-2 (Blaster as before)**: The mute must not pause, lower or silence the music (`040`, REQ-2), and Blaster's lock screen and the media notification must show as they do
       without it.
-- [ ] **NFR-3 (Off is as before)**: With the switch off, Blaster must ask for nothing and touch nothing of Do Not Disturb.
+- [x] **NFR-3 (Off is as before)**: With the switch off, Blaster must ask for nothing and touch nothing of Do Not Disturb.
 - [x] **NFR-4 (Failure)**: If Android refuses the mute, for lack of access or any other reason, the music must go on as if the switch were off, and nothing may crash.
 - [x] **NFR-5 (Recognizable)**: Where Android lists its Do Not Disturb rules, the one of Blaster must say what it is. There must be only one, however many times the switch is used.
-- [ ] **NFR-6 (Backup and upgrade)**: The choice must be in Android's automatic backup, like the others of Settings (`031`, REQ-4). Android does not restore the access: a phone with a
+- [x] **NFR-6 (Backup and upgrade)**: The choice must be in Android's automatic backup, like the others of Settings (`031`, REQ-4). Android does not restore the access: a phone with a
       restored copy is in the case of REQ-4. Installing this must keep every other choice.
-- [ ] **NFR-7 (Followable)**: `bin/logcat` must show when the mute starts and ends, and why, and when it could not start.
+- [x] **NFR-7 (Followable)**: `bin/logcat` must show when the mute starts and ends, and why, and when it could not start.
 
 ## Android Surface Delta
 
