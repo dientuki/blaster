@@ -33,6 +33,10 @@ class SoundGate(
     private var readingAgain: Job? = null
     private var otherOutput = false
 
+    // Spec 045, REQ-8
+    var changing = false
+        private set
+
     val waiting get() = holder != null
 
     private val active get() = crossfader()?.active
@@ -54,6 +58,7 @@ class SoundGate(
     fun pause() {
         val deck = active ?: return
         settling?.cancel()
+        changing = false
         when {
             waiting -> {
                 endWait("paused")
@@ -72,6 +77,7 @@ class SoundGate(
         val deck = active ?: return
         settling?.cancel()
         ramp?.cancel()
+        changing = false
         stopLeaving()
         endWait("stopped")
         deck.exo.stop()
@@ -88,7 +94,9 @@ class SoundGate(
         private val isActive get() = active?.exo === exo
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
-            if (!isActive || !isPlaying || leaving != null || ramp?.isActive == true) return
+            if (!isActive) return
+            if (!isPlaying) changing = false
+            if (!isPlaying || changing || leaving != null || ramp?.isActive == true) return
             if ((crossfader()?.level ?: 1f) < 1f) fade(1f)
         }
 
@@ -150,8 +158,44 @@ class SoundGate(
     }
 
     // Spec 045, NFR-2
-    fun chosen() {
-        outputChanged()
+    fun chosen(elsewhere: Boolean) {
+        if (elsewhere) outputChanged()
+        readAgain()
+    }
+
+    // Spec 045, REQ-8
+    fun goSilent(atOnce: Boolean): Long? {
+        val deck = active ?: return null
+        val volume = crossfader() ?: return null
+        if (!choices.value.onOutput || !deck.exo.isPlaying || leaving != null || waiting) return null
+        changing = true
+        ramp?.cancel()
+        if (atOnce) volume.level = 0f
+        if (volume.level == 0f) return 0
+        val ms = fadeMs(volume.level, 0f)
+        fade(0f)
+        return ms + 2 * RAMP_STEP_MS
+    }
+
+    // Spec 045, REQ-8
+    fun settled() {
+        readAgain()
+        if (!changing) return
+        changing = false
+        ramp?.cancel()
+        fade(1f)
+    }
+
+    // Spec 045, REQ-8
+    fun landed() {
+        val deck = active ?: return
+        if (!choices.value.onOutput || changing || leaving != null || !deck.exo.isPlaying) return
+        ramp?.cancel()
+        crossfader()?.level = 0f
+        fade(1f)
+    }
+
+    private fun readAgain() {
         readingAgain?.cancel()
         readingAgain = scope.launch {
             for (wait in READ_AGAIN_AFTER_MS) {
@@ -166,6 +210,7 @@ class SoundGate(
         val deck = active ?: return
         settling?.cancel()
         ramp?.cancel()
+        changing = false
         endWait("the chosen output is gone")
         if (leaving != null) finishLeaving() else deck.exo.pause()
         otherOutput = true
@@ -179,13 +224,7 @@ class SoundGate(
     private fun outputChanged() {
         if (!choices.value.onOutput) return
         val deck = active ?: return
-        if (deck.exo.isPlaying && leaving == null) {
-            ramp?.cancel()
-            crossfader()?.level = 0f
-            fade(1f)
-        } else {
-            otherOutput = true
-        }
+        if (!deck.exo.isPlaying || leaving != null) otherOutput = true
     }
 
     private fun unplugged() {

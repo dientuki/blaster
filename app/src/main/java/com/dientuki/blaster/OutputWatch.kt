@@ -8,6 +8,7 @@ import android.media.MediaRouter
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.Player
@@ -17,14 +18,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
-private const val OBEYED_WITHIN_MS = 1_000L
+private const val OBEYED_WITHIN_MS = 4_000L
+private const val STEADY_MS = 1_000L
 private const val NOISY_HANDLED_AFTER_MS = 1_000L
 
 private class Unchecked(val before: SoundOutput?)
 
-// Spec 045, REQ-1 REQ-3 REQ-4 REQ-6 NFR-1 NFR-3 NFR-4 NFR-6
+// Spec 045, REQ-1 REQ-3 REQ-4 REQ-6 REQ-8 NFR-1 NFR-3 NFR-4 NFR-6
 @OptIn(UnstableApi::class)
 class OutputWatch(
     context: Context,
@@ -38,14 +42,20 @@ class OutputWatch(
     private val audio = context.getSystemService(AudioManager::class.java)
     private val router = context.getSystemService(MediaRouter::class.java)
     private val players = mutableListOf<Pair<ExoPlayer, TrackRoute>>()
-    private var applied = choice.value
+    private val arrived = MutableStateFlow(false)
+    private var target = choice.value
+    private var applied = target
     private var pending: Unchecked? = null
+    private var fadingOut: Job? = null
     private var asking: Job? = null
+    private var steady = false
+    private var leftFrom: SoundOutput? = null
+    private var heardOn: SoundOutput? = null
     private var handlesNoisy = true
     private var handlingNoisy: Job? = null
     private var told: String? = null
 
-    val followsAndroid get() = applied == null || applied == state.value.system
+    val followsAndroid get() = target == null || target == state.value.system
 
     private val devices = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) = refresh()
@@ -72,6 +82,7 @@ class OutputWatch(
     }
 
     fun release() {
+        fadingOut?.cancel()
         asking?.cancel()
         handlingNoisy?.cancel()
         audio.unregisterAudioDeviceCallback(devices)
@@ -92,76 +103,135 @@ class OutputWatch(
         val connected = connected()
         val outputs = listedOutputs(connected.map { it.first })
         val system = systemOutput(outputs, bluetoothSelected())
-        when (fateOf(applied, outputs)) {
+        when (fateOf(target, outputs)) {
             ChoiceFate.Kept -> Unit
             ChoiceFate.Forgotten -> forget()
             ChoiceFate.Lost -> {
+                stopChange()
                 forget()
                 gate()?.lost()
             }
         }
         val active = active()
-        val given = active?.second?.device?.let(::outputOf)?.takeIf { it in outputs }
         val playing = active?.first?.isPlaying == true
-        state.value = OutputState(outputs, shownOutput(given, playing, applied, system), system, applied)
-        apply()
-        ask(given, playing)
+        val sounding = active?.second?.device?.let(::outputOf)
+        val given = sounding?.takeIf { it in outputs }
+        val systemChanged = system != state.value.system
+        val moved = playing && given != null && heardOn != null && given != heardOn
+        state.value = OutputState(outputs, shownOutput(given, playing, target, system), system, target)
+        arrived.value = playing && given != null && (obeyed(target ?: system, given) || leftFrom.let { it != null && it != given })
+        heardOn = if (playing) given ?: heardOn else null
+        if (fadingOut != null && moved && arrived.value) {
+            stopJobs()
+            gate()?.goSilent(atOnce = true)
+        }
+        if (fadingOut == null) apply() else handleNoisy(followsAndroid)
+        if (moved) gate()?.landed()
+        if (systemChanged && playing && target == null && fadingOut == null && asking == null) {
+            if (sounding == null) gate()?.landed() else if (sounding != system) movedByAndroid(sounding, gone = given == null)
+        }
+        awaitArrival(playing)
         log(given, playing)
     }
 
     private fun chosen(wanted: SoundOutput?) {
-        if (wanted == applied) return
-        val before = applied
-        applied = wanted
-        pending = wanted?.let { Unchecked(before) }
-        asking?.cancel()
-        asking = null
+        if (wanted == target) return
+        val elsewhere = asking != null || fadingOut != null || (wanted ?: state.value.system) != state.value.used
+        steady = steady || asking != null
+        leftFrom = heardOn.takeIf { wanted == null && !steady }
+        pending = wanted?.let { Unchecked(pending?.before ?: target) }
+        target = wanted
+        stopJobs()
         state.value = state.value.copy(choice = wanted)
-        apply()
-        gate()?.chosen()
-        refresh()
+        if (elsewhere) change() else refresh()
+        gate()?.chosen(elsewhere)
     }
 
-    private fun forget() {
-        applied = null
-        pending = null
-        asking?.cancel()
-        asking = null
-        choice.value = null
+    private fun movedByAndroid(from: SoundOutput, gone: Boolean) {
+        leftFrom = from
+        change(atOnce = gone)
     }
 
-    // Spec 045, REQ-4
-    private fun ask(given: SoundOutput?, playing: Boolean) {
-        if (pending == null) return
-        if (!playing) {
-            asking?.cancel()
-            asking = null
+    // Spec 045, REQ-8
+    private fun change(atOnce: Boolean = false) {
+        val silentIn = gate()?.goSilent(atOnce)
+        if (silentIn == null) {
+            refresh()
             return
         }
-        if (obeyed(applied, given)) {
-            pending = null
-            asking?.cancel()
-            asking = null
-            return
-        }
-        if (asking != null) return
-        asking = scope.launch {
-            delay(OBEYED_WITHIN_MS)
-            asking = null
-            val asked = pending ?: return@launch
-            val now = active()?.second?.device?.let(::outputOf)
-            pending = null
-            if (obeyed(applied, now)) return@launch
-            Log.i(PLAYBACK_LOG, "Output: not obeyed, asked ${nameOf(applied)}, given ${nameOf(now)}")
-            applied = asked.before
-            choice.value = asked.before
-            apply()
-            onFailed()
+        handleNoisy(followsAndroid)
+        fadingOut = scope.launch {
+            delay(silentIn)
+            fadingOut = null
             refresh()
         }
     }
 
+    // Spec 045, REQ-4
+    private fun awaitArrival(playing: Boolean) {
+        if (!playing) {
+            asking?.cancel()
+            asking = null
+            steady = false
+            return
+        }
+        if (fadingOut != null || asking != null || (pending == null && gate()?.changing != true)) return
+        asking = scope.launch {
+            val started = SystemClock.elapsedRealtime()
+            val came = withTimeoutOrNull(OBEYED_WITHIN_MS) { arrive() } != null
+            val asked = pending
+            asking = null
+            pending = null
+            steady = false
+            leftFrom = null
+            if (came || asked == null) {
+                val after = SystemClock.elapsedRealtime() - started
+                Log.i(PLAYBACK_LOG, "Output: ${if (came) "arrived" else "not seen to arrive"} after $after ms")
+                gate()?.settled()
+            } else {
+                giveUp(asked.before)
+            }
+        }
+    }
+
+    private suspend fun arrive() {
+        do {
+            arrived.first { it }
+        } while (steady && withTimeoutOrNull(STEADY_MS) { arrived.first { !it } } != null)
+    }
+
+    private fun giveUp(before: SoundOutput?) {
+        val now = active()?.second?.device?.let(::outputOf)
+        Log.i(PLAYBACK_LOG, "Output: not obeyed, asked ${nameOf(target)}, given ${nameOf(now)}")
+        target = before
+        choice.value = before
+        state.value = state.value.copy(choice = before)
+        steady = true
+        onFailed()
+        if (gate()?.changing == true) refresh() else change()
+    }
+
+    private fun forget() {
+        target = null
+        pending = null
+        choice.value = null
+    }
+
+    private fun stopJobs() {
+        fadingOut?.cancel()
+        fadingOut = null
+        asking?.cancel()
+        asking = null
+    }
+
+    private fun stopChange() {
+        stopJobs()
+        steady = false
+        leftFrom = null
+    }
+
     private fun apply() {
+        applied = target
         val device = deviceOf(applied)
         players.forEach { (exo, _) -> exo.setPreferredAudioDevice(device) }
         handleNoisy(followsAndroid)
