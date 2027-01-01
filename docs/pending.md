@@ -24,10 +24,9 @@ Many can be done together: everything that needs the SD card out, everything tha
 
 Built and checked on 2026-12-31 on the emulator with Android 11 and 17. Do Not Disturb access is a setting of the phone
 (Article XV), so the mute itself was never on in Soundwave: there the row and the page were seen, over Wi-Fi, with no
-access. Left, for the user, by hand:
+access. On 2027-01-01 the user, asked about a real message and a real call with music playing (AC-11), reported that it works.
+Left, for the user, by hand:
 
-- [ ] AC-11 and T014: turn the switch on, give the access and, with music in the headphones, receive a real message and a
-      real call. The message is there with no sound or vibration, and the call rings.
 - [ ] REQ-6: started from the widget, the lock screen, headphones and the watch; and an app or channel that the user lets
       through Do Not Disturb in Android still sounds.
 - [ ] REQ-7: a muted notification is seen on Android's lock screen too.

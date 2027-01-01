@@ -25,6 +25,8 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 
 - **A library that respects your tags.** Browse by artist, album, genre, decade or track, as a grid or a list, sort it by
   name, year or date added, and search it as you type. Choose which tabs you see and in which order.
+- **Messages won't turn your music down.** Turn on Mute notifications in Settings and they stay silent while you listen;
+  calls and alarms still sound.
 - **A Home that is yours.** What you played last, the albums you added last, a few at random, and up to
   eight mixes made from your own library: a genre, a decade, the artist of the day, what you have on repeat,
   what you have never played. Your most used playlists are there too, and pulling down refreshes it.
@@ -46,8 +48,6 @@ tag. Blaster reads the files itself, so **a song by three artists shows up under
 - **Your playlists are yours to take.** Share one as a `.m3u8` file, bring in one made by another player, or save a
   copy of them all and bring it back on another phone.
 - **A sleep timer.** The music pauses after a time, at the end of the song or at the end of the queue.
-- **Music without interruptions.** Turn on Mute notifications and they stay silent while music plays; calls and alarms
-  still sound.
 - **Sound where you want it.** See which output is in use and choose another. Turn the volume down to zero and the music
   waits for you, and it can fade when you pause, play or change the output.
 - **Some eye candy.** Bars that move with the music, a glow taken from the cover and a comet that crosses it. Turn off
@@ -81,8 +81,8 @@ and open it on your phone, or [build it yourself](#build-it).
 
 | | |
 | :-- | :-- |
-| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, smart playlists, favorites, statistics, radio, sleep timer, the choice of audio output, visualizer, lock screen, widget |
-| **Built, waiting for a last check on a phone** | The Spanish texts, muting notifications, and measuring the volume in the background |
+| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, smart playlists, favorites, statistics, radio, sleep timer, muting notifications, the choice of audio output, visualizer, lock screen, widget |
+| **Built, waiting for a last check on a phone** | The Spanish texts, and measuring the volume in the background |
 | **Still to be checked on a phone** | Taking the SD card out, restarting and calls, tried so far on an emulator, and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
 | **Next** | A clearer first use, and Google Play: the steps are in [`docs/roadmap.md`](docs/roadmap.md). Later, more languages |
 

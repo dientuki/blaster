@@ -118,7 +118,7 @@ AC-11 is for the user, by hand.
 - [x] **AC-9 (failure)**: Given the mute on, when the access is taken away while music plays, then the music goes on, nothing crashes, and the page shows the notice.
 - [x] **AC-10**: Given the mute on, when the user turns it off from Android, then it stays off through the next songs, and is back when music plays after more than 10 seconds in pause. When the phone is locked with the mute on and
       Blaster's lock screen chosen, then that screen shows.
-- [ ] **AC-11**: On the phone, by hand: given the switch on and music in the headphones, when a real message arrives, then nothing sounds nor vibrates and the message is there; when a real call comes in, then it rings.
+- [x] **AC-11**: On the phone, by hand: given the switch on and music in the headphones, when a real message arrives, then nothing sounds nor vibrates and the message is there; when a real call comes in, then it rings.
 - [x] **AC-12**: `bin/test` passes tests of when the mute starts, goes on and ends: a short pause, a long one, a change of song, the switch changed while playing, turned off from outside, and a start with nothing playing.
 - [x] **AC-13**: `bin/build`, `bin/test` and `bin/lint` exit 0, and the merged release manifest gains only `ACCESS_NOTIFICATION_POLICY`.
 
