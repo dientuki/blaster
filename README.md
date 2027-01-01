@@ -81,8 +81,8 @@ and open it on your phone, or [build it yourself](#build-it).
 
 | | |
 | :-- | :-- |
-| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, smart playlists, favorites, statistics, radio, sleep timer, visualizer, lock screen, widget |
-| **Built, waiting for a last check on a phone** | The Spanish texts, muting notifications, choosing the output with real headphones, and measuring the volume in the background |
+| **Built and tried on a phone** | Library, sorting and search, the four formats, playback, gapless albums, crossfade, the queue, Home and its mixes, playlists and their import and export, smart playlists, favorites, statistics, radio, sleep timer, the choice of audio output, visualizer, lock screen, widget |
+| **Built, waiting for a last check on a phone** | The Spanish texts, muting notifications, and measuring the volume in the background |
 | **Still to be checked on a phone** | Taking the SD card out, restarting and calls, tried so far on an emulator, and most of the watch. The full list is in [`docs/pending.md`](docs/pending.md) |
 | **Next** | A clearer first use, and Google Play: the steps are in [`docs/roadmap.md`](docs/roadmap.md). Later, more languages |
 

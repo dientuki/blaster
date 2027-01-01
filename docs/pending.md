@@ -446,6 +446,9 @@ Built and merged on 2026-12-30 with no headphones connected, by the user's decis
 speaker, and the output in the log. Seen on the emulator with Android 11, with a made-up Bluetooth output: the sheet, the lock screen, a rotation and a choice that Android does not obey. **Do the first four before publishing**: if one of the
 first two fails, the choice is taken out or becomes Android's own panel, as the user decides (REQ-4).
 
+On 2026-12-31 the user reported having chosen the output in Blaster, the release build, with real headphones, and that it works. Not detailed, so the
+checks below, each more precise, stay open until the user says which ones that covered.
+
 With Bluetooth headphones connected, by day, since it sounds on the speaker. `bin/logcat` shows "Output: ..., asked ..., given ..., Android uses ...".
 
 - [ ] REQ-5 and AC-4: with a video in another app, choose Phone speaker: only Blaster moves, the video stays on the headphones; then Automatic, and it comes back with no pause (AC-5).
