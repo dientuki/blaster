@@ -383,6 +383,7 @@ class PlaybackEditTest : PlaybackBench() {
         val saved = app.scope.async { editor.save("Kept") }
         await("the save") { saved.isCompleted }
         await("the notice") { Notice.QueueSaved("Kept") in notices }
+        await("the playlist") { app.playlists.all.value?.size == 1 }
 
         assertEquals(listOf(one.path, three.path, two.path, gone.path), app.playlists.all.value!!.single().paths)
         assertEquals(listOf("one", "three", "two", "gone", "two"), queued())
