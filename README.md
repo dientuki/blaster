@@ -174,7 +174,7 @@ have got in the way of the widget, the lock screen and background playback.
 It shows how I like to work: start from a real problem, keep the scope small, write decisions down,
 and be clear about what is finished and what isn't.
 
-Blaster is the companion of [Perceptor](https://github.com/dientuki/perceptor), my self-hosted media
+Blaster is the companion of [Perceptor](https://dientuki.github.io/perceptor/), my self-hosted media
 stack, which prepares and tags the music I play here. Each works without the other.
 
 If you'd like to work together or talk about either project, find me on
